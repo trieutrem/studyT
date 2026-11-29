@@ -53,7 +53,8 @@
   const other = add('div','study-other',null);
   const toggle = button('',null,other,'study-other-toggle');
   add('span','ic','⋯',toggle).setAttribute('aria-hidden','true');
-  add('span',null,'Khác',toggle);
+  add('span','study-other-label','Khác',toggle);
+  add('span','study-other-chevron','',toggle).setAttribute('aria-hidden','true');
   toggle.setAttribute('aria-label','Khác');
   toggle.setAttribute('aria-expanded','false');
   toggle.setAttribute('aria-controls','study-other-items');
@@ -61,8 +62,10 @@
   items.id = 'study-other-items';
   items.hidden = true;
   toggle.onclick = () => {
-    items.hidden = !items.hidden;
-    toggle.setAttribute('aria-expanded',String(!items.hidden));
+    const expanded = items.hidden;
+    items.hidden = !expanded;
+    other.classList.toggle('is-expanded', expanded);
+    toggle.setAttribute('aria-expanded', String(expanded));
   };
   if (admin) {
     const review = add('section','home-pane study-mail',null,landing);
