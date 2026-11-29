@@ -821,3 +821,77 @@ html[data-theme="dark"] body #homeTabs :is(.study-admin-learning-toggle, .study-
 .study-course-fees button { align-self: end; }
 html[data-theme="dark"] .study-course-tool { background: #000; border-color: #303030; }
 @media (max-width: 920px) { .study-course-grid { grid-template-columns: 1fr; } }
+
+.enrollment-timetable-title { text-align: center; }
+.enrollment-schedule-note { color: var(--muted); font-size: 13px; }
+.enrollment-schedule-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 9px;
+}
+.enrollment-schedule-tools .enrollment-week-picker { margin: 0 auto 0 0; gap: 4px; }
+.enrollment-schedule-tools :is(select,button) {
+  min-height: 35px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 5px 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.enrollment-schedule-tools .enrollment-week-picker button { min-width: 30px; font-size: 18px; }
+.enrollment-schedule-tools .enrollment-expand-button { width: 35px; font-size: 18px; }
+html[data-theme="dark"] .enrollment-schedule-tools :is(select,button) { background: #222 !important; border-color: #414141 !important; }
+.enrollment-timetable .enrollment-time-heading { padding: 4px; min-height: 37px; }
+.enrollment-time-heading small { font-weight: 400; color: var(--muted); }
+.enrollment-time-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; padding: 9px 0 2px; font-size: 12px; color: var(--muted); }
+.enrollment-time-legend span::before { content:''; display:inline-block; width:10px; height:10px; margin-inline-end:5px; border-radius:2px; background:var(--schedule-color); }
+.schedule-kind-theory { --schedule-color:#166a60; }
+.schedule-kind-practice { --schedule-color:#8a5005; }
+.schedule-kind-online { --schedule-color:#60429c; }
+.schedule-kind-exam { --schedule-color:#9b3150; }
+.enrollment-time-event[class*="schedule-kind-"],
+html[data-theme="dark"] .enrollment-time-event[class*="schedule-kind-"] {
+  background: var(--schedule-color);
+  color: #fff;
+  border-color: #ffffff40;
+}
+.enrollment-exam-stack { z-index: 1; min-width: 0; }
+.enrollment-exam-stack .enrollment-time-event { margin-block: 4px; }
+.enrollment-panel:fullscreen, .enrollment-panel.enrollment-expanded {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  padding: 16px;
+  overflow: auto;
+}
+.enrollment-panel.enrollment-expanded { position:fixed; inset:0; z-index:2147483000; box-sizing:border-box; }
+body.enrollment-expanded-body { overflow:hidden; }
+.enrollment-print-copy { display:none; }
+@media print {
+  @page { size: landscape; margin: 8mm; }
+  body.enrollment-printing > :not(.enrollment-print-copy) { display:none !important; }
+  body.enrollment-printing { overflow:visible !important; }
+  body.enrollment-printing > .enrollment-print-copy {
+    display:block !important;
+    color:#151515 !important;
+    background:#fff !important;
+    print-color-adjust:exact;
+  }
+  .enrollment-print-copy h1 { text-align:center; color:#151515 !important; }
+  .enrollment-print-copy .enrollment-timetable-scroll { overflow:visible; }
+  .enrollment-print-copy .enrollment-timetable { min-width:0; grid-template-columns:30px repeat(7,minmax(0,1fr)); border-color:#ccc; }
+  .enrollment-print-copy :is(.enrollment-time-heading,.enrollment-time-cell) { background:#fff; color:#151515; border-color:#ccc; }
+  .enrollment-print-copy .enrollment-time-heading small, .enrollment-print-copy .enrollment-time-legend { color:#444; }
+  .enrollment-print-copy .enrollment-time-event { break-inside:avoid; font-size:10px; }
+  .enrollment-print-copy .enrollment-time-event small { font-size:9px; }
+}
+.enrollment-admin { width: min(1320px,100%); padding:clamp(16px,2.6vw,28px); }
+html[data-theme="dark"] body .enrollment-admin { background:#171717; border-color:#303030; border-radius:20px; }
+html[data-theme="dark"] .enrollment-admin :is(.study-course-tool,.enrollment-milestone) { background:#222; border-color:#353535; border-radius:14px; }
+html[data-theme="dark"] .enrollment-admin :is(input,select) { background:#0b0b0b !important; border:1px solid #3a3a3a !important; border-radius:10px !important; color:#f0f0f0 !important; }
+.enrollment-admin :is(input,select) { min-height:36px; padding:6px 9px; }
