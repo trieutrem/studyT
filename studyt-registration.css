@@ -639,3 +639,121 @@ html[data-theme="dark"] :is(.study-mail-card,.study-mail-dialog), html[data-them
 }
 .enrollment-time-event small { font-size: 11px; }
 html[data-theme="dark"] .enrollment-time-event { background: #282828; border-color: #555; color: #f2f2f2; }
+
+.studyt-scheduler header.topbar { justify-content: flex-start; column-gap: 10px; }
+.studyt-scheduler header.topbar > .brand { margin-inline-start: 0; }
+.studyt-scheduler header.topbar > .main-nav { margin-inline-start: auto; }
+html body #homeTabs .study-other-toggle[aria-expanded="true"] {
+  background: var(--panel) !important;
+  border-color: var(--line);
+}
+.study-other-chevron {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  margin-inline-start: auto;
+  transform: rotate(-45deg);
+}
+.study-other.is-expanded .study-other-chevron { transform: rotate(45deg); }
+html[data-theme="dark"] body #homeTabs .study-other-toggle[aria-expanded="true"] {
+  background: #191919 !important;
+  border-color: #383838 !important;
+}
+html[data-theme="dark"] body #homeTabs .study-other-items button.on { box-shadow: none !important; }
+.study-mail-dialog > .study-mail-heading {
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.study-mail-dialog .study-mail-form label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 600;
+}
+.study-mail-dialog .study-mail-form :is(input, textarea) {
+  border-radius: 12px !important;
+  box-sizing: border-box;
+  padding: 8px 10px !important;
+  min-width: 0;
+}
+.study-mail-dialog .study-mail-form input { min-height: 38px; }
+.study-mail-dialog .study-mail-form input[type="file"]::file-selector-button {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 3px 8px;
+  margin-inline-end: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+html[data-theme="dark"] body .study-mail-dialog .study-mail-form :is(input,textarea) {
+  background: #000 !important;
+  border: 1px solid #3e3e3e !important;
+  color: #ededed !important;
+}
+html[data-theme="dark"] body .study-mail-dialog .study-mail-form :is(input,textarea):focus-visible {
+  outline: 2px solid #8baccb;
+  outline-offset: 1px;
+}
+html[data-theme="dark"] body .study-mail-dialog .study-mail-form .primary {
+  background: #2072b7 !important;
+  border-color: #2072b7 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+@media (min-width: 901px) {
+  .study-mail-dialog { width: min(690px,calc(100% - 32px)); padding: 20px; }
+  .study-mail-dialog .study-mail-form input { min-height: 44px; }
+  .study-mail-dialog .study-mail-form textarea { min-height: 128px; }
+}
+
+html body #homeTabs.settings-mode > .study-settings-nav {
+  border-radius: 8px !important;
+  padding: 8px;
+  gap: 6px;
+}
+.study-settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px 7px;
+  border-bottom: 1px solid var(--line);
+}
+.study-settings-heading strong { font-size: 15px; white-space: nowrap; }
+html body #homeTabs .study-settings-back {
+  width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 5px !important;
+}
+html body #homeTabs .study-settings-tabs button {
+  border: 1px solid transparent !important;
+  border-radius: 5px !important;
+  font-size: 13px !important;
+  font-weight: 600;
+}
+html body #homeTabs .study-settings-tabs button:hover { background: var(--bg) !important; }
+html[data-theme="dark"] body #homeTabs .study-settings-tabs button[aria-selected="true"] {
+  background: #2a2a2a !important;
+  border-color: #414141 !important;
+}
+html body #stPane .st-note:not(.show) { margin: 0; }
+@media (max-width: 640px) {
+  .study-settings-heading { flex: 0 0 auto; padding: 0 6px 0 0; border-bottom: 0; border-inline-end: 1px solid var(--line); }
+  .study-settings-heading strong { font-size: 12px; }
+}
+
+html body #stPane .st,
+html body #stPane :is(#pvBox, #nfBox, #syBox, #dtBox) {
+  display: grid;
+  gap: clamp(14px, 1.5vw, 22px);
+  min-width: 0;
+}
+html body #stPane .st::after { content: none; }
+html body #stPane .st > *,
+html body #stPane :is(#pvBox, #nfBox, #syBox, #dtBox) > .st-card {
+  margin-block: 0;
+}
+html body #stPane .st-note:empty { display: none; }
