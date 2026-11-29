@@ -895,3 +895,13 @@ html[data-theme="dark"] body .enrollment-admin { background:#171717; border-colo
 html[data-theme="dark"] .enrollment-admin :is(.study-course-tool,.enrollment-milestone) { background:#222; border-color:#353535; border-radius:14px; }
 html[data-theme="dark"] .enrollment-admin :is(input,select) { background:#0b0b0b !important; border:1px solid #3a3a3a !important; border-radius:10px !important; color:#f0f0f0 !important; }
 .enrollment-admin :is(input,select) { min-height:36px; padding:6px 9px; }
+
+html body #landingView:not(:has(> .home-pane[data-pane="home"].on)) #stux-topbar {
+  display: none !important;
+}
+html body .enrollment-panel .enrollment-timetable-title {
+  color: #1a5e9a;
+  font-weight: 850;
+  letter-spacing: .035em;
+}
+html[data-theme="dark"] body .enrollment-panel .enrollment-timetable-title { color: #79bcf4; }
