@@ -757,3 +757,33 @@ html body #stPane :is(#pvBox, #nfBox, #syBox, #dtBox) > .st-card {
   margin-block: 0;
 }
 html body #stPane .st-note:empty { display: none; }
+
+html body #homeTabs :is(.study-other-toggle, .study-other-items button, .study-settings-back),
+html[data-theme="dark"] body #homeTabs :is(.study-other-toggle, .study-other-items button, .study-settings-back) {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body #homeTabs .study-other-toggle { border-radius: 13px; }
+html body #homeTabs .study-other-icon {
+  width: 27px !important;
+  height: 27px !important;
+  object-fit: contain;
+}
+html body #homeTabs .study-other-items button.on { background: #e7eefb !important; }
+html[data-theme="dark"] body #homeTabs .study-other-items button.on { background: #122134 !important; }
+html body #homeTabs :is(.study-other-toggle, .study-other-items button, .study-settings-back):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+#syFeedbackBox textarea {
+  width: 100%;
+  min-height: 115px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+html[data-theme="dark"] #syFeedbackBox textarea { background: #000 !important; }
