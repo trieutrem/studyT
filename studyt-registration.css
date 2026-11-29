@@ -787,3 +787,37 @@ html body #homeTabs :is(.study-other-toggle, .study-other-items button, .study-s
   resize: vertical;
 }
 html[data-theme="dark"] #syFeedbackBox textarea { background: #000 !important; }
+
+html body #homeTabs :is(.study-admin-learning-toggle, .study-admin-learning-items button),
+html[data-theme="dark"] body #homeTabs :is(.study-admin-learning-toggle, .study-admin-learning-items button),
+.studyt-scheduler header.topbar > .enrollment-back {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.studyt-scheduler header.topbar .brand-divider {
+  display: inline-block;
+  transform: scaleY(.63);
+  margin-inline: 3px;
+}
+.study-course-grid {
+  display: grid;
+  grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr);
+  gap: 13px;
+  margin-top: 12px;
+}
+.study-course-tool {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  min-width: 0;
+}
+.study-course-tool :is(input,select) { width: 100%; min-width: 0; }
+.study-course-tool input[type="file"] { padding: 7px; }
+.study-course-tool ul { padding-inline-start: 18px; }
+.study-course-tool ul:empty, .study-course-tool p:empty { display: none; }
+.study-course-tool > button { margin-top: 10px; }
+.study-course-tool .study-course-fees { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: none; gap: 8px; }
+.study-course-fees button { align-self: end; }
+html[data-theme="dark"] .study-course-tool { background: #000; border-color: #303030; }
+@media (max-width: 920px) { .study-course-grid { grid-template-columns: 1fr; } }
