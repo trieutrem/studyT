@@ -30,15 +30,15 @@
  const heroIntro=IS_ADMIN?'Quản lý StudyT trực quan, mượt mà và hiệu quả hơn mỗi ngày.':'Cùng StudyT chinh phục tri thức nhé!';
  const heroQuote=IS_ADMIN?'Tổ chức nội dung khoa học – vận hành đơn giản – kiểm soát rõ ràng.':'Học không phải để biết, mà để làm được những điều tuyệt vời hơn!';
  const features=IS_ADMIN?[
-  {title:'Quản lý kỳ thi',desc:'Đề thi, kết quả và lần thi',img:'feature-notebook.png',action:'exam'},
-  {title:'Quản lý bài ôn',desc:'Môn học, chương và tài liệu',img:'feature-brain.png',action:'practice'},
-  {title:'Quản lý tài khoản',desc:'Người dùng và phân quyền',img:'feature-timer.png',action:'users'},
-  {title:'Công cụ quản trị',desc:'Kiểm duyệt, nhật ký và dữ liệu',img:'feature-chart.png',action:'pro'}
+  {title:'Quản lý kỳ thi',desc:'Đề thi, kết quả và lần thi',img:'BookOpen',action:'exam'},
+  {title:'Quản lý bài ôn',desc:'Môn học, chương và tài liệu',img:'Layers',action:'practice'},
+  {title:'Quản lý tài khoản',desc:'Người dùng và phân quyền',img:'Clock',action:'users'},
+  {title:'Công cụ quản trị',desc:'Kiểm duyệt, nhật ký và dữ liệu',img:'FileSpreadsheet',action:'pro'}
  ]:[
-  {title:'Sổ tay kiến thức',desc:'Ghi chú, tóm tắt, trích dẫn',img:'feature-notebook.png',action:'pro'},
-  {title:'Ôn tập thông minh',desc:'Flashcard, ghi nhớ và luyện lại',img:'feature-brain.png',action:'practice'},
-  {title:'Thi thử & luyện đề',desc:'Bài thi và phân tích kết quả',img:'feature-timer.png',action:'exam'},
-  {title:'Theo dõi kết quả',desc:'Tiến độ, điểm số và hiệu quả',img:'feature-chart.png',action:'analytics'}
+  {title:'Sổ tay kiến thức',desc:'Ghi chú, tóm tắt, trích dẫn',img:'BookOpen',action:'pro'},
+  {title:'Ôn tập thông minh',desc:'Flashcard, ghi nhớ và luyện lại',img:'Layers',action:'practice'},
+  {title:'Thi thử & luyện đề',desc:'Bài thi và phân tích kết quả',img:'Clock',action:'exam'},
+  {title:'Theo dõi kết quả',desc:'Tiến độ, điểm số và hiệu quả',img:'FileSpreadsheet',action:'analytics'}
  ];
  const sidebar=$('#homeTabs',root);
  if(sidebar){
@@ -48,7 +48,7 @@
    sidebar.prepend(brand);
    brand.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brand.click();}});
    const foot=document.createElement('div');foot.className='stux-sidefoot';
-   foot.innerHTML='<img src="./assets/pig-sidebar.png" alt="" loading="lazy"><div class="stux-sidefoot-card"><strong>✦ Mỗi ngày tiến bộ</strong><span>'+(IS_ADMIN?'Quản lý mọi thứ dễ dàng hơn.':'Một chút nỗ lực, nhiều kiến thức.')+'</span><a href="#" data-stux-action="pro">Mở không gian StudyT '+icon('arrow',14)+'</a></div>';
+   foot.innerHTML='<img src="./assets/pig-light.webp" alt="" loading="lazy"><strong>Mỗi bước tiến, một con người</strong>';
    sidebar.append(foot);
   }
  }
@@ -56,9 +56,20 @@
  topbar.innerHTML=`<button type="button" class="stux-mobile-nav" data-stux-action="menu" aria-label="Mở điều hướng">${icon('menu',22)}</button>
   <form id="stux-search-form" class="stux-search-trigger" role="search" aria-label="Tìm nội dung StudyT">${icon('search',22)}<input id="stux-search-input" type="search" name="q" placeholder="Tìm kiếm đề thi, tài liệu, ghi chú..." autocomplete="off" spellcheck="false" aria-label="Nhập từ khóa cần tìm"><button type="submit" class="stux-search-submit" aria-label="Bắt đầu tìm">${icon('arrow',17)}</button><span class="stux-sr-only" id="stux-search-status" aria-live="polite"></span></form>
   <div class="stux-top-actions"><button type="button" class="stux-tool-btn" data-stux-action="news" aria-label="Bảng tin và thông báo" title="Thông báo">${icon('bell',21)}<i class="stux-indicator"></i></button>
-  <button type="button" class="stux-tool-btn" data-stux-action="theme" aria-label="Chuyển sáng/tối" title="Đổi giao diện">${icon('sun',20)}<span class="stux-tool-divider"></span>${icon('moon',18)}</button>
+  <button type="button" class="stux-tool-btn" data-stux-action="theme" aria-label="Chuyển sáng/tối" title="Đổi giao diện">${icon('sun',20)}</button>
   <select class="aurora-language" aria-label="Ngôn ngữ"><option value="vi">🇻🇳 Tiếng Việt</option><option value="en">🇬🇧 English</option></select>
   <button type="button" class="stux-avatar" data-stux-action="accountMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Mở tài khoản và cài đặt">${IS_ADMIN?'Q':'S'}</button></div>`;
+ const themeButton=topbar.querySelector('[data-stux-action="theme"]');
+ const syncThemeButton=()=>{
+  const dark=document.documentElement.dataset.theme==='dark';
+  const english=document.documentElement.lang==='en';
+  const label=english?(dark?'Switch to light mode':'Switch to dark mode'):(dark?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối');
+  themeButton.innerHTML=icon(dark?'moon':'sun',20);
+  themeButton.setAttribute('aria-label',label);
+  themeButton.title=label;
+ };
+ syncThemeButton();
+ new MutationObserver(syncThemeButton).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','lang']});
  const accountMenu=document.createElement('div');accountMenu.id='stux-user-menu';accountMenu.className='stux-user-menu';accountMenu.setAttribute('role','menu');accountMenu.hidden=true;
  const menuItems=[
   ['settings','settings','Cài đặt'],
@@ -76,7 +87,7 @@
  const pane=$('.home-pane[data-pane="home"]',root);
  if(!pane)return;
  const dash=document.createElement('section');dash.id='stux-dashboard';dash.className='stux-dashboard';dash.setAttribute('aria-label',IS_ADMIN?'Tổng quan quản trị':'Tổng quan học tập');
- const card=f=>`<button type="button" class="stux-feature-card" data-stux-action="${f.action}"><span class="stux-feature-img"><img src="./assets/${f.img}" loading="lazy" alt=""></span><strong>${f.title}</strong><span>${f.desc}</span></button>`;
+ const card=f=>`<button type="button" class="stux-feature-card" data-stux-action="${f.action}"><span class="stux-feature-img"><img src="./course-registration/icons-3d/${f.img}.png" loading="lazy" alt=""></span><strong>${f.title}</strong><span>${f.desc}</span></button>`;
  const tasks=IS_ADMIN?[
   {ico:'clipboard',title:'Kiểm tra kỳ thi',desc:'Xem danh sách và tình trạng đề',action:'exam'},
   {ico:'book',title:'Rà soát nội dung',desc:'Môn học, chương, tài liệu',action:'practice'},
@@ -86,12 +97,12 @@
   {ico:'calendar',title:'Tiếp tục ôn tập',desc:'Mở các bài ôn theo môn học',action:'practice'},
   {ico:'chart',title:'Xem thống kê',desc:'Theo dõi điểm và những câu sai',action:'analytics'}
  ];
- dash.innerHTML=`<div class="stux-hero-grid"><section class="stux-hero"><div class="stux-hero-copy"><span class="stux-eyebrow">${icon('sparkles',15)} STUDYT · ${IS_ADMIN?'ADMIN PREMIUM':'LEARNING PREMIUM'}</span><h1>${heroHeading} <span>👋</span></h1><p>${heroIntro}</p><div class="stux-quote"><span>❝</span><span>${heroQuote}</span></div></div><img class="stux-hero-pig" src="./assets/pig-light.webp" alt="StudyT mascot reading a book"><img class="aurora-hero-art" src="./assets/aurora-hero.webp" alt="" aria-hidden="true"></section>
+ dash.innerHTML=`<div class="stux-hero-grid"><section class="stux-hero"><div class="stux-hero-copy"><span class="stux-eyebrow">${icon('sparkles',15)} STUDYT · ${IS_ADMIN?'ADMIN PREMIUM':'LEARNING PREMIUM'}</span><h1>${heroHeading} <span>👋</span></h1><p>${heroIntro}</p><div class="stux-quote"><span>❝</span><span>${heroQuote}</span></div></div><img class="stux-hero-pig" src="./assets/pig-light.webp" alt="StudyT mascot reading a book"></section>
  <section class="stux-progress-card"><div class="stux-section-heading"><h2>${IS_ADMIN?'Tổng quan xuất bản':'Tiến độ học tập'}</h2><span class="stux-glow-dot"></span></div><div class="stux-progress-ring" id="stux-ring" role="button" tabindex="0" data-stux-action="goal" title="Nhấn để chỉnh mục tiêu học" style="--stux-angle:0%"><div><strong id="stux-ring-number">—</strong><small id="stux-ring-caption">Đang cập nhật</small></div></div><div class="stux-progress-legend"><span><i></i><span id="stux-progress-legend-a">${IS_ADMIN?'Đã công bố':'Đã thực hiện'}</span></span><strong id="stux-progress-count-a">—</strong></div><div class="stux-progress-legend"><span><i class="muted"></i>${IS_ADMIN?'Chưa công bố':'Mục tiêu còn lại'}</span><strong id="stux-progress-count-b">—</strong></div><button type="button" class="stux-progress-link" data-stux-action="${IS_ADMIN?'exam':'analytics'}">Xem chi tiết ${icon('arrow',17)}</button></section></div>
- <div class="stux-stat-grid"><button class="stux-stat-card blue" type="button" data-stux-action="${IS_ADMIN?'practice':'practice'}"><span class="stux-stat-icon"><img src="./assets/feature-notebook.png" alt=""></span><span><small>${IS_ADMIN?'Môn học':'Tổng môn học'}</small><strong id="stux-stat-subjects">—</strong><em>${IS_ADMIN?'Môn đang quản lý':'Môn đang có'}</em></span></button>
- <button class="stux-stat-card mint" type="button" data-stux-action="${IS_ADMIN?'exam':'analytics'}"><span class="stux-stat-icon"><img src="./assets/icon-check.svg" alt=""></span><span><small>${IS_ADMIN?'Kỳ thi':'Bài thi đã làm'}</small><strong id="stux-stat-attempts">—</strong><em>${IS_ADMIN?'Trong hệ thống':'Trong lịch sử'}</em></span></button>
- <button class="stux-stat-card pink" type="button" data-stux-action="${IS_ADMIN?'practice':'analytics'}"><span class="stux-stat-icon"><img src="./assets/icon-star.svg" alt=""></span><span><small>${IS_ADMIN?'Tài liệu':'Điểm trung bình'}</small><strong id="stux-stat-average">—</strong><em>${IS_ADMIN?'Nội dung được quản lý':'Thang điểm 10'}</em></span></button>
- <button class="stux-stat-card peach" type="button" data-stux-action="${IS_ADMIN?'news':'pro'}"><span class="stux-stat-icon"><img src="./assets/feature-timer.png" alt=""></span><span><small>${IS_ADMIN?'Thông báo':'Công cụ hỗ trợ'}</small><strong id="stux-stat-fourth">${IS_ADMIN?'—':'ST PRO'}</strong><em>${IS_ADMIN?'Trong bảng tin':'Sổ tay & ôn tập'}</em></span></button></div>
+ <div class="stux-stat-grid"><button class="stux-stat-card blue" type="button" data-stux-action="${IS_ADMIN?'practice':'practice'}"><span class="stux-stat-icon"><img src="./course-registration/icons-3d/BookOpen.png" alt=""></span><span><small>${IS_ADMIN?'Môn học':'Tổng môn học'}</small><strong id="stux-stat-subjects">—</strong><em>${IS_ADMIN?'Môn đang quản lý':'Môn đang có'}</em></span></button>
+ <button class="stux-stat-card mint" type="button" data-stux-action="${IS_ADMIN?'exam':'analytics'}"><span class="stux-stat-icon"><img src="./course-registration/icons-3d/CheckCircle2.png" alt=""></span><span><small>${IS_ADMIN?'Kỳ thi':'Bài thi đã làm'}</small><strong id="stux-stat-attempts">—</strong><em>${IS_ADMIN?'Trong hệ thống':'Trong lịch sử'}</em></span></button>
+ <button class="stux-stat-card pink" type="button" data-stux-action="${IS_ADMIN?'practice':'analytics'}"><span class="stux-stat-icon"><img src="./course-registration/icons-3d/Sparkles.png" alt=""></span><span><small>${IS_ADMIN?'Tài liệu':'Điểm trung bình'}</small><strong id="stux-stat-average">—</strong><em>${IS_ADMIN?'Nội dung được quản lý':'Thang điểm 10'}</em></span></button>
+ <button class="stux-stat-card peach" type="button" data-stux-action="${IS_ADMIN?'news':'pro'}"><span class="stux-stat-icon"><img src="./course-registration/icons-3d/Clock.png" alt=""></span><span><small>${IS_ADMIN?'Thông báo':'Công cụ hỗ trợ'}</small><strong id="stux-stat-fourth">${IS_ADMIN?'—':'ST PRO'}</strong><em>${IS_ADMIN?'Trong bảng tin':'Sổ tay & ôn tập'}</em></span></button></div>
  <div class="stux-content-grid"><section class="stux-glass-card stux-feature-panel"><div class="stux-panel-title"><h2><span>✨</span> Tính năng nổi bật</h2><button type="button" data-stux-action="${IS_ADMIN?'practice':'pro'}">Khám phá ${icon('arrow',17)}</button></div><div class="stux-features">${features.map(card).join('')}</div></section>
  <section class="stux-glass-card stux-today-panel"><div class="stux-panel-title"><h2>${IS_ADMIN?'Việc cần quản lý':'Lịch ôn tập'}</h2><button type="button" data-stux-action="${IS_ADMIN?'pro':'calendar'}">Xem thêm ${icon('arrow',17)}</button></div><div class="stux-today-sub">${IS_ADMIN?'Truy cập nhanh các tác vụ thường dùng':'Gợi ý hoạt động hôm nay, không phải lịch đã đặt'}</div><div class="stux-task-list">${tasks.map((t,i)=>`<button type="button" class="stux-task" data-stux-action="${t.action}"><span class="stux-task-ico tone-${i}"><img src="./assets/${['feature-notebook.png','feature-timer.png','feature-chart.png'][i]}" alt=""></span><span><strong>${t.title}</strong><small>${t.desc}</small></span>${icon('arrow',16)}</button>`).join('')}</div></section></div>
  <div class="stux-bottom-grid"><section class="stux-glass-card stux-activity-card"><div class="stux-panel-title"><h2>⭐ ${IS_ADMIN?'Hoạt động hệ thống':'Hoạt động gần đây'}</h2><button type="button" data-stux-action="${IS_ADMIN?'news':'analytics'}">Xem chi tiết ${icon('arrow',17)}</button></div><div id="stux-activity-list" class="stux-activity-list"><div class="stux-empty">Đang tải dữ liệu...</div></div></section>
@@ -125,7 +136,7 @@
    case 'search':$('#stux-search-input')?.focus();break;
    case 'settings':if(!nav('st'))source('btnUsers');break;
    case 'users':if(!source('btnUsers'))nav('st');break;
-   case 'theme':{const sel=$('#themeSelect');if(sel){sel.value=(sel.value==='dark'?'light':'dark');sel.dispatchEvent(new Event('change',{bubbles:true}));}break;}
+   case 'theme':{const sel=$('#themeSelect');if(sel){sel.value=(document.documentElement.dataset.theme==='dark'?'light':'dark');sel.dispatchEvent(new Event('change',{bubbles:true}));}break;}
    case 'menu':{const bar=$('#homeTabs');if(bar){bar.classList.toggle('stux-mobile-open');}break;}
   }
  }

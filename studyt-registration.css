@@ -1,0 +1,333 @@
+/* Use the scheduler type scale in the StudyT shell. */
+html body {
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  font-size: calc(14px * var(--fz, 1));
+}
+html body nav#homeTabs :is(button[data-p], button[data-m]) {
+  font-family: inherit;
+  font-size: calc(14px * var(--fz, 1));
+}
+@media (min-width: 901px) {
+  html body nav#homeTabs.home-tabs > button,
+  html body nav#homeTabs .nv-subs button {
+    font-size: calc(14px * var(--fz, 1)) !important;
+  }
+}
+
+html[data-theme="dark"] {
+  --bg: #000;
+  --panel: #191919;
+  --line: #343434;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] body #landingView#landingView,
+html[data-theme="dark"] body nav#homeTabs.home-tabs {
+  background: #000 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body :is(.panel, .modal, .subj, .news-item, .mode-card, .stux-sidefoot, .stux-sidefoot-card, #stux-topbar, #stux-user-menu),
+html[data-theme="dark"] body #stux-dashboard :is(.stux-stat-card, .stux-progress-card, .stux-glass-card, .stux-feature-card, .stux-task, .stux-activity-card, .stux-hero, .stux-banner),
+html[data-theme="dark"] body #stux-topbar :is(.stux-search-trigger, .stux-tool-btn) {
+  background: #191919 !important;
+  border-color: #343434 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body :is(.stux-sidefoot, .stux-hero, #stux-topbar)::before {
+  background-image: none !important;
+}
+
+html body #stux-topbar {
+  min-height: 56px !important;
+  padding: 6px 10px !important;
+  gap: 8px;
+  border-radius: 14px !important;
+}
+html body #stux-topbar :is(.stux-tool-btn, .stux-avatar, .stux-search-submit) {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 11px !important;
+  line-height: 1;
+}
+html body #stux-topbar .stux-tool-btn { position: relative; }
+html body #stux-topbar .stux-search-trigger {
+  min-width: 0;
+  height: 42px !important;
+  min-height: 42px !important;
+  border-radius: 12px !important;
+}
+html body #stux-topbar .stux-search-submit { width: 30px !important; min-width: 30px !important; height: 30px !important; min-height: 30px !important; }
+html body #stux-topbar .aurora-language { height: 36px !important; min-height: 36px !important; border-radius: 11px !important; padding-block: 0 !important; }
+html body #stux-topbar .stux-avatar { overflow: hidden; }
+html body #stux-topbar .stux-avatar .stux-user-photo {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+html body #stux-topbar .stux-avatar:has(.stux-user-photo) { background: #191919 !important; box-shadow: none !important; }
+html body #stux-topbar .stux-indicator { top: 5px; right: 5px; box-shadow: none; }
+html body #stux-topbar .stux-indicator[hidden] { display: none; }
+html body #stux-topbar [data-stux-action="news"] svg,
+#stnx-notifications .stnx-notif-emoji {
+  transform-origin: 50% 20%;
+  animation: studyt-bell-swing 3.8s ease-in-out infinite;
+}
+@keyframes studyt-bell-swing {
+  0%, 20%, 100% { transform: rotate(0); }
+  4%, 12% { transform: rotate(12deg); }
+  8%, 16% { transform: rotate(-12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #stux-topbar [data-stux-action="news"] svg,
+  #stnx-notifications .stnx-notif-emoji { animation: none; }
+}
+html[data-qm-motion="reduce"] body #stux-topbar [data-stux-action="news"] svg,
+html[data-qm-motion="reduce"] #stnx-notifications .stnx-notif-emoji { animation: none; }
+#stnx-notifications .stnx-row button {
+  display: grid;
+  place-items: center;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+html[data-theme="dark"] body #stnx-notifications,
+html[data-theme="dark"] body #stnx-notifications :is(.stnx-notif-emoji, .stnx-row button),
+html[data-theme="dark"] body #stux-topbar :is(.aurora-language, .stux-avatar, .stux-search-submit) {
+  background: #191919 !important;
+  color: #e1e9f4 !important;
+  border-color: #343434 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body #stnx-notifications { border-radius: 16px !important; }
+html[data-theme="dark"] body nav#homeTabs.home-tabs > button.on {
+  background: #183556 !important;
+  border-color: #355a80 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 640px) {
+  html body nav#homeTabs.home-tabs {
+    inset: auto 0 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 3px 8px calc(3px + env(safe-area-inset-bottom, 0px)) !important;
+    background: #f6f8fc !important;
+    border: 0 !important;
+    border-top: 1px solid #d8e0e9 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  html[data-theme="dark"] body nav#homeTabs.home-tabs {
+    background: #151515 !important;
+    border-top-color: #343434 !important;
+  }
+  html body nav#homeTabs.home-tabs > button {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    color: #243a54 !important;
+  }
+  html body nav#homeTabs.home-tabs > button > span:last-child:not(.ic) { display: none !important; }
+  html body nav#homeTabs.home-tabs > button .ic {
+    display: grid;
+    place-items: center;
+    font-size: 18px !important;
+    width: 23px !important;
+    margin: 0 !important;
+  }
+  html body nav#homeTabs.home-tabs > button[data-p="tk"]::after { display: none !important; }
+  html body nav#homeTabs.home-tabs > button[data-p="dientu"]::after { inset: 4px 4px auto auto !important; }
+  html body #stux-topbar .stux-top-actions { gap: 4px; }
+  html body #stux-topbar .aurora-language { max-width: 93px; font-size: 11px !important; }
+}
+
+html[data-theme="dark"] body #stux-dashboard .stux-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(130px, .7fr);
+  padding: 22px 24px !important;
+}
+html[data-theme="dark"] body #stux-dashboard .stux-hero-copy { padding: 0 !important; }
+html[data-theme="dark"] body #stux-dashboard .stux-hero-pig {
+  display: block !important;
+  position: static !important;
+  width: auto !important;
+  height: min(29vw, 280px) !important;
+  max-width: 100% !important;
+  justify-self: center;
+  object-fit: contain !important;
+  background: transparent !important;
+  mask-image: none !important;
+  animation: none !important;
+}
+html body #stux-dashboard :is(.stux-feature-img, .stux-stat-icon),
+html[data-theme="dark"] body #stux-dashboard :is(.stux-feature-img, .stux-stat-icon),
+html body #stux-dashboard :is(.blue, .mint, .pink, .peach) .stux-stat-icon {
+  width: 54px !important;
+  height: 54px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body #stux-dashboard :is(.stux-feature-img, .stux-stat-icon) img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  mask-image: none !important;
+}
+@media (min-width: 901px) {
+  html body nav#homeTabs .stux-sidefoot {
+    position: sticky;
+    bottom: 0;
+    order: 10;
+    margin-top: auto !important;
+    flex: 0 0 auto;
+    z-index: 1;
+    gap: 10px;
+    min-height: 60px;
+    padding: 8px 10px !important;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  html body nav#homeTabs .stux-sidefoot > img,
+  html[data-theme="dark"] body nav#homeTabs .stux-sidefoot > img {
+    content: url('./assets/pig-light.webp');
+    width: 38px !important;
+    height: 45px !important;
+    object-fit: contain !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+}
+@media (max-width: 640px) {
+  html[data-theme="dark"] body #stux-dashboard .stux-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(65px, .45fr);
+    padding: 16px !important;
+  }
+  html[data-theme="dark"] body #stux-dashboard .stux-hero-pig { height: 28vw !important; }
+}
+
+/* Neutral surfaces for the sign-in dialog in dark mode. */
+html[data-theme="dark"] body #stux-auth-overlay .stux-auth-backdrop {
+  background: #000;
+  backdrop-filter: none;
+}
+html[data-theme="dark"] body #stux-auth-overlay .stux-auth-dialog {
+  color-scheme: dark;
+  background: #191919;
+  color: #f3f3f3;
+  border-color: #383838;
+  box-shadow: none;
+}
+html[data-theme="dark"] body #stux-auth-overlay .stux-auth-dialog > .panel {
+  background: #000 !important;
+  border-color: #303030 !important;
+  box-shadow: none;
+}
+html[data-theme="dark"] body #stux-auth-overlay .brand h1 {
+  color: #f5f5f5 !important;
+}
+html[data-theme="dark"] body #stux-auth-overlay :is(.brand p, .field > span, #fGmail small) {
+  color: #c2c2c2 !important;
+}
+html[data-theme="dark"] body #stux-auth-overlay .stux-auth-close,
+html[data-theme="dark"] body #stux-auth-overlay .tabs2 button,
+html[data-theme="dark"] body #stux-auth-overlay .field input {
+  background: #191919 !important;
+  border: 1px solid #383838 !important;
+  color: #f5f5f5 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body #stux-auth-overlay .stlogo::before,
+html[data-theme="dark"] body #stux-auth-overlay .stlogo::after {
+  display: none;
+}
+html[data-theme="dark"] body #stux-auth-overlay .stlogo svg {
+  stroke: #dedede !important;
+  filter: none;
+}
+html[data-theme="dark"] body #stux-auth-overlay .tabs2 button.secondary {
+  background: #292929 !important;
+  border-color: #5a5a5a !important;
+}
+html[data-theme="dark"] body #stux-auth-overlay .field:focus-within input {
+  outline: 2px solid #828282;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] body #stux-auth-overlay .field input:-webkit-autofill {
+  -webkit-text-fill-color: #f5f5f5;
+  box-shadow: 0 0 0 1000px #191919 inset !important;
+}
+html[data-theme="dark"] body #stux-auth-overlay #auGo {
+  background: #1858c7 !important;
+  color: #fff !important;
+  border: 1px solid #1858c7 !important;
+  box-shadow: none !important;
+}
+
+html body #stux-auth-overlay .stux-auth-dialog .logo.i3.stlogo {
+  background: transparent !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.enrollment-panel {
+  margin: 12px 0;
+  padding: 15px;
+  border: 1px solid var(--line, #d8e1eb);
+  border-radius: 16px;
+  background: var(--panel, #fff);
+}
+.enrollment-panel h2, .enrollment-panel h3 { margin: 0 0 8px; }
+.enrollment-panel p { margin: 6px 0; }
+.enrollment-panel form { display: grid; gap: 10px; max-width: 360px; }
+.enrollment-panel form label { display: grid; gap: 5px; }
+.enrollment-course { margin-top: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.enrollment-button { border: 0; border-radius: 10px; padding: 8px 12px; background: #1a60ae; color: white; font: inherit; cursor: pointer; }
+.enrollment-button:disabled { opacity: .5; cursor: default; }
+.enrollment-planner { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 8px; }
+.enrollment-planner p { flex: 1 1 275px; }
+.enrollment-planner a { color: inherit; text-decoration: underline; }
+dialog.enrollment-payment { position: fixed; inset: 0; margin: auto; width: min(470px, calc(100% - 32px)); color: inherit; }
+.enrollment-payment::backdrop { background: #000a; }
+.enrollment-payment button { margin: 5px 5px 0 0; }
+html[data-theme="dark"] :is(.enrollment-panel, .enrollment-course) { background: #191919; border-color: #343434; color: #f2f2f2; }
+html[data-theme="dark"] body #stnx-notifications,
+html[data-theme="dark"] body #stnx-notifications :is(.stnx-notif-head, .stnx-notif-tabs, .stnx-notif-body, .stnx-notif-footer, #newsBox) {
+  background: #000 !important;
+  border-color: #333 !important;
+  color: #ddd !important;
+}
+html[data-theme="dark"] body #stnx-notifications :is(.stnx-notif-tabs button.selected, #newsBox .news-item) {
+  background: #191919 !important;
+  border-color: #383838 !important;
+  box-shadow: none !important;
+  color: #f4f4f4 !important;
+}
+html[data-theme="dark"] body #stnx-notifications #newsBox .news-item::before,
+html[data-theme="dark"] body #stnx-notifications::before { display: none !important; }
+html[data-theme="dark"] body #stnx-notifications #newsBox :is(.nt,.news-d,.news-b,.news-body,.news-item p,.news-item h3),
+html[data-theme="dark"] body #stnx-notifications :is(.stnx-notif-headline small,.stnx-notif-tabs button,#stnx-mark-read) {
+  color: #dedede !important;
+  -webkit-text-fill-color: #dedede !important;
+}
+html[data-theme="dark"] body #stnx-notifications #newsBox .news-item.pin h3::after { background: #303030 !important; }
+
+html[data-theme="dark"] body #stnx-notifications :is(.stnx-personal-note, .stnx-empty) {
+  background: #191919 !important;
+  border-color: #383838 !important;
+  color: #e3e3e3 !important;
+}
+html[data-theme="dark"] body #stnx-notifications .stnx-personal-note :is(strong,small) {
+  color: #e3e3e3 !important;
+}
