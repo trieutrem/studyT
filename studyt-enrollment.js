@@ -32,10 +32,16 @@
   const errorText = error => error.code === 'PGRST202'
     ? 'Chưa cài đặt cơ sở dữ liệu đăng ký học phần.'
     : error.message || 'Không tải được thông tin đăng ký.';
-  const panel = el('section', null, 'enrollment-panel');
+  const panel = el('section', null, 'enrollment-panel' + (admin ? ' enrollment-admin' : ''));
   const status = el('p', 'Đang tải thông tin đăng ký…');
   status.setAttribute('role','status');
-  panel.append(el('h2', admin ? 'Thời gian đăng ký học phần' : 'Thời khóa biểu'), status);
+  status.className = 'enrollment-status';
+  if (admin) {
+    const heading = el('header', null, 'enrollment-admin-head');
+    heading.append(el('span', '◷', 'enrollment-admin-clock'), el('h2', 'Thời gian đăng ký học phần'));
+    panel.append(heading);
+  } else panel.append(el('h2', 'Thời khóa biểu'));
+  panel.append(status);
   const content = el('div');
   panel.append(content);
   const payment = el('dialog', null, 'enrollment-panel enrollment-payment');
@@ -43,10 +49,15 @@
   paymentStatus.setAttribute('role', 'status');
   const setStatus = data => {
     current = data;
-    status.textContent = phases[data.phase];
-    if (data.opensAt) status.textContent += ' ' + date.format(new Date(data.opensAt)) + ' → ' + date.format(new Date(data.closesAt)) + ' (giờ Việt Nam).';
+    status.textContent = admin || planner ? phases[data.phase] : '';
+    if ((admin || planner) && data.opensAt) status.textContent += ' ' + date.format(new Date(data.opensAt)) + ' → ' + date.format(new Date(data.closesAt)) + ' (giờ Việt Nam).';
   };
+  let scheduleWeek = null;
+  let scheduleSignature = '';
   function renderSchedule(data) {
+    const signature = JSON.stringify([data.courses, data.payment, data.paymentDue, data.submittedAt]);
+    if (scheduleSignature === signature) return;
+    scheduleSignature = signature;
     content.replaceChildren();
     if (data.payment === 'unpaid') {
       content.append(el('p', 'Thời khóa biểu đã được xóa theo xác nhận chưa thanh toán.'));
@@ -62,25 +73,85 @@
       paymentStatus.textContent = '';
       if (!payment.open) payment.showModal();
     }));
-    for (const course of data.courses) {
-      const card = el('article', null, 'enrollment-course');
-      card.append(el('h3', course.name), el('p', course.id + ' · ' + course.credits + ' tín chỉ'));
-      for (const session of course.sessions) {
-        const line = [day(session.day), 'Tiết ' + session.from + '–' + session.to, session.room, session.teacherName,
-          'Tuần ' + session.weeks.join(', ')].filter(Boolean).join(' · ');
-        card.append(el('p', line));
-      }
-      content.append(card);
+    const meetings = data.courses.flatMap(course =>
+      course.sessions.map(session => ({ course, session })));
+    const weeks = meetings.flatMap(({ session }) => session.weeks);
+    if (!weeks.length) {
+      content.append(el('p', 'Các lớp đã lưu chưa có buổi học trong dữ liệu.'));
+      return;
     }
+    const first = Math.min(...weeks);
+    const last = Math.max(...weeks);
+    if (scheduleWeek === null || scheduleWeek < first || scheduleWeek > last) scheduleWeek = first;
+    const controls = el('label', 'Tuần học', 'enrollment-week-picker');
+    const picker = el('select');
+    for (let week = first; week <= last; week++) {
+      const option = el('option', 'Tuần ' + week);
+      option.value = String(week);
+      picker.append(option);
+    }
+    picker.value = String(scheduleWeek);
+    controls.append(picker);
+    const display = el('div', null, 'enrollment-timetable-scroll');
+    display.tabIndex = 0;
+    display.setAttribute('role', 'region');
+    display.setAttribute('aria-label', 'Lưới thời khóa biểu');
+    content.append(controls, display);
+    function drawWeek() {
+      display.replaceChildren();
+      const active = meetings.filter(({ session }) => session.weeks.includes(scheduleWeek));
+      if (!active.length) {
+        display.append(el('p', 'Tuần này không có buổi học.'));
+        return;
+      }
+      const start = Math.min(...active.map(({ session }) => session.from));
+      const end = Math.max(...active.map(({ session }) => session.to));
+      const grid = el('div', null, 'enrollment-timetable');
+      const place = (node, dayColumn, row, span = 1) => {
+        node.style.gridColumn = dayColumn;
+        node.style.gridRow = row + ' / span ' + span;
+        grid.append(node);
+      };
+      place(el('strong', 'Tiết', 'enrollment-time-heading'), 1, 1);
+      for (let weekday = 2; weekday <= 8; weekday++) {
+        place(el('strong', day(weekday), 'enrollment-time-heading'), weekday, 1);
+      }
+      for (let period = start; period <= end; period++) {
+        const row = period - start + 2;
+        place(el('strong', String(period), 'enrollment-time-heading'), 1, row);
+        for (let weekday = 2; weekday <= 8; weekday++) {
+          place(el('div', null, 'enrollment-time-cell'), weekday, row);
+        }
+      }
+      active.sort((a,b) => a.session.day - b.session.day || a.session.from - b.session.from);
+      for (const { course, session } of active) {
+        const event = el('article', null, 'enrollment-time-event');
+        event.append(el('strong', course.name), el('small', course.id),
+          el('small', day(session.day) + ' · Tiết ' + session.from + '–' + session.to));
+        if (session.room) event.append(el('small', session.room));
+        if (session.teacherName) event.append(el('small', session.teacherName));
+        place(event, session.day, session.from - start + 2, session.to - session.from + 1);
+      }
+      display.append(grid);
+    }
+    picker.onchange = () => { scheduleWeek = Number(picker.value); drawWeek(); };
+    drawWeek();
   }
   function renderAdmin(data) {
     if (content.querySelector('form') && ['unconfigured','upcoming'].includes(data.phase)) return;
     content.replaceChildren();
+    const milestones = el('div', null, 'enrollment-milestones');
+    for (const [label, value] of [['Mở đăng ký', data.opensAt], ['Chốt thời khóa biểu', data.closesAt], ['Xác nhận học phí', data.paymentAt]]) {
+      const tile = el('div', null, 'enrollment-milestone');
+      tile.append(el('span', label), el('strong', value ? date.format(new Date(value)) : 'Chưa đặt'));
+      milestones.append(tile);
+    }
+    content.append(milestones);
     if (!['unconfigured','upcoming'].includes(data.phase)) {
       content.append(el('p', 'Mốc thời gian được khóa từ lúc đợt đăng ký bắt đầu.'));
       return;
     }
-    const form = el('form');
+    const form = el('form', null, 'enrollment-window-form');
     const makeDate = (label, value) => {
       const wrap = el('label', label);
       const input = el('input');
@@ -95,16 +166,22 @@
     const closes = makeDate('Thời gian đóng (giờ Việt Nam)', data.closesAt);
     const save = el('button', 'Lưu thời gian', 'enrollment-button');
     save.type = 'submit';
-    form.append(save);
+    form.append(el('p', 'Sau giờ đóng, lịch được chốt. Câu hỏi xác nhận học phí xuất hiện sau 7 ngày.'), save);
     form.onsubmit = async event => {
       event.preventDefault();
+      if (closes.value <= opens.value) {
+        status.textContent = 'Giờ đóng phải sau giờ mở.';
+        closes.focus();
+        return;
+      }
       save.disabled = true;
       ++revision;
       try {
         const next = await rpc('set_registration_window', {p_opens: opens.value + ':00+07:00', p_closes: closes.value + ':00+07:00'});
         setStatus(next);
         status.textContent = 'Đã lưu. ' + status.textContent;
-        if (!['unconfigured','upcoming'].includes(next.phase)) renderAdmin(next);
+        form.remove();
+        renderAdmin(next);
       } catch (error) { status.textContent = errorText(error); }
       finally { save.disabled = false; }
     };
@@ -116,9 +193,16 @@
       return Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [];
     } catch { return []; }
   }
-  const plannerControls = el('section', null, 'enrollment-panel enrollment-planner');
-  const plannerStatus = el('p','Đang tải trạng thái đăng ký…');
+  const plannerStatus = el('p', '', 'enrollment-toast');
   plannerStatus.setAttribute('role','status');
+  plannerStatus.hidden = true;
+  let toastTimer;
+  const notifyPlanner = message => {
+    clearTimeout(toastTimer);
+    plannerStatus.textContent = message;
+    plannerStatus.hidden = false;
+    toastTimer = setTimeout(() => { plannerStatus.hidden = true; }, 5500);
+  };
   const submit = button('Lưu đăng ký', async () => {
     const ids = draftIds();
     if (!ids.length && !confirm('Danh sách đang trống. Xóa các lớp đã lưu trong đợt này?')) return;
@@ -132,19 +216,19 @@
       const data = await rpc('submit_registration', {p_ids:ids});
       setStatus(data);
       showPlanner(data);
-      plannerStatus.textContent = 'Đã lưu ' + data.courses.length + ' lớp vào Thời khóa biểu StudyT.';
-    } catch (error) {plannerStatus.textContent = errorText(error);}
+      notifyPlanner('Đã lưu ' + data.courses.length + ' lớp vào Thời khóa biểu StudyT.');
+    } catch (error) {notifyPlanner(errorText(error));}
     finally { pending = false; submit.disabled = current?.phase !== 'open'; }
   });
   submit.disabled = true;
-  const back = el('a','Về StudyT');
+  submit.classList.add('enrollment-save');
+  const back = el('a','←','enrollment-back');
   back.href = '/index.html';
-  plannerControls.append(plannerStatus, submit, back);
+  back.title = 'Về Trang chủ';
+  back.setAttribute('aria-label',back.title);
   function showPlanner(data) {
     submit.disabled = data.phase !== 'open' || pending;
-    plannerStatus.textContent = status.textContent + ' ' +
-      (data.phase === 'open' ? 'Chọn lớp bên dưới rồi bấm Lưu đăng ký. ' : 'Các thay đổi trong công cụ chỉ là bản nháp. ') +
-      'Đã lưu ' + data.courses.length + ' lớp trên StudyT.';
+    submit.title = phases[data.phase];
   }
   async function answer(paid) {
     if (!paid && !confirm('Xóa toàn bộ thời khóa biểu của đợt đăng ký này?')) return;
@@ -172,19 +256,28 @@
     const account = planner ? (await client()?.auth.getSession())?.data?.session?.user : (typeof me !== 'undefined' ? me : null);
     if (request !== revision) return;
     if (planner && account && account.id !== plannerContext?.uid) {
-      plannerStatus.textContent = 'Tài khoản đã thay đổi. Hãy tải lại trang để dùng đúng bản nháp.';
+      submit.title = 'Tài khoản đã thay đổi. Hãy tải lại trang để dùng đúng bản nháp.';
       submit.disabled = true;
       return;
     }
     if (!account) {
+      scheduleSignature = '';
+      scheduleWeek = null;
       current = null;
-      if (planner) { plannerStatus.textContent = 'Hãy đăng nhập StudyT để lưu đăng ký.'; submit.disabled = true; }
+      if (planner) { submit.title = 'Hãy đăng nhập StudyT để lưu đăng ký.'; submit.disabled = true; }
       else { status.textContent = 'Hãy đăng nhập để xem thời khóa biểu.'; content.replaceChildren(); if (payment.open) payment.close(); }
       lastUser = null;
       asked = false;
       return;
     }
-    if (account.id !== lastUser) { asked = false; lastUser = account.id; if (payment.open) payment.close(); }
+    if (account.id !== lastUser) {
+      asked = false;
+      lastUser = account.id;
+      scheduleSignature = '';
+      scheduleWeek = null;
+      if (!admin && !planner) content.replaceChildren();
+      if (payment.open) payment.close();
+    }
     try {
       const data = await rpc('registration_status');
       if (request !== revision) return;
@@ -203,17 +296,26 @@
     } catch (error) {
       if (request !== revision) return;
       status.textContent = errorText(error);
-      if (planner) { plannerStatus.textContent = status.textContent; submit.disabled = true; }
+      if (planner) { submit.title = status.textContent; submit.disabled = true; }
     }
   }
   if (planner) {
-    document.body.prepend(plannerControls);
+    document.body.append(plannerStatus);
+    const mountPlannerNav = () => {
+      const header = document.querySelector('#root .topbar');
+      const nav = header?.querySelector('.main-nav');
+      if (!nav) return;
+      if (submit.parentNode !== nav) nav.append(submit);
+      if (back.parentNode !== header) header.prepend(back);
+    };
+    new MutationObserver(mountPlannerNav).observe(document.querySelector('#root'), { childList:true, subtree:true });
+    mountPlannerNav();
     window.studyTPlannerReady?.then(context => {
       plannerContext = context;
       standalone = context.client;
       refresh();
       standalone.auth.onAuthStateChange(() => setTimeout(refresh, 0));
-    }).catch(error => { plannerStatus.textContent = errorText(error); });
+    }).catch(error => { submit.title = errorText(error); });
   } else {
     const sidebar = document.querySelector('#homeTabs');
     const landing = document.querySelector('#landingView');
@@ -228,7 +330,7 @@
     nav.dataset.p = key;
     nav.setAttribute('aria-label', admin ? 'Thời gian đăng ký' : 'Thời khóa biểu');
     nav.append(el('span', admin ? '⏱️' : '🗓️','ic'), el('span', admin ? 'Thời gian đăng ký' : 'Thời khóa biểu'));
-    (admin ? sidebar : sidebar.querySelector('.nv-subs') || sidebar).append(nav);
+    (admin ? sidebar.querySelector('.study-admin-learning-items') || sidebar : sidebar.querySelector('.nv-subs') || sidebar).append(nav);
     nav.addEventListener('click', () => setTimeout(refresh, 0));
     document.body.append(payment);
     new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['class']});

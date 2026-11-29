@@ -882,16 +882,33 @@ function showExamView(){['landingView','quizView','essayView'].forEach(i=>$(i).s
 function admSortRes(rows){const t=r=>r.submitted_at?+new Date(r.submitted_at):(r.started_at?+new Date(r.started_at):Infinity);return (rows||[]).slice().sort((a,b)=>(t(b)-t(a))||((+b.attempt_no||0)-(+a.attempt_no||0)))}
 async function adminResults(id){const e=exams.find(x=>x.id===id),{data:rawRes,error}=await sb.rpc('admin_results2',{p_exam:id});if(error){alert(error.message+(/admin_results2|schema cache|does not exist/.test(error.message)?'\nHãy chạy file index.sql mới trong Supabase (SQL Editor) trước.':''));return}
  const data=admSortRes(rawRes);showExamView();setEx('exResult');$('examSub').textContent=e.title+' · bảng điểm';window.__admExam=id;window.__res=data;
- window.__csv='Họ tên,Tên đăng nhập,Lượt thi,Điểm,Đúng,Tổng,Nộp lúc\n'+data.map(r=>[r.full_name,r.username,r.attempt_no,r.score??'',r.correct??'',r.total??'',r.submitted_at||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ window.__resultTitle=e.title;
  const people=new Set(data.map(r=>r.user_id)).size;
- $('exResult').innerHTML=`<h3>${esc(e.title)}</h3><p class="sub">${people} người đã vào thi · ${data.length} lượt thi (${data.filter(r=>r.submitted_at).length} đã nộp). Mỗi lượt thi là một dòng riêng, lượt mới nhất ở trên cùng; điểm các lượt cũ luôn được giữ lại.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="goHome()">← Trang chủ</button><button class="secondary" onclick="dlCsv()">Tải CSV</button></div><div class="tbl-wrap"><table class="tbl"><tr><th>Họ tên</th><th>Tài khoản</th><th>Lượt</th><th>Điểm</th><th>Đúng</th><th>Nộp lúc</th><th>Còn được thi lại</th><th></th></tr>${data.map((r,i)=>`<tr><td>${esc(r.full_name)}</td><td>${esc(r.username)}</td><td>${r.attempt_no}</td><td>${r.score==null?'—':(+r.score).toFixed(1)}</td><td>${r.correct==null?'—':r.correct+'/'+r.total}</td><td>${r.submitted_at?fmtT(r.submitted_at):'đang làm'}</td><td>${r.is_current?r.remaining+' lượt':''}</td><td>${r.is_current?`<button class="ghost" style="padding:5px 9px!important;font-size:11px" onclick="adminGrant(${i})">Cho thi lại</button>`:''}</td></tr>`).join('')}</table></div>`}
+ $('exResult').innerHTML=`<h3>${esc(e.title)}</h3><p class="sub">${people} người đã vào thi · ${data.length} lượt thi (${data.filter(r=>r.submitted_at).length} đã nộp). Mỗi lượt thi là một dòng riêng, lượt mới nhất ở trên cùng; điểm các lượt cũ luôn được giữ lại.</p><div class="adm-bar"><button class="ghost" onclick="goHome()">← Trang chủ</button><button class="secondary" onclick="dlExamExcel(this)">Tải Excel</button></div><div class="tbl-wrap"><table class="tbl"><tr><th>Họ tên</th><th>Tài khoản</th><th>Lượt</th><th>Điểm</th><th>Đúng</th><th>Nộp lúc</th><th>Còn được thi lại</th><th></th></tr>${data.map((r,i)=>`<tr><td>${esc(r.full_name)}</td><td>${esc(r.username)}</td><td>${r.attempt_no}</td><td>${r.score==null?'—':(+r.score).toFixed(1)}</td><td>${r.correct==null?'—':r.correct+'/'+r.total}</td><td>${r.submitted_at?fmtT(r.submitted_at):'đang làm'}</td><td>${r.is_current?r.remaining+' lượt':''}</td><td>${r.is_current?`<button class="ghost" style="padding:5px 9px!important;font-size:11px" onclick="adminGrant(${i})">Cho thi lại</button>`:''}</td></tr>`).join('')}</table></div>`}
 async function adminGrant(i){const r=window.__res[i];const v=prompt(`Cho “${r.full_name}” được thi lại tối đa bao nhiêu lượt nữa?\n(Hiện còn ${r.remaining} lượt. Nhập 0 để thu hồi. Kết quả các lượt đã thi vẫn được giữ lại.)`,'1');if(v===null)return;const n=parseInt(v,10);if(isNaN(n)||n<0||n>100){alert('Hãy nhập số từ 0 đến 100.');return}const{error}=await sb.rpc('admin_grant_attempts',{p_exam:window.__admExam,p_user:r.user_id,p_n:n});if(error){alert(error.message);return}await adminResults(window.__admExam)}
 /* admin: quản lý tài khoản */
 async function adminUsers(){const{data,error}=await sb.rpc('admin_list_users');if(error){alert(error.message+(/admin_list_users|schema cache|does not exist/.test(error.message)?'\nHãy chạy file index.sql mới trong Supabase (SQL Editor) trước.':''));return}window.__usr=data;window.__uq='';showExamView();setEx('exResult');$('examSub').textContent='Quản lý tài khoản';
  $('exResult').innerHTML=`<h3>Tất cả tài khoản (<span id="usrCnt"></span>)</h3><p class="sub">Nút “Đặt lại mật khẩu” sẽ đổi mật khẩu của tài khoản đó thành <b>studyt123</b> và đăng xuất các thiết bị đang dùng.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="goHome()">← Trang chủ</button><input id="usrQ" placeholder="Tìm theo tên hoặc tài khoản…" style="flex:1;min-width:160px"></div><div class="tbl-wrap" id="usrBody"></div>`;$('usrQ').oninput=e=>{window.__uq=e.target.value.trim().toLowerCase();usersTable()};usersTable()}
 function usersTable(){const q=window.__uq||'';const rows=window.__usr.map((u,i)=>({u,i})).filter(x=>!q||((x.u.full_name||'')+' '+(x.u.username||'')).toLowerCase().includes(q));$('usrCnt').textContent=rows.length+'/'+window.__usr.length;$('usrBody').innerHTML=`<table class="tbl"><tr><th>Họ tên</th><th>Tài khoản</th><th>Vai trò</th><th>Tạo lúc</th><th>Đăng nhập gần nhất</th><th></th></tr>${rows.map(x=>`<tr><td>${esc(x.u.full_name||'')}</td><td>${esc(x.u.username||'')}</td><td>${esc(x.u.role||'')}</td><td>${x.u.created_at?fmtT(x.u.created_at):''}</td><td>${x.u.last_sign_in_at?fmtT(x.u.last_sign_in_at):'chưa đăng nhập'}</td><td><button class="ghost" style="padding:5px 9px!important;font-size:11px" onclick="resetPw(${x.i})">Đặt lại mật khẩu</button></td></tr>`).join('')||'<tr><td colspan="6">Không có tài khoản phù hợp.</td></tr>'}</table>`}
 async function resetPw(i){const u=window.__usr[i];if(!confirm(`Đặt lại mật khẩu của “${u.full_name||u.username}” (${u.username}) thành studyt123?`))return;const{error}=await sb.rpc('admin_reset_password',{p_user:u.id});if(error){alert(error.message);return}alert(`Đã đặt lại mật khẩu của ${u.username} thành: studyt123`)}
-function dlCsv(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+window.__csv],{type:'text/csv'}));a.download='bang-diem.csv';a.click()}
+async function dlExamExcel(button){
+ const rows=window.__res.slice(), title=window.__resultTitle;
+ button.disabled=true;
+ try{
+  await loadLib('xlsx');
+  const headers=['Họ tên','Tài khoản','Lượt thi','Điểm','Số câu đúng','Tổng số câu','Nộp lúc','Lượt thi lại còn lại'];
+  const number=v=>v==null||v===''?null:Number(v);
+  const data=rows.map(r=>[String(r.full_name??''),String(r.username??''),number(r.attempt_no),number(r.score),number(r.correct),number(r.total),r.submitted_at?fmtT(r.submitted_at):'Đang làm',r.is_current?number(r.remaining):null]);
+  const sheet=XLSX.utils.aoa_to_sheet([headers,...data]);
+  sheet['!cols']=[26,20,11,10,15,15,22,22].map(wch=>({wch}));
+  sheet['!autofilter']={ref:XLSX.utils.encode_range({r:0,c:0},{r:data.length,c:headers.length-1})};
+  const book=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book,sheet,'Bảng điểm');
+  const slug=String(title||'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,65);
+  XLSX.writeFile(book, (slug?'Bang-diem-'+slug:'Bang-diem')+'.xlsx');
+ }catch(error){alert('Không thể tải Excel: '+error.message)}
+ finally{button.disabled=false}
+}
 $('exDone').onclick=async()=>{const title=$('exName').value.trim(),st=$('exStart').value,en=$('exEnd').value;if(!title){exNote('Hãy nhập tên kỳ thi.','error');return}if(!st||!en||new Date(en)<=new Date(st)){exNote('Hãy chọn giờ mở và giờ đóng hợp lệ (đóng sau mở).','error');return}
  const seen=new Set(),rows=[];let drop=0;setupFiles.forEach(f=>f.qs.forEach(q=>{const k=(q.question+'|'+q.options.map(o=>o.text).join('|')).toLowerCase().replace(/\s+/g,' ');if(!validQ(q)||seen.has(k)){drop++;return}seen.add(k);rows.push({body:chNm(f.name)+'␞'+q.question,options:q.options.map(o=>({label:o.label,text:o.text})),answer:q.answerIndices,explanation:q.explanation||''})}));if(!rows.length){exNote('Chưa có câu nào dùng được.','error');return}
  $('exDone').disabled=true;exNote('Đang tải lên…','info');try{const {data:ex,error}=await sb.from('exams').insert({title,start_at:new Date(st).toISOString(),end_at:new Date(en).toISOString(),duration_min:Math.max(1,+$('exDur').value||50),num_questions:Math.max(1,+$('exNum').value||50),published:$('exPub').checked}).select().single();if(error)throw error;
@@ -4691,6 +4708,29 @@ if(!L||!bar)return;
 const pane=document.createElement('div');pane.className='home-pane';pane.dataset.pane='st';pane.id='stPane';L.appendChild(pane);
 const tabBtn=document.createElement('button');tabBtn.type='button';tabBtn.dataset.p='st';
 tabBtn.innerHTML='<span class="ic">⚙️</span><span>Cài đặt</span>';bar.appendChild(tabBtn);
+const settingsNav=document.createElement('div');
+settingsNav.className='study-settings-nav';
+const settingsBack=document.createElement('button');
+settingsBack.className='study-settings-back';
+settingsBack.type='button';
+settingsBack.innerHTML='<span aria-hidden="true">←</span>';
+settingsBack.onclick=()=>bar.querySelector('button[data-p="home"]')?.click();
+const settingsTabs=document.createElement('div');
+settingsTabs.className='study-settings-tabs';
+settingsTabs.setAttribute('role','tablist');
+settingsNav.append(settingsBack,settingsTabs);
+bar.append(settingsNav);
+const syncSettingsNav=()=>bar.classList.toggle('settings-mode',pane.classList.contains('on'));
+new MutationObserver(syncSettingsNav).observe(pane,{attributes:true,attributeFilter:['class']});
+syncSettingsNav();
+settingsTabs.addEventListener('click',event=>{
+ const trigger=event.target.closest('button[data-sec]');
+ if(!trigger)return;
+ sec=trigger.dataset.sec;
+ paint();
+ settingsTabs.querySelector('button[aria-selected="true"]')?.focus();
+ if(sec==='acct')loadUser();
+});
 let sec='look',USER=null,flashT=null;
 const SECS=ADMIN?[['look','Giao diện'],['acct','Tài khoản'],['notif','Thông báo'],['data','Dữ liệu'],['priv','Riêng tư'],['tools','Nâng cao'],['sys','Hệ thống & hỗ trợ']]:[['look','Giao diện'],['acct','Tài khoản'],['notif','Thông báo'],['data','Dữ liệu'],['priv','Riêng tư'],['subj','Từng môn'],['tools','Nâng cao'],['sys','Hệ thống & hỗ trợ']];
 
@@ -4764,14 +4804,17 @@ function flash(msg,err){
  let n=$$('stFlash');if(!n)return;n.textContent=msg;n.className='st-note show '+(err?'err':'ok');n.setAttribute('role',err?'alert':'status');
  clearTimeout(flashT);flashT=setTimeout(()=>{n.className='st-note'},err?6000:2200);
 }
-function qmTabsInit(){const el=pane.querySelector('.st-tabs');if(!el)return;const fit=()=>{el.classList.toggle('has-l',el.scrollLeft>4);el.classList.toggle('has-r',el.scrollLeft+el.clientWidth<el.scrollWidth-4)};el.addEventListener('scroll',fit,{passive:true});const on=el.querySelector('.on');if(on)el.scrollLeft=Math.max(0,on.offsetLeft-(el.clientWidth-on.offsetWidth)/2);fit();requestAnimationFrame(fit)}
 function paint(){
  const body=sec==='look'?secLook():sec==='acct'?secAcct():sec==='notif'?'<div id="nfBox"></div>':sec==='data'?'<div id="dtBox"></div>':sec==='priv'?'<div id="pvBox"></div>':sec==='sys'?'<div id="syBox"></div>':sec==='subj'?secSubj():sec==='tools'?secTools():secStudy()+secPlan();
  const T=s=>window.qmSys?window.qmSys.t(s):s;
  pane.innerHTML=`<div class="st"><div class="st-head"><div class="logo i3 stlogo st-hlogo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="StudyT"><path d="M2.5 8.5L12 4l9.5 4.5L12 13z"/><path d="M2.5 8.5v5"/><path d="M8 16.5h8M12 16.5V21"/></svg></div><div><h2>${T('Cài đặt')}</h2><p>${T(ADMIN?'Tùy chỉnh giao diện, tài khoản của bạn.':'Tùy chỉnh giao diện, tài khoản và cách học của bạn.')}</p></div></div>
- <div class="st-tabs" role="tablist">${SECS.map(s=>`<button type="button" role="tab" aria-selected="${s[0]===sec}" class="${s[0]===sec?'on':''}" data-sec="${s[0]}">${window.qmSys?window.qmSys.tab(s[0],s[1]):s[1]}</button>`).join('')}</div>
+
  <div class="st-note" id="stFlash"></div>${body}</div>`;
- qmTabsInit();
+ settingsBack.setAttribute('aria-label',T('Về trang chủ'));
+ settingsBack.title=T('Về trang chủ');
+ settingsTabs.setAttribute('aria-label',T('Cài đặt'));
+ settingsTabs.innerHTML=`${SECS.map(s=>`<button type="button" role="tab" aria-selected="${s[0]===sec}" class="${s[0]===sec?'on':''}" data-sec="${s[0]}">${window.qmSys?window.qmSys.tab(s[0],s[1]):s[1]}</button>`).join('')}`;
+ syncSettingsNav();
  if(sec==='study')paintGoal();
  if(sec==='sys'&&window.qmSys)window.qmSys.mount();
  if(sec==='notif'&&window.qmNotif)window.qmNotif.mount();
@@ -4789,7 +4832,6 @@ if(window.qmSys)window.qmSys.refresh=()=>paint();
 function setKey(k,v){S[k]=v;persist();applyAll();logAct('Đã đổi cài đặt: '+(LBL[k]||k)+' → '+(v===true?'Bật':v===false?'Tắt':v));paint();flash('Đã lưu.')}
 pane.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t||!pane.contains(t))return;
- if(t.dataset.sec){sec=t.dataset.sec;paint();if(sec==='acct')loadUser();return}
  const sg=t.closest('[data-seg]');
  if(sg){let v=t.dataset.v;setKey(sg.dataset.seg,v);return}
  if(t.dataset.sw){const k=t.dataset.sw,cur=k==='motion'?(S.motion==null?reduceOS():S.motion):S[k];setKey(k,!cur);return}
@@ -6679,7 +6721,8 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=7">
-<script src="./studyt-enrollment.js?v=1" defer></script>
+<link rel="stylesheet" href="./studyt-registration.css?v=11">
+<script src="./studyt-enrollment.js?v=4" defer></script>
+<script src="./studyt-mailbox.js?v=1" defer></script>
 </body>
 </html>

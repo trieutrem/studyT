@@ -866,9 +866,9 @@ function showExamView(){['landingView','quizView','essayView'].forEach(i=>$(i).s
 function admSortRes(rows){const t=r=>r.submitted_at?+new Date(r.submitted_at):(r.started_at?+new Date(r.started_at):Infinity);return (rows||[]).slice().sort((a,b)=>(t(b)-t(a))||((+b.attempt_no||0)-(+a.attempt_no||0)))}
 async function adminResults(id){const e=exams.find(x=>x.id===id),{data:rawRes,error}=await sb.rpc('admin_results2',{p_exam:id});if(error){alert(error.message+(/admin_results2|schema cache|does not exist/.test(error.message)?'\nHãy chạy file index.sql mới trong Supabase (SQL Editor) trước.':''));return}
  const data=admSortRes(rawRes);showExamView();setEx('exResult');$('examSub').textContent=e.title+' · bảng điểm';window.__admExam=id;window.__res=data;
- window.__csv='Họ tên,Tên đăng nhập,Lượt thi,Điểm,Đúng,Tổng,Nộp lúc\n'+data.map(r=>[r.full_name,r.username,r.attempt_no,r.score??'',r.correct??'',r.total??'',r.submitted_at||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ window.__resultTitle=e.title;
  const people=new Set(data.map(r=>r.user_id)).size;
- $('exResult').innerHTML=`<h3>${esc(e.title)}</h3><p class="sub">${people} người đã vào thi · ${data.length} lượt thi (${data.filter(r=>r.submitted_at).length} đã nộp). Mỗi lượt thi là một dòng riêng, lượt mới nhất ở trên cùng; điểm các lượt cũ luôn được giữ lại.</p><div class="adm-bar"><button class="ghost" onclick="goHome()">← Trang chủ</button><button class="secondary" onclick="dlCsv()">Tải CSV</button></div><div class="tbl-wrap"><table class="tbl"><tr><th>Họ tên</th><th>Tài khoản</th><th>Lượt</th><th>Điểm</th><th>Đúng</th><th>Nộp lúc</th><th>Còn được thi lại</th><th></th></tr>${data.map((r,i)=>`<tr><td>${esc(r.full_name)}</td><td>${esc(r.username)}</td><td>${r.attempt_no}</td><td>${r.score==null?'—':(+r.score).toFixed(1)}</td><td>${r.correct==null?'—':r.correct+'/'+r.total}</td><td>${r.submitted_at?fmtT(r.submitted_at):'đang làm'}</td><td>${r.is_current?r.remaining+' lượt':''}</td><td>${r.is_current?`<button class="ghost" style="padding:5px 9px!important;font-size:11px" onclick="adminGrant(${i})">Cho thi lại</button>`:''}</td></tr>`).join('')}</table></div>`}
+ $('exResult').innerHTML=`<h3>${esc(e.title)}</h3><p class="sub">${people} người đã vào thi · ${data.length} lượt thi (${data.filter(r=>r.submitted_at).length} đã nộp). Mỗi lượt thi là một dòng riêng, lượt mới nhất ở trên cùng; điểm các lượt cũ luôn được giữ lại.</p><div class="adm-bar"><button class="ghost" onclick="goHome()">← Trang chủ</button><button class="secondary" onclick="dlExamExcel(this)">Tải Excel</button></div><div class="tbl-wrap"><table class="tbl"><tr><th>Họ tên</th><th>Tài khoản</th><th>Lượt</th><th>Điểm</th><th>Đúng</th><th>Nộp lúc</th><th>Còn được thi lại</th><th></th></tr>${data.map((r,i)=>`<tr><td>${esc(r.full_name)}</td><td>${esc(r.username)}</td><td>${r.attempt_no}</td><td>${r.score==null?'—':(+r.score).toFixed(1)}</td><td>${r.correct==null?'—':r.correct+'/'+r.total}</td><td>${r.submitted_at?fmtT(r.submitted_at):'đang làm'}</td><td>${r.is_current?r.remaining+' lượt':''}</td><td>${r.is_current?`<button class="ghost" style="padding:5px 9px!important;font-size:11px" onclick="adminGrant(${i})">Cho thi lại</button>`:''}</td></tr>`).join('')}</table></div>`}
 async function adminGrant(i){const r=window.__res[i];const v=prompt(`Cho “${r.full_name}” được thi lại tối đa bao nhiêu lượt nữa?\n(Hiện còn ${r.remaining} lượt. Nhập 0 để thu hồi. Kết quả các lượt đã thi vẫn được giữ lại.)`,'1');if(v===null)return;const n=parseInt(v,10);if(isNaN(n)||n<0||n>100){alert('Hãy nhập số từ 0 đến 100.');return}const{error}=await sb.rpc('admin_grant_attempts',{p_exam:window.__admExam,p_user:r.user_id,p_n:n});if(error){alert(error.message);return}await adminResults(window.__admExam)}
 /* admin: quản lý tài khoản */
 async function adminUsers(){const{data,error}=await sb.rpc('admin_list_users');if(error){alert(error.message+(/admin_list_users|schema cache|does not exist/.test(error.message)?'\nHãy chạy file index.sql mới trong Supabase (SQL Editor) trước.':''));return}window.__usr=data;try{const r=await sb.from('profiles').select('id,exam_manager');if(!r.error){const m={};(r.data||[]).forEach(x=>m[x.id]=!!x.exam_manager);data.forEach(u=>u.exam_manager=!!m[u.id])}}catch(e){}window.__uq='';window.__usort='created_desc';showExamView();setEx('exResult');$('examSub').textContent='Quản lý tài khoản';
@@ -887,7 +887,24 @@ function usersTable(){const q=window.__uq||'';const rows=window.__usr.map((u,i)=
 async function setEM(i){const u=window.__usr[i];if(!u)return;const on=!u.exam_manager;if(!confirm(on?`Đặt “${u.full_name||u.username}” làm NGƯỜI QUẢN LÝ KỲ THI?\nTài khoản này chỉ còn Bảng tin, Quản lý kỳ thi và Cài đặt.`:`Bỏ quyền quản lý kỳ thi của “${u.full_name||u.username}”? Tài khoản trở lại là học viên.`))return;const{error}=await sb.rpc('admin_set_exam_manager',{p_user:u.id,p_on:on});if(error){alert(error.message+(/admin_set_exam_manager|schema cache|does not exist/.test(error.message)?'\nHãy chạy file quan_ly_ky_thi.sql trong Supabase (SQL Editor) trước.':''));return}u.exam_manager=on;u.role=on?'admin':'student';usersTable()}
 async function delUser(i){const u=window.__usr[i];if(!u)return;if(!confirm(`XÓA VĨNH VIỄN tài khoản “${u.full_name||u.username}” (${u.username})?\nToàn bộ bài thi, điểm số và dữ liệu của tài khoản sẽ bị xóa và KHÔNG thể khôi phục.`))return;const t=prompt('Gõ lại tên tài khoản để xác nhận xóa: '+u.username);if(t===null)return;if(t.trim().toLowerCase()!==String(u.username||'').toLowerCase()){alert('Tên tài khoản không khớp, đã hủy.');return}const{error}=await sb.rpc('admin_delete_user',{p_user:u.id});if(error){alert(error.message+(/admin_delete_user|schema cache|does not exist/.test(error.message)?'\nHãy chạy file admin_xoa_tai_khoan.sql trong Supabase (SQL Editor) trước.':''));return}window.__usr.splice(i,1);usersTable();alert('Đã xóa tài khoản '+u.username+'.')}
 async function resetPw(i){const u=window.__usr[i];if(!confirm(`Đặt lại mật khẩu của “${u.full_name||u.username}” (${u.username}) thành studyt123?`))return;const{error}=await sb.rpc('admin_reset_password',{p_user:u.id});if(error){alert(error.message);return}alert(`Đã đặt lại mật khẩu của ${u.username} thành: studyt123`)}
-function dlCsv(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+window.__csv],{type:'text/csv'}));a.download='bang-diem.csv';a.click()}
+async function dlExamExcel(button){
+ const rows=window.__res.slice(), title=window.__resultTitle;
+ button.disabled=true;
+ try{
+  await loadLib('xlsx');
+  const headers=['Họ tên','Tài khoản','Lượt thi','Điểm','Số câu đúng','Tổng số câu','Nộp lúc','Lượt thi lại còn lại'];
+  const number=v=>v==null||v===''?null:Number(v);
+  const data=rows.map(r=>[String(r.full_name??''),String(r.username??''),number(r.attempt_no),number(r.score),number(r.correct),number(r.total),r.submitted_at?fmtT(r.submitted_at):'Đang làm',r.is_current?number(r.remaining):null]);
+  const sheet=XLSX.utils.aoa_to_sheet([headers,...data]);
+  sheet['!cols']=[26,20,11,10,15,15,22,22].map(wch=>({wch}));
+  sheet['!autofilter']={ref:XLSX.utils.encode_range({r:0,c:0},{r:data.length,c:headers.length-1})};
+  const book=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book,sheet,'Bảng điểm');
+  const slug=String(title||'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,65);
+  XLSX.writeFile(book, (slug?'Bang-diem-'+slug:'Bang-diem')+'.xlsx');
+ }catch(error){alert('Không thể tải Excel: '+error.message)}
+ finally{button.disabled=false}
+}
 $('exDone').onclick=async()=>{const title=$('exName').value.trim(),st=$('exStart').value,en=$('exEnd').value;if(!title){exNote('Hãy nhập tên kỳ thi.','error');return}if(!st||!en||new Date(en)<=new Date(st)){exNote('Hãy chọn giờ mở và giờ đóng hợp lệ (đóng sau mở).','error');return}
  const seen=new Set(),rows=[];let drop=0;setupFiles.forEach(f=>f.qs.forEach(q=>{const k=(q.question+'|'+q.options.map(o=>o.text).join('|')).toLowerCase().replace(/\s+/g,' ');if(!validQ(q)||seen.has(k)){drop++;return}seen.add(k);rows.push({body:q.question,options:q.options.map(o=>({label:o.label,text:o.text})),answer:q.answerIndices,explanation:q.explanation||''})}));if(!rows.length){exNote('Chưa có câu nào dùng được.','error');return}
  $('exDone').disabled=true;exNote('Đang tải lên…','info');try{const {data:ex,error}=await sb.from('exams').insert({title,start_at:new Date(st).toISOString(),end_at:new Date(en).toISOString(),duration_min:Math.max(1,+$('exDur').value||50),num_questions:Math.max(1,+$('exNum').value||50),published:$('exPub').checked}).select().single();if(error)throw error;
@@ -1375,8 +1392,36 @@ function homeSetup(){const L=$('landingView');if(!L||L.querySelector('.home-tabs
  const bar=document.createElement('nav');bar.className='home-tabs';bar.id='homeTabs';
  bar.innerHTML=HP_TABS.map(t=>`<button type="button" data-p="${t[0]}"><span class="ic">${t[1]}</span><span>${t[2]}</span></button>`).join('');
  bar.onclick=e=>{const b=e.target.closest('button[data-p]');if(b&&b.dataset.p&&document.querySelector('#landingView .home-pane[data-pane="'+CSS.escape(b.dataset.p)+'"]'))homePane(b.dataset.p)};
+ const learning=document.createElement('div');
+ learning.className='study-admin-learning';
+ const trigger=document.createElement('button');
+ trigger.className='study-admin-learning-toggle';
+ trigger.type='button';
+ trigger.innerHTML='<span aria-hidden="true" class="ic">📚</span><span>Quản lý học tập</span><span aria-hidden="true" class="study-admin-chevron">⌄</span>';
+ trigger.setAttribute('aria-label','Quản lý học tập');
+ trigger.setAttribute('aria-expanded','false');
+ trigger.setAttribute('aria-controls','study-admin-learning-items');
+ const items=document.createElement('div');
+ items.id='study-admin-learning-items';
+ items.className='study-admin-learning-items';
+ items.hidden=true;
+ trigger.onclick=()=>{
+  items.hidden=!items.hidden;
+  trigger.setAttribute('aria-expanded',String(!items.hidden));
+ };
+ const examsNav=bar.querySelector('[data-p="exam"]');
+ const practiceNav=bar.querySelector('[data-p="pr"]');
+ examsNav.before(learning);
+ practiceNav.lastElementChild.textContent='Quản lý bài ôn';
+ items.append(examsNav,practiceNav);
+ learning.append(trigger,items);
  const hd=L.querySelector('header.landing-nav');hd.insertAdjacentElement('afterend',bar);homePane(HP,true)}
 async function homePane(p,silent){HP=p;document.querySelectorAll('#landingView .home-pane').forEach(e=>e.classList.toggle('on',e.dataset.pane===p));document.querySelectorAll('#homeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+ const group=document.querySelector('.study-admin-learning-items');
+ if(group?.hidden && group.querySelector('button.on')){
+  group.hidden=false;
+  document.querySelector('.study-admin-learning-toggle')?.setAttribute('aria-expanded','true');
+ }
  if(p==='dash'){DSH.tab='overview';DSH.subj='all';$('dshMain').innerHTML='<div class="dsh-card dsh-empty">Đang tải dữ liệu…</div>';await dshLoad();dshRender()}
  if(!silent)window.scrollTo({top:0,behavior:'smooth'})}
 const openDash=()=>{$('landingView').style.display='block';homePane('dash')};
@@ -2193,7 +2238,7 @@ Date.prototype.toLocaleString=wrap('s');Date.prototype.toLocaleDateString=wrap('
 
 /* ---------- trạng thái ---------- */
 const SY={res:rd(LAST),busy:false,upd:null,fb:{kind:'bug',msg:'',dev:true},fbList:null};
-const box=()=>document.getElementById('syBox');
+const box=()=>document.querySelector('.home-pane.on #syFeedbackBox')||document.getElementById('syBox');
 const hasSb=()=>typeof sb!=='undefined'&&sb;
 const fdt=ts=>ts?new Date(ts).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('Hết thời gian chờ')),ms))]);
@@ -2251,7 +2296,6 @@ function statusRow(){
 function html(){
  const u=SY.upd;
  const updTxt=!u?'':u.busy?'<span class="sy-spin" aria-hidden="true"></span>':u.ok?`<span class="sy-b ok">${t('Đang là bản mới nhất.')}</span>`:u.nv?`<span class="sy-b warn">${t('Có bản mới')} ${esc(u.nv)}</span>`:`<span class="sy-b bad">${t('Không kiểm tra được bản cập nhật.')}</span>`;
- const f=SY.fb;
  return `<div class="st-note" id="syNote"></div>
  <div class="st-card"><h3>${t('Ngôn ngữ giao diện')}</h3><p class="st-sub">${t('Chọn ngôn ngữ hiển thị cho toàn bộ ứng dụng.')}</p>
  ${R(t('Ngôn ngữ'),'',seg('lang',[['vi','🇻🇳 Tiếng Việt'],['en','🇬🇧 English']],C.lang))}</div>
@@ -2270,24 +2314,28 @@ function html(){
  ${R(t('Kiểm tra bản cập nhật'),'',`${updTxt}<button type="button" class="secondary" id="syUpd" ${u&&u.busy?'disabled':''}>⬆️ ${t('Kiểm tra bản cập nhật')}</button><button type="button" class="ghost" id="syReload">${t('Tải lại bản mới nhất')}</button>`)}
  ${R(t('Có gì mới'),CHANGES.map(c=>'<b>v'+c[0]+'</b><br>'+c.slice(1).map(esc).join('<br>')).join('<br>'),'')}</div>
  <div class="st-card sy-guide"><h3>${t('Hướng dẫn sử dụng')}</h3><p class="st-sub" style="margin-bottom:6px">${C.lang==='en'?'Tap a topic to expand.':'Nhấn vào từng mục để xem chi tiết.'}</p>${guideHtml()}</div>
- <div class="st-card"><h3>${t('Báo lỗi và gửi góp ý')}</h3>
+ <div class="st-card"><h3>${t('Điều khoản và quyền riêng tư')}</h3>
+ ${R('📄 '+t('Điều khoản sử dụng'),'',`<button type="button" class="secondary" data-sylaw="terms">${t('Đọc')}</button>`)}
+ ${R('🛡️ '+t('Chính sách quyền riêng tư'),'',`<button type="button" class="secondary" data-sylaw="privacy">${t('Đọc')}</button>`)}</div>`}
+function feedbackHtml(){
+ const f=SY.fb;
+ return `<p id="syNote" class="st-note" role="status"></p> <div class="st-card"><h3>${t('Báo cáo lỗi và góp ý')}</h3>
  <div class="sy-fb"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${t('Loại')}</b>${seg('fbk',[['bug','🐞 '+t('Báo lỗi')],['idea','💡 '+t('Góp ý')]],f.kind)}</div>
  <textarea id="syMsg" maxlength="2000" placeholder="${esc(t('Mô tả chi tiết (các bước tái hiện lỗi hoặc ý tưởng của bạn)…'))}" aria-label="${t('Nội dung')}">${esc(f.msg)}</textarea>
  <label class="sy-chk"><input type="checkbox" id="syDev" ${f.dev?'checked':''}> ${t('Đính kèm thông tin thiết bị và phiên bản')}</label>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary" id="syFbSend">📨 ${t('Gửi')}</button><button type="button" class="ghost" id="syFbCopy">${t('Sao chép nội dung')}</button></div></div>
  ${IS_ADMIN?`<div style="border-top:1px solid var(--line);padding:14px 0"><b>${t('Góp ý đã nhận')}</b> <button type="button" class="ghost" id="syFbLoad" style="margin-left:8px">${t('Tải danh sách')}</button>${fbListHtml()}</div>`:''}</div>
- <div class="st-card"><h3>${t('Điều khoản và quyền riêng tư')}</h3>
- ${R('📄 '+t('Điều khoản sử dụng'),'',`<button type="button" class="secondary" data-sylaw="terms">${t('Đọc')}</button>`)}
- ${R('🛡️ '+t('Chính sách quyền riêng tư'),'',`<button type="button" class="secondary" data-sylaw="privacy">${t('Đọc')}</button>`)}</div>`}
+`;
+}
 function paint(){
  const b=box();if(!b)return;
  const ta=document.getElementById('syMsg');if(ta)SY.fb.msg=ta.value;
  const dv=document.getElementById('syDev');if(dv)SY.fb.dev=dv.checked;
  const open=[...b.querySelectorAll('.sy-guide details')].map(d=>d.open);
- b.innerHTML=html();
+ b.innerHTML=b.id==='syFeedbackBox'?feedbackHtml():html();
  b.querySelectorAll('.sy-guide details').forEach((d,i)=>{if(open[i])d.open=true});
 }
-function note(m,err){const n=document.getElementById('syNote');if(!n)return;n.textContent=m;n.className='st-note show '+(err?'err':'ok');n.setAttribute('role',err?'alert':'status');clearTimeout(note.h);note.h=setTimeout(()=>{n.className='st-note'},4500)}
+function note(m,err){const n=box()?.querySelector('#syNote');if(!n)return;n.textContent=m;n.className='st-note show '+(err?'err':'ok');n.setAttribute('role',err?'alert':'status');clearTimeout(note.h);note.h=setTimeout(()=>{n.className='st-note'},4500)}
 
 /* ---------- điều khoản & chính sách ---------- */
 const LAW={
@@ -2358,6 +2406,7 @@ document.addEventListener('change',e=>{
 
 window.qmSys={
  version:APP_VERSION,t,
+ mountFeedback(){paint();loadFbList();},
  setLanguage(v){if(!['vi','en'].includes(v))return;C.lang=v;persist();document.documentElement.lang=v;window.qmI18n?.sync();if(window.qmSys?.refresh)window.qmSys.refresh();},
  mount(){SY.upd=null;paint();if(!SY.busy)check()},
  refresh:null,
@@ -2652,8 +2701,31 @@ if(!L||!bar)return;
 const pane=document.createElement('div');pane.className='home-pane';pane.dataset.pane='st';pane.id='stPane';L.appendChild(pane);
 const tabBtn=document.createElement('button');tabBtn.type='button';tabBtn.dataset.p='st';
 tabBtn.innerHTML='<span class="ic">⚙️</span><span>Cài đặt</span>';bar.appendChild(tabBtn);
+const settingsNav=document.createElement('div');
+settingsNav.className='study-settings-nav';
+const settingsBack=document.createElement('button');
+settingsBack.className='study-settings-back';
+settingsBack.type='button';
+settingsBack.innerHTML='<span aria-hidden="true">←</span>';
+settingsBack.onclick=()=>bar.querySelector('button[data-p="home"]')?.click();
+const settingsTabs=document.createElement('div');
+settingsTabs.className='study-settings-tabs';
+settingsTabs.setAttribute('role','tablist');
+settingsNav.append(settingsBack,settingsTabs);
+bar.append(settingsNav);
+const syncSettingsNav=()=>bar.classList.toggle('settings-mode',pane.classList.contains('on'));
+new MutationObserver(syncSettingsNav).observe(pane,{attributes:true,attributeFilter:['class']});
+syncSettingsNav();
+settingsTabs.addEventListener('click',event=>{
+ const trigger=event.target.closest('button[data-sec]');
+ if(!trigger)return;
+ sec=trigger.dataset.sec;
+ paint();
+ settingsTabs.querySelector('button[aria-selected="true"]')?.focus();
+ if(sec==='acct')loadUser();
+});
 let sec='look',USER=null,flashT=null;
-const SECS=ADMIN?[['look','Giao diện'],['acct','Tài khoản'],['rep','Tiếp thu bài ôn'],['tools','Nâng cao'],['sys','Hệ thống & hỗ trợ']]:[['look','Giao diện'],['acct','Tài khoản'],['study','Học tập'],['subj','Từng môn'],['tools','Nâng cao'],['sys','Hệ thống & hỗ trợ']];
+const SECS=ADMIN?[['look','Giao diện'],['acct','Tài khoản'],['tools','Nâng cao'],['sys','Hệ thống & hỗ trợ']]:[['look','Giao diện'],['acct','Tài khoản'],['study','Học tập'],['subj','Từng môn'],['tools','Nâng cao'],['sys','Hệ thống & hỗ trợ']];
 
 const row=(t,d,c,cls)=>`<div class="st-row"><div class="st-rt"><b>${t}</b>${d?`<small>${d}</small>`:''}</div><div class="st-rc ${cls||''}">${c}</div></div>`;
 const seg=(k,opts,v)=>`<div class="st-seg" role="radiogroup" data-seg="${k}">${opts.map(o=>`<button type="button" role="radio" aria-checked="${String(o[0])===String(v)}" class="${String(o[0])===String(v)?'on':''}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
@@ -2725,17 +2797,19 @@ function flash(msg,err){
  let n=$$('stFlash');if(!n)return;n.textContent=msg;n.className='st-note show '+(err?'err':'ok');n.setAttribute('role',err?'alert':'status');
  clearTimeout(flashT);flashT=setTimeout(()=>{n.className='st-note'},err?6000:2200);
 }
-function qmTabsInit(){const el=pane.querySelector('.st-tabs');if(!el)return;const fit=()=>{el.classList.toggle('has-l',el.scrollLeft>4);el.classList.toggle('has-r',el.scrollLeft+el.clientWidth<el.scrollWidth-4)};el.addEventListener('scroll',fit,{passive:true});const on=el.querySelector('.on');if(on)el.scrollLeft=Math.max(0,on.offsetLeft-(el.clientWidth-on.offsetWidth)/2);fit();requestAnimationFrame(fit)}
 function paint(){
- const body=sec==='look'?secLook():sec==='acct'?secAcct():sec==='rep'?'<div id="rpBox"></div>':sec==='sys'?'<div id="syBox"></div>':sec==='subj'?secSubj():sec==='tools'?secTools():secStudy()+secPlan();
+ const body=sec==='look'?secLook():sec==='acct'?secAcct():sec==='sys'?'<div id="syBox"></div>':sec==='subj'?secSubj():sec==='tools'?secTools():secStudy()+secPlan();
  const T=s=>window.qmSys?window.qmSys.t(s):s;
  pane.innerHTML=`<div class="st"><div class="st-head"><div class="logo i3 stlogo st-hlogo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="StudyT"><path d="M2.5 8.5L12 4l9.5 4.5L12 13z"/><path d="M2.5 8.5v5"/><path d="M8 16.5h8M12 16.5V21"/></svg></div><div><h2>${T('Cài đặt')}</h2><p>${T(ADMIN?'Tùy chỉnh giao diện, tài khoản của bạn.':'Tùy chỉnh giao diện, tài khoản và cách học của bạn.')}</p></div></div>
- <div class="st-tabs" role="tablist">${SECS.map(s=>`<button type="button" role="tab" aria-selected="${s[0]===sec}" class="${s[0]===sec?'on':''}" data-sec="${s[0]}">${window.qmSys?window.qmSys.tab(s[0],s[1]):s[1]}</button>`).join('')}</div>
+
  <div class="st-note" id="stFlash"></div>${body}</div>`;
- qmTabsInit();
+ settingsBack.setAttribute('aria-label',T('Về trang chủ'));
+ settingsBack.title=T('Về trang chủ');
+ settingsTabs.setAttribute('aria-label',T('Cài đặt'));
+ settingsTabs.innerHTML=`${SECS.map(s=>`<button type="button" role="tab" aria-selected="${s[0]===sec}" class="${s[0]===sec?'on':''}" data-sec="${s[0]}">${window.qmSys?window.qmSys.tab(s[0],s[1]):s[1]}</button>`).join('')}`;
+ syncSettingsNav();
  if(sec==='study')paintGoal();
  if(sec==='sys'&&window.qmSys)window.qmSys.mount();
- if(sec==='rep'&&window.qmRep)window.qmRep.mount();
 }
 async function loadUser(){
  try{const r=await sb.auth.getUser();USER=r&&r.data&&r.data.user||null}catch(e){USER=null}
@@ -2748,7 +2822,6 @@ if(window.qmSys)window.qmSys.refresh=()=>paint();
 function setKey(k,v){S[k]=v;persist();applyAll();logAct('Đã đổi cài đặt: '+(LBL[k]||k)+' → '+(v===true?'Bật':v===false?'Tắt':v));paint();flash('Đã lưu.')}
 pane.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t||!pane.contains(t))return;
- if(t.dataset.sec){sec=t.dataset.sec;paint();if(sec==='acct')loadUser();return}
  const sg=t.closest('[data-seg]');
  if(sg){let v=t.dataset.v;setKey(sg.dataset.seg,v);return}
  if(t.dataset.sw){const k=t.dataset.sw,cur=k==='motion'?(S.motion==null?reduceOS():S.motion):S[k];setKey(k,!cur);return}
@@ -4447,7 +4520,8 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.5">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=7">
-<script src="./studyt-enrollment.js?v=1" defer></script>
+<link rel="stylesheet" href="./studyt-registration.css?v=11">
+<script src="./studyt-enrollment.js?v=4" defer></script>
+<script src="./studyt-mailbox.js?v=1" defer></script>
 </body>
 </html>
