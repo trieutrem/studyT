@@ -52,7 +52,9 @@
   }
   const other = add('div','study-other',null);
   const toggle = button('',null,other,'study-other-toggle');
-  add('span','ic','⋯',toggle).setAttribute('aria-hidden','true');
+  const otherIcon = add('img','ic study-other-icon',null,toggle);
+  otherIcon.src = './course-registration/icons-3d/LayoutGrid.png';
+  otherIcon.alt = '';
   add('span','study-other-label','Khác',toggle);
   add('span','study-other-chevron','',toggle).setAttribute('aria-hidden','true');
   toggle.setAttribute('aria-label','Khác');
@@ -72,11 +74,12 @@
     review.dataset.pane = 'practice-inbox';
     add('div',null,null,review).id = 'rpBox';
     menuItem('practice-inbox','Tiếp thu bài ôn','📚',items).addEventListener('click',() => window.qmRep?.mount());
-    const feedback = add('section','home-pane study-mail',null,landing);
-    feedback.dataset.pane = 'feedback-inbox';
-    add('div',null,null,feedback).id = 'syFeedbackBox';
-    menuItem('feedback-inbox','Báo cáo lỗi và góp ý','💬',items).addEventListener('click',() => setTimeout(() => window.qmSys?.mountFeedback(),0));
   }
+  const feedback = add('section','home-pane study-mail',null,landing);
+  feedback.dataset.pane = 'feedback-inbox';
+  add('div',null,null,feedback).id = 'syFeedbackBox';
+  menuItem('feedback-inbox',admin ? 'Báo cáo lỗi và góp ý' : 'Báo cáo & Góp ý','💬',items)
+    .addEventListener('click',() => setTimeout(() => window.qmSys?.mountFeedback(),0));
   menuItem(pageKey,pageTitle,'✉️',items);
   const anchorSelector = admin ? '#ffAdminNav' : '[data-p="registration"]';
   const anchor = nav.querySelector(anchorSelector);

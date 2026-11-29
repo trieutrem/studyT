@@ -2323,7 +2323,7 @@ function feedbackHtml(){
  <div class="sy-fb"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${t('Loại')}</b>${seg('fbk',[['bug','🐞 '+t('Báo lỗi')],['idea','💡 '+t('Góp ý')]],f.kind)}</div>
  <textarea id="syMsg" maxlength="2000" placeholder="${esc(t('Mô tả chi tiết (các bước tái hiện lỗi hoặc ý tưởng của bạn)…'))}" aria-label="${t('Nội dung')}">${esc(f.msg)}</textarea>
  <label class="sy-chk"><input type="checkbox" id="syDev" ${f.dev?'checked':''}> ${t('Đính kèm thông tin thiết bị và phiên bản')}</label>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary" id="syFbSend">📨 ${t('Gửi')}</button><button type="button" class="ghost" id="syFbCopy">${t('Sao chép nội dung')}</button></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary" id="syFbSend">${t('Gửi')}</button><button type="button" class="ghost" id="syFbCopy">${t('Sao chép nội dung')}</button></div></div>
  ${IS_ADMIN?`<div style="border-top:1px solid var(--line);padding:14px 0"><b>${t('Góp ý đã nhận')}</b> <button type="button" class="ghost" id="syFbLoad" style="margin-left:8px">${t('Tải danh sách')}</button>${fbListHtml()}</div>`:''}</div>
 `;
 }
@@ -4526,8 +4526,8 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.5">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=14">
+<link rel="stylesheet" href="./studyt-registration.css?v=15">
 <script src="./studyt-enrollment.js?v=4" defer></script>
-<script src="./studyt-mailbox.js?v=2" defer></script>
+<script src="./studyt-mailbox.js?v=3" defer></script>
 </body>
 </html>

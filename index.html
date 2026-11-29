@@ -4249,7 +4249,7 @@ Date.prototype.toLocaleString=wrap('s');Date.prototype.toLocaleDateString=wrap('
 
 /* ---------- trạng thái ---------- */
 const SY={res:rd(LAST),busy:false,upd:null,fb:{kind:'bug',msg:'',dev:true},fbList:null};
-const box=()=>document.getElementById('syBox');
+const box=()=>document.querySelector('.home-pane.on #syFeedbackBox')||document.getElementById('syBox');
 const hasSb=()=>typeof sb!=='undefined'&&sb;
 const fdt=ts=>ts?new Date(ts).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('Hết thời gian chờ')),ms))]);
@@ -4307,7 +4307,6 @@ function statusRow(){
 function html(){
  const u=SY.upd;
  const updTxt=!u?'':u.busy?'<span class="sy-spin" aria-hidden="true"></span>':u.ok?`<span class="sy-b ok">${t('Đang là bản mới nhất.')}</span>`:u.nv?`<span class="sy-b warn">${t('Có bản mới')} ${esc(u.nv)}</span>`:`<span class="sy-b bad">${t('Không kiểm tra được bản cập nhật.')}</span>`;
- const f=SY.fb;
  return `<div class="st-note" id="syNote"></div>
  <div class="st-card"><h3>${t('Ngôn ngữ giao diện')}</h3><p class="st-sub">${t('Chọn ngôn ngữ hiển thị cho toàn bộ ứng dụng.')}</p>
  ${R(t('Ngôn ngữ'),'',seg('lang',[['vi','🇻🇳 Tiếng Việt'],['en','🇬🇧 English']],C.lang))}</div>
@@ -4326,24 +4325,28 @@ function html(){
  ${R(t('Kiểm tra bản cập nhật'),'',`${updTxt}<button type="button" class="secondary" id="syUpd" ${u&&u.busy?'disabled':''}>⬆️ ${t('Kiểm tra bản cập nhật')}</button><button type="button" class="ghost" id="syReload">${t('Tải lại bản mới nhất')}</button>`)}
  ${R(t('Có gì mới'),CHANGES.map(c=>'<b>v'+c[0]+'</b><br>'+c.slice(1).map(esc).join('<br>')).join('<br>'),'')}</div>
  <div class="st-card sy-guide"><h3>${t('Hướng dẫn sử dụng')}</h3><p class="st-sub" style="margin-bottom:6px">${C.lang==='en'?'Tap a topic to expand.':'Nhấn vào từng mục để xem chi tiết.'}</p>${guideHtml()}</div>
- <div class="st-card"><h3>${t('Báo lỗi và gửi góp ý')}</h3>
- <div class="sy-fb"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${t('Loại')}</b>${seg('fbk',[['bug','🐞 '+t('Báo lỗi')],['idea','💡 '+t('Góp ý')]],f.kind)}</div>
- <textarea id="syMsg" maxlength="2000" placeholder="${esc(t('Mô tả chi tiết (các bước tái hiện lỗi hoặc ý tưởng của bạn)…'))}" aria-label="${t('Nội dung')}">${esc(f.msg)}</textarea>
- <label class="sy-chk"><input type="checkbox" id="syDev" ${f.dev?'checked':''}> ${t('Đính kèm thông tin thiết bị và phiên bản')}</label>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary" id="syFbSend">📨 ${t('Gửi')}</button><button type="button" class="ghost" id="syFbCopy">${t('Sao chép nội dung')}</button></div></div>
- ${IS_ADMIN?`<div style="border-top:1px solid var(--line);padding:14px 0"><b>${t('Góp ý đã nhận')}</b> <button type="button" class="ghost" id="syFbLoad" style="margin-left:8px">${t('Tải danh sách')}</button>${fbListHtml()}</div>`:''}</div>
  <div class="st-card"><h3>${t('Điều khoản và quyền riêng tư')}</h3>
  ${R('📄 '+t('Điều khoản sử dụng'),'',`<button type="button" class="secondary" data-sylaw="terms">${t('Đọc')}</button>`)}
  ${R('🛡️ '+t('Chính sách quyền riêng tư'),'',`<button type="button" class="secondary" data-sylaw="privacy">${t('Đọc')}</button>`)}</div>`}
+function feedbackHtml(){
+ const f=SY.fb;
+ return `<p id="syNote" class="st-note" role="status"></p> <div class="st-card"><h3>${t('Báo cáo & Góp ý')}</h3>
+ <div class="sy-fb"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${t('Loại')}</b>${seg('fbk',[['bug','🐞 '+t('Báo lỗi')],['idea','💡 '+t('Góp ý')]],f.kind)}</div>
+ <textarea id="syMsg" maxlength="2000" placeholder="${esc(t('Mô tả chi tiết (các bước tái hiện lỗi hoặc ý tưởng của bạn)…'))}" aria-label="${t('Nội dung')}">${esc(f.msg)}</textarea>
+ <label class="sy-chk"><input type="checkbox" id="syDev" ${f.dev?'checked':''}> ${t('Đính kèm thông tin thiết bị và phiên bản')}</label>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary" id="syFbSend">${t('Gửi')}</button><button type="button" class="ghost" id="syFbCopy">${t('Sao chép nội dung')}</button></div></div>
+ ${IS_ADMIN?`<div style="border-top:1px solid var(--line);padding:14px 0"><b>${t('Góp ý đã nhận')}</b> <button type="button" class="ghost" id="syFbLoad" style="margin-left:8px">${t('Tải danh sách')}</button>${fbListHtml()}</div>`:''}</div>
+`;
+}
 function paint(){
  const b=box();if(!b)return;
  const ta=document.getElementById('syMsg');if(ta)SY.fb.msg=ta.value;
  const dv=document.getElementById('syDev');if(dv)SY.fb.dev=dv.checked;
  const open=[...b.querySelectorAll('.sy-guide details')].map(d=>d.open);
- b.innerHTML=html();
+ b.innerHTML=b.id==='syFeedbackBox'?feedbackHtml():html();
  b.querySelectorAll('.sy-guide details').forEach((d,i)=>{if(open[i])d.open=true});
 }
-function note(m,err){const n=document.getElementById('syNote');if(!n)return;n.textContent=m;n.className='st-note show '+(err?'err':'ok');n.setAttribute('role',err?'alert':'status');clearTimeout(note.h);note.h=setTimeout(()=>{n.className='st-note'},4500)}
+function note(m,err){const n=box()?.querySelector('#syNote');if(!n)return;n.textContent=m;n.className='st-note show '+(err?'err':'ok');n.setAttribute('role',err?'alert':'status');clearTimeout(note.h);note.h=setTimeout(()=>{n.className='st-note'},4500)}
 
 /* ---------- điều khoản & chính sách ---------- */
 const LAW={
@@ -4414,6 +4417,7 @@ document.addEventListener('change',e=>{
 
 window.qmSys={
  version:APP_VERSION,t,
+ mountFeedback(){paint();},
  setLanguage(v){if(!['vi','en'].includes(v))return;C.lang=v;persist();document.documentElement.lang=v;window.qmI18n?.sync();if(window.qmSys?.refresh)window.qmSys.refresh();},
  mount(){SY.upd=null;paint();if(!SY.busy)check()},
  refresh:null,
@@ -6727,8 +6731,8 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=14">
+<link rel="stylesheet" href="./studyt-registration.css?v=15">
 <script src="./studyt-enrollment.js?v=4" defer></script>
-<script src="./studyt-mailbox.js?v=2" defer></script>
+<script src="./studyt-mailbox.js?v=3" defer></script>
 </body>
 </html>
