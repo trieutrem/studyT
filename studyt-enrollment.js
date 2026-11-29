@@ -40,7 +40,7 @@
     const heading = el('header', null, 'enrollment-admin-head');
     heading.append(el('span', '◷', 'enrollment-admin-clock'), el('h2', 'Thời gian đăng ký học phần'));
     panel.append(heading);
-  } else panel.append(el('h2', 'Thời khóa biểu', 'enrollment-timetable-title'));
+  } else panel.append(el('h2', 'THỜI KHÓA BIỂU', 'enrollment-timetable-title'));
   panel.append(status);
   const content = el('div');
   panel.append(content);
@@ -234,7 +234,7 @@
   }
   function printSchedule(display,legend,label) {
     const copy=el('section',null,'enrollment-print-copy');
-    copy.append(el('h1','Thời khóa biểu'),el('p',label),display.cloneNode(true),legend.cloneNode(true));
+    copy.append(el('h1','THỜI KHÓA BIỂU'),el('p',label),display.cloneNode(true),legend.cloneNode(true));
     document.body.append(copy);
     document.body.classList.add('enrollment-printing');
     const clear=()=>{
