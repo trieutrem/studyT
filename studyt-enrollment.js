@@ -49,6 +49,7 @@
   paymentStatus.setAttribute('role', 'status');
   const setStatus = data => {
     current = data;
+    if (admin) document.dispatchEvent(new CustomEvent('studyt-registration-phase', {detail:data.phase}));
     status.textContent = admin || planner ? phases[data.phase] : '';
     if ((admin || planner) && data.opensAt) status.textContent += ' ' + date.format(new Date(data.opensAt)) + ' → ' + date.format(new Date(data.closesAt)) + ' (giờ Việt Nam).';
   };
@@ -324,12 +325,13 @@
     const key = admin ? 'registration-admin' : 'timetable';
     pane.dataset.pane = key;
     pane.append(panel);
+    if (admin) pane.append(el('section', null, 'enrollment-panel enrollment-admin study-course-admin'));
     landing.append(pane);
     const nav = el('button');
     nav.type = 'button';
     nav.dataset.p = key;
-    nav.setAttribute('aria-label', admin ? 'Thời gian đăng ký' : 'Thời khóa biểu');
-    nav.append(el('span', admin ? '⏱️' : '🗓️','ic'), el('span', admin ? 'Thời gian đăng ký' : 'Thời khóa biểu'));
+    nav.setAttribute('aria-label', admin ? 'Quản lý học phần' : 'Thời khóa biểu');
+    nav.append(el('span', admin ? '⏱️' : '🗓️','ic'), el('span', admin ? 'Quản lý học phần' : 'Thời khóa biểu'));
     (admin ? sidebar.querySelector('.study-admin-learning-items') || sidebar : sidebar.querySelector('.nv-subs') || sidebar).append(nav);
     nav.addEventListener('click', () => setTimeout(refresh, 0));
     document.body.append(payment);
