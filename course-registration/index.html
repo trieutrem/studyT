@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#0F294A"/><meta name="description" content="Chủ động thiết kế lịch học, kiểm tra trùng lịch theo tuần và dự toán học phí HUIT."/><title>HUIT Virtual Scheduler · Lịch học theo cách của bạn</title><link rel="icon" type="image/svg+xml" href="./favicon.svg"/><script>
+  try {
+    const preferences = new URLSearchParams(location.search);
+    const chosenTheme = preferences.get('theme');
+    const language = preferences.get('lang');
+    if (chosenTheme === 'dark' || chosenTheme === 'light') localStorage.setItem('huit.theme', JSON.stringify(chosenTheme));
+    if (language === 'vi' || language === 'en') localStorage.setItem('huit.language', JSON.stringify(language));
+    const theme = parent !== window ? parent.document.documentElement.dataset.theme : JSON.parse(localStorage.getItem('huit.theme'));
+    if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+  } catch {}
+</script><style>
+  :root[data-theme="dark"] { color-scheme: dark; background: #000; }
+  :root[data-theme="light"] { color-scheme: light; background: #f5f7fa; }
+  #planner-startup { max-width: 36rem; padding: 24px; margin: 12vh auto; text-align: center; font: 15px/1.6 system-ui, sans-serif; }
+  #planner-startup button { margin-top: 12px; cursor: pointer; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/studyt-enrollment-config.js"></script>
+<script src="/studyt-enrollment-bootstrap.js"></script>
+  <script type="module" crossorigin src="/course-registration/assets/index-DRmXmXVf.js"></script>
+  <link rel="stylesheet" crossorigin href="/course-registration/assets/index-BjEkcit1.css">
+<link rel="stylesheet" href="/studyt-registration.css?v=7"></head><body><div id="root"><p id="planner-startup">Đang mở công cụ xếp lịch học phần…</p></div><script src="/studyt-enrollment.js?v=1"></script></body></html>
