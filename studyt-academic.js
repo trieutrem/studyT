@@ -104,7 +104,15 @@
   function withOffset(data) {
     return {...data,opens:data.opens+':00+07:00',closes:data.closes+':00+07:00'};
   }
-  function buildMenu(title,items) {
+  function menuIcon(parent,symbol,fallback) {
+    const icon=make('span',null,parent,'ic');
+    icon.setAttribute('aria-hidden','true');
+    if(typeof window.I3==='function' && document.getElementById('ic-'+symbol)) {
+      icon.innerHTML=window.I3(symbol);
+    } else icon.textContent=fallback;
+  }
+
+  function buildMenu(title,symbol,fallback,items) {
     const group=make('div',null,null,'study-other academic-nav');
     const anchor=nav.querySelector('button[data-p="home"]');
     if(anchor) anchor.after(group);
@@ -116,8 +124,7 @@
     toggle.type='button';
     toggle.setAttribute('aria-label',title);
     toggle.setAttribute('aria-controls','academic-nav-items');
-    const icon=make('span',null,toggle,'ic');
-    icon.innerHTML=window.StudyTUI.icon('book');
+    menuIcon(toggle,symbol,fallback);
     make('span',title,toggle,'study-other-label');
     make('span','',toggle,'study-other-chevron').setAttribute('aria-hidden','true');
     const list=make('div',null,group,'study-other-items');
@@ -146,8 +153,10 @@
     if(learning) new MutationObserver(()=>{
       if(compact.matches && learning.getAttribute('aria-expanded')==='true') setExpanded(false);
     }).observe(learning,{attributes:true,attributeFilter:['aria-expanded']});
-    for(const [key,label,open] of items) {
-      const b=make('button',label,list);
+    for(const [key,label,iconName,iconFallback,open] of items) {
+      const b=make('button',null,list);
+      menuIcon(b,iconName,iconFallback);
+      make('span',label,b);
       b.type='button';
       b.dataset.p=key;
       b.onclick=open;
@@ -172,19 +181,19 @@
   if (admin) {
     const root=pane('academic-admin','Quản lý thông tin sinh viên');
     const inbox=pane('academic-survey-inbox','Tiếp thu bài khảo sát');
-    buildMenu('Quản lý sinh viên',[
-      ['academic-admin','Quản lý thông tin sinh viên',()=>loadAdmin(root,false)],
-      ['academic-survey-inbox','Tiếp thu bài khảo sát',()=>loadSurveyInbox(inbox)]
+    buildMenu('Quản lý sinh viên','cap','🎓',[
+      ['academic-admin','Quản lý thông tin sinh viên','cards','🪪',()=>loadAdmin(root,false)],
+      ['academic-survey-inbox','Tiếp thu bài khảo sát','inbox','📥',()=>loadSurveyInbox(inbox)]
     ]);
     reloadRound=container=>loadAdmin(container,true);
   } else {
     const profile=pane('academic-profile','Thông tin học viên');
     const declare=pane('academic-declare','Kê khai thông tin');
     const survey=pane('academic-survey','Khảo sát sự kiện');
-    buildMenu('Thông tin chung',[
-      ['academic-profile','Thông tin học viên',()=>loadStudent(true)],
-      ['academic-declare','Kê khai thông tin',()=>loadStudent(true)],
-      ['academic-survey','Khảo sát sự kiện',()=>loadStudent(true)]
+    buildMenu('Thông tin chung','openbook','📖',[
+      ['academic-profile','Thông tin học viên','cap','🎓',()=>loadStudent(true)],
+      ['academic-declare','Kê khai thông tin','doc','📄',()=>loadStudent(true)],
+      ['academic-survey','Khảo sát sự kiện','clip','📋',()=>loadStudent(true)]
     ]);
     const dialog=make('dialog',null,document.body,'academic-gate');
     dialog.setAttribute('aria-label','Khảo sát sự kiện bắt buộc');
