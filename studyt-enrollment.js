@@ -144,6 +144,8 @@
     const legend = el('div',null,'enrollment-time-legend');
     for (const [kind,label] of Object.entries(types)) legend.append(el('span',label,'schedule-kind-'+kind));
     const print = button('In lịch', () => printSchedule(display,legend,weekLabel(scheduleWeek)));
+    print.classList.add('enrollment-print');
+    print.insertAdjacentHTML('afterbegin', window.StudyTUI.icon('printer'));
     const expand = button('⛶', async () => {
       if (document.fullscreenElement === panel) { await document.exitFullscreen(); return; }
       if (panel.classList.contains('enrollment-expanded')) {

@@ -63,12 +63,41 @@
   const items = add('div','study-other-items',null,other);
   items.id = 'study-other-items';
   items.hidden = true;
-  toggle.onclick = () => {
-    const expanded = items.hidden;
+  const setOtherExpanded = expanded => {
     items.hidden = !expanded;
     other.classList.toggle('is-expanded', expanded);
     toggle.setAttribute('aria-expanded', String(expanded));
   };
+  const compactNav = window.matchMedia('(max-width: 700px)');
+  const learning = nav.querySelector('button[data-p="tk"], .study-admin-learning-toggle');
+  const collapseLearning = () => {
+    if (admin) {
+      const group = nav.querySelector('.study-admin-learning-items');
+      if (group) group.hidden = true;
+    } else {
+      nav.classList.remove('nv-open');
+      nav.classList.add('nv-fold');
+      learning?.classList.remove('nv-x');
+    }
+    learning?.setAttribute('aria-expanded','false');
+  };
+  toggle.onclick = () => {
+    const expanded = items.hidden;
+    if (expanded && compactNav.matches) collapseLearning();
+    setOtherExpanded(expanded);
+  };
+  if (learning) {
+    new MutationObserver(() => {
+      if (compactNav.matches && learning.getAttribute('aria-expanded') === 'true') {
+        setOtherExpanded(false);
+      }
+    }).observe(learning,{attributes:true,attributeFilter:['aria-expanded']});
+  }
+  document.addEventListener('click', event => {
+    if (!compactNav.matches || event.target.closest('.study-other-toggle, .study-admin-learning-toggle, button[data-p="tk"]')) return;
+    if (!items.hidden) setOtherExpanded(false);
+    if (learning?.getAttribute('aria-expanded') === 'true') collapseLearning();
+  });
   if (admin) {
     const review = add('section','home-pane study-mail',null,landing);
     review.dataset.pane = 'practice-inbox';

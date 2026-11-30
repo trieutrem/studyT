@@ -321,6 +321,7 @@ img,video{max-width:100%}
 @media(max-height:480px) and (orientation:landscape){#qmVisit{font-size:10px;padding:2px 7px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#6757d9"><script id="studyt-pwa-register">if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+<script src="./studyt-ui-icons.js?v=1"></script>
 </head>
 <body>
 <div id="authView">
@@ -355,7 +356,7 @@ img,video{max-width:100%}
 <div class="app" id="quizView" style="display:none">
   <header class="topbar">
     <div class="brand"><div class="logo i3 stlogo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="StudyT"><path d="M2.5 8.5L12 4l9.5 4.5L12 13z"/><path d="M2.5 8.5v5"/><path d="M8 16.5h8M12 16.5V21"/></svg></div><div><h1>StudyT</h1><p>Ôn tập thông minh từ tài liệu của bạn</p></div></div>
-    <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><div class="theme-control"><label for="themeSelectQuiz">Giao diện</label><select id="themeSelectQuiz" aria-label="Chọn giao diện"><option value="light">Trắng</option><option value="dark">Đen</option><option value="system">Theo thiết bị</option></select></div><div class="pill" id="saveStatus">● TỰ ĐỘNG LƯU</div><button class="nav-home" onclick="goHome()">⌂ Trang chủ</button></div>
+    <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><div class="pill" id="saveStatus">● TỰ ĐỘNG LƯU</div><button class="nav-home" onclick="goHome()">⌂ Trang chủ</button></div>
   </header>
   <section class="hero">
     <div class="hero-main"><div class="eyebrow">KIỂM TRA · CỦNG CỐ · ĐÁNH GIÁ</div><h2>Ôn tập trắc nghiệm có hệ thống.</h2><p>Nhập ngân hàng câu hỏi từ Word, kiểm tra đáp án đã nhận diện và luyện tập theo nhiều chế độ.</p><button class="primary" onclick="document.getElementById('fileInput').click()">＋ Tải tài liệu Word</button></div>
@@ -1808,7 +1809,7 @@ html body .pf-sub button.on{background:rgba(59,108,246,.13)!important;color:#3b6
 (()=>{
  const KEY='qm_theme_preference';
  const root=document.documentElement;
- const selects=()=>[document.getElementById('themeSelect'),document.getElementById('themeSelectQuiz')].filter(Boolean);
+ const selects=()=>[document.getElementById('themeSelect')].filter(Boolean);
  function apply(mode){
   const valid=['light','dark','system'].includes(mode)?mode:'system';
   const dark=valid==='dark'||(valid==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -4281,13 +4282,13 @@ const R=(ti,d,c,cls)=>`<div class="st-row"><div class="st-rt"><b>${ti}</b>${d?`<
 const seg=(k,opts,v)=>`<div class="st-seg" role="radiogroup" data-sysseg="${k}">${opts.map(o=>`<button type="button" role="radio" aria-checked="${String(o[0])===String(v)}" class="${String(o[0])===String(v)?'on':''}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
 const preview=()=>{const d=new Date(2026,10,1,15,5,9);return d.toLocaleString('vi-VN')};
 const GUIDE=[
- ['🚀','Bắt đầu','<ol><li>Đăng nhập bằng tên đăng nhập và mật khẩu của bạn.</li><li>Ở thanh bên chọn <b>Bài ôn</b>, <b>Tự ôn từ file</b> hoặc <b>Kỳ thi</b> để bắt đầu học.</li><li>Mở <b>Cài đặt</b> (cuối thanh bên) để đổi giao diện, màu, cỡ chữ và mục tiêu học.</li></ol>'],
- ['📚','Luyện tập và thi thử','<ul><li><b>Bài ôn</b>: làm câu hỏi theo chương, năm hoặc bộ đề, câu sai được ghi lại để ôn lại.</li><li><b>Tự ôn từ file</b>: nạp tệp câu hỏi của bạn để tự luyện.</li><li><b>Kỳ thi</b>: làm bài theo thời gian, nộp bài để xem điểm và đáp án.</li></ul>'],
- ['💾','Sao lưu và chuyển dữ liệu','<ul><li>Dữ liệu luyện tập lưu trên trình duyệt này, nên hãy xuất sao lưu định kỳ ở <b>Cài đặt → Dữ liệu</b>.</li><li>Khi đổi máy, nhập tệp sao lưu vào cùng mục đó để khôi phục.</li></ul>'],
- ['🔔','Thông báo và nhắc nhở','<ul><li>Bật nhắc học và thông báo ở <b>Cài đặt → Thông báo</b>.</li><li>Nếu trình duyệt chặn, hãy cho phép thông báo trong cài đặt trang web.</li></ul>'],
- ['🔑','Mật khẩu và đăng nhập','<ul><li>Đổi mật khẩu ở <b>Cài đặt → Tài khoản</b>; cần nhập mật khẩu hiện tại.</li><li>Nếu nghi ngờ bị lộ, dùng <b>Đăng xuất mọi nơi</b> rồi đổi mật khẩu.</li><li>Quên mật khẩu: liên hệ quản trị viên để được hỗ trợ.</li></ul>']
+ ['start','Bắt đầu','<ol><li>Đăng nhập bằng tên đăng nhập và mật khẩu của bạn.</li><li>Ở thanh bên chọn <b>Bài ôn</b>, <b>Tự ôn từ file</b> hoặc <b>Kỳ thi</b> để bắt đầu học.</li><li>Mở <b>Cài đặt</b> (cuối thanh bên) để đổi giao diện, màu, cỡ chữ và mục tiêu học.</li></ol>'],
+ ['book','Luyện tập và thi thử','<ul><li><b>Bài ôn</b>: làm câu hỏi theo chương, năm hoặc bộ đề, câu sai được ghi lại để ôn lại.</li><li><b>Tự ôn từ file</b>: nạp tệp câu hỏi của bạn để tự luyện.</li><li><b>Kỳ thi</b>: làm bài theo thời gian, nộp bài để xem điểm và đáp án.</li></ul>'],
+ ['backup','Sao lưu và chuyển dữ liệu','<ul><li>Dữ liệu luyện tập lưu trên trình duyệt này, nên hãy xuất sao lưu định kỳ ở <b>Cài đặt → Dữ liệu</b>.</li><li>Khi đổi máy, nhập tệp sao lưu vào cùng mục đó để khôi phục.</li></ul>'],
+ ['bell','Thông báo và nhắc nhở','<ul><li>Bật nhắc học và thông báo ở <b>Cài đặt → Thông báo</b>.</li><li>Nếu trình duyệt chặn, hãy cho phép thông báo trong cài đặt trang web.</li></ul>'],
+ ['lock','Mật khẩu và đăng nhập','<ul><li>Đổi mật khẩu ở <b>Cài đặt → Tài khoản</b>; cần nhập mật khẩu hiện tại.</li><li>Nếu nghi ngờ bị lộ, dùng <b>Đăng xuất mọi nơi</b> rồi đổi mật khẩu.</li><li>Quên mật khẩu: liên hệ quản trị viên để được hỗ trợ.</li></ul>']
 ];
-function guideHtml(){return GUIDE.map(g=>`<details><summary><span aria-hidden="true">${g[0]}</span>${esc(g[1])}</summary><div class="sy-gb">${g[2]}</div></details>`).join('')}
+function guideHtml(){return GUIDE.map(g=>`<details><summary>${window.StudyTUI.icon(g[0])}${esc(g[1])}</summary><div class="sy-gb">${g[2]}</div></details>`).join('')}
 function fbListHtml(){
  const L=SY.fbList;if(L==null)return '';if(L.err)return `<p class="st-sub">${esc(L.err)}</p>`;
  if(!L.rows.length)return `<p class="st-sub">${t('Chưa có góp ý nào.')}</p>`;
@@ -4322,7 +4323,7 @@ function html(){
  ${R(t('Phiên bản ứng dụng'),'',`<b>StudyT v${APP_VERSION}</b>`)}
  ${R(t('Ngày phát hành'),'',esc(APP_BUILD))}
  ${R(t('Thiết bị và trình duyệt'),esc(navigator.userAgent.slice(0,140)),'')}
- ${R(t('Kiểm tra bản cập nhật'),'',`${updTxt}<button type="button" class="secondary" id="syUpd" ${u&&u.busy?'disabled':''}>⬆️ ${t('Kiểm tra bản cập nhật')}</button><button type="button" class="ghost" id="syReload">${t('Tải lại bản mới nhất')}</button>`)}
+ ${R(t('Kiểm tra bản cập nhật'),'',`${updTxt}<button type="button" class="secondary" id="syUpd" ${u&&u.busy?'disabled':''}>${t('Kiểm tra bản cập nhật')}</button><button type="button" class="ghost" id="syReload">${t('Tải lại bản mới nhất')}</button>`)}
  ${R(t('Có gì mới'),CHANGES.map(c=>'<b>v'+c[0]+'</b><br>'+c.slice(1).map(esc).join('<br>')).join('<br>'),'')}</div>
  <div class="st-card sy-guide"><h3>${t('Hướng dẫn sử dụng')}</h3><p class="st-sub" style="margin-bottom:6px">${C.lang==='en'?'Tap a topic to expand.':'Nhấn vào từng mục để xem chi tiết.'}</p>${guideHtml()}</div>
  <div class="st-card"><h3>${t('Điều khoản và quyền riêng tư')}</h3>
@@ -4331,7 +4332,7 @@ function html(){
 function feedbackHtml(){
  const f=SY.fb;
  return `<p id="syNote" class="st-note" role="status"></p> <div class="st-card"><h3>${t('Báo cáo & Góp ý')}</h3>
- <div class="sy-fb"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${t('Loại')}</b>${seg('fbk',[['bug','🐞 '+t('Báo lỗi')],['idea','💡 '+t('Góp ý')]],f.kind)}</div>
+ <div class="sy-fb"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${t('Loại')}</b>${seg('fbk',[['bug',window.StudyTUI.icon('bug')+t('Báo lỗi')],['idea',window.StudyTUI.icon('idea')+t('Góp ý')]],f.kind)}</div>
  <textarea id="syMsg" maxlength="2000" placeholder="${esc(t('Mô tả chi tiết (các bước tái hiện lỗi hoặc ý tưởng của bạn)…'))}" aria-label="${t('Nội dung')}">${esc(f.msg)}</textarea>
  <label class="sy-chk"><input type="checkbox" id="syDev" ${f.dev?'checked':''}> ${t('Đính kèm thông tin thiết bị và phiên bản')}</label>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary" id="syFbSend">${t('Gửi')}</button><button type="button" class="ghost" id="syFbCopy">${t('Sao chép nội dung')}</button></div></div>
@@ -4632,7 +4633,7 @@ function applyAll(){
 load();applyAll();
 new MutationObserver(()=>applyAccent()).observe(root,{attributes:true,attributeFilter:['data-theme']});
 let rz=null;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(applyFont,150)});
-document.querySelectorAll('#themeSelect,#themeSelectQuiz').forEach(s=>s.addEventListener('change',()=>{if(S.theme!==s.value){S.theme=s.value;persist();if(pane.classList.contains('on'))paint()}}));
+document.querySelectorAll('#themeSelect').forEach(s=>s.addEventListener('change',()=>{if(S.theme!==s.value){S.theme=s.value;persist();if(pane.classList.contains('on'))paint()}}));
 
 /* ---------- học kỳ ---------- */
 function semAuto(d){d=d||new Date();const m=d.getMonth()+1,y=d.getFullYear();return m>=8?`HK1 ${y}-${y+1}`:m<=5?`HK2 ${y-1}-${y}`:`HK hè ${y-1}-${y}`}
@@ -4688,7 +4689,9 @@ if(!ADMIN){
 async function logout(scope){
  try{await sb.auth.signOut({scope})}catch(e){}
  try{me=null;examRun=null;subjects=[];if(typeof saveExam==='function')saveExam()}catch(e){}
- document.body.classList.remove('authed','is-admin');
+ document.body.classList.remove('authed','is-admin','ff-restricted');
+ window.__ffRestricted=false;
+ window.StudyTFreeFire?.onLogout?.();
  try{setAuthMode('login')}catch(e){}
  pane.classList.remove('on');
 }
@@ -4752,7 +4755,7 @@ function secLook(){
  const rm=S.motion==null?reduceOS():S.motion;
  const narrow=matchMedia('(max-width:900px)').matches;
  return `<div class="st-card"><h3>Giao diện và hiển thị</h3><p class="st-sub">Lưu riêng cho tài khoản này trên trình duyệt này.</p>
- ${row('Chế độ hiển thị','Sáng, tối hoặc tự đổi theo thiết bị của bạn.',seg('theme',[['light','☀️ Sáng'],['dark','🌙 Tối'],['system','💻 Theo thiết bị']],S.theme))}
+ ${row('Chế độ hiển thị','Sáng, tối hoặc tự đổi theo thiết bị của bạn.',window.StudyTUI.themeOptions(S.theme))}
  ${row('Màu chủ đạo','Áp dụng cho nút chính, thanh điều hướng và các điểm nhấn.',`<div class="st-sats" role="radiogroup" aria-label="Màu chủ đạo">${ACC.map(a=>`<button type="button" class="st-sat ${accCur===a[0]?'on':''}" role="radio" aria-checked="${accCur===a[0]}" aria-label="${a[1]}" title="${a[1]}" data-acc="${a[0]}" style="background:${a[2]}"></button>`).join('')}<label class="st-sat custom ${isCustom?'on':''}" title="Chọn màu khác"><input type="color" id="stAccCustom" aria-label="Chọn màu tùy ý" value="${isCustom?accCur:'#315efb'}"></label></div>`)}
  ${row('Cỡ chữ','Phóng to hoặc thu nhỏ chữ trên toàn trang.',seg('font',[['sm','Nhỏ'],['md','Vừa'],['lg','Lớn']],S.font))}
  ${row('Thanh điều hướng',narrow?'Trên điện thoại thanh điều hướng luôn ở dạng thu gọn.':'Thu gọn chỉ còn biểu tượng để có thêm chỗ cho nội dung.',seg('nav',[['full','Mở rộng'],['rail','Thu gọn']],S.nav))}
@@ -6714,7 +6717,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 
 
 <link rel="stylesheet" href="./studyt-premium.css?v=4" data-studyt-theme="aurora-v1">
-<script src="./studyt-premium.js?v=9.5.2" data-studyt-theme="aurora-v1"></script>
+<script src="./studyt-premium.js?v=9.5.3" data-studyt-theme="aurora-v1"></script>
 <link rel="stylesheet" href="./studyt-ux2.css?v=5.21">
 <script src="./studyt-ux2.js?v=9.21" defer></script>
 <link rel="stylesheet" href="./studyt-evolve.css?v=4">
@@ -6725,14 +6728,14 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <script src="./studyt-v5.js?v=5.3" defer></script>
 
 <link rel="stylesheet" href="./studyt-unified-v8.css?v=8.1">
-<script src="./studyt-unified-v8.js?v=8.1" defer></script>
+<script src="./studyt-unified-v8.js?v=8.2" defer></script>
 
 <link rel="stylesheet" href="./studyt-v92.css?v=9.2">
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=18">
-<script src="./studyt-enrollment.js?v=7" defer></script>
-<script src="./studyt-mailbox.js?v=3" defer></script>
+<link rel="stylesheet" href="./studyt-registration.css?v=20">
+<script src="./studyt-enrollment.js?v=8" defer></script>
+<script src="./studyt-mailbox.js?v=4" defer></script>
 </body>
 </html>

@@ -205,7 +205,13 @@
   }
   const activity=$('#stux-activity-list');if(!activity)return;
   activity.replaceChildren();
-  const makeItem=(ico,title,subtitle,cls)=>{const row=document.createElement('div');row.className='stux-activity-row';const symbol=document.createElement('span');symbol.className='stux-activity-symbol '+cls;symbol.innerHTML=icon(ico,20);const body=document.createElement('span');const h=document.createElement('strong');h.textContent=title;const s=document.createElement('small');s.textContent=subtitle;body.append(h,s);row.append(symbol,body);activity.append(row)};
+  const makeItem=(ico,title,subtitle,cls)=>{const row=document.createElement('div');row.className='stux-activity-row';const symbol=document.createElement('span');symbol.className='stux-activity-symbol '+cls;if(ico==='check'){
+    symbol.classList.add('stux-activity-check');
+    const check=document.createElement('img');
+    check.src='./course-registration/icons-3d/Check.png';
+    check.alt='';
+    symbol.append(check);
+  }else symbol.innerHTML=icon(ico,20);const body=document.createElement('span');const h=document.createElement('strong');h.textContent=title;const s=document.createElement('small');s.textContent=subtitle;body.append(h,s);row.append(symbol,body);activity.append(row)};
   if(IS_ADMIN){makeItem('shield','Khu vực quản trị StudyT','Các chức năng quản trị được giữ nguyên','mint');makeItem('file',`${examinations?.length||0} kỳ thi được tải trong giao diện`,'Theo dữ liệu có trên trang','lavender');makeItem('bell',`${notices.length} mục hiển thị trên bảng tin`,'Chỉ tính thông báo đang hiển thị','peach');}
   else if(attempts?.length){attempts.slice().sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,3).forEach(a=>{const date=new Date(a.at);const day=isNaN(date)?'':date.toLocaleDateString('vi-VN');makeItem('check',String(a.subj||'Bài thi'),`Điểm ${Number(a.score||0).toFixed(1)}/10 · ${day}`,'mint')});}
   else{makeItem('book','Bạn chưa có lượt thi để thống kê','Bắt đầu ôn tập hoặc làm bài thi đầu tiên','lavender');makeItem('star','Sổ tay kiến thức luôn sẵn sàng','Chọn biểu tượng heo để mở không gian ST PRO','peach');}
