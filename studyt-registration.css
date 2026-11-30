@@ -1441,3 +1441,37 @@ html body.ff-restricted #homeTabs .academic-nav { display: none; }
   .academic-form,.academic-dl { grid-template-columns: minmax(0,1fr); }
 }
 html body.exam-mgr #homeTabs [data-p="academic-admin"] { display: none !important; }
+
+/* Academic menus share an idle surface and highlight the selected page only. */
+html body #landingView #homeTabs .academic-nav :is(.study-other-toggle,.study-other-items button):not(.on) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html body #landingView #homeTabs .academic-nav .study-other-items button.on {
+  background: #e7eefb !important;
+  border-color: transparent !important;
+}
+html[data-theme="dark"] body #landingView #homeTabs .academic-nav .study-other-items button.on {
+  background: var(--study-inset,#262626) !important;
+}
+html body #homeTabs .academic-nav .ic {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+html body.exam-mgr #homeTabs .academic-nav { display: none !important; }
+.academic-survey-entry summary strong { margin-inline: 4px 10px; }
+.academic-survey-date { color: var(--muted); font-size: .85em; }
+.academic-answer-list, .academic-pagination { margin: 12px 0 0; }
+.academic-answer-list { display: grid; gap: 12px; padding-inline-start: 24px; }
+.academic-answer-list li { padding-block: 3px; }
+.academic-answer-list span { display: block; color: var(--muted); margin-top: 3px; }
+.academic-pagination { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.academic-page[data-pane="academic-profile"] .academic-card > h3 {
+  font-size: clamp(1.125rem, 1vw + .55rem, 1.375rem);
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: .035em;
+}

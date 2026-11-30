@@ -9,7 +9,7 @@ function addElectronic(){if(ADMIN)return;
  const root=q('#landingView'),bar=q('#homeTabs'),main=q('#homeTabs button[data-p="tk"]'),subs=q('#homeTabs .nv-subs');
  if(!root||!bar||!main||!subs)return;
  let btn=q('#homeTabs button[data-p="dientu"]');if(!btn){btn=document.createElement('button');btn.type='button';btn.dataset.p='dientu';btn.innerHTML='<span class="ic" aria-hidden="true">🪪</span><span></span>';subs.after(btn)}
- const otherItems=q('.study-other-items',bar);
+ const otherItems=q('#study-other-items',bar);
  if(otherItems&&btn.parentElement!==otherItems)otherItems.append(btn);
  const caption=q('span:last-child',btn);if(caption&&caption.textContent!==T('link'))caption.textContent=T('link');
  let pane=q('#studyt-electronic-pane');if(!pane){pane=document.createElement('div');pane.className='home-pane';pane.dataset.pane='dientu';pane.id='studyt-electronic-pane';
