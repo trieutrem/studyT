@@ -992,12 +992,29 @@ html body nav#homeTabs.home-tabs :is(.nv-subs, .study-admin-learning-items, .stu
   gap: 8px !important;
   width: 100% !important;
   min-width: 0;
-  min-height: 40px !important;
-  padding: 7px 9px !important;
-  font-size: 13px !important;
+  min-height: 36px !important;
+  padding: 5px 9px !important;
+  font-size: 12.5px !important;
   text-align: left !important;
   white-space: normal !important;
   overflow-wrap: break-word;
+}
+html body nav#homeTabs.home-tabs :is(.nv-subs, .study-admin-learning-items, .study-other-items) button > .ic {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 26px !important;
+  width: 26px !important;
+  font-size: 17px !important;
+}
+html body nav#homeTabs.home-tabs :is(.nv-subs, .study-admin-learning-items, .study-other-items) button > .ic .i3d {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+@media (max-width: 700px) {
+  html body nav#homeTabs.home-tabs :is(.nv-subs, .study-admin-learning-items, .study-other-items) button {
+    min-height: 40px !important;
+  }
 }
 html body nav#homeTabs.home-tabs :is(.nv-subs, .study-admin-learning-items, .study-other-items) button > span:not(.ic) {
   display: inline !important;
