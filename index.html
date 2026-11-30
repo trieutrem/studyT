@@ -2803,7 +2803,7 @@ function setMode(m){P.dataset.mode=m;open=m==='nv';saveNv();if(subs)subs.querySe
  if(open){view=null;if(!D.groups.length&&!loading)load();else paint()}else paint();fab()}
 if(main){const lb=main.querySelector(':scope>span:last-child');if(lb)lb.textContent='Học tập';
  subs=document.createElement('div');subs.className='nv-subs';
- subs.innerHTML='<button type="button" data-m="tk"><span class="ic">📝</span><span>Bài tập &amp; Đồ án</span></button><button type="button" data-m="nv"><span class="ic">🎯</span><span>Nhiệm vụ</span></button>';
+ subs.innerHTML=`<button type="button" data-m="tk"><span class="ic" aria-hidden="true">${window.I3?window.I3('pencil'):'✏️'}</span><span>Bài tập &amp; Đồ án</span></button><button type="button" data-m="nv"><span class="ic" aria-hidden="true">${window.I3?window.I3('check'):'✅'}</span><span>Nhiệm vụ</span></button>`;
  main.after(subs);bar.classList.add('nv-fold');main.setAttribute('aria-expanded','false');
  const registrationButton=bar.querySelector('button[data-p="registration"]');
  if(registrationButton)subs.after(registrationButton);
@@ -3394,7 +3394,7 @@ window.spA={
 /* ---------- GẮN VÀO THANH TAB TRANG CHỦ ---------- */
 const pane=document.createElement('div');pane.className='home-pane';pane.dataset.pane='sp';pane.id='spPane';L.appendChild(pane);
 const btn=document.createElement('button');btn.type='button';btn.dataset.p='sp';
-btn.innerHTML=`<span class="ic">${window.I3?window.I3('flag'):'🎯'}</span><span>Kế hoạch ôn</span>`;bar.appendChild(btn);
+btn.innerHTML=`<span class="ic">${window.I3?window.I3('clock'):'🕘'}</span><span>Kế hoạch ôn</span>`;bar.appendChild(btn);
 btn.addEventListener('click',()=>setTimeout(render,0));
 new MutationObserver(()=>{S=null;loadedFor='';closeF();if(pane.classList.contains('on'))render();else pane.innerHTML=''}).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();
@@ -3962,7 +3962,7 @@ window.pfA={
 
 const pane=document.createElement('div');pane.className='home-pane';pane.dataset.pane='pf';pane.id='pfPane';L.appendChild(pane);
 const btn=document.createElement('button');btn.type='button';btn.dataset.p='pf';
-btn.innerHTML=`<span class="ic">${window.I3?window.I3('flag'):'📁'}</span><span>Hồ sơ năng lực</span>`;bar.appendChild(btn);
+btn.innerHTML=`<span class="ic">${window.I3?window.I3('cards'):'📁'}</span><span>Hồ sơ năng lực</span>`;bar.appendChild(btn);
 btn.addEventListener('click',()=>setTimeout(render,0));
 new MutationObserver(()=>{P=null;loadedFor='';F={sem:'all',kind:'all',q:''};if(pane.classList.contains('on'))render();else pane.innerHTML=''}).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();
@@ -6733,15 +6733,15 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <script src="./studyt-v5.js?v=5.3" defer></script>
 
 <link rel="stylesheet" href="./studyt-unified-v8.css?v=8.1">
-<script src="./studyt-unified-v8.js?v=8.2" defer></script>
+<script src="./studyt-unified-v8.js?v=8.3" defer></script>
 
 <link rel="stylesheet" href="./studyt-v92.css?v=9.2">
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=23">
+<link rel="stylesheet" href="./studyt-registration.css?v=25">
 <script src="./studyt-enrollment.js?v=9" defer></script>
 <script src="./studyt-mailbox.js?v=4" defer></script>
-<script src="./studyt-academic.js?v=1" defer></script>
+<script src="./studyt-academic.js?v=3" defer></script>
 </body>
 </html>

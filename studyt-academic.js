@@ -7,9 +7,9 @@
   const account = () => typeof me === 'undefined' ? null : me;
   const client = () => typeof sb === 'undefined' ? null : sb;
   const fields = [
-    ['Thông tin cá nhân', [['name','Họ và tên',true],['email','Email'],['gender','Giới tính'],['ethnicity','Dân tộc'],
+    ['THÔNG TIN CÁ NHÂN', [['name','Họ và tên',true],['email','Email'],['gender','Giới tính'],['ethnicity','Dân tộc'],
       ['nationality','Quốc tịch'],['religion','Tôn giáo'],['residence','Nơi sống']]],
-    ['Thông tin đào tạo', [['class','Lớp',true],['cohort','Khóa'],['major','Ngành',true],['specialty','Chuyên ngành'],
+    ['THÔNG TIN ĐÀO TẠO', [['class','Lớp',true],['cohort','Khóa'],['major','Ngành',true],['specialty','Chuyên ngành'],
       ['level','Bậc đào tạo',true],['program','Loại hình đào tạo',true],['status','Trạng thái']]]
   ];
   const types = {study_docs:'Tài liệu', practices:'Bài ôn', exams:'Kỳ thi', study_folders:'Môn học', study_chapters:'Chương', study_years:'Năm học trong Bài ôn'};
@@ -104,45 +104,21 @@
   function withOffset(data) {
     return {...data,opens:data.opens+':00+07:00',closes:data.closes+':00+07:00'};
   }
-  function navItem(parent,key,title,open) {
-    const b=button(parent,title,open);
-    b.dataset.p=key;
-    return b;
-  }
+  function buildMenu(title,items) {
+    const group=make('div',null,null,'study-other academic-nav');
+    const anchor=nav.querySelector('button[data-p="home"]');
+    if(anchor) anchor.after(group);
+    else nav.prepend(group);
 
-  let reloadRound;
-  if (admin) {
-    const root=pane('academic-admin','Quản lý thông tin học viên');
-    const entry=navItem(nav,'academic-admin','',()=>loadAdmin(root,false));
-    const icon=make('span',null,entry,'ic');
-    icon.innerHTML=window.StudyTUI.icon('book');
-    make('span','Quản lý thông tin học viên',entry);
-    entry.setAttribute('aria-label','Quản lý thông tin học viên');
-    reloadRound=container=>loadAdmin(container,true);
-  } else {
-    const profile=pane('academic-profile','Thông tin học viên');
-    const declare=pane('academic-declare','Kê khai thông tin');
-    const survey=pane('academic-survey','Khảo sát sự kiện');
-    const group=make('div',null,nav,'study-other academic-nav');
-    const learning=nav.querySelector('button[data-p="tk"]');
+    const learning=nav.querySelector('button[data-p="tk"], .study-admin-learning-toggle');
     const compact=window.matchMedia('(max-width:700px)');
-    const toggle=button(group,'',()=>{
-      const open=list.hidden;
-      if(open && compact.matches) {
-        nav.querySelector('.study-other:not(.academic-nav) .study-other-toggle[aria-expanded="true"]')?.click();
-        nav.classList.remove('nv-open');
-        nav.classList.add('nv-fold');
-        learning?.classList.remove('nv-x');
-        learning?.setAttribute('aria-expanded','false');
-      }
-      setExpanded(open);
-    });
-    toggle.classList.add('study-other-toggle');
-    toggle.setAttribute('aria-label','Thông tin chung');
+    const toggle=make('button','',group,'study-other-toggle');
+    toggle.type='button';
+    toggle.setAttribute('aria-label',title);
     toggle.setAttribute('aria-controls','academic-nav-items');
     const icon=make('span',null,toggle,'ic');
     icon.innerHTML=window.StudyTUI.icon('book');
-    make('span','Thông tin chung',toggle,'study-other-label');
+    make('span',title,toggle,'study-other-label');
     make('span','',toggle,'study-other-chevron').setAttribute('aria-hidden','true');
     const list=make('div',null,group,'study-other-items');
     list.id='academic-nav-items';
@@ -151,18 +127,65 @@
       toggle.setAttribute('aria-expanded',String(open));
       group.classList.toggle('is-expanded',open);
     }
+    toggle.onclick=()=>{
+      const open=list.hidden;
+      if(open && compact.matches) {
+        nav.querySelector('.study-other:not(.academic-nav) .study-other-toggle[aria-expanded="true"]')?.click();
+        if(admin) {
+          if(learning?.getAttribute('aria-expanded')==='true') learning.click();
+        } else {
+          nav.classList.remove('nv-open');
+          nav.classList.add('nv-fold');
+          learning?.classList.remove('nv-x');
+          learning?.setAttribute('aria-expanded','false');
+        }
+      }
+      setExpanded(open);
+    };
     setExpanded(false);
     if(learning) new MutationObserver(()=>{
       if(compact.matches && learning.getAttribute('aria-expanded')==='true') setExpanded(false);
     }).observe(learning,{attributes:true,attributeFilter:['aria-expanded']});
-    const spot=nav.querySelector('.study-other:not(.academic-nav)');
-    if(spot) spot.before(group);
-    navItem(list,'academic-profile','Thông tin học viên',()=>loadStudent(true));
-    navItem(list,'academic-declare','Kê khai thông tin',()=>loadStudent(true));
-    navItem(list,'academic-survey','Khảo sát sự kiện',()=>loadStudent(true));
-    document.addEventListener('click',event=>{
-      if (!list.hidden && !toggle.contains(event.target)) setExpanded(false);
+    for(const [key,label,open] of items) {
+      const b=make('button',label,list);
+      b.type='button';
+      b.dataset.p=key;
+      b.onclick=open;
+      new MutationObserver(()=>{
+        if(b.classList.contains('on')) b.setAttribute('aria-current','page');
+        else b.removeAttribute('aria-current');
+      }).observe(b,{attributes:true,attributeFilter:['class']});
+    }
+    group.addEventListener('keydown',event=>{
+      if(event.key!=='Escape' || list.hidden) return;
+      setExpanded(false);
+      toggle.focus();
     });
+    document.addEventListener('click',event=>{
+      if(!list.hidden && (!group.contains(event.target) || (compact.matches && list.contains(event.target)))) {
+        setExpanded(false);
+      }
+    });
+  }
+
+  let reloadRound;
+  if (admin) {
+    const root=pane('academic-admin','Quản lý thông tin sinh viên');
+    const inbox=pane('academic-survey-inbox','Tiếp thu bài khảo sát');
+    buildMenu('Quản lý sinh viên',[
+      ['academic-admin','Quản lý thông tin sinh viên',()=>loadAdmin(root,false)],
+      ['academic-survey-inbox','Tiếp thu bài khảo sát',()=>loadSurveyInbox(inbox)]
+    ]);
+    reloadRound=container=>loadAdmin(container,true);
+  } else {
+    const profile=pane('academic-profile','Thông tin học viên');
+    const declare=pane('academic-declare','Kê khai thông tin');
+    const survey=pane('academic-survey','Khảo sát sự kiện');
+    buildMenu('Thông tin chung',[
+      ['academic-profile','Thông tin học viên',()=>loadStudent(true)],
+      ['academic-declare','Kê khai thông tin',()=>loadStudent(true)],
+      ['academic-survey','Khảo sát sự kiện',()=>loadStudent(true)]
+    ]);
     const dialog=make('dialog',null,document.body,'academic-gate');
     dialog.setAttribute('aria-label','Khảo sát sự kiện bắt buộc');
     dialog.addEventListener('cancel',event=>event.preventDefault());
@@ -282,7 +305,6 @@
       catalogs(root,data);
       declarations(root,data);
       students(root,data);
-      surveyEditor(root,data);
       audiences(root,data);
     } catch(error) { root.replaceChildren(notice(null,error.message)); }
   }
@@ -348,6 +370,68 @@
       }
     },true);
   }
+  const quarterLabel=value=>{
+    const [year,month]=value.split('-').map(Number);
+    return 'Quý '+Math.ceil(month/3)+' / '+year;
+  };
+
+  async function loadSurveyInbox(root) {
+    const loading=notice(null,'Đang tải bài khảo sát…');
+    root.replaceChildren(loading);
+    const card=section(null,'Bài khảo sát đã nộp');
+    const filters=make('div',null,card,'academic-form');
+    const results=make('div',null,card,'academic-results');
+    const counts=notice(results);
+    const list=make('div',null,results,'academic-results');
+    const pagination=make('div',null,results,'academic-pagination');
+    let quarterControl, revision=0;
+    async function draw(quarter=null,page=0) {
+      const request=++revision;
+      counts.textContent='Đang tải…';
+      list.replaceChildren();
+      pagination.replaceChildren();
+      try {
+        const data=await rpc('survey_inbox',{p_quarter:quarter,p_page:page});
+        if(request!==revision || !card.isConnected) return;
+        if(!quarterControl) {
+          quarterControl=select(filters,'Quý khảo sát','quarter',
+            data.quarters.map(q=>[q,quarterLabel(q)]),data.quarter,null);
+          quarterControl.onchange=()=>draw(quarterControl.value);
+        }
+        counts.textContent=data.title+' · '+data.total+' bài đã nộp';
+        if(!data.responses.length) {
+          notice(list,'Chưa có bài nộp trong quý này.');
+          return;
+        }
+        for(const response of data.responses) {
+          const entry=make('details',null,list,'academic-record academic-survey-entry');
+          const summary=make('summary',null,entry);
+          make('strong',response.name,summary);
+          make('span',dateText(response.submittedAt),summary,'academic-survey-date');
+          const answers=make('ol',null,entry,'academic-answer-list');
+          data.questions.forEach((question,i)=>{
+            const field=make('li',null,answers);
+            make('strong',question.prompt,field);
+            make('span',question.choices[response.answers[i]] ?? 'Không có câu trả lời',field);
+          });
+        }
+        if(page>0) button(pagination,'Trang trước',()=>draw(data.quarter,page-1));
+        if(data.hasMore) button(pagination,'Trang sau',()=>draw(data.quarter,page+1));
+      } catch(error) {
+        if(request===revision) counts.textContent=error.message;
+      }
+    }
+
+    try {
+      const data=await rpc('academic_admin_data',{p_query:''});
+      if(loading.parentElement!==root) return;
+      root.replaceChildren(card);
+      await draw();
+      if(card.parentElement===root) surveyEditor(root,data);
+    } catch(error) {
+      if(loading.parentElement===root) loading.textContent=error.message;
+    }
+  }
   function surveyEditor(root,data) {
     const card=section(root,'Khảo sát theo quý');
     make('p','Quý hiện tại đã có '+data.responseCount+' lượt nộp.',card);
@@ -369,7 +453,7 @@
   }
   function rounds(root,data) {
     const card=section(root,'Đợt đăng ký theo khóa và ngành');
-    make('p','Thêm khóa, ngành hoặc năm học tại Quản lý thông tin học viên. Công bố danh mục lớp đúng năm học trước khi tạo đợt.',card);
+    make('p','Thêm khóa, ngành hoặc năm học tại Quản lý thông tin sinh viên. Công bố danh mục lớp đúng năm học trước khi tạo đợt.',card);
     for(const row of data.rounds) {
       const detail=make('div',null,card,'academic-row');
       make('span',row.academic_year+'–'+(row.academic_year+1)+' · '+row.cohort+' · '+row.major+' · '+dateText(row.opens_at)+' – '+dateText(row.closes_at),detail);
