@@ -121,8 +121,12 @@
 
   async function loadDataset(client) {
     if (client) {
-      const result = await client.rpc('studyt_course_settings_read',{p_revision:null}).catch(() => null);
-      if (result?.data?.dataset) return result.data.dataset;
+      try {
+        const result = await client.rpc('studyt_course_settings_read',{p_revision:null});
+        if (!result?.error && result?.data?.dataset) return result.data.dataset;
+      } catch {
+        // Use the bundled timetable when the published dataset is unavailable.
+      }
     }
     const response = await fetch(datasetUrl);
     if (!response.ok) throw Error('Không tải được thời khóa biểu của đợt đăng ký.');

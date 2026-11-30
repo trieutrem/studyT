@@ -1071,18 +1071,16 @@ html[data-theme="dark"] {
 }
 html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) :is(
   .subj, .dsh-nav, .dsh-card, .tk-c, .tk-hint, .pf-id, .pf-empty, .pf-c,
-  .gc-card, .gc-bar, .gc-empty, .sp-card, .sp-empty, .km-empty, .km-c, .nv-card, .nv-row,
+  .sp-card, .sp-empty, .km-empty, .km-c,
   .enrollment-panel, .enrollment-schedule-tools, .study-mail-heading
 ),
-html[data-theme="dark"] body :is(#landingView, #dashView) .gc-kpi:is(.t1,.t2,.t3,.t4),
 html[data-theme="dark"] body #quizView :is(.topbar,.hero-main,.hero-stat,.panel,.drop,.practicebar,.review-summary,.result,.qcard,#questionTools) {
   background: var(--study-charcoal) !important;
   border: 1px solid var(--study-edge) !important;
   border-radius: 12px !important;
   box-shadow: none !important;
 }
-html[data-theme="dark"] body #landingView .subj::after,
-html[data-theme="dark"] body #landingView .gc-kpi::before { opacity: .2; }
+html[data-theme="dark"] body #landingView .subj::after { opacity: .2; }
 html[data-theme="dark"] body :is(#landingView, #quizView) :is(
   input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.ghost,.secondary
 ) {
@@ -1190,4 +1188,120 @@ html[data-theme="dark"] .study-full-schedule :is(.study-term-card,.study-term-im
 }
 @media(max-width:660px) {
   .study-term-grid, .study-term-import { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Open statistics and spaced grade-calculation sections. */
+html body #landingView :is(.gc-sum, .gc-kpis) {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-auto-flow: row;
+  gap: clamp(14px, 2vw, 26px);
+}
+html body #landingView .gc-kpi {
+  min-height: 0;
+  padding: 6px 0;
+}
+html[data-theme="dark"] body #landingView .gc-kpi::before { opacity: .09; }
+html[data-theme="dark"] body #landingView .gc-kpi .v {
+  animation: none;
+  font-size: clamp(32px, 5.1cqw, 64px);
+  text-shadow: none;
+}
+#gcPane {
+  --gc-section-gap: clamp(14px, 2vw, 26px);
+}
+#gcPane .gc {
+  display: grid;
+  gap: var(--gc-section-gap);
+  min-width: 0;
+}
+#gcPane .gc > :is(.gc-h, .gc-bar) { margin-block: 0; }
+#gcPane :is(#gcBody, .gc-grid, .gc-col) {
+  display: grid;
+  gap: var(--gc-section-gap);
+  min-width: 0;
+}
+#gcPane .gc-card {
+  padding: clamp(15px, 2vw, 25px);
+  border-radius: 11px !important;
+}
+#gcPane .gc-empty {
+  min-height: auto;
+  padding: clamp(20px, 3.5vw, 44px) 12px;
+}
+html[data-theme="dark"] body #gcPane :is(.gc-card, .gc-srch, .gc-nav) {
+  background: var(--study-charcoal) !important;
+  border: 1px solid var(--study-edge) !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body #gcPane .gc-empty {
+  background: #1a1a1a;
+  border: 1px dashed #414141;
+  border-radius: 8px;
+}
+html[data-theme="dark"] body #gcPane .gc-tab.on {
+  background: #2c2c2c !important;
+  border-color: #505050 !important;
+}
+@media (max-width: 640px) {
+  html body #landingView :is(.gc-sum, .gc-kpis) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Group tasks use one surface per member and a quieter attachment inset. */
+html body #nvBox {
+  overflow: visible;
+}
+#nvBox .nv-hh { margin-bottom: 16px; }
+#nvBox .nv-group-heading {
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#nvBox .nv-group-heading h3 {
+  margin: 0;
+  font-size: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#nvBox .nv-group-actions { margin-inline-start: auto; }
+#nvBox .nv-description { margin: 0; color: var(--muted); }
+#nvBox .nv-cells {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%,280px), 1fr));
+  gap: clamp(12px, 1.7vw, 20px);
+}
+#nvBox .nv-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(14px, 1.6vw, 20px);
+  border-top-width: 1px;
+  border-radius: 10px;
+}
+#nvBox .nv-cell h4 { margin-bottom: 4px; }
+#nvBox .nv-cell .nv-media:empty { display: none; }
+#nvBox .nv-file { flex-wrap: wrap; }
+#nvBox .nv-file > span:first-child { flex: 1 1 140px; }
+#nvBox .nv-member-actions {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+html[data-theme="dark"] body #nvBox {
+  background: transparent !important;
+}
+html[data-theme="dark"] body #nvBox :is(.nv-group-heading, .nv-card, .nv-cell) {
+  background: var(--study-charcoal);
+  border-color: var(--study-edge);
+}
+html[data-theme="dark"] body #nvBox :is(.nv-file, .gc-empty) {
+  background: #191919;
+  border-color: var(--study-edge);
+}
+html[data-theme="dark"] body #nvBox .nv-member-actions { border-color: var(--study-edge); }
+html[data-theme="dark"] body #nvBox .nv-delete { color: #ffb4b4 !important; }
+@media (max-width: 600px) {
+  #nvBox .nv-group-actions { flex-basis: 100%; margin-inline-start: 0; }
 }

@@ -2720,7 +2720,7 @@ function paint(){const box=$('nvBox');if(!box)return;box.classList.toggle('open'
  if(loading&&!D.groups.length&&!D.joins.length){b.innerHTML='<div class="gc-empty">Đang tải…</div>';fab();return}
  if(view){b.innerHTML=groupHTML();fillMedia();fab();return}
  const u=meId(),own=D.groups.filter(g=>g.owner===u),jg=[...new Set(D.joins.map(j=>j.group_id))].filter(id=>!own.some(g=>g.id===id)).map(id=>D.groups.find(g=>g.id===id)).filter(Boolean);
- b.innerHTML=`<div class="nv-row"><button type="button" onclick="nvA.newGroup()">+ Tạo môn học</button><button type="button" class="ghost" onclick="nvA.join()">Vào nhóm</button><button type="button" class="ghost" onclick="nvA.reload()">Làm mới</button></div>
+ b.innerHTML=`<div class="nv-row nv-list-actions"><button type="button" class="primary" onclick="nvA.newGroup()">+ Tạo môn học</button><button type="button" class="ghost" onclick="nvA.join()">Vào nhóm</button><button type="button" class="ghost" onclick="nvA.reload()">Làm mới</button></div>
  ${own.length?'<b>Môn học bạn tạo</b>'+own.map(g=>card(g,true)).join(''):''}
  ${jg.length?'<b>Nhiệm vụ được giao cho bạn</b>'+jg.map(g=>card(g,false)).join(''):''}
  ${own.length||jg.length?'':'<div class="gc-empty">Chưa có môn học nào. Tạo môn học để giao nhiệm vụ cho nhóm, hoặc nhập MSSV + mật khẩu do nhóm trưởng cấp để nhận nhiệm vụ.</div>'}`;fab()}
@@ -2728,15 +2728,15 @@ function card(g,own){const n=D.members.filter(m=>m.group_id===g.id).length;retur
 
 function groupHTML(){const g=D.groups.find(x=>x.id===view.gid);if(!g)return'<div class="gc-empty">Không tìm thấy nhóm.</div>';
  const own=g.owner===meId(),ms=D.members.filter(m=>m.group_id===g.id);
- let h=`<div class="nv-row"><button type="button" class="ghost" onclick="nvA.back()">← Danh sách</button><b style="font-size:18px">${esc(g.title)}</b>`;
- if(own)h+=`<span style="margin-left:auto" class="nv-row"><button type="button" onclick="nvA.editM('${g.id}')">+ Thêm thành viên</button><button type="button" class="ghost" onclick="nvA.subs('${g.id}')">Bài đã nộp</button><button type="button" class="ghost" onclick="nvA.delG('${g.id}')">Xóa môn</button></span>`;
- h+='</div>'+(g.description?`<div class="nv-txt">${esc(g.description)}</div>`:'');
+ let h=`<header class="nv-row nv-group-heading"><button type="button" class="ghost" onclick="nvA.back()">← Danh sách</button><h3>${esc(g.title)}</h3>`;
+ if(own)h+=`<div class="nv-row nv-group-actions"><button type="button" class="primary" onclick="nvA.editM('${g.id}')">+ Thêm thành viên</button><button type="button" class="ghost" onclick="nvA.subs('${g.id}')">Bài đã nộp</button><button type="button" class="ghost nv-delete" onclick="nvA.delG('${g.id}')">Xóa môn</button></div>`;
+ h+='</header>'+(g.description?`<p class="nv-txt nv-description">${esc(g.description)}</p>`:'');
  h+='<div class="nv-cells">'+(ms.length?ms.map(m=>cell(m,own)).join(''):'<div class="gc-empty">Chưa có thành viên.</div>')+'</div>';return h}
 function cell(m,own){const t=m.task&&!Array.isArray(m.task)?m.task:{text:'',files:[]};
  return`<div class="nv-cell"><div><h4>${esc(m.full_name)}</h4><div class="sub">MSSV ${esc(m.student_code)}${m.class_name?' · Lớp '+esc(m.class_name):''}${m.birth_year?' · '+m.birth_year:''}</div></div>
  ${t.text?`<div class="nv-txt">${esc(t.text)}</div>`:'<div class="sub">Chưa có nhiệm vụ.</div>'}
  <div class="nv-media" data-m="${m.id}">${(t.files||[]).map((f,i)=>`<div data-p="${esc(f.path)}" data-n="${esc(f.name)}" data-k="${f.k}"></div>`).join('')}</div>
- ${own?`<div class="nv-row"><button type="button" onclick="nvA.task('${m.id}')">Giao nhiệm vụ</button><button type="button" class="ghost" onclick="nvA.editM('${m.group_id}','${m.id}')">Sửa</button><button type="button" class="ghost" onclick="nvA.delM('${m.id}')">Xóa</button></div>`:''}</div>`}
+ ${own?`<div class="nv-row nv-member-actions"><button type="button" class="primary" onclick="nvA.task('${m.id}')">Giao nhiệm vụ</button><button type="button" class="ghost" onclick="nvA.editM('${m.group_id}','${m.id}')">Sửa</button><button type="button" class="ghost nv-delete" onclick="nvA.delM('${m.id}')">Xóa</button></div>`:''}</div>`}
 async function fillMedia(){const gOwn=(()=>{try{const g=D.groups.find(x=>x.id===view.gid);return !!g&&g.owner===meId()}catch(e){return false}})();for(const el of document.querySelectorAll('#nvBd .nv-media [data-p]')){const p=el.dataset.p,n=el.dataset.n,k=el.dataset.k;const u=await sign(p);if(!u){el.textContent=n;continue}
   const mm=D.members.find(x=>x.id===(el.closest('.nv-media')||{dataset:{}}).dataset.m);const canDl=gOwn||!!(mm&&mm.task&&!Array.isArray(mm.task)&&mm.task.dl);
   const dlb=`<a href="#" class="nv-dlb" data-u="${esc(u)}" data-n="${esc(n)}">Tải xuống</a>`;
@@ -2789,7 +2789,7 @@ window.nvA={
 /* gắn vào trang Bài tập & Đồ án mỗi lần nó vẽ lại */
 function mount(){if($('nvBox'))return;
  const d=document.createElement('div');d.id='nvBox';d.className='nv open';
- d.innerHTML='<div class="nv-hh" style="margin-bottom:14px"><h2>Nhiệm vụ</h2><p>Tạo môn học, giao nhiệm vụ cho từng thành viên và nhận bài nộp theo nhóm.</p></div><div class="nv-bd" id="nvBd"></div>';
+ d.innerHTML='<div class="nv-hh"><h2>Nhiệm vụ</h2><p>Tạo môn học, giao nhiệm vụ cho từng thành viên và nhận bài nộp theo nhóm.</p></div><div class="nv-bd" id="nvBd"></div>';
  P.appendChild(d);paint();if(open&&!loading&&!D.groups.length)load()}
 /* menu "Học tập" ở thanh trái: Bài tập & Đồ án + Nhiệm vụ */
 const bar=document.getElementById('homeTabs'),main=bar&&bar.querySelector('button[data-p="tk"]');
@@ -6734,7 +6734,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=20">
+<link rel="stylesheet" href="./studyt-registration.css?v=21">
 <script src="./studyt-enrollment.js?v=8" defer></script>
 <script src="./studyt-mailbox.js?v=4" defer></script>
 </body>
