@@ -3,12 +3,12 @@
   const admin = document.body.dataset.studytEnrollment === 'admin';
   const phases = {
     unconfigured: 'Quản trị viên chưa đặt thời gian đăng ký.',
+    ineligible: 'Hiện chưa có đợt đăng ký dành cho khóa và ngành của bạn.',
     upcoming: 'Chưa tới giờ mở đăng ký.',
     open: 'Đang mở đăng ký.',
     closed: 'Đã đóng đăng ký. Thời khóa biểu đã chốt.'
   };
   const date = new Intl.DateTimeFormat('vi-VN', { dateStyle:'short', timeStyle:'short', timeZone:'Asia/Ho_Chi_Minh' });
-  const localInput = new Intl.DateTimeFormat('sv-SE', { dateStyle:'short', timeStyle:'short', timeZone:'Asia/Ho_Chi_Minh' });
   const day = n => n === 8 ? 'Chủ nhật' : 'Thứ ' + n;
   const el = (tag, text, className) => {
     const item = document.createElement(tag);
@@ -49,8 +49,9 @@
   paymentStatus.setAttribute('role', 'status');
   const setStatus = data => {
     current = data;
-    if (admin) document.dispatchEvent(new CustomEvent('studyt-registration-phase', {detail:data.phase}));
+    if (admin) document.dispatchEvent(new CustomEvent('studyt-registration-phase', {detail:data.catalogLocked === undefined ? data.phase : (data.catalogLocked ? 'open' : 'unconfigured')}));
     status.textContent = admin || planner ? phases[data.phase] : '';
+    if (planner && data.roundId) status.textContent += ' ' + data.cohort + ' · ' + data.major + ' · ' + data.academicYear + '–' + (data.academicYear + 1) + '.';
     if ((admin || planner) && data.opensAt) status.textContent += ' ' + date.format(new Date(data.opensAt)) + ' → ' + date.format(new Date(data.closesAt)) + ' (giờ Việt Nam).';
   };
   let scheduleWeek = null;
@@ -78,7 +79,7 @@
   function renderSchedule(data) {
     const publishedExams = typeof exams === 'undefined' ? [] : exams
       .filter(exam => exam.published && Number.isFinite(Date.parse(exam.start_at)));
-    const signature = JSON.stringify([data.courses, data.payment, data.paymentDue, data.submittedAt, publishedExams, Boolean(scheduleInfo)]);
+    const signature = JSON.stringify([data.courses, data.payment, data.paymentDue, data.submittedAt, data.semesterStart, publishedExams, Boolean(scheduleInfo)]);
     if (scheduleSignature === signature) return;
     scheduleSignature = signature;
     content.replaceChildren();
@@ -103,16 +104,17 @@
       paymentStatus.textContent = '';
       if (!payment.open) payment.showModal();
     }));
+    const semesterStart = data.semesterStart ? Date.parse(data.semesterStart) / dayMs : scheduleInfo.start;
     const meetings = data.courses.flatMap(course => course.sessions.map(session => ({course,session})));
     const examDays = publishedExams.map(exam => {
       const dayIndex = vietnamDay(exam.start_at);
-      const offset = dayIndex - scheduleInfo.start;
+      const offset = dayIndex - semesterStart;
       return { exam, day:((offset % 7 + 7) % 7)+2, week:Math.floor(offset/7)+1, dayIndex };
     });
     const weeks = [...meetings.flatMap(({session}) => session.weeks), ...examDays.map(item=>item.week)];
     if (!weeks.length) { content.append(el('p','Chưa có buổi học trong dữ liệu.')); return; }
     const first = Math.min(...weeks), last = Math.max(...weeks);
-    const weekDate = week => shortDate.format(new Date((scheduleInfo.start+(week-1)*7)*dayMs));
+    const weekDate = week => shortDate.format(new Date((semesterStart+(week-1)*7)*dayMs));
     const weekLabel = week => (week > 0 ? 'Tuần '+week : 'Trước học kỳ')+' · '+weekDate(week);
     if (scheduleWeek === null || scheduleWeek < first || scheduleWeek > last) scheduleWeek = weeks.some(week => week > 0) ? Math.min(...weeks.filter(week => week > 0)) : first;
     const toolbar = el('div',null,'enrollment-schedule-tools');
@@ -189,12 +191,12 @@
       place(el('strong','Tiết','enrollment-time-heading'),1,1);
       for(let weekday=2;weekday<=8;weekday++) {
         const header=el('strong',day(weekday),'enrollment-time-heading');
-        header.append(el('small',shortDate.format(new Date((scheduleInfo.start+(scheduleWeek-1)*7+weekday-2)*dayMs)).slice(0,5)));
+        header.append(el('small',shortDate.format(new Date((semesterStart+(scheduleWeek-1)*7+weekday-2)*dayMs)).slice(0,5)));
         place(header,weekday,1);
       }
       for(let period=start;period<=end;period++) gridRow(period-start+2,String(period));
       for(const {course,session} of active.sort((a,b)=>a.session.day-b.session.day||a.session.from-b.session.from)) {
-        const source=scheduleInfo.courses.get(course.id)||course;
+        const source=semesterStart === scheduleInfo.start ? scheduleInfo.courses.get(course.id)||course : course;
         const kind=scheduleInfo.scheduleKind(source,session);
         const event=el('article',null,'enrollment-time-event schedule-kind-'+kind);
         event.append(el('strong',course.name),el('small',course.id),el('small','Tiết '+session.from+'–'+session.to));
@@ -246,55 +248,12 @@
     window.addEventListener('afterprint',clear,{once:true});
     try { window.print(); } catch(error) { window.removeEventListener('afterprint',clear); clear(); }
   }
-  function renderAdmin(data) {
-    if (content.querySelector('form') && ['unconfigured','upcoming'].includes(data.phase)) return;
-    content.replaceChildren();
-    const milestones = el('div', null, 'enrollment-milestones');
-    for (const [label, value] of [['Mở đăng ký', data.opensAt], ['Chốt thời khóa biểu', data.closesAt], ['Xác nhận học phí', data.paymentAt]]) {
-      const tile = el('div', null, 'enrollment-milestone');
-      tile.append(el('span', label), el('strong', value ? date.format(new Date(value)) : 'Chưa đặt'));
-      milestones.append(tile);
-    }
-    content.append(milestones);
-    if (!['unconfigured','upcoming'].includes(data.phase)) {
-      content.append(el('p', 'Mốc thời gian được khóa từ lúc đợt đăng ký bắt đầu.'));
-      return;
-    }
-    const form = el('form', null, 'enrollment-window-form');
-    const makeDate = (label, value) => {
-      const wrap = el('label', label);
-      const input = el('input');
-      input.type = 'datetime-local';
-      input.required = true;
-      if (value) input.value = localInput.format(new Date(value)).replace(' ','T');
-      wrap.append(input);
-      form.append(wrap);
-      return input;
-    };
-    const opens = makeDate('Thời gian mở (giờ Việt Nam)', data.opensAt);
-    const closes = makeDate('Thời gian đóng (giờ Việt Nam)', data.closesAt);
-    const save = el('button', 'Lưu thời gian', 'enrollment-button');
-    save.type = 'submit';
-    form.append(el('p', 'Sau giờ đóng, lịch được chốt. Câu hỏi xác nhận học phí xuất hiện sau 7 ngày.'), save);
-    form.onsubmit = async event => {
-      event.preventDefault();
-      if (closes.value <= opens.value) {
-        status.textContent = 'Giờ đóng phải sau giờ mở.';
-        closes.focus();
-        return;
-      }
-      save.disabled = true;
-      ++revision;
-      try {
-        const next = await rpc('set_registration_window', {p_opens: opens.value + ':00+07:00', p_closes: closes.value + ':00+07:00'});
-        setStatus(next);
-        status.textContent = 'Đã lưu. ' + status.textContent;
-        form.remove();
-        renderAdmin(next);
-      } catch (error) { status.textContent = errorText(error); }
-      finally { save.disabled = false; }
-    };
-    content.append(form);
+  function renderAdmin() {
+    if (content.childElementCount) return;
+    status.textContent = '';
+    const rounds = el('div',null,'academic-body');
+    content.append(rounds);
+    window.StudyTAcademic?.mountRounds(rounds);
   }
   function draftIds() {
     try {
@@ -337,7 +296,8 @@
   back.setAttribute('aria-label',back.title);
   function showPlanner(data) {
     submit.disabled = data.phase !== 'open' || pending;
-    submit.title = phases[data.phase];
+    submit.textContent = data.phase === 'ineligible' ? 'Chưa có đợt phù hợp' : 'Lưu đăng ký';
+    submit.title = status.textContent || phases[data.phase];
   }
   async function answer(paid) {
     if (!paid && !confirm('Xóa toàn bộ thời khóa biểu của đợt đăng ký này?')) return;
@@ -374,7 +334,8 @@
       scheduleWeek = null;
       scheduleFilter = 'all';
       current = null;
-      if (planner) { submit.title = 'Hãy đăng nhập StudyT để lưu đăng ký.'; submit.disabled = true; }
+      if (planner) { submit.textContent = 'Lưu đăng ký'; submit.title = 'Hãy đăng nhập StudyT để lưu đăng ký.'; submit.disabled = true; }
+      else if (admin) content.replaceChildren();
       else { status.textContent = 'Hãy đăng nhập để xem thời khóa biểu.'; content.replaceChildren(); if (payment.open) payment.close(); }
       lastUser = null;
       asked = false;
@@ -394,7 +355,7 @@
       if (request !== revision) return;
       setStatus(data);
       if (planner) showPlanner(data);
-      else if (admin) renderAdmin(data);
+      else if (admin) renderAdmin();
       else {
         renderSchedule(data);
         if (!data.paymentDue && payment.open) payment.close();
@@ -426,6 +387,8 @@
       standalone = context.client;
       refresh();
       standalone.auth.onAuthStateChange(() => setTimeout(refresh, 0));
+      window.addEventListener('focus',refresh);
+      setInterval(()=>{if(document.visibilityState==='visible')refresh();},30000);
     }).catch(error => { submit.title = errorText(error); });
   } else {
     const sidebar = document.querySelector('#homeTabs');
@@ -443,7 +406,10 @@
     nav.setAttribute('aria-label', admin ? 'Quản lý học phần' : 'Thời khóa biểu');
     nav.append(el('span', admin ? '⏱️' : '🗓️','ic'), el('span', admin ? 'Quản lý học phần' : 'Thời khóa biểu'));
     (admin ? sidebar.querySelector('.study-admin-learning-items') || sidebar : sidebar.querySelector('.nv-subs') || sidebar).append(nav);
-    nav.addEventListener('click', () => setTimeout(refresh, 0));
+    nav.addEventListener('click', () => {
+      if (admin) content.replaceChildren();
+      setTimeout(refresh, 0);
+    });
     document.body.append(payment);
     new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['class']});
   }

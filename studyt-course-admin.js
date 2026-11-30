@@ -90,7 +90,7 @@
         rpc('course_settings_read', { p_revision:null }),
         rpc('registration_status')
       ]);
-      phase = windowStatus.phase;
+      phase = windowStatus.catalogLocked === undefined ? windowStatus.phase : (windowStatus.catalogLocked ? 'open' : 'unconfigured');
       available = Boolean(result);
       profiles = result.fees || {};
       version.textContent = result.filename ? result.filename + ' · ' + result.classCount + ' lớp' : 'Đang dùng thời khóa biểu HUIT đi kèm.';
@@ -102,7 +102,7 @@
   document.addEventListener('studyt-registration-phase',event => {
     const oldPhase = phase;
     phase = event.detail;
-    if (phase !== oldPhase && ['open','closed'].includes(phase)) check.textContent = 'Danh mục đã khóa vì đợt đăng ký đã bắt đầu.';
+    if (phase !== oldPhase) check.textContent = ['open','closed'].includes(phase) ? 'Danh mục đã khóa vì có đợt đăng ký đang mở hoặc đã lên lịch.' : '';
     updateControls();
   });
   file.onchange = async () => {
