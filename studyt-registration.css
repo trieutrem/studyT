@@ -905,3 +905,289 @@ html body .enrollment-panel .enrollment-timetable-title {
   letter-spacing: .035em;
 }
 html[data-theme="dark"] body .enrollment-panel .enrollment-timetable-title { color: #79bcf4; }
+
+/* Shared outline icons for settings, feedback and the timetable. */
+.study-line-icon,
+html body #homeTabs .study-settings-tabs .st-ico svg {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html body #homeTabs .study-settings-tabs .st-ico {
+  flex: none;
+  display: inline-flex;
+  margin: 0;
+}
+.st .study-theme-options button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 6px !important;
+}
+html body :is(.sy-fb [data-sysseg="fbk"] button, .enrollment-print) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.se-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.se-header .se-logout { margin-inline-start: auto; }
+html body.ff-restricted #homeTabs .study-other-toggle {
+  opacity: 1 !important;
+  filter: none !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+html body.ff-restricted #homeTabs .study-other-items button:not([data-p="dientu"]) { display: none !important; }
+
+html body #stux-dashboard .stux-activity-symbol.stux-activity-check {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+}
+.stux-activity-check img { width: 100%; height: 100%; object-fit: contain; }
+html[data-theme="dark"] body:not([data-studyt-enrollment="admin"]) #stux-dashboard .stux-banner {
+  background: radial-gradient(circle at 22% 48%, #659deb70, transparent 55%), linear-gradient(120deg, #193571, #2856a4 68%, #3a70bb) !important;
+  border-color: #446eaa !important;
+  color: #fff;
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  html body nav#homeTabs.home-tabs {
+    width: clamp(190px, 23vw, 235px) !important;
+    box-sizing: border-box;
+  }
+  html body #landingView#landingView {
+    padding-left: calc(clamp(190px, 23vw, 235px) + 16px) !important;
+  }
+  html body nav#homeTabs.home-tabs::after { display: none; }
+  html body nav#homeTabs.home-tabs > button {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding-inline: 9px !important;
+  }
+  html body nav#homeTabs.home-tabs > button > span:last-child { font-size: 13px !important; text-align: left !important; }
+}
+@media (min-width: 1101px) {
+  html[data-qm-nav="rail"] body nav#homeTabs.home-tabs:is(.nv-open, .settings-mode, :has(.study-other.is-expanded, .study-admin-learning-toggle[aria-expanded="true"])) {
+    width: 270px !important;
+  }
+  html[data-qm-nav="rail"] body:has(nav#homeTabs.home-tabs:is(.nv-open, .settings-mode, :has(.study-other.is-expanded, .study-admin-learning-toggle[aria-expanded="true"]))) #landingView#landingView {
+    padding-left: 292px !important;
+  }
+}
+html body nav#homeTabs.home-tabs :is(.nv-subs, .study-admin-learning-items, .study-other-items) button {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0;
+  min-height: 40px !important;
+  padding: 7px 9px !important;
+  font-size: 13px !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+}
+html body nav#homeTabs.home-tabs :is(.nv-subs, .study-admin-learning-items, .study-other-items) button > span:not(.ic) {
+  display: inline !important;
+  min-width: 0;
+  font-size: inherit !important;
+  text-align: left !important;
+  white-space: normal !important;
+}
+
+@media (max-width: 700px) {
+  html body nav#homeTabs.home-tabs {
+    box-sizing: border-box;
+    overflow: visible !important;
+  }
+  html body nav#homeTabs.home-tabs :is(.nv-subs, .study-other-items, .study-admin-learning-items) {
+    position: absolute !important;
+    inset: auto 0 calc(100% + 8px) !important;
+    width: min(330px, 100%) !important;
+    margin-inline: auto !important;
+    transform: none !important;
+    box-sizing: border-box;
+    max-height: 65vh !important;
+    max-height: 65dvh !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding: 8px !important;
+    z-index: 250 !important;
+    background: var(--panel) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 12px;
+  }
+  html body nav#homeTabs.home-tabs :is(.study-other-toggle, .study-admin-learning-toggle) > span:not(.ic) {
+    display: none;
+  }
+  html body nav#homeTabs.home-tabs :is(.study-other-toggle, .study-admin-learning-toggle) {
+    justify-content: center !important;
+    width: 44px !important;
+    height: 100%;
+    padding: 0 !important;
+  }
+  html body #homeTabs.settings-mode > .study-settings-nav {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 4px;
+    border: 0 !important;
+  }
+  html body #homeTabs .study-settings-heading {
+    flex: none;
+    padding: 0;
+    border: 0;
+  }
+  html body #homeTabs .study-settings-tabs {
+    display: flex;
+    flex: 1;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  html body #homeTabs .study-settings-tabs button {
+    flex: none;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}
+
+/* Charcoal surfaces with a clear edge against the page background. */
+html[data-theme="dark"] {
+  --study-charcoal: #202020;
+  --study-inset: #262626;
+  --study-edge: #3c3c3c;
+}
+html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) :is(
+  .subj, .dsh-nav, .dsh-card, .tk-c, .tk-hint, .pf-id, .pf-empty, .pf-c,
+  .gc-card, .gc-bar, .gc-empty, .sp-card, .sp-empty, .km-empty, .km-c, .nv-card, .nv-row,
+  .enrollment-panel, .enrollment-schedule-tools, .study-mail-heading
+),
+html[data-theme="dark"] body :is(#landingView, #dashView) .gc-kpi:is(.t1,.t2,.t3,.t4),
+html[data-theme="dark"] body #quizView :is(.topbar,.hero-main,.hero-stat,.panel,.drop,.practicebar,.review-summary,.result,.qcard,#questionTools) {
+  background: var(--study-charcoal) !important;
+  border: 1px solid var(--study-edge) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body #landingView .subj::after,
+html[data-theme="dark"] body #landingView .gc-kpi::before { opacity: .2; }
+html[data-theme="dark"] body :is(#landingView, #quizView) :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.ghost,.secondary
+) {
+  background-color: var(--study-inset) !important;
+  border-color: var(--study-edge) !important;
+  border-radius: 8px !important;
+}
+html[data-theme="dark"] body #landingView :is(.study-mail-heading,.enrollment-schedule-tools),
+html[data-theme="dark"] body #quizView #questionTools { padding: 8px 10px; }
+html[data-theme="dark"] body #quizView .review-summary { padding: 8px; }
+html[data-theme="dark"] body #quizView :is(.hero-main,.hero-stat,.topbar) :is(h1,h2,#totalBig) { color: var(--ink) !important; }
+html[data-theme="dark"] body #quizView :is(.hero-main,.hero-stat,.topbar) p { color: var(--muted) !important; }
+html[data-theme="dark"] body #homeTabs.settings-mode > .study-settings-nav {
+  background: var(--study-charcoal) !important;
+  border-color: var(--study-edge) !important;
+  border-radius: 12px !important;
+}
+html[data-theme="dark"] body #homeTabs .study-settings-tabs { gap: 0; }
+html[data-theme="dark"] body #homeTabs .study-settings-tabs button {
+  min-height: 44px;
+  border-radius: 0 !important;
+}
+html[data-theme="dark"] body #homeTabs .study-settings-tabs button[aria-selected="true"] {
+  background: #2e2e2e !important;
+}
+@media(min-width:701px) {
+  html[data-theme="dark"] body #homeTabs .study-settings-tabs button + button {
+    border-top: 1px solid var(--study-edge) !important;
+  }
+  html[data-theme="dark"] body #homeTabs .study-settings-tabs button::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex: none;
+    margin-inline-start: auto;
+    border: solid var(--muted);
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+  }
+}
+@media(max-width:700px) {
+  html[data-theme="dark"] body #homeTabs .study-settings-tabs button + button {
+    border-inline-start: 1px solid var(--study-edge) !important;
+  }
+}
+html[data-theme="dark"] body .studyt-scheduler :is(header.topbar, .page-heading) {
+  border-color: var(--study-edge) !important;
+}
+
+.study-full-schedule {
+  box-sizing: border-box;
+  width: min(1050px, calc(100vw - 28px));
+  max-width: none;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  padding: clamp(14px, 2.5vw, 24px);
+  color: var(--ink, #172438);
+  background: var(--panel, #fff);
+  border: 1px solid var(--line, #dce3ec);
+  border-radius: 14px;
+}
+.study-full-schedule::backdrop { background: #0009; }
+.study-full-schedule > header, .study-term-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.study-full-schedule :is(h2,h3,h4) { margin: 0; }
+.study-full-schedule p:empty { display: none; }
+.study-full-schedule-trigger { white-space: nowrap; }
+.study-term-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  align-items: start;
+  margin-top: 14px;
+}
+.study-term-card, .study-term-import {
+  padding: 14px;
+  border: 1px solid var(--line, #dce3ec);
+  border-radius: 10px;
+}
+.study-term-card > p, .study-term-import > p { margin: 8px 0; color: var(--muted, #52647e); }
+.study-term-week, .study-term-import label { display: grid; gap: 4px; }
+.study-term-import {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.study-term-import :is(h3,p,a) { grid-column: 1 / -1; margin: 0; }
+.study-term-import button { justify-self: start; }
+.study-full-schedule :is(select,input) { min-width: 0; width: 100%; min-height: 38px; border-radius: 6px; }
+.study-term-label, .study-term-meeting small { color: var(--muted, #52647e); }
+.study-term-label { font-size: .85em; }
+.study-term-days { margin-top: 12px; }
+.study-term-day { border-top: 1px solid var(--line, #dce3ec); padding-block: 9px; }
+.study-term-meeting { display: grid; gap: 2px; margin-top: 6px; padding: 7px 9px; border-inline-start: 2px solid #397db5; }
+html[data-theme="dark"] .study-full-schedule { color: #f0f2f5; background: #191919; border-color: var(--study-edge); }
+html[data-theme="dark"] .study-full-schedule :is(.study-term-card,.study-term-import) {
+  background: var(--study-charcoal);
+  border-color: var(--study-edge);
+}
+@media(max-width:660px) {
+  .study-term-grid, .study-term-import { grid-template-columns: minmax(0,1fr); }
+}
