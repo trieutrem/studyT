@@ -1305,3 +1305,139 @@ html[data-theme="dark"] body #nvBox .nv-delete { color: #ffb4b4 !important; }
 @media (max-width: 600px) {
   #nvBox .nv-group-actions { flex-basis: 100%; margin-inline-start: 0; }
 }
+
+/* Compact member list. Native details keeps each row usable by keyboard. */
+#nvBox .nv-cells { grid-template-columns: minmax(0,1fr); gap: 8px; }
+#nvBox .nv-cell {
+  display: block;
+  padding: 0;
+}
+#nvBox .nv-cell > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 44px;
+  list-style: none;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#nvBox .nv-cell > summary::-webkit-details-marker { display: none; }
+#nvBox .nv-cell > summary::after {
+  content: '';
+  flex: 0 0 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  margin-inline-end: 3px;
+  transform: rotate(45deg);
+}
+#nvBox .nv-cell[open] > summary::after { transform: rotate(225deg); }
+#nvBox .nv-cell:not([open]) .nv-cell-body { display: none; }
+#nvBox .nv-cell-body {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 14px;
+}
+
+.academic-page {
+  --academic-bg: var(--panel,#fff);
+  --academic-border: var(--line,#dce3ec);
+}
+html[data-theme="dark"] :is(.academic-page,.academic-gate,.enrollment-admin) {
+  --academic-bg: var(--study-charcoal,#202020);
+  --academic-border: var(--study-edge,#3c3c3c);
+}
+.academic-page > h2 { margin: 0 0 16px; }
+.academic-body { display: grid; gap: 14px; }
+.academic-card, .academic-gate {
+  border: 1px solid var(--academic-border,var(--line));
+  background: var(--academic-bg,var(--panel));
+  color: var(--ink);
+  border-radius: 10px;
+  padding: clamp(14px, 2vw, 24px);
+}
+.academic-card > h3, .academic-gate > :is(h2,h3) { margin: 0 0 10px; }
+.academic-form {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 12px;
+}
+.academic-form label { display: grid; gap: 5px; font-weight: 600; min-width: 0; }
+.academic-form :is(input:not([type=radio]),select,textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.academic-form button { justify-self: start; min-height: 40px; }
+.academic-wide, .academic-form > .academic-notice { grid-column: 1 / -1; }
+.academic-notice { margin: 0; color: var(--muted); }
+.academic-notice:empty { display: none; }
+.academic-dl {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0, 1fr));
+  gap: 8px 20px;
+  margin: 0;
+}
+.academic-dl > div { border-bottom: 1px solid var(--line); padding-block: 8px; }
+.academic-dl dt { color: var(--muted); font-size: .9em; }
+.academic-dl dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.academic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.academic-results { margin-top: 10px; display: grid; gap: 8px; }
+.academic-record {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.academic-record summary { cursor: pointer; overflow-wrap: anywhere; }
+.academic-gate {
+  width: min(670px,calc(100% - 28px));
+  max-height: 88dvh;
+  overflow: auto;
+}
+.academic-gate::backdrop { background: #000b; }
+.academic-gate > button { margin-top: 10px; }
+.academic-survey-form { grid-template-columns: minmax(0,1fr); }
+.academic-survey-form fieldset {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
+.academic-survey-form legend { padding: 0 5px; font-weight: 700; }
+.academic-survey-form .academic-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.academic-choice:has(:checked) { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+html body.ff-restricted #homeTabs .academic-nav { display: none; }
+@media (max-width:700px) {
+  html body nav#homeTabs .academic-nav > .study-other-toggle { min-width: 34px; width: 34px !important; }
+}
+@media (max-width:580px) {
+  .academic-form,.academic-dl { grid-template-columns: minmax(0,1fr); }
+}
+html body.exam-mgr #homeTabs [data-p="academic-admin"] { display: none !important; }
