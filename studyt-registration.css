@@ -1825,3 +1825,35 @@ html body.authed #landingView #study-sidebar-toggle .study-line-icon { width: 34
   html body.authed #homeTabs.settings-mode > .study-settings-nav,
   html body.authed #homeTabs .study-settings-tabs { flex-direction: column; align-items: stretch; }
 }
+
+@media (min-width: 701px) {
+  html body.authed #landingView #study-sidebar-toggle {
+    width: 32px !important; height: 32px; min-height: 32px;
+    background: transparent !important; border-radius: 0 !important; box-shadow: none !important;
+  }
+  html[data-theme="dark"] body.authed #landingView #study-sidebar-toggle { background: transparent !important; }
+  html body.authed #landingView #study-sidebar-toggle .study-line-icon { width: 22px; height: 22px; }
+}
+@media (max-width: 700px) {
+  html body.authed #landingView > #study-sidebar-toggle { z-index: 343; }
+  html body.authed.st-sidebar-drawer-open nav#homeTabs.home-tabs { z-index: 342 !important; }
+  html body.st-sidebar-drawer-open #landingView > .study-sidebar-backdrop:not([hidden]) { z-index: 341; }
+  html body.authed nav#homeTabs.home-tabs > button,
+  html body.authed nav#homeTabs.home-tabs :is(.study-other-toggle,.study-admin-learning-toggle) {
+    display: flex !important; flex: 0 0 auto !important; align-items: center !important;
+    justify-content: flex-start !important; flex-direction: row !important;
+    width: 100% !important; height: auto !important; min-height: 46px !important;
+    padding: 8px 10px !important; gap: 10px !important; text-align: left !important;
+  }
+  html body.authed nav#homeTabs.home-tabs > button > span:last-child:not(.ic),
+  html body.authed nav#homeTabs.home-tabs :is(.study-other-toggle,.study-admin-learning-toggle) > .study-other-label {
+    display: inline !important; min-width: 0; flex: 1 1 auto; white-space: normal;
+    font-size: .9rem !important; text-align: left !important;
+  }
+  html body.authed nav#homeTabs.home-tabs :is(.study-other,.study-admin-learning,.study-settings-nav) {
+    width: 100% !important; flex: 0 0 auto !important; min-width: 0;
+  }
+  html body.authed nav#homeTabs.home-tabs :is(.study-other-toggle,.study-admin-learning-toggle) > .ic {
+    flex: 0 0 26px !important; width: 26px !important; margin: 0 !important;
+  }
+}
