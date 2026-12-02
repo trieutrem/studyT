@@ -871,24 +871,13 @@ html[data-theme="dark"] .enrollment-time-event[class*="schedule-kind-"] {
 }
 .enrollment-panel.enrollment-expanded { position:fixed; inset:0; z-index:2147483000; box-sizing:border-box; }
 body.enrollment-expanded-body { overflow:hidden; }
-.enrollment-print-copy { display:none; }
-@media print {
-  @page { size: landscape; margin: 8mm; }
-  body.enrollment-printing > :not(.enrollment-print-copy) { display:none !important; }
-  body.enrollment-printing { overflow:visible !important; }
-  body.enrollment-printing > .enrollment-print-copy {
-    display:block !important;
-    color:#151515 !important;
-    background:#fff !important;
-    print-color-adjust:exact;
-  }
-  .enrollment-print-copy h1 { text-align:center; color:#151515 !important; }
-  .enrollment-print-copy .enrollment-timetable-scroll { overflow:visible; }
-  .enrollment-print-copy .enrollment-timetable { min-width:0; grid-template-columns:30px repeat(7,minmax(0,1fr)); border-color:#ccc; }
-  .enrollment-print-copy :is(.enrollment-time-heading,.enrollment-time-cell) { background:#fff; color:#151515; border-color:#ccc; }
-  .enrollment-print-copy .enrollment-time-heading small, .enrollment-print-copy .enrollment-time-legend { color:#444; }
-  .enrollment-print-copy .enrollment-time-event { break-inside:avoid; font-size:10px; }
-  .enrollment-print-copy .enrollment-time-event small { font-size:9px; }
+.enrollment-print-frame {
+  position: fixed;
+  inset: 0 auto auto -1100px;
+  width: 1050px;
+  height: 760px;
+  border: 0;
+  pointer-events: none;
 }
 .enrollment-admin { width: min(1320px,100%); padding:clamp(16px,2.6vw,28px); }
 html[data-theme="dark"] body .enrollment-admin { background:#171717; border-color:#303030; border-radius:20px; }
@@ -901,6 +890,7 @@ html body #landingView:not(:has(> .home-pane[data-pane="home"].on)) #stux-topbar
 }
 html body .enrollment-panel .enrollment-timetable-title {
   color: #1a5e9a;
+  font-size: clamp(1.5rem, 2.25vw, 2rem) !important;
   font-weight: 850;
   letter-spacing: .035em;
 }
@@ -1487,8 +1477,100 @@ html body.exam-mgr #homeTabs .academic-nav { display: none !important; }
 .academic-pagination { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .academic-page[data-pane="academic-profile"] .academic-card > h3 {
+  text-align: center;
   font-size: clamp(1.125rem, 1vw + .55rem, 1.375rem);
   font-weight: 750;
   line-height: 1.25;
   letter-spacing: .035em;
 }
+
+
+@media (min-width: 701px) {
+  html body #homeTabs :is(.nv-subs, .study-other-items, .study-admin-learning-items):not([hidden]) {
+    border-inline-start: 1px solid var(--line,#424242) !important;
+    margin-inline-start: 10px;
+    max-width: calc(100% - 10px);
+    box-sizing: border-box;
+    padding-inline-start: 8px !important;
+  }
+}
+.academic-card > .academic-survey-entry + .academic-survey-entry { margin-top: 8px; }
+#nvMemberForm { display: grid; gap: 12px; }
+
+/* StudyT class workspace inside Nhiệm vụ. */
+.st-classroom, .st-class-content, .st-class-legacy, .st-class-posts { display:grid; gap:14px; min-width:0; }
+.st-class-legacy[hidden], .st-class-form [hidden] { display:none !important; }
+.st-class-legacy > h4 { margin:0; font-size:1.05rem; }
+.st-class-tabs, .st-class-row, .st-class-files {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.st-class-tabs {
+  border-bottom:1px solid var(--line);
+  padding-bottom:8px;
+}
+html body #nvBox .st-class-tabs button {
+  border:1px solid transparent !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  min-height:40px;
+  border-radius:8px !important;
+  padding:7px 13px !important;
+}
+html body #nvBox .st-class-tabs button[aria-current="page"] {
+  border-color:var(--line) !important;
+  background:var(--study-inset,var(--panel)) !important;
+  color:var(--ink) !important;
+}
+.st-class-card, .st-class-dialog {
+  padding:clamp(14px,2vw,22px);
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--panel,#fff);
+  color:var(--ink);
+  min-width:0;
+}
+html[data-theme="dark"] :is(.st-class-card,.st-class-dialog) {
+  background:var(--study-charcoal,#202020);
+  border-color:var(--study-edge,#3c3c3c);
+}
+.st-class-dialog { width:min(640px,calc(100% - 24px)); max-height:88vh; max-height:88dvh; overflow:auto; }
+.st-class-dialog::backdrop { background:#0009; }
+.st-class-card h3, .st-class-dialog h3 { margin:0 0 9px; }
+.st-class-dialog > header { justify-content:space-between; }
+.st-class-posts { margin-top:10px; }
+html body #nvBox button.st-class-post {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  width:100%;
+  text-align:left;
+  border:1px solid var(--line) !important;
+  border-radius:9px !important;
+  background:var(--bg) !important;
+  color:var(--ink) !important;
+  padding:11px !important;
+  box-shadow:none !important;
+  overflow-wrap:anywhere;
+}
+.st-class-post small, .st-class-comment small { color:var(--muted); margin-top:3px; display:block; }
+.st-class-badge { padding:5px 8px; border:1px solid var(--line); border-radius:6px; font-size:.86em; }
+.st-class-meta, .st-class-status { color:var(--muted); }
+.st-class-status:empty { display:none; }
+.st-class-text, .st-class-feedback { white-space:pre-wrap; overflow-wrap:anywhere; }
+.st-class-feedback { border-inline-start:3px solid var(--primary); padding-inline-start:9px; }
+.st-class-form { display:grid; gap:11px; margin-top:10px; }
+.st-class-form label, .st-class-row label { display:grid; gap:4px; min-width:0; }
+.st-class-form :is(input,select,textarea), .st-class-row select {
+  max-width:100%; min-width:0; padding:7px 9px; border:1px solid var(--line); border-radius:7px;
+  font:inherit; color:var(--ink); background:var(--bg);
+}
+.st-class-form button, .st-class-content > button { justify-self:start; }
+.st-class-submission,.st-class-comment { border-top:1px solid var(--line); padding-block:9px; }
+.st-class-submission summary { cursor:pointer; font-weight:650; }
+.st-class-table-scroll { overflow:auto; }
+.st-class-table-scroll table { border-collapse:collapse; min-width:520px; width:100%; }
+.st-class-table-scroll :is(th,td) { padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); }
+.st-class-roster { margin:0; border:1px solid var(--line); border-radius:7px; max-height:180px; overflow:auto; }
+.st-class-roster label { display:flex; align-items:center; justify-content:space-between; padding:4px 0; }
