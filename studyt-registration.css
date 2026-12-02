@@ -1502,15 +1502,6 @@ html body.exam-mgr #homeTabs .academic-nav { display: none !important; }
 }
 
 
-@media (min-width: 701px) {
-  html body #homeTabs :is(.nv-subs, .study-other-items, .study-admin-learning-items):not([hidden]) {
-    border-inline-start: 1px solid var(--line,#424242) !important;
-    margin-inline-start: 10px;
-    max-width: calc(100% - 10px);
-    box-sizing: border-box;
-    padding-inline-start: 8px !important;
-  }
-}
 .academic-card > .academic-survey-entry + .academic-survey-entry { margin-top: 8px; }
 #nvMemberForm { display: grid; gap: 12px; }
 
@@ -1856,4 +1847,35 @@ html body.authed #landingView #study-sidebar-toggle .study-line-icon { width: 34
   html body.authed nav#homeTabs.home-tabs :is(.study-other-toggle,.study-admin-learning-toggle) > .ic {
     flex: 0 0 26px !important; width: 26px !important; margin: 0 !important;
   }
+}
+
+/* Use the same inset and active state in all sidebar submenus. */
+html body #landingView nav#homeTabs.home-tabs :is(.nv-subs,.study-other-items,.study-admin-learning-items) {
+  box-sizing: border-box;
+  flex: 0 0 auto !important;
+  width: calc(100% - 10px) !important;
+  max-width: calc(100% - 10px) !important;
+  margin: 2px 0 5px 10px !important;
+  padding: 0 0 0 8px !important;
+  gap: 3px !important;
+  border: 0 !important;
+  border-inline-start: 1px solid var(--line,#424242) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body #landingView nav#homeTabs.home-tabs :is(.nv-subs,.study-other-items,.study-admin-learning-items) button {
+  flex: 0 0 auto !important;
+  border: 1px solid transparent !important;
+  border-radius: 13px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html body #landingView nav#homeTabs.home-tabs :is(.nv-subs,.study-other-items,.study-admin-learning-items) button.on,
+html body #landingView nav#homeTabs.home-tabs :is(.nv-subs,.study-other-items,.study-admin-learning-items) button[aria-current="page"] {
+  background: #e7eefb !important;
+}
+html[data-theme="dark"] body #landingView nav#homeTabs.home-tabs :is(.nv-subs,.study-other-items,.study-admin-learning-items) button.on,
+html[data-theme="dark"] body #landingView nav#homeTabs.home-tabs :is(.nv-subs,.study-other-items,.study-admin-learning-items) button[aria-current="page"] {
+  background: #122134 !important;
 }
