@@ -1,8 +1,9 @@
 (() => {
   'use strict';
-  const kinds={announcement:'Thông báo',assignment:'Bài tập',material:'Tài liệu',question:'Câu hỏi'};
+  const kinds={announcement:'Thông báo',assignment:'Bài tập',material:'Tài liệu',question:'Câu hỏi',quiz:'Bài kiểm tra'};
+  const kindIcons={announcement:'bell',assignment:'clipboard',quiz:'checked',question:'info',material:'book'};
   const labels={submitted:'Đã nộp',withdrawn:'Đã hủy nộp',returned:'Đã trả bài'};
-  const tabs={stream:'Bảng tin',work:'Bài tập',people:'Thành viên',grades:'Điểm'};
+  const tabs={stream:'Bảng tin',work:'Bài tập trên lớp',people:'Mọi người',grades:'Điểm'};
   const date=new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
   const localDate=new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
   const fmt=value=>date.format(new Date(value));
@@ -19,9 +20,9 @@
     return el;
   };
   const actionIcons={
-    'Bảng tin':'book','Bài tập':'layers','Thành viên':'users','Điểm':'start',
+    'Bảng tin':'book','Bài tập trên lớp':'layers','Mọi người':'users','Điểm':'start',
     'Đóng':'close','← Quay lại':'back','+ Đăng bài':'plus','Hủy nộp':'back',
-    'Xóa bình luận':'trash','Chỉnh sửa':'book','Khôi phục':'refresh','Lưu trữ':'backup'
+    'Xóa bình luận':'trash','Chỉnh sửa':'book','Khôi phục':'refresh','Lưu trữ':'backup','Tạo':'plus','Thông báo mới':'bell','Xem bài tập':'layers','Sao chép mã lớp':'copy'
   };
   const button=(parent,label,click,cls='ghost')=>{
     const b=elem('button',label,parent,cls);
@@ -45,7 +46,7 @@
     if(title)elem('h3',title,el);
     return el;
   };
-  const isWork=post=>['assignment','question'].includes(post.kind);
+  const isWork=post=>['assignment','question','quiz'].includes(post.kind);
   const published=post=>post.publish_at && Date.parse(post.publish_at)<=Date.now() && !post.archived;
   const courseworkStatus=(sub,post)=>{
     if(sub?.state==='withdrawn' || !sub?.state) return sub?.joined===false?'Chưa vào lớp':
@@ -55,7 +56,7 @@
   async function rpc(action,args) {
     const {data,error}=await sb.rpc('studyt_class_'+action,args);
     if(error) {
-      if(error.code==='PGRST202')throw Error('Hãy chạy tệp SQL v28 trên Supabase để bật lớp học.');
+      if(error.code==='PGRST202')throw Error('Hãy cập nhật SQL lớp học trên Supabase (v28 và v34).');
       throw error;
     }
     return data;
@@ -155,21 +156,32 @@
     await remove(picker.initial.filter(file=>!previous.some(old=>old.path===file.path)).map(file=>file.path));
   }
 
-  function editPost(existing) {
+  function editPost(existing,kindValue='assignment',source) {
     const groupId=group.id;
-    const d=dialog(existing?'Chỉnh sửa bài đăng':'Đăng bài mới');
-    const form=elem('form',null,d,'st-class-form');
-    const kind=select(form,'Loại bài đăng','kind',Object.entries(kinds),existing?.kind||'assignment');
-    kind.disabled=Boolean(existing);
-    field(form,'Tiêu đề','title',{required:true,maxLength:160,value:existing?.title});
-    field(form,'Chủ đề (để trống nếu chưa phân nhóm)','topic',{maxLength:100,value:existing?.topic});
-    field(form,'Nội dung / hướng dẫn','body',{type:'textarea',maxLength:12000,value:existing?.body});
-    const work=elem('div',null,form,'st-class-form');
+    const draft=existing||source;
+    const kind=draft?.kind||kindValue;
+    const d=dialog(existing?'Chỉnh sửa '+kinds[kind].toLocaleLowerCase('vi'):kinds[kind]);
+    d.classList.add('st-class-editor');
+    const form=elem('form',null,d,'st-class-form st-class-editor-grid');
+    const contents=card(form), settings=card(form,'Thiết lập bài đăng');
+    elem('p',group.title,settings,'st-class-meta');
+    field(contents,'Tiêu đề','title',{required:true,maxLength:160,value:draft?.title});
+    field(contents,'Nội dung / hướng dẫn','body',{type:'textarea',maxLength:12000,value:draft?.body}).rows=7;
+    const picker=filePicker(contents,draft?.files);
+    field(contents,kind==='quiz'?'Đường liên kết (ví dụ Google Biểu mẫu, mỗi dòng một link)':'Đường liên kết (mỗi dòng một link)','links',
+      {type:'textarea',value:draft?.links?.join('\n'),maxLength:20010});
+    const topic=field(settings,'Chủ đề','topic',{maxLength:100,value:draft?.topic});
+    topic.setAttribute('list','study-class-editor-topics');
+    const options=elem('datalist',null,settings);
+    options.id='study-class-editor-topics';
+    for(const title of topicNames(model.posts))options.append(new Option(title));
+    const work=elem('div',null,settings,'st-class-form');
     field(work,'Hạn nộp (giờ Việt Nam)','due',{type:'datetime-local',value:toLocal(existing?.due_at)});
-    const points=field(work,'Điểm tối đa','points',{type:'number',value:existing?.points||100});
+    const points=field(work,'Điểm tối đa','points',{type:'number',value:draft?.points||100});
     points.min=1;points.max=1000;
     const audience=select(work,'Giao cho','audience',[['all','Cả lớp'],['selected','Chọn học viên']],
       existing?.target_members?.length?'selected':'all');
+    field(work,'Tiêu chí chấm điểm','rubric',{type:'textarea',maxLength:4000,value:draft?.rubric});
     const roster=elem('fieldset',null,work,'st-class-roster');
     elem('legend','Chọn người nhận bài',roster);
     for(const student of model.members) {
@@ -177,28 +189,28 @@
       input.checked=existing?.target_members?.includes(student.id)||false;
     }
     if(!model.members.length)elem('p','Chưa có học viên trong lớp.',roster);
-    const availability=select(form,'Hiển thị','visibility',[['now','Đăng ngay'],['draft','Lưu bản nháp'],['schedule','Lên lịch đăng']],
+    const availability=select(settings,'Hiển thị','visibility',[['now','Đăng ngay'],['draft','Lưu bản nháp'],['schedule','Lên lịch đăng']],
       !existing?'now':!existing.publish_at?'draft':Date.parse(existing.publish_at)>Date.now()?'schedule':'now');
-    const schedule=field(form,'Thời gian đăng (giờ Việt Nam)','publish',{type:'datetime-local',value:toLocal(existing?.publish_at)});
+    const schedule=field(settings,'Thời gian đăng (giờ Việt Nam)','publish',{type:'datetime-local',value:toLocal(existing?.publish_at)});
     function formState(){
-      work.hidden=!isWork({kind:kind.value});
+      work.hidden=!isWork({kind});
       points.disabled=work.hidden;
       roster.hidden=audience.value!=='selected';
       schedule.parentElement.hidden=availability.value!=='schedule';
       schedule.required=!schedule.parentElement.hidden;
     }
-    kind.onchange=availability.onchange=audience.onchange=formState;
+    availability.onchange=audience.onchange=formState;
     formState();
-    const picker=filePicker(form,existing?.files);
     submit(form,'Lưu bài đăng',async data=>{
       const visibility=data.get('visibility');
-      const targets=isWork({kind:kind.value})&&data.get('audience')==='selected'?data.getAll('recipient'):[];
-      if(isWork({kind:kind.value})&&data.get('audience')==='selected'&&!targets.length)throw Error('Hãy chọn ít nhất một học viên.');
+      const targets=isWork({kind})&&data.get('audience')==='selected'?data.getAll('recipient'):[];
+      if(isWork({kind})&&data.get('audience')==='selected'&&!targets.length)throw Error('Hãy chọn ít nhất một học viên.');
       const publishAt=visibility==='draft'?null:visibility==='schedule'?toTime(data.get('publish')):
         (existing?.publish_at && Date.parse(existing.publish_at)<=Date.now()?existing.publish_at:'now');
-      await writeWithFiles(picker,groupId,attachments=>rpc('save_post',{p_group:groupId,p_post:existing?.id||null,p_data:{
-        kind:kind.value,title:data.get('title'),topic:data.get('topic'),body:data.get('body'),
-        publishAt,dueAt:toTime(data.get('due')),points:Number(data.get('points')||100),files:attachments,targets
+      const links=parseLinks(data.get('links'));
+      await writeWithFiles(source?{...picker,initial:[]}:picker,groupId,attachments=>rpc('save_post',{p_group:groupId,p_post:existing?.id||null,p_data:{
+        kind,title:data.get('title'),topic:data.get('topic'),body:data.get('body'),links,
+        publishAt,dueAt:toTime(data.get('due')),rubric:isWork({kind})?data.get('rubric'):'',points:Number(data.get('points')||100),files:attachments,targets
       }}));
       d.close();
       if(group?.id===groupId)await reload();
@@ -278,7 +290,11 @@
     elem('p',kinds[post.kind]+' · '+stateOf(post)+(post.topic?' · '+post.topic:''),item,'st-class-meta');
     if(post.body)elem('p',post.body,item,'st-class-text');
     if(isWork(post))elem('p',(post.due_at?'Hạn nộp '+fmt(post.due_at)+' · ':'')+'Điểm tối đa '+post.points,item);
-    files(item,post.files);
+    if(post.rubric){
+      elem('h4','Tiêu chí chấm điểm',item);
+      elem('p',post.rubric,item,'st-class-text');
+    }
+    drawAttachments(item,post);
     if(model.owner) {
       if(isWork(post) && post.target_members?.length) elem('p','Giao cho '+post.target_members.length+' học viên',item);
       const actions=elem('div',null,item,'st-class-row');
@@ -300,49 +316,242 @@
     }
     comments(parent,post,data.comments);
   }
-  function drawList(body) {
-    const view=card(body,active==='stream'?'Bảng tin lớp':'Bài tập và tài liệu');
-    const controls=elem('div',null,view,'st-class-row');
-    if(model.owner)button(controls,'+ Đăng bài',()=>editPost(), 'primary');
-    const entries=elem('div',null,view,'st-class-posts');
-    const posts=model.posts.filter(post=>active!=='work'||post.kind!=='announcement');
-    function list(topic='',includeArchived=false) {
-      entries.replaceChildren();
-      const displayed=posts.filter(post=>(includeArchived || !post.archived)&&(!topic || post.topic===topic));
-      if(!displayed.length){elem('p','Chưa có bài đăng trong mục này.',entries,'st-class-status');return;}
-      for(const post of displayed) {
-        const b=button(entries,null,()=>{postId=post.id;reload();},'st-class-post');
-        const details=elem('span',null,b);
-        elem('strong',post.title,details);
-        elem('small',kinds[post.kind]+' · '+stateOf(post)+(post.topic?' · '+post.topic:''),details);
-        if(post.due_at)elem('small','Hạn nộp '+fmt(post.due_at),details);
-        if(isWork(post))elem('span',model.owner?post.pending+' chờ chấm':courseworkStatus(post.mine,post),b,'st-class-badge');
-      }
+  function parseLinks(value) {
+    const links=[...new Set(String(value||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean))];
+    if(links.length>10||links.some(link=>link.length>2000||!isWebLink(link))) {
+      throw Error('Nhập tối đa 10 đường liên kết HTTP hoặc HTTPS, mỗi đường dẫn trên một dòng.');
     }
-    const topics=[...new Set(posts.map(post=>post.topic).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-    const filter=select(controls,'Chủ đề','topic',[['','Tất cả'],...topics.map(x=>[x,x])],'');
+    return links;
+  }
+  function isWebLink(value) {
+    try { return /^https?:\/\/[^\s]+$/i.test(value)&&['https:','http:'].includes(new URL(value).protocol); }
+    catch { return false; }
+  }
+  function drawAttachments(parent,post) {
+    files(parent,post.files);
+    if(!post.links?.length)return;
+    const list=elem('ul',null,parent,'st-class-links');
+    for(const url of post.links.filter(isWebLink)) {
+      const link=elem('a',url,elem('li',null,list));
+      link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+    }
+  }
+  function topicNames(posts) {
+    return [...new Set([...(model.topics||[]),...posts.map(post=>post.topic)].filter(Boolean))]
+      .sort((a,b)=>a.localeCompare(b,'vi'));
+  }
+  function showPost(post) {postId=post.id;reload();}
+  function postButton(parent,post) {
+    const b=button(parent,null,()=>showPost(post),'st-class-post');
+    const details=elem('span',null,b,'st-class-post-title');
+    const glyph=elem('span',null,details,'st-class-post-glyph');
+    glyph.innerHTML=window.StudyTUI.icon(kindIcons[post.kind]);
+    const text=elem('span',null,details);
+    elem('strong',post.title,text);
+    elem('small',kinds[post.kind]+' · '+stateOf(post),text);
+    if(post.due_at)elem('small','Hạn nộp '+fmt(post.due_at),b,'st-class-post-date');
+    if(isWork(post))elem('span',model.owner?(post.pending||0)+' chờ chấm':courseworkStatus(post.mine,post),b,'st-class-badge');
+  }
+  function copyClassCode(area) {
+    const info=status(area);
+    button(area,'Sao chép mã lớp',async ()=>{
+      try {
+        if(!navigator.clipboard)throw Error();
+        await navigator.clipboard.writeText(group.class_code);
+        info.textContent='Đã sao chép mã lớp.';
+      }catch {
+        const code=area.querySelector('code');
+        const range=document.createRange();
+        range.selectNodeContents(code);
+        const selection=getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        info.textContent='Mã đã được chọn. Nhấn Ctrl+C hoặc ⌘+C để sao chép.';
+      }
+    });
+  }
+  function drawStream(body) {
+    const banner=elem('header',null,body,'st-class-banner');
+    elem('h3',group.title,banner);
+    if(group.description)elem('p',group.description,banner);
+    const layout=elem('div',null,body,'st-class-stream');
+    const aside=elem('aside',null,layout,'st-class-content');
+    if(group.class_code){
+      const code=card(aside,'Mã lớp');
+      elem('code',group.class_code,code,'st-class-code');
+      copyClassCode(code);
+    }
+    const due=card(aside,'Sắp đến hạn');
+    const upcoming=model.posts.filter(post=>isWork(post)&&published(post)&&post.due_at&&Date.parse(post.due_at)>Date.now()&&
+      (model.owner||!['submitted','returned'].includes(post.mine?.state)))
+      .sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at)).slice(0,4);
+    for(const post of upcoming){
+      const row=elem('div',null,due,'st-class-upcoming');
+      button(row,post.title,()=>showPost(post),'ghost');
+      elem('small',fmt(post.due_at),row);
+    }
+    if(!upcoming.length)elem('p','Chưa có bài sắp đến hạn.',due,'st-class-status');
+    button(due,'Xem bài tập',()=>{active='work';reload();});
+    const feed=elem('div',null,layout,'st-class-content');
+    const actions=elem('div',null,feed,'st-class-row');
+    if(model.owner){
+      button(actions,'Thông báo mới',()=>editPost(null,'announcement'),'primary');
+      button(actions,'Sử dụng lại bài đăng',reusePost);
+    }
+    const posts=model.posts.filter(published);
+    for(const post of posts){
+      const entry=card(feed);
+      elem('p',model.leader||'Người phụ trách lớp',entry,'st-class-meta');
+      postButton(entry,post);
+      if(post.body)elem('p',post.body,entry,'st-class-preview');
+      drawAttachments(entry,post);
+    }
+    if(!posts.length)status(feed,'Bảng tin chưa có bài đăng.');
+  }
+  function reusePost() {
+    const d=dialog('Sử dụng lại bài đăng');
+    if(!model.posts.length){status(d,'Lớp chưa có bài đăng để sử dụng lại.');return;}
+    for(const post of model.posts){
+      button(d,kinds[post.kind]+' · '+post.title,()=>{d.close();editPost(null,post.kind,post);},'ghost st-class-reuse-option');
+    }
+  }
+  function addTopic() {
+    const d=dialog('Tạo chủ đề');
+    const form=elem('form',null,d,'st-class-form');
+    field(form,'Tên chủ đề','title',{maxLength:100,required:true});
+    const groupId=group.id;
+    submit(form,'Tạo chủ đề',async data=>{
+      const title=data.get('title').trim();
+      if(!title)throw Error('Hãy nhập tên chủ đề.');
+      await rpc('add_topic',{p_group:groupId,p_title:title});
+      d.close();
+      if(group?.id===groupId)await reload();
+    });
+  }
+  function drawWork(body) {
+    const area=card(body,'Bài tập trên lớp');
+    const controls=elem('div',null,area,'st-class-work-controls');
+    if(model.owner){
+      const menu=elem('details',null,controls,'st-class-create');
+      const trigger=elem('summary','Tạo',menu);
+      trigger.insertAdjacentHTML('afterbegin',window.StudyTUI.icon('plus'));
+      const options=elem('div',null,menu,'st-class-create-options');
+      for(const type of ['assignment','quiz','question','material']){
+        const item=button(options,kinds[type],()=>{menu.open=false;editPost(null,type);});
+        if(!item.querySelector('svg'))item.insertAdjacentHTML('afterbegin',window.StudyTUI.icon(kindIcons[type]));
+      }
+      button(options,'Sử dụng lại bài đăng',()=>{menu.open=false;reusePost();});
+      button(options,'Chủ đề',()=>{menu.open=false;addTopic();});
+      menu.onkeydown=event=>{if(event.key==='Escape'){menu.open=false;trigger.focus();}};
+    }
+    const posts=model.posts.filter(post=>post.kind!=='announcement');
+    const topics=topicNames(posts);
+    const filter=select(controls,'Lọc theo chủ đề','topic',[['','Tất cả chủ đề'],['none','Không có chủ đề'],...topics.map(x=>['topic:'+x,x])],'');
     const archived=model.owner?field(controls,'Hiện bài lưu trữ','archive',{type:'checkbox'}):null;
-    filter.onchange=()=>list(filter.value,archived?.checked);
-    if(archived)archived.onchange=filter.onchange;
+    const entries=elem('div',null,area,'st-class-work-list');
+    const collapse=button(controls,'Thu gọn tất cả',()=>{
+      const panels=[...entries.querySelectorAll('details')];
+      const expand=!panels.some(panel=>panel.open);
+      for(const panel of panels)panel.open=expand;
+      collapse.textContent=expand?'Thu gọn tất cả':'Mở rộng tất cả';
+    });
+    function list() {
+      entries.replaceChildren();
+      collapse.textContent='Thu gọn tất cả';
+      for(const topic of ['',...topics]){
+        if(filter.value && filter.value!==(topic?'topic:'+topic:'none'))continue;
+        const visible=posts.filter(post=>(archived?.checked||!post.archived)&&(post.topic||'')===topic);
+        if(!visible.length&&(!topic||!model.topics?.includes(topic)))continue;
+        const panel=elem('details',null,entries,'st-class-topic');
+        panel.open=true;
+        elem('summary',topic||'Không có chủ đề',panel);
+        if(!visible.length)status(panel,'Chủ đề chưa có bài đăng.');
+        for(const post of visible)postButton(panel,post);
+      }
+      collapse.hidden=!entries.childElementCount;
+      if(!entries.childElementCount)status(entries,'Chưa có bài đăng phù hợp.');
+    }
+    filter.onchange=list;
+    if(archived)archived.onchange=list;
     list();
+  }
+  function drawPeople(body) {
+    const person=(parent,name,subtitle)=>{
+      const row=elem('div',null,parent,'st-class-person');
+      elem('span',name.trim().split(/\s+/).at(-1)?.[0]?.toUpperCase()||'S',row,'st-class-initial');
+      const text=elem('div',null,row);
+      elem('strong',name,text);
+      if(subtitle)elem('small',subtitle,text);
+    };
+    const leader=card(body,'Người phụ trách');
+    person(leader,model.leader||'Người phụ trách lớp');
+    const learners=card(body,'Học viên');
+    elem('p',model.members.length+' học viên',learners,'st-class-meta');
+    for(const student of model.members)person(learners,student.name,student.joined===false?'Chưa tham gia':'');
+    if(!model.members.length)status(learners,'Lớp chưa có học viên.');
   }
   function drawGrades(body,rows) {
     const area=card(body,model.owner?'Sổ điểm lớp':'Điểm và nhận xét của bạn');
     if(!rows.length){elem('p','Chưa có bài được giao.',area);return;}
-    const scroller=elem('div',null,area,'st-class-table-scroll');
-    const table=elem('table',null,scroller);
+    const toolbar=elem('div',null,area,'st-class-row');
+    const sort=model.owner?select(toolbar,'Sắp xếp theo','sort',[['family','Họ'],['given','Tên']],'family'):null;
+    const table=elem('table',null,elem('div',null,area,'st-class-table-scroll'));
     const head=elem('tr',null,elem('thead',null,table));
-    for(const text of [...(model.owner?['Thành viên']:[]),'Bài tập','Trạng thái','Điểm','Nhận xét'])elem('th',text,head);
     const tbody=elem('tbody',null,table);
-    for(const item of rows) {
-      const row=elem('tr',null,tbody);
-      if(model.owner)elem('td',item.name,row);
-      button(elem('td',null,row),item.title,()=>{postId=item.post;reload();});
-      elem('td',courseworkStatus(item,item),row);
-      elem('td',item.score==null?'—':item.score+' / '+item.points,row);
-      elem('td',item.feedback||'—',row);
+    if(!model.owner){
+      for(const text of ['Bài tập','Trạng thái','Điểm','Nhận xét'])elem('th',text,head);
+      for(const item of rows) {
+        const row=elem('tr',null,tbody);
+        button(elem('td',null,row),item.title,()=>showPost({id:item.post}));
+        elem('td',courseworkStatus(item,item),row);
+        elem('td',item.score==null?'—':item.score+' / '+item.points,row);
+        elem('td',item.feedback||'—',row);
+      }
+      return;
     }
+    const posts=[...new Map(rows.map(item=>[item.post,item])).values()].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+    const byMember=new Map();
+    for(const item of rows){
+      const member=item.member_id||item.name;
+      if(!byMember.has(member))byMember.set(member,{name:item.name,scores:new Map()});
+      byMember.get(member).scores.set(item.post,item);
+    }
+    table.classList.add('st-class-grade-matrix');
+    elem('th','Học viên',head);
+    for(const post of posts){
+      const cell=elem('th',null,head);
+      button(cell,post.title,()=>showPost({id:post.post}));
+      elem('small',(post.due_at?'Hạn '+fmt(post.due_at)+' · ':'')+'Thang '+post.points,cell);
+    }
+    const average=elem('tr',null,tbody,'st-class-average');
+    elem('th','Trung bình lớp',average);
+    for(const post of posts){
+      const scores=[...byMember.values()].map(member=>member.scores.get(post.post)?.score).filter(score=>score!=null).map(Number);
+      const value=scores.length?new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(scores.reduce((a,b)=>a+b,0)/scores.length):'—';
+      elem('td',value,average);
+    }
+    const scoreRows=elem('tbody',null,table);
+    function drawScores(){
+      scoreRows.replaceChildren();
+      const ordered=[...byMember.values()];
+      const sortKey=member=>sort.value==='given'?member.name.trim().split(/\s+/).at(-1):member.name;
+      ordered.sort((a,b)=>sortKey(a).localeCompare(sortKey(b),'vi')||a.name.localeCompare(b.name,'vi'));
+      for(const member of ordered) {
+        const row=elem('tr',null,scoreRows);
+        elem('th',member.name,row);
+        for(const post of posts){
+          const item=member.scores.get(post.post);
+          const cell=elem('td',null,row);
+          if(!item){cell.textContent='—';continue;}
+          elem('strong',item.score==null?'— / '+post.points:item.score+' / '+post.points,cell);
+          elem('small',courseworkStatus(item,item),cell);
+        }
+      }
+    }
+    sort.onchange=drawScores;
+    drawScores();
   }
+
   async function reload() {
     if(!host?.isConnected)return;
     const request=++revision;
@@ -358,7 +567,6 @@
       if(key===currentTab)b.setAttribute('aria-current','page');
     }
     legacy.hidden=currentTab!=='people';
-    if(currentTab==='people'){onPeople?.();return;}
     const body=elem('div',null,target,'st-class-content');
     status(body,'Đang tải lớp học…');
     try {
@@ -370,7 +578,9 @@
       body.replaceChildren();
       if(selected)drawPost(body,detail);
       else if(currentTab==='grades')drawGrades(body,detail);
-      else drawList(body);
+      else if(currentTab==='people'){drawPeople(body);onPeople?.();}
+      else if(currentTab==='work')drawWork(body);
+      else drawStream(body);
     }catch(error){
       if(request!==revision||!target.isConnected)return;
       body.replaceChildren();

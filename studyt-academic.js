@@ -20,7 +20,28 @@
   const countryCodes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
   const regionNames=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames('vi',{type:'region'}):null;
   const countries=countryCodes.map(code=>regionNames?.of(code)||code).sort((a,b)=>a.localeCompare(b,'vi'));
-  const declarationChoices={gender:['Nam','Nữ'],nationality:countries,birthplace:'An Giang|Bắc Ninh|Cà Mau|Cần Thơ|Cao Bằng|Đà Nẵng|Đắk Lắk|Điện Biên|Đồng Nai|Đồng Tháp|Gia Lai|Hà Nội|Hà Tĩnh|Hải Phòng|Huế|Hưng Yên|Khánh Hòa|Lai Châu|Lâm Đồng|Lạng Sơn|Lào Cai|Nghệ An|Ninh Bình|Phú Thọ|Quảng Ngãi|Quảng Ninh|Quảng Trị|Sơn La|Tây Ninh|Thanh Hóa|Thái Nguyên|Thành phố Hồ Chí Minh|Tuyên Quang|Vĩnh Long|Nước ngoài'.split('|')};
+  // Vietnamese ethnic groups, following the General Statistics Office classification.
+  const ethnicities='Kinh|Tày|Thái|Mường|Khmer|Hoa|Nùng|Mông|Dao|Gia Rai|Ngái|Ê Đê|Ba Na|Xơ Đăng|Sán Chay|Cơ Ho|Chăm|Sán Dìu|Hrê|Mnông|Raglay|Xtiêng|Bru Vân Kiều|Thổ|Giáy|Cơ Tu|Gié Triêng|Mạ|Khơ Mú|Co|Tà Ôi|Chơ Ro|Kháng|Xinh Mun|Hà Nhì|Chu Ru|Lào|La Chí|La Ha|Phù Lá|La Hủ|Lự|Lô Lô|Chứt|Mảng|Pà Thẻn|Cơ Lao|Cống|Bố Y|Si La|Pu Péo|Brâu|Ơ Đu|Rơ Măm'.split('|');
+  const declarationChoices={
+    ethnicity:ethnicities,level:['Trung cấp', 'Cao đẳng', 'Đại học', 'Thạc sĩ', 'Tiến sĩ'],
+    program:['Chính quy', 'Vừa làm vừa học', 'Đào tạo từ xa'],gender:['Nam','Nữ'],nationality:countries,birthplace:'An Giang|Bắc Ninh|Cà Mau|Cần Thơ|Cao Bằng|Đà Nẵng|Đắk Lắk|Điện Biên|Đồng Nai|Đồng Tháp|Gia Lai|Hà Nội|Hà Tĩnh|Hải Phòng|Huế|Hưng Yên|Khánh Hòa|Lai Châu|Lâm Đồng|Lạng Sơn|Lào Cai|Nghệ An|Ninh Bình|Phú Thọ|Quảng Ngãi|Quảng Ninh|Quảng Trị|Sơn La|Tây Ninh|Thanh Hóa|Thái Nguyên|Thành phố Hồ Chí Minh|Tuyên Quang|Vĩnh Long|Nước ngoài'.split('|')};
+  const fieldIcons={
+    name:'user',email:'mail',gender:'users',ethnicity:'users',nationality:'badge',birthplace:'pin',
+    religion:'book',residence:'home',studentCode:'badge',class:'users',cohort:'calendar',major:'book',
+    specialty:'layers',level:'start',program:'sheet',status:'clipboard'
+  };
+  const studentPanes={'academic-profile':'badge','academic-declare':'sheet','academic-survey':'clipboard'};
+  function glyph(node,name) {
+    if(!name || !node.closest('.academic-student'))return node;
+    node.classList.add('academic-with-icon');
+    node.insertAdjacentHTML('afterbegin',window.StudyTUI.icon(name));
+    return node;
+  }
+  function fieldLabel(parent,label,name) {
+    const wrap=make('label',null,parent);
+    glyph(make('span',label,wrap),fieldIcons[name]);
+    return wrap;
+  }
   const types = {study_docs:'Tài liệu', practices:'Bài ôn', exams:'Kỳ thi', study_folders:'Môn học', study_chapters:'Chương', study_years:'Năm học trong Bài ôn'};
   const statuses = ['Chưa xác nhận','Đang học','Bảo lưu','Đã tốt nghiệp','Ngừng học'];
   const date = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
@@ -36,12 +57,14 @@
     const b=make('button',title,parent,primary?'primary':'ghost');
     b.type='button';
     b.onclick=fn;
+    if(title==='Đăng xuất')glyph(b,'logout');
     return b;
   }
   function pane(key,title) {
     const wrapper=make('section',null,landing,'home-pane academic-page');
     wrapper.dataset.pane=key;
-    make('h2',title,wrapper);
+    if(studentPanes[key])wrapper.classList.add('academic-student');
+    glyph(make('h2',title,wrapper),studentPanes[key]);
     return make('div',null,wrapper,'academic-body');
   }
   function section(parent,title) {
@@ -55,7 +78,7 @@
     return p;
   }
   function input(parent,label,name,value='',type='text',required=false) {
-    const wrap=make('label',label,parent);
+    const wrap=fieldLabel(parent,label,name);
     const box=make('input',null,wrap);
     box.type=type;
     box.name=name;
@@ -65,7 +88,7 @@
     return box;
   }
   function select(parent,label,name,values,value='',placeholder='Chọn một mục') {
-    const wrap=make('label',label,parent);
+    const wrap=fieldLabel(parent,label,name);
     const box=make('select',null,wrap);
     box.name=name;
     if (placeholder) box.add(new Option(placeholder,''));
@@ -92,6 +115,7 @@
   function submit(panel,title,handler,searching=false) {
     const send=make('button',title,panel,'primary');
     send.type='submit';
+    glyph(send,title==='Nộp khảo sát'?'checked':'save');
     const status=notice(panel);
     panel.onsubmit=async event=>{
       event.preventDefault();
@@ -204,7 +228,7 @@
       ['academic-declare','Kê khai thông tin','doc','📄',()=>loadStudent(true)],
       ['academic-survey','Khảo sát sự kiện','clip','📋',()=>{loadStudent(true);loadSurveyHistory();}]
     ]);
-    const dialog=make('dialog',null,document.body,'academic-gate');
+    const dialog=make('dialog',null,document.body,'academic-gate academic-student');
     dialog.setAttribute('aria-label','Khảo sát sự kiện bắt buộc');
     dialog.addEventListener('cancel',event=>event.preventDefault());
     let currentId=null, currentSurvey=null, revision=0, historyRevision=0;
@@ -216,6 +240,7 @@
       if(!id) return;
       surveyHistory.replaceChildren();
       const card=section(surveyHistory,'Khảo sát đã thực hiện');
+      glyph(card.querySelector('h3'),'clock');
       const status=notice(card,'Đang tải lịch sử…');
       try {
         const items=await rpc('survey_history');
@@ -234,7 +259,7 @@
         const box=make('dl',null,section(profile,heading),'academic-dl');
         for(const [key,label] of items) {
           const cell=make('div',null,box);
-          make('dt',label,cell);
+          glyph(make('dt',label,cell),fieldIcons[key]);
           const value=key==='cohort'?cohortFromClass(data.fields.class):
             key==='status'?data.fields.status||data.status:data[key]||data.fields[key];
           make('dd',value || 'Chưa có thông tin',cell);
@@ -246,14 +271,21 @@
       box.inputMode='numeric';
       box.maxLength=20;
     }
+    function matchEthnicity(value) {
+      const normalize=name=>name.toLocaleLowerCase('vi').normalize('NFC').replace(/[\s-]+/g,'');
+      const match=normalize(value);
+      const aliases={khơme:'Khmer',raglai:'Raglay',cờlao:'Cơ Lao',colao:'Cơ Lao',hmông:'Mông'};
+      return aliases[match] || ethnicities.find(name=>normalize(name)===match) || value;
+    }
     function showDeclaration(data) {
       declare.replaceChildren();
-      const card=section(declare,'Cập nhật hồ sơ');
+      const card=section(declare,'CẬP NHẬT HỒ SƠ');
+      card.classList.add('academic-declaration-card');
       if(!data.until) {
-        make('p','Hiện không trong thời gian kê khai.',card);
+        glyph(make('p','Hiện không trong thời gian kê khai.',card),'info');
         if(!data.fields.studentCode && data.fields.name && data.fields.class) {
           const supplement=form(card);
-          make('p','Bạn có thể bổ sung MSSV một lần để tham gia Nhiệm vụ.',supplement,'academic-wide');
+          glyph(make('p','Bạn có thể bổ sung MSSV một lần.',supplement,'academic-wide'),'badge');
           const code=input(supplement,'Mã số sinh viên','studentCode','','text',true);
           setupStudentCode(code);
           submit(supplement,'Bổ sung MSSV',async ({studentCode})=>{
@@ -264,12 +296,11 @@
         }
         return;
       }
-      make('p','Hạn kê khai đến '+dateText(data.until)+' (giờ Việt Nam).',card);
-      make('p','Khóa và ngành dùng để xét quyền đăng ký do quản trị viên xác nhận.',card);
+      glyph(make('p','Hạn kê khai đến '+dateText(data.until)+' (giờ Việt Nam)',card,'academic-deadline'),'clock');
       const edit=form(card);
       for (const [,items] of fields) {
         for(const [key,label,required] of items) {
-          if(['email','cohort'].includes(key)) continue;
+          if(['email','cohort','residence'].includes(key)) continue;
           if(key==='status') {
             select(edit,label,key,statuses.slice(1),data.fields.status ||
               (statuses.slice(1).includes(data.status)?data.status:''));
@@ -277,16 +308,20 @@
             const selected=data.fields.major || data.major || '';
             select(edit,label,key,[...new Set([...data.majors,...(selected?[selected]:[])])],selected);
           } else if(declarationChoices[key]) {
-            const selected=data.fields[key]||'';
+            const stored=data.fields[key]||'';
             const choices=declarationChoices[key];
-            const box=select(edit,label,key,choices,selected);
-            box.required=Boolean(selected && !choices.includes(selected));
-            if(box.required) box.options[0].textContent='Chọn lại ('+selected+')';
+            const matching=key==='ethnicity'?matchEthnicity(stored):stored;
+            const legacy=stored&&!choices.includes(matching);
+            const useLegacy=legacy&&key!=='ethnicity';
+            const options=useLegacy?[...choices,[stored,stored+' (đã lưu)']]:choices;
+            const box=select(edit,label,key,options,legacy&&!useLegacy?'':matching);
+            box.required=Boolean(required || (legacy&&key!=='ethnicity'));
+            if(legacy&&key==='ethnicity')box.options[0].textContent='Đã lưu: '+stored;
           } else {
             const box=input(edit,label,key,data.fields[key]||data[key]||'','text',required);
             if(key==='studentCode') setupStudentCode(box);
             if(key==='class') {
-              const section=make('label','Khóa (tự nhận từ mã lớp)',edit);
+              const section=fieldLabel(edit,'Khóa','cohort');
               const preview=make('output',null,section,'academic-notice');
               const refresh=()=>{preview.textContent=cohortFromClass(box.value)||'Chưa xác định';};
               box.addEventListener('input',refresh);
@@ -303,8 +338,9 @@
     function showSurvey(data) {
       surveyStatus.replaceChildren();
       const card=section(surveyStatus,data.title);
+      glyph(card.querySelector('h3'),'clipboard');
       if (!data.due) {
-        make('p','Bạn đã hoàn thành khảo sát của quý này.',card);
+        glyph(make('p','Bạn đã hoàn thành khảo sát của quý này.',card),'checked');
         if(dialog.open) dialog.close();
         currentSurvey=null;
         return;
@@ -315,14 +351,15 @@
           document.getElementById('exRun')?.getBoundingClientRect().height>0) return;
       currentSurvey=JSON.stringify(data);
       dialog.replaceChildren();
-      make('h2','Khảo sát sự kiện',dialog);
-      make('h3',data.title,dialog);
-      make('p','Khảo sát bắt buộc theo quý. Vui lòng chọn một phương án cho mỗi câu.',dialog);
+      glyph(make('h2','Khảo sát sự kiện',dialog),'clipboard');
+      glyph(make('h3',data.title,dialog),'book');
+      glyph(make('p','Khảo sát bắt buộc theo quý. Vui lòng chọn một phương án cho mỗi câu.',dialog),'info');
       const edit=form(dialog);
       edit.classList.add('academic-survey-form');
       data.questions.forEach(({prompt,choices},i)=>{
         const group=make('fieldset',null,edit);
-        make('legend',(i+1)+'. '+prompt,group);
+        const legend=make('legend',null,group);
+        glyph(make('span',(i+1)+'. '+prompt,legend),'book');
         choices.forEach((choice,j)=>{
           const label=make('label',null,group,'academic-choice');
           const option=make('input',null,label);
@@ -330,7 +367,7 @@
           option.name=String(i);
           option.value=j;
           option.required=true;
-          make('span',choice,label);
+          glyph(make('span',choice,label),'sheet');
         });
       });
       submit(edit,'Nộp khảo sát',async record=>{
@@ -458,13 +495,13 @@
   function surveyEntry(parent,title,response,questions) {
     const entry=make('details',null,parent,'academic-record academic-survey-entry');
     const summary=make('summary',null,entry);
-    make('strong',title,summary);
+    glyph(make('strong',title,summary),'clipboard');
     make('span',dateText(response.submittedAt),summary,'academic-survey-date');
     const answers=make('ol',null,entry,'academic-answer-list');
     questions.forEach((question,i)=>{
       const field=make('li',null,answers);
-      make('strong',question.prompt,field);
-      make('span',question.choices[response.answers[i]]??'Không có câu trả lời',field);
+      glyph(make('strong',question.prompt,field),'book');
+      glyph(make('span',question.choices[response.answers[i]]??'Không có câu trả lời',field),'check');
     });
   }
 
