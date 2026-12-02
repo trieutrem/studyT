@@ -3,6 +3,7 @@
   const landing = document.getElementById('landingView');
   const nav = document.getElementById('homeTabs');
   if (!landing || !nav) return;
+  const t=window.StudyTLanguage.t;
   const admin = document.body.dataset.studytEnrollment === 'admin';
   const account = () => typeof me === 'undefined' ? null : me;
   const client = () => typeof sb === 'undefined' ? null : sb;
@@ -14,7 +15,7 @@
   ];
   function cohortFromClass(value) {
     const prefix=String(value??'').trim().match(/^([0-9]{2})(?![0-9])/);
-    return prefix?'Khóa '+prefix[1]:'';
+    return prefix?t('Khóa')+' '+prefix[1]:'';
   }
 
   const countryCodes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
@@ -44,8 +45,8 @@
   }
   const types = {study_docs:'Tài liệu', practices:'Bài ôn', exams:'Kỳ thi', study_folders:'Môn học', study_chapters:'Chương', study_years:'Năm học trong Bài ôn'};
   const statuses = ['Chưa xác nhận','Đang học','Bảo lưu','Đã tốt nghiệp','Ngừng học'];
-  const date = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
-  const dateText = value => date.format(new Date(value));
+  const dateText = value => new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':'vi-VN',
+    {dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(value));
   const make = (tag,text,parent,className) => {
     const item = document.createElement(tag);
     if (text !== null) item.textContent = text;
@@ -94,7 +95,7 @@
     if (placeholder) box.add(new Option(placeholder,''));
     for (const item of values) {
       const [id,text]=Array.isArray(item)?item:[item,item];
-      box.add(new Option(text,id));
+      box.add(new Option(t(text),id));
     }
     box.value=value || (placeholder?'':String(Array.isArray(values[0]) ? values[0][0] : values[0] ?? ''));
     box.required=Boolean(placeholder);
@@ -296,7 +297,7 @@
         }
         return;
       }
-      glyph(make('p','Hạn kê khai đến '+dateText(data.until)+' (giờ Việt Nam)',card,'academic-deadline'),'clock');
+      glyph(make('p',t('Hạn kê khai đến {date} (giờ Việt Nam)',{date:dateText(data.until)}),card,'academic-deadline'),'clock');
       const edit=form(card);
       for (const [,items] of fields) {
         for(const [key,label,required] of items) {
@@ -316,7 +317,7 @@
             const options=useLegacy?[...choices,[stored,stored+' (đã lưu)']]:choices;
             const box=select(edit,label,key,options,legacy&&!useLegacy?'':matching);
             box.required=Boolean(required || (legacy&&key!=='ethnicity'));
-            if(legacy&&key==='ethnicity')box.options[0].textContent='Đã lưu: '+stored;
+            if(legacy&&key==='ethnicity')box.options[0].textContent=t('Đã lưu: {value}',{value:stored});
           } else {
             const box=input(edit,label,key,data.fields[key]||data[key]||'','text',required);
             if(key==='studentCode') setupStudentCode(box);
@@ -489,7 +490,7 @@
   }
   const quarterLabel=value=>{
     const [year,month]=value.split('-').map(Number);
-    return 'Quý '+Math.ceil(month/3)+' / '+year;
+    return t('Quý {quarter} / {year}',{quarter:Math.ceil(month/3),year});
   };
 
   function surveyEntry(parent,title,response,questions) {

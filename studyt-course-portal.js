@@ -1,5 +1,19 @@
 (() => {
   'use strict';
+  const t=window.StudyTLanguage.t;
+  if(document.documentElement.lang==='en'){
+    document.title=t('Đăng ký học phần')+' · StudyT';
+    const portal=document.querySelector('.course-portal');
+    const text=document.createTreeWalker(portal,NodeFilter.SHOW_TEXT);
+    while(text.nextNode()){
+      const node=text.currentNode;
+      const trimmed=node.data.trim();
+      if(trimmed)node.data=node.data.replace(trimmed,()=>t(trimmed));
+    }
+    for(const item of portal.querySelectorAll('[aria-label],[title]')){
+      for(const key of ['aria-label','title'])if(item.hasAttribute(key))item.setAttribute(key,t(item.getAttribute(key)));
+    }
+  }
   const byId=id=>document.getElementById(id);
   const message=byId('portal-message');
   const form=byId('portal-login');
@@ -54,36 +68,36 @@
     const homeClient=window.supabase.createClient(url,key,{auth:{detectSessionInUrl:false}});
     const {data:session,error:sessionError}=await homeClient.auth.getUser();
     const user=session?.user;
-    if(sessionError||!user?.email)throw Error('Hãy đăng nhập ở Trang chủ StudyT trước khi vào cổng học phần.');
+    if(sessionError||!user?.email)throw Error(t('Hãy đăng nhập ở Trang chủ StudyT trước khi vào cổng học phần.'));
 
     const {data:declaration,error}=await homeClient.rpc('studyt_academic_read');
     if(error)throw error;
-    if(!declaration)throw Error('Tài khoản này không thuộc khu vực đăng ký học viên.');
-    if(!declaration.fields?.studentCode)throw Error('Hãy bổ sung MSSV tại Thông tin chung → Kê khai thông tin.');
-    if(declaration.fields.studentCode!==studentCode)throw Error('MSSV hoặc mật khẩu không đúng.');
+    if(!declaration)throw Error(t('Tài khoản này không thuộc khu vực đăng ký học viên.'));
+    if(!declaration.fields?.studentCode)throw Error(t('Hãy bổ sung MSSV tại Thông tin chung → Kê khai thông tin.'));
+    if(declaration.fields.studentCode!==studentCode)throw Error(t('MSSV hoặc mật khẩu không đúng.'));
 
     const {data,error:loginError}=await client.auth.signInWithPassword({email:user.email,password});
-    if(loginError||data?.user?.id!==user.id)throw Error('MSSV hoặc mật khẩu không đúng.');
+    if(loginError||data?.user?.id!==user.id)throw Error(t('MSSV hoặc mật khẩu không đúng.'));
     const profile=await rpc('academic_read');
-    if(profile?.fields?.studentCode!==studentCode)throw Error('MSSV đã thay đổi. Hãy kiểm tra lại hồ sơ kê khai.');
+    if(profile?.fields?.studentCode!==studentCode)throw Error(t('MSSV đã thay đổi. Hãy kiểm tra lại hồ sơ kê khai.'));
     return {user:data.user,profile};
   }
   function displayProfile(profile) {
     const target=byId('portal-details');
     target.replaceChildren();
-    byId('portal-name').textContent=profile.name||'Học viên StudyT';
+    byId('portal-name').textContent=profile.name||t('Học viên StudyT');
     const fields=profile.fields||{};
     const cohort=fields.class?.trim().match(/^\d{2}/)?.[0];
     for(const [glyph,title,value] of [
       ['user','Họ và tên',profile.name],['badge','MSSV',fields.studentCode],['users','Lớp',fields.class],
-      ['calendar','Khóa',cohort && 'Khóa '+cohort],['mail','Email',profile.email],
+      ['calendar','Khóa',cohort && t('Khóa')+' '+cohort],['mail','Email',profile.email],
       ['book','Ngành',profile.major||fields.major],['layers','Chuyên ngành',fields.specialty],
       ['clipboard','Trạng thái',fields.status||profile.status]
     ]){
       const field=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
       dt.innerHTML=icon(glyph);
-      dt.append(title);
-      dd.textContent=value||'Chưa có thông tin';
+      dt.append(t(title));
+      dd.textContent=title==='Trạng thái'?t(value||'Chưa có thông tin'):value||t('Chưa có thông tin');
       field.append(dt,dd);
       target.append(field);
     }
@@ -109,13 +123,14 @@
         const state=await rpc('registration_status');
         if(request!==revision||!account)return;
         if(state?.phase!=='open'){
-          message.textContent=state?.phase==='ineligible'?'Chưa có đợt đăng ký dành cho khóa và ngành của bạn.':'Hiện không trong thời gian đăng ký học phần.';
+          message.textContent=t(state?.phase==='ineligible'?'Chưa có đợt đăng ký dành cho khóa và ngành của bạn.':'Hiện không trong thời gian đăng ký học phần.');
           return;
         }
       }
       const planner=new URL('index.html',location.href);
       planner.searchParams.set('mode',next);
       planner.searchParams.set('theme',document.documentElement.dataset.theme);
+      planner.searchParams.set('lang',document.documentElement.lang);
       mode=next;
       frame.src=planner;
       workspace.hidden=false;
@@ -127,21 +142,21 @@
         frame.focus();
       }
     }catch(error){
-      if(request===revision)message.textContent=error.message||'Không kiểm tra được đợt đăng ký.';
+      if(request===revision)message.textContent=error.message||t('Không kiểm tra được đợt đăng ký.');
     }
   }
   form.onsubmit=async event=>{
     event.preventDefault();
-    if(!client){message.textContent='Không kết nối được dịch vụ đăng nhập.';return;}
+    if(!client){message.textContent=t('Không kết nối được dịch vụ đăng nhập.');return;}
     if(form.elements.protection.value.trim().toUpperCase()!==code){
-      message.textContent='Mã bảo vệ không đúng. Hãy nhập mã mới.';
+      message.textContent=t('Mã bảo vệ không đúng. Hãy nhập mã mới.');
       challenge();
       form.elements.protection.focus();
       return;
     }
     const submit=byId('portal-submit');
     submit.disabled=true;
-    message.textContent='Đang đăng nhập…';
+    message.textContent=t('Đang đăng nhập…');
     try{
       const {user,profile}=await signIn(form.elements.studentCode.value.trim(),form.elements.password.value);
       account=user.id;
@@ -152,7 +167,7 @@
       choose('profile');
     }catch(error){
       await client.auth.signOut({scope:'local'}).catch(()=>{});
-      message.textContent=error.message||'Không đăng nhập được.';
+      message.textContent=error.message||t('Không đăng nhập được.');
       challenge();
     }finally{submit.disabled=false;}
   };
@@ -176,7 +191,7 @@
       document.querySelector('[data-portal-mode="simulation"]').focus();
     }
     if(event.data?.type==='studyt-registration-closed'&&mode==='live'){
-      ++revision;closePlanner();message.textContent='Đợt đăng ký học phần đã đóng hoặc không còn khả dụng.';
+      ++revision;closePlanner();message.textContent=t('Đợt đăng ký học phần đã đóng hoặc không còn khả dụng.');
     }
   });
   form.reset();

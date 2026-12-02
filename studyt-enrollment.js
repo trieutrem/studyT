@@ -1,4 +1,5 @@
 (() => {
+  const t=window.StudyTLanguage.t;
   const planner = location.pathname.startsWith('/course-registration');
   const plannerMode = new URLSearchParams(location.search).get('mode');
   const liveRegistration = planner && plannerMode==='live';
@@ -311,7 +312,7 @@
   const submit = button('Lưu đăng ký', async () => {
     if (!liveRegistration) return;
     const ids = draftIds();
-    if (!ids.length && !confirm('Danh sách đang trống. Xóa các lớp đã lưu trong đợt này?')) return;
+    if (!ids.length && !confirm(t('Danh sách đang trống. Xóa các lớp đã lưu trong đợt này?'))) return;
     if (pending || current?.phase !== 'open') return;
     pending = true;
     submit.disabled = true;
@@ -322,8 +323,8 @@
       const data = await rpc('submit_registration', {p_ids:ids});
       setStatus(data);
       showPlanner(data);
-      notifyPlanner('Đã lưu ' + data.courses.length + ' lớp vào Thời khóa biểu StudyT.');
-    } catch (error) {notifyPlanner(errorText(error));}
+      notifyPlanner(t('Đã lưu {count} lớp vào Thời khóa biểu StudyT.',{count:data.courses.length}));
+    } catch (error) {notifyPlanner(t(errorText(error)));}
     finally { pending = false; submit.disabled = current?.phase !== 'open'; }
   });
   submit.disabled = true;
@@ -332,22 +333,22 @@
   back.innerHTML = window.StudyTUI.icon('back');
   if(embeddedSimulation) {
     back.type = 'button';
-    back.title = 'Quay về trang đăng ký học phần';
+    back.title = t('Quay về trang đăng ký học phần');
     back.onclick = () => parent.postMessage({type:'studyt-simulation-back'},location.origin);
   } else {
     back.href = '/index.html';
-    back.title = 'Về Trang chủ';
+    back.title = t('Về Trang chủ');
   }
   back.setAttribute('aria-label',back.title);
   function showPlanner(data) {
     showLiveCatalog(data.phase==='open');
     submit.disabled = data.phase !== 'open' || pending;
-    submit.textContent = data.phase === 'ineligible' ? 'Chưa có đợt phù hợp' : 'Lưu đăng ký';
+    submit.textContent = t(data.phase === 'ineligible' ? 'Chưa có đợt phù hợp' : 'Lưu đăng ký');
     submit.insertAdjacentHTML('afterbegin',window.StudyTUI.icon('save'));
-    submit.title = status.textContent || phases[data.phase];
+    submit.title = status.textContent || t(phases[data.phase] || phases.unconfigured);
   }
   async function answer(paid) {
-    if (!paid && !confirm('Xóa toàn bộ thời khóa biểu của đợt đăng ký này?')) return;
+    if (!paid && !confirm(t('Xóa toàn bộ thời khóa biểu của đợt đăng ký này?'))) return;
     if (pending) return;
     pending = true;
     ++revision;
@@ -416,11 +417,21 @@
       }
     } catch (error) {
       if (request !== revision) return;
-      status.textContent = errorText(error);
+      status.textContent = t(errorText(error));
       if (planner) { showLiveCatalog(false); submit.title = status.textContent; submit.disabled = true; }
     }
   }
   if (planner) {
+    const syncLanguage=()=>{
+      const label=t(embeddedSimulation?'Quay về trang đăng ký học phần':'Về Trang chủ');
+      back.title=label;
+      back.setAttribute('aria-label',label);
+      const closed=document.getElementById('planner-closed');
+      if(closed)closed.textContent=t('Hiện không trong thời gian đăng ký học phần.');
+      if(current)showPlanner(current);
+    };
+    syncLanguage();
+    new MutationObserver(syncLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     document.body.append(plannerStatus);
     const mountPlannerNav = () => {
       const header = document.querySelector('#root .topbar');
@@ -438,7 +449,7 @@
       standalone.auth.onAuthStateChange(() => setTimeout(refresh, 0));
       window.addEventListener('focus',refresh);
       setInterval(()=>{if(document.visibilityState==='visible')refresh();},30000);
-    }).catch(error => { submit.title = errorText(error); });
+    }).catch(error => { submit.title = t(errorText(error)); });
   } else {
     const sidebar = document.querySelector('#homeTabs');
     const landing = document.querySelector('#landingView');

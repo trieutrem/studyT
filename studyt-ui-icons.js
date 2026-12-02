@@ -16,6 +16,7 @@
     back: '<path d="M20 12H4m7-7-7 7 7 7"/>',
     next: '<path d="m9 5 7 7-7 7"/>',
     refresh: '<path d="M20 7v5h-5M4 17v-5h5m-5 0a8 8 0 0 1 14-5l2 5m-16 0 2 5a8 8 0 0 0 14-5"/>',
+    menu: '<path stroke-width="2.2" d="M4 8h16M4 16h10"/>',
     panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-11-2 3 2 3"/>',
     user: '<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>',
     users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4v2"/>',

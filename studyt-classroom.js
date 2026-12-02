@@ -1,10 +1,11 @@
 (() => {
   'use strict';
+  const t=window.StudyTLanguage.t;
   const kinds={announcement:'Thông báo',assignment:'Bài tập',material:'Tài liệu',question:'Câu hỏi',quiz:'Bài kiểm tra'};
   const kindIcons={announcement:'bell',assignment:'clipboard',quiz:'checked',question:'info',material:'book'};
   const labels={submitted:'Đã nộp',withdrawn:'Đã hủy nộp',returned:'Đã trả bài'};
   const tabs={stream:'Bảng tin',work:'Bài tập trên lớp',people:'Mọi người',grades:'Điểm'};
-  const date=new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
+  const date=new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':'vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
   const localDate=new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
   const fmt=value=>date.format(new Date(value));
   const toLocal=value=>value?localDate.format(new Date(value)).replace(' ','T'):'';
@@ -249,7 +250,7 @@
       if(['submitted','returned'].includes(sub?.state))gradeForm(area,post,sub);
     } else if(sub?.state==='submitted') {
       button(area,'Hủy nộp',async ()=>{
-        if(!confirm('Hủy nộp bài để chỉnh sửa?'))return;
+        if(!confirm(t('Hủy nộp bài để chỉnh sửa?')))return;
         await act(area,()=>rpc('withdraw',{p_post:post.id}));
       });
     } else submissionForm(area,post,sub);
@@ -269,7 +270,7 @@
       elem('small',fmt(item.created_at),row);
       elem('p',item.body,row,'st-class-text');
       if(item.can_delete)button(row,'Xóa bình luận',async ()=>{
-        if(confirm('Xóa bình luận này?'))await act(row,()=>rpc('comment',{p_post:post.id,p_body:null,p_delete:item.id}));
+        if(confirm(t('Xóa bình luận này?')))await act(row,()=>rpc('comment',{p_post:post.id,p_body:null,p_delete:item.id}));
       });
     }
     if(!published(post))return;
@@ -300,7 +301,7 @@
       const actions=elem('div',null,item,'st-class-row');
       button(actions,'Chỉnh sửa',()=>editPost(post));
       button(actions,post.archived?'Khôi phục':'Lưu trữ',()=>{
-        if(post.archived || confirm('Ẩn bài đăng này khỏi học viên?'))act(actions,()=>rpc('archive',{p_post:post.id,p_archived:!post.archived}));
+        if(post.archived || confirm(t('Ẩn bài đăng này khỏi học viên?')))act(actions,()=>rpc('archive',{p_post:post.id,p_archived:!post.archived}));
       });
     }
     if(isWork(post)){

@@ -339,7 +339,8 @@ img,video{max-width:100%}
 @media(max-height:480px) and (orientation:landscape){#qmVisit{font-size:10px;padding:2px 7px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#6757d9"><script id="studyt-pwa-register">if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
-<script src="./studyt-ui-icons.js?v=3"></script>
+<script src="./studyt-language.js?v=1"></script>
+<script src="./studyt-ui-icons.js?v=4"></script>
 </head>
 <body data-studyt-enrollment="admin">
 <div id="authView">
@@ -3169,6 +3170,7 @@ const DICT={"Tùy chọn": "Options", "Sắp xếp": "Sort by", "Tạo mới nh�
 Object.assign(DICT,{"Điện tử": "Digital ID", "Xác nhận thông tin điện tử": "Electronic information", "Nhập thông tin cơ bản để chuẩn bị cho tính năng sẽ được cập nhật sau.": "Enter basic information to prepare for an upcoming feature.", "Mã ID": "ID number", "Họ và tên": "Full name", "Ngày sinh": "Date of birth", "Tôi đã kiểm tra và xác nhận các thông tin trên là chính xác.": "I have checked and confirm the information above is accurate.", "Xác nhận thông tin": "Confirm details", "Tính năng điện tử sẽ được cập nhật sau. Hiện tại StudyT chưa thu thập hoặc lưu những thông tin bạn nhập tại đây.": "Electronic features are coming soon. StudyT does not collect or store this information yet.", "Tính năng tiếp theo sẽ được cập nhật sau; thông tin chưa được lưu.": "More features are coming soon; your details have not been stored.", "Bài tập & Đồ án": "Assignments & Projects", "Bài tập &amp; Đồ án": "Assignments & Projects", "Nhiệm vụ": "Tasks", "🎯 Nhiệm vụ": "🎯 Tasks", "+ Thêm đầu việc": "+ Add task", "Bài ôn": "Practice", "Kỳ thi": "Exams", "Học tập": "Study", "Cài đặt": "Settings", "Email và xác thực": "Email & verification", "Chưa liên kết Gmail thật. Hãy cập nhật Gmail trong phần xác thực tài khoản.": "No real Gmail linked yet. Please update your Gmail in account verification.", "Chưa liên kết email thật.": "No real email linked yet.", "Tải bản sao lưu": "Download backup", "Chọn bản sao…": "Choose backup…", "Xuất bản sao": "Export backup", "Nhập bản sao": "Import backup", "Khôi phục": "Restore", "Đã xác thực": "Verified", "Chưa xác thực": "Not verified", "Tên đăng nhập": "Username", "Sao lưu và khôi phục": "Backup and restore", "Xuất dữ liệu (JSON)": "Export backup", "Chọn bản sao lưu đã tải xuống trước đó. Sẽ có bước xác nhận trước khi khôi phục.": "Choose the previously exported backup. You will confirm before anything is overwritten.", "Chào bạn!": "Welcome back!", "Cùng StudyT chinh phục tri thức nhé!": "Keep learning with StudyT!", "Học không phải để biết, mà để làm được những điều tuyệt vời hơn!": "Learning is not just about knowing, but doing great things!", "Tiến độ học tập": "Learning progress", "Đã thực hiện": "Completed", "Mục tiêu còn lại": "Remaining goal", "Xem chi tiết": "View details", "Tổng môn học": "Total subjects", "Môn đang có": "Active subjects", "Bài thi đã làm": "Completed exams", "Trong lịch sử": "In history", "Điểm trung bình": "Average grade", "Thang điểm 10": "10-point scale", "Công cụ hỗ trợ": "Study tools", "Sổ tay & ôn tập": "Notes & practice", "Tính năng nổi bật": "Featured tools", "Khám phá": "Explore", "Lịch ôn tập": "Study schedule", "Xem thêm": "View more", "Gợi ý hoạt động hôm nay, không phải lịch đã đặt": "Suggested activities, not scheduled events", "Ôn tập trắc nghiệm": "Multiple-choice practice", "Luyện từ bộ câu hỏi của bạn": "Practice with your question bank", "Tiếp tục ôn tập": "Continue studying", "Mở các bài ôn theo môn học": "Open practice by subject", "Xem thống kê": "View analytics", "Theo dõi điểm và những câu sai": "Track grades and missed questions", "Hoạt động gần đây": "Recent activity", "Đang tải dữ liệu...": "Loading data...", "Đang cập nhật": "Updating", "Mỗi ngày tiến bộ": "Make progress every day", "Một chút nỗ lực, nhiều kiến thức.": "A little effort, a lot of knowledge.", "Mở không gian StudyT": "Open StudyT tools", "HỌC VIÊN": "STUDENT", "Trang chủ": "Home", "Bài tập & đồ án": "Assignments & Projects", "Bản đồ kiến thức": "Knowledge map", "Tìm kiếm đề thi, tài liệu, ghi chú...": "Search exams, documents, notes...", "Nhấn để chỉnh mục tiêu học": "Click to edit your study goal", "Mở tài khoản và cài đặt": "Open account and settings", "Tài khoản hiện tại": "Current account", "Nâng tầm học tập với sổ tay và công cụ thông minh!": "Improve your learning with notes and smart tools!", "Khám phá ngay": "Explore now", "Heo StudyT đội mũ tốt nghiệp, đang đọc sách": "StudyT graduation mascot", "Heo StudyT nâng cúp": "StudyT mascot", "Mục tiêu": "Goal", "bài thi": "exams", "Không thể hoàn thành thao tác này. Vui lòng thử lại": "Unable to complete this action. Please try again."});
 const NF=s=>s.normalize?s.normalize('NFC'):s;
 Object.assign(DICT,{"Nhiệm vụ hôm nay": "To do today", "Kỳ thi sắp tới": "Upcoming exams", "Thêm đầu việc": "Add task", "Xem tất cả": "View all", "Không có đầu việc đến hạn hôm nay.": "No tasks due today.", "Chưa có kỳ thi sắp tới.": "No upcoming exams.", "Kế hoạch ôn tập sắp tới": "Upcoming study plan", "HỌC VIÊN": "Academic Workspace", "Chào bạn!": "Welcome back!", "Cùng StudyT chinh phục tri thức nhé!": "Let’s keep making progress with StudyT!", "Học không phải để biết, mà để làm được những điều tuyệt vời hơn!": "Learning is not just about knowing, but doing wonderful things!", "Tìm kiếm đề thi, tài liệu, ghi chú...": "Search for exams, documents, notes...", "Trang chủ": "Dashboard", "Mở không gian StudyT": "Open study tools", "Ngôn ngữ": "Language"});
+for (const [key,value] of Object.entries(window.StudyTLanguage.messages)) DICT[key] ??= value;
 const keys=Object.keys(DICT).map(NF).sort((a,b)=>b.length-a.length);
 const map={};Object.keys(DICT).forEach(k=>map[NF(k)]=DICT[k]);
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -4511,7 +4513,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 
 
 <link rel="stylesheet" href="./studyt-premium.css?v=4" data-studyt-theme="aurora-v1">
-<script src="./studyt-premium.js?v=9.5.3" data-studyt-theme="aurora-v1"></script>
+<script src="./studyt-premium.js?v=9.5.4" data-studyt-theme="aurora-v1"></script>
 <link rel="stylesheet" href="./studyt-ux2.css?v=5.21">
 <script src="./studyt-ux2.js?v=9.21" defer></script>
 <link rel="stylesheet" href="./studyt-evolve.css?v=4">
@@ -4527,12 +4529,12 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.5">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=36">
-<script src="./studyt-enrollment.js?v=12" defer></script>
+<link rel="stylesheet" href="./studyt-registration.css?v=37">
+<script src="./studyt-enrollment.js?v=13" defer></script>
 <script src="./studyt-mailbox.js?v=4" defer></script>
 <script src="./studyt-survey-xlsx.js?v=1" defer></script>
-<script src="./studyt-academic.js?v=8" defer></script>
+<script src="./studyt-academic.js?v=9" defer></script>
 <script src="./studyt-course-admin.js?v=2" defer></script>
-<script src="./studyt-sidebar.js?v=2" defer></script>
+<script src="./studyt-sidebar.js?v=3" defer></script>
 </body>
 </html>

@@ -1,11 +1,12 @@
 (() => {
   'use strict';
   const key = 'studyt.desktop-sidebar-collapsed';
-  const root = document.body;
+  const body = document.body;
   const nav = document.getElementById('homeTabs');
   const landing = document.getElementById('landingView');
   if (!nav || !landing) return;
 
+  const small = matchMedia('(max-width: 700px)');
   const header = document.createElement('div');
   header.className = 'study-sidebar-header';
   const brand = nav.querySelector('.stux-brand');
@@ -16,24 +17,63 @@
   toggle.id = 'study-sidebar-toggle';
   toggle.type = 'button';
   toggle.setAttribute('aria-controls', nav.id);
-  toggle.innerHTML = window.StudyTUI.icon('panel');
+  toggle.innerHTML = window.StudyTUI.icon('menu');
+  const backdrop = document.createElement('div');
+  backdrop.className = 'study-sidebar-backdrop';
+  backdrop.hidden = true;
+  landing.append(backdrop);
 
-  function setCollapsed(collapsed) {
-    root.classList.toggle('st-sidebar-collapsed', collapsed);
-    (collapsed ? landing : header).append(toggle);
-    toggle.setAttribute('aria-expanded', String(!collapsed));
-    const label = collapsed ? 'Mở thanh điều hướng' : 'Thu gọn thanh điều hướng';
-    toggle.setAttribute('aria-label', label);
-    toggle.title = label;
+  let collapsed = false;
+  let drawerOpen = false;
+  try { collapsed = localStorage.getItem(key) === '1'; } catch {}
+
+  function updateLabel() {
+    const expanded = small.matches ? drawerOpen : !collapsed;
+    const label = window.StudyTLanguage.t(expanded?'Thu gọn thanh điều hướng':'Mở thanh điều hướng');
+    toggle.setAttribute('aria-expanded',String(expanded));
+    toggle.setAttribute('aria-label',label);
+    toggle.title=label;
   }
 
-  let saved = false;
-  try { saved = localStorage.getItem(key) === '1'; } catch {}
-  setCollapsed(saved);
+  function update() {
+    body.classList.toggle('st-sidebar-collapsed', !small.matches && collapsed);
+    body.classList.toggle('st-sidebar-drawer-open', small.matches && drawerOpen);
+    backdrop.hidden = !small.matches || !drawerOpen;
+    const mount = small.matches || collapsed ? landing : header;
+    if(toggle.parentElement!==mount){
+      if(mount===landing)landing.prepend(toggle);
+      else header.append(toggle);
+    }
+    updateLabel();
+  }
+
+  function dismiss(returnFocus=false) {
+    if(!drawerOpen)return;
+    drawerOpen=false;
+    update();
+    if(returnFocus)toggle.focus({preventScroll:true});
+  }
+
   toggle.onclick = () => {
-    const collapsed = !root.classList.contains('st-sidebar-collapsed');
-    setCollapsed(collapsed);
-    toggle.focus({preventScroll: true});
-    try { localStorage.setItem(key, collapsed ? '1' : '0'); } catch {}
+    if(small.matches) drawerOpen=!drawerOpen;
+    else {
+      collapsed=!collapsed;
+      try { localStorage.setItem(key, collapsed?'1':'0'); } catch {}
+    }
+    update();
+    toggle.focus({preventScroll:true});
   };
+  backdrop.onclick = () => dismiss(true);
+  nav.addEventListener('click',event=>{
+    if(event.target.closest('[data-p]:not([data-p="tk"]),[data-m],[data-stux-action="home"]'))dismiss();
+  },true);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && drawerOpen && !event.defaultPrevented)dismiss(true);
+  });
+  small.addEventListener('change',()=>{
+    drawerOpen=false;
+    update();
+  });
+  new MutationObserver(updateLabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  update();
 })();

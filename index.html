@@ -321,7 +321,8 @@ img,video{max-width:100%}
 @media(max-height:480px) and (orientation:landscape){#qmVisit{font-size:10px;padding:2px 7px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#6757d9"><script id="studyt-pwa-register">if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
-<script src="./studyt-ui-icons.js?v=3"></script>
+<script src="./studyt-language.js?v=1"></script>
+<script src="./studyt-ui-icons.js?v=4"></script>
 </head>
 <body>
 <div id="authView">
@@ -2757,7 +2758,7 @@ function groupHTML(){const g=D.groups.find(x=>x.id===view.gid);if(!g)return'<div
  const icon=window.StudyTUI.icon;
  let h=`<header class="nv-row nv-group-heading"><button type="button" class="ghost" onclick="nvA.back()">${icon('back')} Danh sách</button><h3>${icon('book')} ${esc(g.title)}</h3>
 `;
- if(own)h+=`<div class="nv-row nv-group-actions"><button type="button" class="primary" onclick="nvA.editM('${g.id}')">${icon('users')} Thêm thành viên</button><button type="button" class="ghost" onclick="nvA.subs('${g.id}')">${icon('layers')} Bài đã nộp</button><button type="button" class="ghost nv-delete" onclick="nvA.delG('${g.id}')">${icon('trash')} Xóa lớp</button></div>`;
+ if(own)h+=`<div class="nv-row nv-group-actions"><button type="button" class="ghost" onclick="nvA.subs('${g.id}')">${icon('layers')} Bài đã nộp</button><button type="button" class="ghost nv-delete" onclick="nvA.delG('${g.id}')">${icon('trash')} Xóa lớp</button></div>`;
  h+='</header>';
  h+='<div class="st-classroom"></div><details class="st-class-legacy" hidden><summary>Nhiệm vụ giao riêng</summary><div class="nv-cells">'+(ms.length?ms.map(m=>cell(m,own)).join(''):'<div class="gc-empty">Chưa có thành viên.</div>')+'</div></details>';return h}
 function cell(m,own){const t=m.task&&!Array.isArray(m.task)?m.task:{text:'',files:[]};
@@ -2838,17 +2839,18 @@ window.nvA={
   };
  },
  editM(gid,mid){
-  const member=mid?D.members.find(x=>x.id===mid):null;
+  const member=D.members.find(x=>x.id===mid && x.group_id===gid);
+  if(!member)return;
   const year=new Date().getFullYear();
-  const o=modal(`<h3>${mid?'Sửa':'Thêm'} thành viên</h3>
+  const o=modal(`<h3>Sửa thành viên</h3>
    <p>Họ tên và lớp được lấy từ hồ sơ kê khai khớp MSSV.</p>
    ${member?`<p><strong>${esc(member.full_name)}</strong> · ${esc(member.class_name||'')}</p>`:''}
    <form id="nvMemberForm">
     <div class="nv-g2">
-     <label>Mã số sinh viên<input name="code" required inputmode="numeric" ${mid?'readonly':'pattern="[0-9]{4,20}"'} value="${esc(member?.student_code||'')}"></label>
+     <label>Mã số sinh viên<input name="code" required inputmode="numeric" readonly value="${esc(member?.student_code||'')}"></label>
      <label>Năm sinh<input name="year" required type="number" min="1900" max="${year}" step="1" value="${esc(member?.birth_year||'')}"></label>
     </div>
-    <label>Mật khẩu nhóm${mid?' (để trống để giữ nguyên)':''}<input name="password" type="password" autocomplete="new-password" ${mid?'':'required'}></label>
+    <label>Mật khẩu nhóm (để trống để giữ nguyên)<input name="password" type="password" autocomplete="new-password"></label>
     <div id="nvE" class="nv-msg" role="status"></div>
     <div class="nv-row"><button id="nvOk" type="submit">Lưu</button><button type="button" class="ghost" id="nvX">Hủy</button></div>
    </form>`);
@@ -2860,7 +2862,7 @@ window.nvA={
    const data=new FormData(form);
    save.disabled=true;
    try {
-    const {error}=await sb.rpc('studyt_nv_save_member',{p_group:gid,p_member:mid||null,p_code:String(data.get('code')).trim(),p_birth:Number(data.get('year')),p_pass:String(data.get('password'))});
+    const {error}=await sb.rpc('studyt_nv_save_member',{p_group:gid,p_member:mid,p_code:String(data.get('code')).trim(),p_birth:Number(data.get('year')),p_pass:String(data.get('password'))});
     if(error)throw error;
     o.remove();await load();
    }catch(error){status.textContent=/duplicate|unique/i.test(error.message)?'MSSV này đã có trong nhóm.':error.message;}
@@ -5181,6 +5183,7 @@ Object.assign(DICT,{"Điện tử": "Digital ID", "Xác nhận thông tin điệ
 Object.assign(DICT,{"Đăng ký học phần":"Course registration","Mỗi bước tiến, một con người":"Every step forward shapes who we become"});
 const NF=s=>s.normalize?s.normalize('NFC'):s;
 Object.assign(DICT,{"Nhiệm vụ hôm nay": "To do today", "Kỳ thi sắp tới": "Upcoming exams", "Thêm đầu việc": "Add task", "Xem tất cả": "View all", "Không có đầu việc đến hạn hôm nay.": "No tasks due today.", "Chưa có kỳ thi sắp tới.": "No upcoming exams.", "Kế hoạch ôn tập sắp tới": "Upcoming study plan", "HỌC VIÊN": "Academic Workspace", "Chào bạn!": "Welcome back!", "Cùng StudyT chinh phục tri thức nhé!": "Let’s keep making progress with StudyT!", "Học không phải để biết, mà để làm được những điều tuyệt vời hơn!": "Learning is not just about knowing, but doing wonderful things!", "Tìm kiếm đề thi, tài liệu, ghi chú...": "Search for exams, documents, notes...", "Trang chủ": "Dashboard", "Mở không gian StudyT": "Open study tools", "Ngôn ngữ": "Language"});
+for (const [key,value] of Object.entries(window.StudyTLanguage.messages)) DICT[key] ??= value;
 const keys=Object.keys(DICT).map(NF).sort((a,b)=>b.length-a.length);
 const map={};Object.keys(DICT).forEach(k=>map[NF(k)]=DICT[k]);
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -6819,7 +6822,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 
 
 <link rel="stylesheet" href="./studyt-premium.css?v=4" data-studyt-theme="aurora-v1">
-<script src="./studyt-premium.js?v=9.5.3" data-studyt-theme="aurora-v1"></script>
+<script src="./studyt-premium.js?v=9.5.4" data-studyt-theme="aurora-v1"></script>
 <link rel="stylesheet" href="./studyt-ux2.css?v=5.21">
 <script src="./studyt-ux2.js?v=9.21" defer></script>
 <link rel="stylesheet" href="./studyt-evolve.css?v=4">
@@ -6836,11 +6839,11 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=36">
-<script src="./studyt-enrollment.js?v=12" defer></script>
+<link rel="stylesheet" href="./studyt-registration.css?v=37">
+<script src="./studyt-enrollment.js?v=13" defer></script>
 <script src="./studyt-mailbox.js?v=4" defer></script>
-<script src="./studyt-academic.js?v=8" defer></script>
-<script src="./studyt-classroom.js?v=3" defer></script>
-<script src="./studyt-sidebar.js?v=2" defer></script>
+<script src="./studyt-academic.js?v=9" defer></script>
+<script src="./studyt-classroom.js?v=4" defer></script>
+<script src="./studyt-sidebar.js?v=3" defer></script>
 </body>
 </html>
