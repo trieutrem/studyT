@@ -9,19 +9,39 @@
     storage:sessionStorage,storageKey:'studyt-course-session',detectSessionInUrl:false
   }});
   let code='', account=null, mode='', revision=0;
+  const icon=window.StudyTUI.icon;
+  const workspace=byId('portal-workspace');
+  const simulationBar=byId('portal-simulation-bar');
+  for(const item of document.querySelectorAll('[data-icon]'))item.insertAdjacentHTML('afterbegin',icon(item.dataset.icon));
   function challenge() {
     const canvas=byId('portal-code'),ctx=canvas.getContext('2d');
+    const {width,height}=canvas;
     const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-    const random=crypto.getRandomValues(new Uint32Array(36));
+    const random=crypto.getRandomValues(new Uint32Array(440));
     code=Array.from(random.slice(0,5),n=>alphabet[n%alphabet.length]).join('');
-    ctx.fillStyle='#eaf1fa';ctx.fillRect(0,0,canvas.width,canvas.height);
-    for(let i=0;i<5;i++){
-      ctx.save();ctx.translate(26+33*i,40+random[5+i]%7);ctx.rotate((random[10+i]%41-20)*Math.PI/180);
-      ctx.font='bold 34px monospace';ctx.fillStyle=i%2?'#234d69':'#252948';ctx.fillText(code[i],0,0);ctx.restore();
+    ctx.fillStyle='#e9eff8';
+    ctx.fillRect(0,0,width,height);
+    for(let i=50;i<420;i+=2){
+      ctx.fillStyle=i%4?'#38597739':'#74699136';
+      ctx.fillRect(random[i]%width,random[i+1]%height,2,1);
     }
     for(let i=0;i<5;i++){
-      ctx.beginPath();ctx.moveTo(0,random[15+i]%64);ctx.bezierCurveTo(60,random[20+i]%64,135,random[25+i]%64,200,random[30+i]%64);
-      ctx.strokeStyle='#48688d66';ctx.stroke();
+      ctx.save();
+      ctx.translate(22+42*i+random[5+i]%7,48+random[10+i]%15-7);
+      ctx.rotate((random[15+i]%55-27)*Math.PI/180);
+      ctx.font='bold '+(33+random[20+i]%9)+'px monospace';
+      ctx.fillStyle=['#25344c','#244e63','#433759'][i%3];
+      ctx.fillText(code[i],0,0);
+      ctx.restore();
+    }
+    for(let i=0;i<6;i++){
+      const offset=25+4*i;
+      ctx.beginPath();
+      ctx.moveTo(0,random[offset]%height);
+      ctx.bezierCurveTo(65,random[offset+1]%height,155,random[offset+2]%height,width,random[offset+3]%height);
+      ctx.strokeStyle=i%2?'#4f67836b':'#2a587e59';
+      ctx.lineWidth=i%2?1.4:1;
+      ctx.stroke();
     }
     form.elements.protection.value='';
   }
@@ -50,21 +70,37 @@
     const target=byId('portal-details');
     target.replaceChildren();
     byId('portal-name').textContent=profile.name||'Học viên StudyT';
-    for(const [title,value] of [['Họ và tên',profile.name],['MSSV',profile.fields?.studentCode],['Lớp',profile.fields?.class],['Email',profile.email],['Ngành',profile.major||profile.fields?.major],['Chuyên ngành',profile.fields?.specialty],['Trạng thái',profile.status]]){
-      const dt=document.createElement('dt'),dd=document.createElement('dd');
-      dt.textContent=title;dd.textContent=value||'Chưa có thông tin';
-      target.append(dt,dd);
+    const fields=profile.fields||{};
+    const cohort=fields.class?.trim().match(/^\d{2}/)?.[0];
+    for(const [glyph,title,value] of [
+      ['user','Họ và tên',profile.name],['shield','MSSV',fields.studentCode],['users','Lớp',fields.class],
+      ['calendar','Khóa',cohort && 'Khóa '+cohort],['mail','Email',profile.email],
+      ['book','Ngành',profile.major||fields.major],['layers','Chuyên ngành',fields.specialty],
+      ['start','Trạng thái',profile.status]
+    ]){
+      const field=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.innerHTML=icon(glyph);
+      dt.append(title);
+      dd.textContent=value||'Chưa có thông tin';
+      field.append(dt,dd);
+      target.append(field);
     }
   }
   function closePlanner() {
     mode='';
-    frame.hidden=true;
+    workspace.hidden=true;
+    workspace.inert=true;
+    simulationBar.hidden=true;
+    document.body.classList.remove('portal-expanded');
+    byId('portal-actions').inert=false;
+    document.querySelector('.portal-heading').inert=false;
     frame.removeAttribute('src');
   }
   async function choose(next) {
     const request=++revision;
     closePlanner();
     byId('portal-profile').hidden=next!=='profile';
+    for(const button of document.querySelectorAll('[data-portal-mode]'))button.setAttribute('aria-pressed',String(button.dataset.portalMode===next));
     message.textContent='';
     if(!account||next==='profile')return;
     try{
@@ -81,7 +117,15 @@
       planner.searchParams.set('theme',document.documentElement.dataset.theme);
       mode=next;
       frame.src=planner;
-      frame.hidden=false;
+      workspace.hidden=false;
+      workspace.inert=false;
+      if(next==='simulation'){
+        simulationBar.hidden=false;
+        document.body.classList.add('portal-expanded');
+        byId('portal-actions').inert=true;
+        document.querySelector('.portal-heading').inert=true;
+        byId('portal-back').focus();
+      }
     }catch(error){
       if(request===revision)message.textContent=error.message||'Không kiểm tra được đợt đăng ký.';
     }
@@ -115,7 +159,14 @@
     }finally{submit.disabled=false;}
   };
   for(const button of document.querySelectorAll('[data-portal-mode]'))button.onclick=()=>choose(button.dataset.portalMode);
-  byId('portal-refresh-code').onclick=challenge;
+  byId('portal-refresh-code').onclick=()=>{
+    challenge();
+    form.elements.protection.focus();
+  };
+  byId('portal-back').onclick=()=>{
+    choose('profile');
+    document.querySelector('[data-portal-mode="simulation"]').focus();
+  };
   byId('portal-logout').onclick=async ()=>{
     account=null;++revision;closePlanner();
     byId('portal-profile').hidden=true;
@@ -129,5 +180,7 @@
       ++revision;closePlanner();message.textContent='Đợt đăng ký học phần đã đóng hoặc không còn khả dụng.';
     }
   });
+  form.reset();
+  window.addEventListener('pageshow',event=>{if(event.persisted&&!form.hidden){form.reset();challenge();}});
   challenge();
 })();

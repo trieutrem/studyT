@@ -24,7 +24,7 @@ function addElectronic(){if(ADMIN)return;
  });}
  pane.querySelectorAll('[data-se-label]').forEach(el=>{const value=T(el.dataset.seLabel);if(el.textContent!==value)el.textContent=value});
 }
-function updateAssignments(){if(ADMIN)return;const h=q('#tkPane .tk-h');if(!h)return;const b=q('.tk-open-tasks',h);if(b&&b.textContent!==T('tasks'))b.textContent=T('tasks');const a=q('[onclick="tkA.add()"]',h);if(a&&a.textContent!==T('add'))a.textContent=T('add');const title=q('h2',h);if(title&&title.textContent!==T('assignment'))title.textContent=T('assignment')}
+function updateAssignments(){if(ADMIN)return;const h=q('#tkPane .tk-h');if(!h)return;const b=q('.tk-open-tasks span',h);if(b&&b.textContent!==T('tasks'))b.textContent=T('tasks');const a=q('[onclick="tkA.add()"]',h);if(a&&a.textContent!==T('add'))a.textContent=T('add');const title=q('h2',h);if(title&&title.textContent!==T('assignment'))title.textContent=T('assignment')}
 function updateBackups(){[['#dtExp','backup'],['#dtImpB','choose'],['#essayExportBtn','export'],['#essayImportBackupBtn','import']].forEach(([selector,key])=>{const button=q(selector);if(button&&button.textContent!==T(key))button.textContent=T(key)})}
 let scheduled=false;
 function update(){if(scheduled)return;scheduled=true;try{addElectronic();updateAssignments();updateBackups()}finally{scheduled=false}}

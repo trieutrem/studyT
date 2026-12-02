@@ -18,9 +18,20 @@
     parent?.append(el);
     return el;
   };
+  const actionIcons={
+    'Bảng tin':'book','Bài tập':'layers','Thành viên':'users','Điểm':'start',
+    'Đóng':'close','← Quay lại':'back','+ Đăng bài':'plus','Hủy nộp':'back',
+    'Xóa bình luận':'trash','Chỉnh sửa':'book','Khôi phục':'refresh','Lưu trữ':'backup'
+  };
   const button=(parent,label,click,cls='ghost')=>{
     const b=elem('button',label,parent,cls);
     b.type='button';
+    const glyph=actionIcons[label]||(label?.startsWith('↓ ')?'backup':label?.startsWith('Bỏ ')?'close':null);
+    if(glyph){
+      b.textContent=label.replace(/^(?:← |↓ |\+ )/,'');
+      b.insertAdjacentHTML('afterbegin',window.StudyTUI.icon(glyph));
+      b.classList.add('st-class-icon-button');
+    }
     b.onclick=click;
     return b;
   };

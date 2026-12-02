@@ -321,7 +321,7 @@ img,video{max-width:100%}
 @media(max-height:480px) and (orientation:landscape){#qmVisit{font-size:10px;padding:2px 7px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#6757d9"><script id="studyt-pwa-register">if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
-<script src="./studyt-ui-icons.js?v=1"></script>
+<script src="./studyt-ui-icons.js?v=2"></script>
 </head>
 <body>
 <div id="authView">
@@ -2625,7 +2625,7 @@ function list(){
  G('tkL').innerHTML=arr.length?arr.map(card).join(''):`<div class="gc-empty">${all.length?'Không có đầu việc phù hợp bộ lọc.':'Chưa có đầu việc nào. Bấm “+ Thêm đầu việc” để theo dõi bài tập lớn, thực hành, báo cáo, đồ án hay thuyết trình.'}</div>`}
 
 function render(){load();const P=G('tkPane');if(!P)return;
- P.innerHTML=`<div class="tk"><div class="tk-h"><div><h2>Bài tập &amp; Đồ án</h2><p>Theo dõi bài tập lớn, bài thực hành, báo cáo, đồ án và thuyết trình: trạng thái, hạn nộp, liên kết tài liệu và nhận xét sau khi hoàn thành.</p></div><div class="tk-header-actions"><button type="button" class="tk-open-tasks ghost" onclick="document.querySelector('#homeTabs .nv-subs button[data-m=nv]')?.click()">🎯 Nhiệm vụ</button><button type="button" onclick="tkA.add()">+ Thêm đầu việc</button></div></div>
+ P.innerHTML=`<div class="tk"><div class="tk-h"><div><h2>Bài tập &amp; Đồ án</h2><p>Theo dõi bài tập lớn, bài thực hành, báo cáo, đồ án và thuyết trình: trạng thái, hạn nộp, liên kết tài liệu và nhận xét sau khi hoàn thành.</p></div><div class="tk-header-actions"><button type="button" class="tk-open-tasks ghost" onclick="window.nvA?.show()">${window.StudyTUI.icon('start')}<span>Nhiệm vụ</span></button><button type="button" onclick="tkA.add()">+ Thêm đầu việc</button></div></div>
 <div class="tk-k" id="tkK"></div>
 <div class="tk-f">${[['all','Tất cả']].concat(ST.map(s=>[s[0],s[1]])).map(([v,l])=>`<button type="button" class="ghost ${F.st===v?'on':''}" onclick="tkA.fs('${v}')">${l}</button>`).join('')}<select onchange="tkA.ft(this.value)"><option value="all">Mọi loại</option>${TY.map(x=>`<option ${F.ty===x?'selected':''}>${x}</option>`).join('')}</select><input type="search" placeholder="Tìm đầu việc..." value="${esc(F.q)}" oninput="tkA.fq(this.value)"></div>
 <div id="tkL" class="tk-list"></div><datalist id="tkCo">${courses().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>`;list()}
@@ -2731,16 +2731,33 @@ function paint(){const box=$('nvBox');if(!box)return;box.classList.toggle('open'
   fab();return;
  }
  const u=meId(),own=D.groups.filter(g=>g.owner===u),jg=[...new Set(D.joins.map(j=>j.group_id))].filter(id=>!own.some(g=>g.id===id)).map(id=>D.groups.find(g=>g.id===id)).filter(Boolean);
- b.innerHTML=`<div class="nv-row nv-list-actions"><button type="button" class="primary" onclick="nvA.newGroup()">+ Tạo lớp</button><button type="button" class="ghost" onclick="nvA.join()">Vào lớp</button><button type="button" class="ghost" onclick="nvA.reload()">Làm mới</button></div>
- ${own.length?'<b>Lớp bạn quản lý</b>'+own.map(g=>card(g,true)).join(''):''}
- ${jg.length?'<b>Lớp bạn tham gia</b>'+jg.map(g=>card(g,false)).join(''):''}
- ${own.length||jg.length?'':'<div class="gc-empty">Chưa có môn học nào. Tạo môn học để giao nhiệm vụ cho nhóm, hoặc nhập MSSV + mật khẩu do nhóm trưởng cấp để nhận nhiệm vụ.</div>'}`;fab()}
-function card(g,own){const n=D.members.filter(m=>m.group_id===g.id).length;return`<div class="nv-card"><div><b>${esc(g.title)}</b><br><small>${own?n+' thành viên':'Nhiệm vụ của bạn'}${g.description?' · '+esc(g.description):''}</small></div><button type="button" onclick="nvA.openG('${g.id}')">Mở</button></div>`}
+ const icon=window.StudyTUI.icon;
+ b.innerHTML=`<div class="nv-row nv-list-actions">
+ <button type="button" class="primary" onclick="nvA.newGroup()">${icon('plus')} Tạo lớp</button>
+ <button type="button" class="ghost" onclick="nvA.join()">${icon('start')} Tham gia lớp</button>
+ <button type="button" class="ghost" onclick="nvA.reload()">${icon('refresh')} Làm mới</button></div>
+ ${classShelf('Lớp bạn quản lý','users',own,true)}
+ ${classShelf('Lớp bạn tham gia','start',jg,false)}
+ ${own.length||jg.length?'':'<div class="gc-empty">Chưa có lớp học. Bạn có thể tạo lớp hoặc tham gia bằng MSSV và mật khẩu do nhóm trưởng cấp.</div>'}`;fab()}
+function classShelf(title,glyph,groups,own){
+ if(!groups.length)return '';
+ return `<section class="nv-class-shelf"><h3>${window.StudyTUI.icon(glyph)}${title}</h3><div class="nv-class-grid">${groups.map(g=>card(g,own)).join('')}</div></section>`;
+}
+function card(g,own){
+ const icon=window.StudyTUI.icon,n=D.members.filter(m=>m.group_id===g.id).length;
+ return `<article class="nv-class-card"><header><div><h4>${esc(g.title)}</h4><small>${own?'Lớp quản lý':'Lớp tham gia'}</small></div>${icon(own?'book':'start')}</header>
+ <div class="nv-class-content">${g.description?`<p>${esc(g.description)}</p>`:''}
+ ${g.class_code?`<small class="nv-class-code">${icon('shield')} Mã lớp <code>${esc(g.class_code)}</code></small>`:''}</div>
+ <footer>${own?`<small>${icon('users')} ${n} thành viên</small>`:'<span></span>'}
+ <button type="button" class="ghost" onclick="nvA.openG('${esc(g.id)}')">Mở lớp ${icon('next')}</button></footer></article>`;
+}
 
 function groupHTML(){const g=D.groups.find(x=>x.id===view.gid);if(!g)return'<div class="gc-empty">Không tìm thấy nhóm.</div>';
  const own=g.owner===meId(),ms=D.members.filter(m=>m.group_id===g.id);
- let h=`<header class="nv-row nv-group-heading"><button type="button" class="ghost" onclick="nvA.back()">← Danh sách</button><h3>${esc(g.title)}</h3>`;
- if(own)h+=`<div class="nv-row nv-group-actions"><button type="button" class="primary" onclick="nvA.editM('${g.id}')">+ Thêm thành viên</button><button type="button" class="ghost" onclick="nvA.subs('${g.id}')">Bài đã nộp</button><button type="button" class="ghost nv-delete" onclick="nvA.delG('${g.id}')">Xóa môn</button></div>`;
+ const icon=window.StudyTUI.icon;
+ let h=`<header class="nv-row nv-group-heading"><button type="button" class="ghost" onclick="nvA.back()">${icon('back')} Danh sách</button><h3>${icon('book')} ${esc(g.title)}</h3>
+ ${g.class_code?`<small class="nv-class-code">${icon('shield')} Mã lớp <code>${esc(g.class_code)}</code></small>`:''}`;
+ if(own)h+=`<div class="nv-row nv-group-actions"><button type="button" class="primary" onclick="nvA.editM('${g.id}')">${icon('users')} Thêm thành viên</button><button type="button" class="ghost" onclick="nvA.subs('${g.id}')">${icon('layers')} Bài đã nộp</button><button type="button" class="ghost nv-delete" onclick="nvA.delG('${g.id}')">${icon('trash')} Xóa lớp</button></div>`;
  h+='</header>'+(g.description?`<p class="nv-txt nv-description">${esc(g.description)}</p>`:'');
  h+='<div class="st-classroom"></div><section class="st-class-legacy" hidden><h4>Thành viên và nhiệm vụ giao riêng</h4><div class="nv-cells">'+(ms.length?ms.map(m=>cell(m,own)).join(''):'<div class="gc-empty">Chưa có thành viên.</div>')+'</div></section>';return h}
 function cell(m,own){const t=m.task&&!Array.isArray(m.task)?m.task:{text:'',files:[]};
@@ -2765,10 +2782,35 @@ async function dl(url,name){try{const r=await fetch(url);const b=await r.blob();
 
 window.nvA={
  reload(){load()},
+ show(){setMode('nv')},hide(){setMode('tk')},
  openG(id){view={gid:id};saveNv();paint()},back(){view=null;saveNv();paint()},
- newGroup(){const o=modal(`<h3>Tạo lớp học</h3><label>Tên lớp học<input id="nvT" maxlength="120"></label><label>Ghi chú chung (tuỳ chọn)<textarea id="nvD" style="min-height:70px"></textarea></label><div id="nvE" class="nv-msg"></div><div class="nv-row"><button id="nvOk" type="button">Tạo</button><button type="button" class="ghost" id="nvX">Hủy</button></div>`);
-  o.querySelector('#nvX').onclick=()=>o.remove();o.querySelector('#nvOk').onclick=async()=>{const t=o.querySelector('#nvT').value.trim();if(!t){o.querySelector('#nvE').textContent='Nhập tên lớp học.';return}
-   const{data,error}=await sb.from('nv_groups').insert({title:t,description:o.querySelector('#nvD').value.trim()||null}).select().single();if(error){o.querySelector('#nvE').textContent=hint(error);return}o.remove();await load();view={gid:data.id};paint()}},
+ newGroup(){
+  const icon=window.StudyTUI.icon;
+  const o=modal(`<form class="nv-create-class"><h3>${icon('start')} Tạo lớp học</h3>
+   <label>Tên lớp học<input id="nvT" maxlength="120" required></label>
+   <label>Ghi chú chung (tùy chọn)<textarea id="nvD" rows="3" maxlength="1000"></textarea></label>
+   <p class="nv-code-note">${icon('shield')} Mã lớp gồm 10 chữ cái sẽ được tạo tự động.</p>
+   <div id="nvE" class="nv-msg" role="status"></div>
+   <div class="nv-row"><button id="nvOk" class="primary" type="submit">${icon('plus')} Tạo lớp</button><button type="button" class="ghost" id="nvX">${icon('close')} Hủy</button></div></form>`);
+  const form=o.querySelector('form'), input=o.querySelector('#nvT'), button=o.querySelector('#nvOk'), note=o.querySelector('#nvE');
+  input.focus();
+  o.querySelector('#nvX').onclick=()=>o.remove();
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   const title=input.value.trim();
+   if(!title){note.textContent='Nhập tên lớp học.';return}
+   if(button.disabled)return;
+   button.disabled=true;
+   note.textContent='';
+   try{
+    const {data,error}=await sb.from('nv_groups').insert({title,description:o.querySelector('#nvD').value.trim()||null}).select('id,class_code').single();
+    if(error)throw error;
+    o.remove();await load();view={gid:data.id};saveNv();paint();
+   }catch(error){
+    note.textContent=/class_code/.test(error.message||'')?'Hãy cài SQL v31 để bật mã lớp tự động.':hint(error);
+   }finally{button.disabled=false}
+  };
+ },
  join(){const o=modal(`<h3>Vào lớp</h3><p style="margin:0;color:var(--muted);font-size:13px">Nhập mã số sinh viên và mật khẩu mà nhóm trưởng đã tạo cho bạn.</p><label>Mã số sinh viên<input id="nvC"></label><label>Mật khẩu<input id="nvP" type="password"></label><div id="nvE" class="nv-msg"></div><div class="nv-row"><button id="nvOk" type="button">Vào</button><button type="button" class="ghost" id="nvX">Hủy</button></div>`);
   o.querySelector('#nvX').onclick=()=>o.remove();o.querySelector('#nvOk').onclick=async()=>{const E=o.querySelector('#nvE');const{data,error}=await sb.rpc('nv_join',{p_code:o.querySelector('#nvC').value,p_pass:o.querySelector('#nvP').value});
    if(error){E.textContent=hint(error);return}if(data===-1){E.textContent='Nhập sai quá nhiều lần, thử lại sau 15 phút.';return}if(!data){E.textContent='Sai mã số sinh viên hoặc mật khẩu.';return}
@@ -2827,16 +2869,16 @@ window.nvA={
 /* gắn vào trang Bài tập & Đồ án mỗi lần nó vẽ lại */
 function mount(){if($('nvBox'))return;
  const d=document.createElement('div');d.id='nvBox';d.className='nv open';
- d.innerHTML='<div class="nv-hh"><h2>Nhiệm vụ</h2><p>Mở lớp, giao bài tập, theo dõi bài nộp và trả bài cho học viên.</p></div><div class="nv-bd" id="nvBd"></div>';
+ d.innerHTML=`<div class="nv-hh"><button type="button" class="ghost nv-back-assignments" onclick="nvA.hide()">${window.StudyTUI.icon('back')} Bài tập &amp; Đồ án</button><h2>${window.StudyTUI.icon('start')} Nhiệm vụ</h2><p>Mở lớp, giao bài tập, theo dõi bài nộp và trả bài cho học viên.</p></div><div class="nv-bd" id="nvBd"></div>`;
  P.appendChild(d);paint();if(open&&!loading&&!D.groups.length)load()}
-/* menu "Học tập" ở thanh trái: Bài tập & Đồ án + Nhiệm vụ */
+/* Menu Học tập. Nhiệm vụ mở trong Bài tập & Đồ án. */
 const bar=document.getElementById('homeTabs'),main=bar&&bar.querySelector('button[data-p="tk"]');
 let subs=null;
 function setMode(m){P.dataset.mode=m;open=m==='nv';saveNv();if(subs)subs.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m&&P.classList.contains('on')));
  if(open){view=null;if(!D.groups.length&&!loading)load();else paint()}else paint();fab()}
 if(main){const lb=main.querySelector(':scope>span:last-child');if(lb)lb.textContent='Học tập';
  subs=document.createElement('div');subs.className='nv-subs';
- subs.innerHTML=`<button type="button" data-m="tk"><span class="ic" aria-hidden="true">${window.I3?window.I3('pencil'):'✏️'}</span><span>Bài tập &amp; Đồ án</span></button><button type="button" data-m="nv"><span class="ic" aria-hidden="true">${window.I3?window.I3('check'):'✅'}</span><span>Nhiệm vụ</span></button>`;
+ subs.innerHTML=`<button type="button" data-m="tk"><span class="ic" aria-hidden="true">${window.I3?window.I3('pencil'):'✏️'}</span><span>Bài tập &amp; Đồ án</span></button>`;
  main.after(subs);bar.classList.add('nv-fold');main.setAttribute('aria-expanded','false');
  const registrationButton=bar.querySelector('button[data-p="registration"]');
  if(registrationButton)subs.after(registrationButton);
@@ -6766,16 +6808,17 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <script src="./studyt-v5.js?v=5.3" defer></script>
 
 <link rel="stylesheet" href="./studyt-unified-v8.css?v=8.1">
-<script src="./studyt-unified-v8.js?v=8.3" defer></script>
+<script src="./studyt-unified-v8.js?v=8.4" defer></script>
 
 <link rel="stylesheet" href="./studyt-v92.css?v=9.2">
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=28">
+<link rel="stylesheet" href="./studyt-registration.css?v=31">
 <script src="./studyt-enrollment.js?v=11" defer></script>
 <script src="./studyt-mailbox.js?v=4" defer></script>
 <script src="./studyt-academic.js?v=6" defer></script>
-<script src="./studyt-classroom.js?v=1" defer></script>
+<script src="./studyt-classroom.js?v=2" defer></script>
+<script src="./studyt-sidebar.js?v=1" defer></script>
 </body>
 </html>

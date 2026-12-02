@@ -1160,42 +1160,20 @@ html[data-theme="dark"] body .studyt-scheduler :is(header.topbar, .page-heading)
 .study-full-schedule :is(h2,h3,h4) { margin: 0; }
 .study-full-schedule p:empty { display: none; }
 .study-full-schedule-trigger { white-space: nowrap; }
-.study-term-grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 12px;
-  align-items: start;
-  margin-top: 14px;
-}
-.study-term-card, .study-term-import {
-  padding: 14px;
-  border: 1px solid var(--line, #dce3ec);
-  border-radius: 10px;
-}
-.study-term-card > p, .study-term-import > p { margin: 8px 0; color: var(--muted, #52647e); }
-.study-term-week, .study-term-import label { display: grid; gap: 4px; }
-.study-term-import {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 10px;
-  margin-top: 14px;
-}
-.study-term-import :is(h3,p,a) { grid-column: 1 / -1; margin: 0; }
-.study-term-import button { justify-self: start; }
-.study-full-schedule :is(select,input) { min-width: 0; width: 100%; min-height: 38px; border-radius: 6px; }
-.study-term-label, .study-term-meeting small { color: var(--muted, #52647e); }
-.study-term-label { font-size: .85em; }
+.study-term-card { margin-top: 14px; padding: 14px; border: 1px solid var(--line, #dce3ec); border-radius: 10px; }
+.study-term-card > p { margin: 8px 0; color: var(--muted, #52647e); }
+.study-full-schedule .study-term-week { display: grid; grid-template-columns: auto auto minmax(0,240px); align-items: center; gap: 8px; }
+.study-full-schedule select { min-width: 0; width: 100%; min-height: 38px; border-radius: 6px; }
+.study-term-meeting small { color: var(--muted, #52647e); }
 .study-term-days { margin-top: 12px; }
 .study-term-day { border-top: 1px solid var(--line, #dce3ec); padding-block: 9px; }
 .study-term-meeting { display: grid; gap: 2px; margin-top: 6px; padding: 7px 9px; border-inline-start: 2px solid #397db5; }
 html[data-theme="dark"] .study-full-schedule { color: #f0f2f5; background: #191919; border-color: var(--study-edge); }
-html[data-theme="dark"] .study-full-schedule :is(.study-term-card,.study-term-import) {
+html[data-theme="dark"] .study-full-schedule .study-term-card {
   background: var(--study-charcoal);
   border-color: var(--study-edge);
 }
-@media(max-width:660px) {
-  .study-term-grid, .study-term-import { grid-template-columns: minmax(0,1fr); }
-}
+
 
 /* Open statistics and spaced grade-calculation sections. */
 html body #landingView :is(.gc-sum, .gc-kpis) {
@@ -1574,3 +1552,57 @@ html body #nvBox button.st-class-post {
 .st-class-table-scroll :is(th,td) { padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); }
 .st-class-roster { margin:0; border:1px solid var(--line); border-radius:7px; max-height:180px; overflow:auto; }
 .st-class-roster label { display:flex; align-items:center; justify-content:space-between; padding:4px 0; }
+
+/* Desktop workspace navigation and StudyT class cards. */
+#study-sidebar-toggle { display: none; }
+@media (min-width: 701px) {
+  html body.authed:has(nav#homeTabs) #study-sidebar-toggle {
+    display: grid; place-items: center; position: fixed; inset: auto auto 17px 12px; z-index: 120;
+    width: 39px; height: 39px; padding: 0; border-radius: 10px;
+    background: var(--panel,#fff); color: var(--ink,#172638); border: 1px solid var(--line,#8894a6);
+    box-shadow: 0 3px 12px #0002;
+  }
+  html body.authed:not(.st-sidebar-collapsed) nav#homeTabs.home-tabs { padding-bottom: 65px !important; }
+  html body.authed.st-sidebar-collapsed:has(nav#homeTabs) #study-sidebar-toggle { inset: 14px auto auto 12px; }
+  html body.authed.st-sidebar-collapsed nav#homeTabs.home-tabs { display: none !important; }
+  html[data-qm-nav] body.authed.st-sidebar-collapsed:has(nav#homeTabs.home-tabs) #landingView#landingView,
+  html body.authed.st-sidebar-collapsed #landingView#landingView { padding-left: 62px !important; }
+  #study-sidebar-toggle[aria-expanded="false"] svg { transform: scaleX(-1); }
+}
+#nvBox .nv-class-shelf { margin-top: 24px; }
+#nvBox .nv-class-shelf > h3, #nvBox .nv-class-code, #nvBox .nv-group-heading h3,
+#nvBox .nv-class-card footer small, #nvBox .st-class-tabs button,
+#nvBox :is(.nv-list-actions,.nv-group-heading,.nv-class-card) button {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+#nvBox .nv-class-shelf > h3 { margin: 0 0 12px; font-size: 1.08rem; }
+#nvBox .nv-class-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,260px),1fr)); gap: 16px; }
+#nvBox .nv-class-card {
+  display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line,#ccd6e3);
+  border-radius: 14px; overflow: hidden; background: var(--panel,#fff);
+}
+#nvBox .nv-class-card > header {
+  display: flex; justify-content: space-between; align-items: start; gap: 12px;
+  min-height: 97px; padding: 17px; color: #eef7ff; background: linear-gradient(120deg,#243453,#355982);
+}
+#nvBox .nv-class-card:nth-child(3n+2) > header { background: linear-gradient(120deg,#174446,#256861); }
+#nvBox .nv-class-card:nth-child(3n+3) > header { background: linear-gradient(120deg,#3a3152,#594a79); }
+#nvBox .nv-class-card header > svg { width: 29px; height: 29px; color: #d5e6fa; }
+#nvBox .nv-class-card h4 { font-size: 1.12rem; line-height: 1.3; margin: 0 0 4px; overflow-wrap: anywhere; }
+#nvBox .nv-class-content { display: grid; align-content: start; gap: 12px; flex: 1; padding: 15px 16px; }
+#nvBox .nv-class-content p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+#nvBox .nv-class-code { flex-wrap: wrap; color: var(--muted); }
+#nvBox .nv-class-code code { font-weight: 700; font-size: .9rem; color: var(--ink); letter-spacing: .08em; }
+#nvBox .nv-class-card footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 16px; border-top: 1px solid var(--line); }
+html[data-theme="dark"] #nvBox .nv-class-card { background: #202225; border-color: #393e45; }
+.nv-code-note { margin: 0; color: var(--muted); font-size: .875rem; }
+.study-full-schedule :is(h2,h3,.study-term-meeting strong) { display: flex; align-items: center; gap: 8px; }
+.study-full-schedule > header > button { display: inline-flex; align-items: center; gap: 6px; }
+.st-class-icon-button { display: inline-flex; align-items: center; gap: 7px; }
+
+.nv-create-class { display: grid; gap: 15px; }
+.nv-create-class textarea { min-height: 78px; }
+.nv-create-class :is(h3,button,.nv-code-note), #nvBox .nv-hh h2, #nvBox .nv-back-assignments, .tk-open-tasks {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+#nvBox .nv-back-assignments { margin-bottom: 13px; }

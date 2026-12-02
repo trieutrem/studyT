@@ -2,7 +2,6 @@
   'use strict';
 
   const datasetUrl = '/course-registration/timetable.json';
-  const huitTermOneSource = 'https://sinhvien.huit.edu.vn/sinh-vien/tin-tuc/thoi-khoa-bieu-du-kien-hoc-ky-1-nam-hoc-2026-2026-he-dai-hoc-chinh-quy.html?pIDDanhMuc=426';
   const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
   const formatDate = new Intl.DateTimeFormat('vi-VN', {day:'2-digit', month:'2-digit', year:'numeric', timeZone:'UTC'});
   const dayMs = 86400000;
@@ -24,23 +23,11 @@
     return {year, term, start:dataset.semesterStart};
   }
 
-  function scheduleFor(dataset, ids) {
-    const wanted = new Set(ids);
-    return {
-      start:dataset.semesterStart,
-      courses:dataset.courses.filter(course => wanted.has(String(course.id))).map(course => ({
-        id:String(course.id), name:course.name,
-        sessions:(course.sessions || []).map(({day,from,to,room,teacherName,start,end,weeks}) =>
-          ({day,from,to,room,teacherName,start,end,weeks}))
-      }))
-    };
-  }
-
   function sessionsFor(schedule, selectedWeek = 0) {
     const start = Date.parse(schedule.start + 'T00:00:00Z');
     const sessions = [];
     for (const course of schedule.courses) {
-      for (const session of course.sessions) {
+      for (const session of course.sessions || []) {
         if (!dayNames[session.day - 2] || !Array.isArray(session.weeks)) continue;
         const weeks = session.weeks.filter(week => {
           if (!Number.isInteger(week) || week < 1 || (selectedWeek && week !== selectedWeek)) return false;
@@ -54,18 +41,20 @@
       || a.course.name.localeCompare(b.course.name,'vi'));
   }
 
-  function renderTerm(term, schedule, active) {
+  function renderTerm(term, schedule) {
     const section = node('section',null,'study-term-card');
     const heading = node('header');
-    heading.append(node('h3','Học kỳ ' + term));
-    if (active) heading.append(node('span','Đợt đang dùng','study-term-label'));
+    const name = node('h3','Học kỳ ' + term);
+    name.insertAdjacentHTML('afterbegin',window.StudyTUI.icon('calendar'));
+    heading.append(name);
     section.append(heading);
     if (!schedule?.courses.length) {
-      section.append(node('p', active ? 'Chưa chọn lớp trong công cụ xếp lịch.' : 'Chưa lưu lớp nào cho học kỳ này.'));
+      section.append(node('p', 'Chưa có học phần đã đăng ký trong học kỳ này.'));
       return section;
     }
 
     const label = node('label',null,'study-term-week');
+    label.insertAdjacentHTML('afterbegin',window.StudyTUI.icon('calendar'));
     label.append(node('span','Tuần học'));
     const select = node('select');
     select.add(new Option('Tất cả các tuần','0'));
@@ -111,6 +100,7 @@
   title.id = 'study-full-schedule-title';
   const close = node('button','Đóng','btn small');
   close.type = 'button';
+  close.insertAdjacentHTML('afterbegin',window.StudyTUI.icon('close'));
   close.onclick = () => dialog.close();
   heading.append(title,close);
   const status = node('p');
@@ -137,94 +127,35 @@
   async function open() {
     if (dialog.open) return;
     const request = ++generation;
-    title.textContent = 'Lịch đầy đủ';
+    function setTitle(label) {
+      title.textContent = label;
+      title.insertAdjacentHTML('afterbegin',window.StudyTUI.icon('calendar'));
+    }
+    setTitle('Lịch đầy đủ');
     body.replaceChildren();
     status.textContent = 'Đang tải lịch học…';
     dialog.showModal();
     try {
       const context = await window.studyTPlannerReady;
-      const draftKey = context?.draftKey || 'huit.selection.studyt.guest';
-      const storageKey = draftKey + '.fullSchedule';
-      const dataset = await loadDataset(context?.client);
+      if (!context?.uid) {
+        status.textContent = 'Đăng nhập để xem lịch của các học phần đã đăng ký.';
+        return;
+      }
+      const {data:state,error} = await context.client.rpc('studyt_registration_status');
+      if (error) throw error;
       if (request !== generation || !dialog.open) return;
-      const {year, term} = termInfo(dataset);
-      const otherTerm = term === 1 ? 2 : 1;
-      let history = {};
-      let draft = [];
-      try { history = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
-      try { draft = JSON.parse(localStorage.getItem(draftKey)) || []; } catch {}
-      const active = scheduleFor(dataset,Array.isArray(draft) ? draft.map(String) : []);
-      const termKey = number => year + '-' + number;
-      function save(number,schedule) {
-        const next = {...history,[termKey(number)]:schedule};
-        localStorage.setItem(storageKey,JSON.stringify(next));
-        history = next;
+      if (!state || !state.opensAt || state.phase === 'ineligible') {
+        status.textContent = 'Chưa có đợt đăng ký học phần hiện hành cho tài khoản này.';
+        return;
       }
-      try { save(term,active); } catch {}
-
-      title.textContent = 'Lịch đầy đủ · Năm học ' + year + '–' + (year + 1);
+      const dataset = state.semesterStart ? {semesterStart:state.semesterStart} : await loadDataset(context.client);
+      if (request !== generation || !dialog.open) return;
+      const {year,term,start} = termInfo(dataset);
+      const courses = state.submittedAt && Date.parse(state.submittedAt) >= Date.parse(state.opensAt) && Array.isArray(state.courses) ? state.courses : [];
+      const academicYear = state.academicYear || year + '–' + (year + 1);
+      setTitle('Lịch đầy đủ · Năm học ' + academicYear);
       status.textContent = '';
-      const terms = node('div',null,'study-term-grid');
-      function draw() {
-        terms.replaceChildren(...[1,2].map(number => renderTerm(number,
-          number === term ? active : history[termKey(number)], number === term)));
-      }
-      draw();
-
-      const form = node('form',null,'study-term-import');
-      const label = node('label','Tệp Excel thời khóa biểu học kỳ ' + otherTerm);
-      const file = node('input');
-      file.type = 'file';
-      file.accept = '.xls,.xlsx';
-      file.required = true;
-      label.append(file);
-      const codesLabel = node('label','Mã lớp học phần của bạn');
-      const codes = node('input');
-      codes.type = 'text';
-      codes.placeholder = 'Ví dụ 010100472502, 0101100252909';
-      codes.required = true;
-      codesLabel.append(codes);
-      const add = node('button','Lưu lịch học kỳ ' + otherTerm,'btn small');
-      add.type = 'submit';
-      const importStatus = node('p');
-      importStatus.setAttribute('role','status');
-      form.append(node('h3','Bổ sung lịch học kỳ ' + otherTerm),
-        node('p','Lịch bổ sung được lưu trên trình duyệt này.'),label,codesLabel,add,importStatus);
-      if (year === 2026 && otherTerm === 1) {
-        const source = node('a','Mở thông báo và tải tệp HK1 từ HUIT');
-        source.href = huitTermOneSource;
-        source.target = '_blank';
-        source.rel = 'noopener noreferrer';
-        form.insertBefore(source,label);
-      }
-      form.onsubmit = async event => {
-        event.preventDefault();
-        const ids = [...new Set(codes.value.trim().split(/[\s,;]+/).filter(Boolean))];
-        if (!ids.length) { importStatus.textContent = 'Nhập ít nhất một mã lớp.'; return; }
-        const workbook = file.files[0];
-        add.disabled = true;
-        importStatus.textContent = 'Đang đọc thời khóa biểu…';
-        try {
-          const {parseExcel} = await import('/studyt-course-parser.js');
-          const imported = parseExcel(await workbook.arrayBuffer(),workbook.name);
-          if (request !== generation || !dialog.open) return;
-          const meta = termInfo(imported);
-          if (meta.term !== otherTerm || meta.year !== year) {
-            throw Error('Chọn đúng tệp học kỳ ' + otherTerm + ' năm học ' + year + '–' + (year + 1) + '.');
-          }
-          const schedule = scheduleFor(imported,ids);
-          const found = new Set(schedule.courses.map(course => course.id));
-          const missing = ids.filter(id => !found.has(id));
-          if (missing.length) throw Error('Không tìm thấy mã lớp: ' + missing.join(', ') + '.');
-          save(otherTerm,schedule);
-          draw();
-          form.reset();
-          importStatus.textContent = 'Đã lưu ' + schedule.courses.length + ' lớp cho học kỳ ' + otherTerm + '.';
-        } catch (error) {
-          importStatus.textContent = error.name === 'QuotaExceededError' ? 'Trình duyệt đã hết chỗ lưu.' : error.message;
-        } finally { add.disabled = false; }
-      };
-      body.append(terms,form);
+      body.append(renderTerm(term,{start,courses}));
     } catch (error) {
       if (request === generation) status.textContent = error.message || 'Không tải được thời khóa biểu.';
     }
