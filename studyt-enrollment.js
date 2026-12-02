@@ -1,5 +1,12 @@
 (() => {
   const planner = location.pathname.startsWith('/course-registration');
+  const liveRegistration = planner && new URLSearchParams(location.search).get('mode')==='live';
+  function showLiveCatalog(open) {
+    if(!liveRegistration) return;
+    document.getElementById('root').style.display=open?'block':'none';
+    document.getElementById('planner-closed').hidden=open;
+    if(!open && window.parent!==window)parent.postMessage({type:'studyt-registration-closed'},location.origin);
+  }
   const admin = document.body.dataset.studytEnrollment === 'admin';
   const phases = {
     unconfigured: 'Quản trị viên chưa đặt thời gian đăng ký.',
@@ -237,16 +244,44 @@
     setWeek(scheduleWeek);
   }
   function printSchedule(display,legend,label) {
-    const copy=el('section',null,'enrollment-print-copy');
-    copy.append(el('h1','THỜI KHÓA BIỂU'),el('p',label),display.cloneNode(true),legend.cloneNode(true));
-    document.body.append(copy);
-    document.body.classList.add('enrollment-printing');
-    const clear=()=>{
-      document.body.classList.remove('enrollment-printing');
-      copy.remove();
+    document.querySelector('iframe.enrollment-print-frame')?.remove();
+    const frame=el('iframe',null,'enrollment-print-frame');
+    frame.title='Bản in thời khóa biểu';
+    frame.setAttribute('aria-hidden','true');
+    frame.tabIndex=-1;
+    frame.onload=()=>{
+      frame.onload=null;
+      const target=frame.contentDocument;
+      if(!target?.body) return;
+      target.body.append(el('h1','THỜI KHÓA BIỂU'),el('p',label),display.cloneNode(true),legend.cloneNode(true));
+      const sheet=target.createElement('style');
+      sheet.textContent=`
+        @page { size:A4 landscape; margin:9mm; }
+        html { color-scheme:light; }
+        body { margin:0; color:#172331; background:white; font:11px/1.35 Arial,sans-serif; }
+        h1 { text-align:center; margin:0 0 4px; font-size:24px; }
+        p { margin:0 0 10px; text-align:center; }
+        .enrollment-timetable { display:grid; grid-template-columns:31px repeat(7,minmax(0,1fr)); border-top:1px solid #aeb8c5; border-left:1px solid #aeb8c5; }
+        .enrollment-time-heading,.enrollment-time-cell { border-right:1px solid #aeb8c5; border-bottom:1px solid #aeb8c5; min-height:32px; box-sizing:border-box; }
+        .enrollment-time-heading { padding:4px; background:#edf2f8; text-align:center; }
+        .enrollment-time-event { z-index:1; min-width:0; margin:2px; padding:4px; background:var(--tint,#f2f5f9); border:1px solid var(--accent,#486584); border-left-width:3px; overflow-wrap:anywhere; break-inside:avoid; }
+        .enrollment-time-event strong,.enrollment-time-event small,.enrollment-time-heading small { display:block; }
+        .enrollment-exam-stack { z-index:1; min-width:0; }
+        .enrollment-time-legend { display:flex; flex-wrap:wrap; gap:6px 12px; padding-top:7px; }
+        .enrollment-time-legend span { border-left:3px solid var(--accent,#486584); padding-left:5px; }
+        .schedule-kind-theory { --accent:#166a60; --tint:#e4f3ef; }
+        .schedule-kind-practice { --accent:#8a5005; --tint:#fff1dc; }
+        .schedule-kind-online { --accent:#60429c; --tint:#efe9fa; }
+        .schedule-kind-exam { --accent:#9b3150; --tint:#fae8ed; }
+        * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      `;
+      target.head.append(sheet);
+      target.body.getBoundingClientRect();
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
     };
-    window.addEventListener('afterprint',clear,{once:true});
-    try { window.print(); } catch(error) { window.removeEventListener('afterprint',clear); clear(); }
+    frame.srcdoc='<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Thời khóa biểu</title></head><body></body></html>';
+    document.body.append(frame);
   }
   function renderAdmin() {
     if (content.childElementCount) return;
@@ -272,6 +307,7 @@
     toastTimer = setTimeout(() => { plannerStatus.hidden = true; }, 5500);
   };
   const submit = button('Lưu đăng ký', async () => {
+    if (!liveRegistration) return;
     const ids = draftIds();
     if (!ids.length && !confirm('Danh sách đang trống. Xóa các lớp đã lưu trong đợt này?')) return;
     if (pending || current?.phase !== 'open') return;
@@ -295,6 +331,7 @@
   back.title = 'Về Trang chủ';
   back.setAttribute('aria-label',back.title);
   function showPlanner(data) {
+    showLiveCatalog(data.phase==='open');
     submit.disabled = data.phase !== 'open' || pending;
     submit.textContent = data.phase === 'ineligible' ? 'Chưa có đợt phù hợp' : 'Lưu đăng ký';
     submit.title = status.textContent || phases[data.phase];
@@ -325,11 +362,13 @@
     const account = planner ? (await client()?.auth.getSession())?.data?.session?.user : (typeof me !== 'undefined' ? me : null);
     if (request !== revision) return;
     if (planner && account && account.id !== plannerContext?.uid) {
+      showLiveCatalog(false);
       submit.title = 'Tài khoản đã thay đổi. Hãy tải lại trang để dùng đúng bản nháp.';
       submit.disabled = true;
       return;
     }
     if (!account) {
+      showLiveCatalog(false);
       scheduleSignature = '';
       scheduleWeek = null;
       scheduleFilter = 'all';
@@ -368,7 +407,7 @@
     } catch (error) {
       if (request !== revision) return;
       status.textContent = errorText(error);
-      if (planner) { submit.title = status.textContent; submit.disabled = true; }
+      if (planner) { showLiveCatalog(false); submit.title = status.textContent; submit.disabled = true; }
     }
   }
   if (planner) {
@@ -377,8 +416,8 @@
       const header = document.querySelector('#root .topbar');
       const nav = header?.querySelector('.main-nav');
       if (!nav) return;
-      if (submit.parentNode !== nav) nav.append(submit);
-      if (back.parentNode !== header) header.prepend(back);
+      if (liveRegistration && submit.parentNode !== nav) nav.append(submit);
+      if (window.parent===window && back.parentNode !== header) header.prepend(back);
     };
     new MutationObserver(mountPlannerNav).observe(document.querySelector('#root'), { childList:true, subtree:true });
     mountPlannerNav();

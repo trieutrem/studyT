@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng ký học phần · StudyT</title>
+<script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')==='light'?'light':'dark';</script>
+<link rel="stylesheet" href="../studyt-course-portal.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script defer src="../studyt-enrollment-config.js"></script>
+<script defer src="../studyt-course-portal.js?v=1"></script>
+</head><body><main class="course-portal">
+<header><a href="../index.html">← Trang chủ</a><h1>Đăng ký học phần</h1></header>
+<form id="portal-login">
+ <h2>Đăng nhập học viên</h2>
+ <label>Tài khoản<input name="username" autocomplete="username" required></label>
+ <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+ <div class="portal-challenge"><canvas id="portal-code" width="200" height="64" aria-label="Ảnh mã bảo vệ"></canvas><button type="button" id="portal-refresh-code">Đổi mã</button></div>
+ <label>Mã bảo vệ<input name="protection" autocomplete="off" autocapitalize="characters" maxlength="5" required></label>
+ <button id="portal-submit" class="portal-primary">Đăng nhập</button>
+</form>
+<section id="portal-actions" hidden><h2 id="portal-name"></h2>
+ <nav aria-label="Chức năng học phần"><button data-portal-mode="profile">Xem thông tin</button><button data-portal-mode="simulation">Mô phỏng học phần</button><button class="portal-primary" data-portal-mode="live">Đăng ký học phần</button><button id="portal-logout">Đăng xuất</button></nav>
+</section>
+<p id="portal-message" role="status"></p>
+<section id="portal-profile" hidden><h2>Thông tin học viên</h2><dl id="portal-details"></dl></section>
+<iframe id="portal-planner" title="Công cụ xếp lịch học phần" hidden></iframe>
+</main></body></html>

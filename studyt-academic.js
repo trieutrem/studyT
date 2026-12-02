@@ -8,10 +8,19 @@
   const client = () => typeof sb === 'undefined' ? null : sb;
   const fields = [
     ['THÔNG TIN CÁ NHÂN', [['name','Họ và tên',true],['email','Email'],['gender','Giới tính'],['ethnicity','Dân tộc'],
-      ['nationality','Quốc tịch'],['religion','Tôn giáo'],['residence','Nơi sống']]],
-    ['THÔNG TIN ĐÀO TẠO', [['class','Lớp',true],['cohort','Khóa'],['major','Ngành',true],['specialty','Chuyên ngành'],
+      ['nationality','Quốc tịch'],['birthplace','Nơi sinh'],['religion','Tôn giáo'],['residence','Nơi sống']]],
+    ['THÔNG TIN ĐÀO TẠO', [['studentCode','Mã số sinh viên'],['class','Lớp',true],['cohort','Khóa'],['major','Ngành',true],['specialty','Chuyên ngành'],
       ['level','Bậc đào tạo',true],['program','Loại hình đào tạo',true],['status','Trạng thái']]]
   ];
+  function cohortFromClass(value) {
+    const prefix=String(value??'').trim().match(/^([0-9]{2})(?![0-9])/);
+    return prefix?'Khóa '+prefix[1]:'';
+  }
+
+  const countryCodes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+  const regionNames=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames('vi',{type:'region'}):null;
+  const countries=countryCodes.map(code=>regionNames?.of(code)||code).sort((a,b)=>a.localeCompare(b,'vi'));
+  const declarationChoices={gender:['Nam','Nữ'],nationality:countries,birthplace:'An Giang|Bắc Ninh|Cà Mau|Cần Thơ|Cao Bằng|Đà Nẵng|Đắk Lắk|Điện Biên|Đồng Nai|Đồng Tháp|Gia Lai|Hà Nội|Hà Tĩnh|Hải Phòng|Huế|Hưng Yên|Khánh Hòa|Lai Châu|Lâm Đồng|Lạng Sơn|Lào Cai|Nghệ An|Ninh Bình|Phú Thọ|Quảng Ngãi|Quảng Ninh|Quảng Trị|Sơn La|Tây Ninh|Thanh Hóa|Thái Nguyên|Thành phố Hồ Chí Minh|Tuyên Quang|Vĩnh Long|Nước ngoài'.split('|')};
   const types = {study_docs:'Tài liệu', practices:'Bài ôn', exams:'Kỳ thi', study_folders:'Môn học', study_chapters:'Chương', study_years:'Năm học trong Bài ôn'};
   const statuses = ['Chưa xác nhận','Đang học','Bảo lưu','Đã tốt nghiệp','Ngừng học'];
   const date = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
@@ -193,12 +202,32 @@
     buildMenu('Thông tin chung','openbook','📖',[
       ['academic-profile','Thông tin học viên','cap','🎓',()=>loadStudent(true)],
       ['academic-declare','Kê khai thông tin','doc','📄',()=>loadStudent(true)],
-      ['academic-survey','Khảo sát sự kiện','clip','📋',()=>loadStudent(true)]
+      ['academic-survey','Khảo sát sự kiện','clip','📋',()=>{loadStudent(true);loadSurveyHistory();}]
     ]);
     const dialog=make('dialog',null,document.body,'academic-gate');
     dialog.setAttribute('aria-label','Khảo sát sự kiện bắt buộc');
     dialog.addEventListener('cancel',event=>event.preventDefault());
-    let currentId=null, currentSurvey=null, revision=0;
+    let currentId=null, currentSurvey=null, revision=0, historyRevision=0;
+    const surveyStatus=make('div',null,survey);
+    const surveyHistory=make('div',null,survey);
+    async function loadSurveyHistory() {
+      const request=++historyRevision;
+      const id=account()?.id;
+      if(!id) return;
+      surveyHistory.replaceChildren();
+      const card=section(surveyHistory,'Khảo sát đã thực hiện');
+      const status=notice(card,'Đang tải lịch sử…');
+      try {
+        const items=await rpc('survey_history');
+        if(request!==historyRevision || account()?.id!==id) return;
+        status.textContent=items.length?'':'Bạn chưa nộp khảo sát nào.';
+        for(const item of items) {
+          surveyEntry(card,quarterLabel(item.quarter)+' · '+item.title,item,item.questions);
+        }
+      } catch(error) {
+        if(request===historyRevision && account()?.id===id) status.textContent=error.message;
+      }
+    }
     function showProfile(data) {
       profile.replaceChildren();
       for (const [heading,items] of fields) {
@@ -206,14 +235,34 @@
         for(const [key,label] of items) {
           const cell=make('div',null,box);
           make('dt',label,cell);
-          make('dd',data[key] || data.fields[key] || 'Chưa có thông tin',cell);
+          const value=key==='cohort'?cohortFromClass(data.fields.class):data[key] || data.fields[key];
+          make('dd',value || 'Chưa có thông tin',cell);
         }
       }
+    }
+    function setupStudentCode(box) {
+      box.pattern='[0-9]{4,20}';
+      box.inputMode='numeric';
+      box.maxLength=20;
     }
     function showDeclaration(data) {
       declare.replaceChildren();
       const card=section(declare,'Cập nhật hồ sơ');
-      if(!data.until) { make('p','Hiện không trong thời gian kê khai.',card); return; }
+      if(!data.until) {
+        make('p','Hiện không trong thời gian kê khai.',card);
+        if(!data.fields.studentCode && data.fields.name && data.fields.class) {
+          const supplement=form(card);
+          make('p','Bạn có thể bổ sung MSSV một lần để tham gia Nhiệm vụ.',supplement,'academic-wide');
+          const code=input(supplement,'Mã số sinh viên','studentCode','','text',true);
+          setupStudentCode(code);
+          submit(supplement,'Bổ sung MSSV',async ({studentCode})=>{
+            const updated=await rpc('register_student_code',{p_code:studentCode});
+            showProfile(updated);
+            showDeclaration(updated);
+          });
+        }
+        return;
+      }
       make('p','Hạn kê khai đến '+dateText(data.until)+' (giờ Việt Nam).',card);
       make('p','Khóa, ngành dùng để xét quyền đăng ký và trạng thái do quản trị viên xác nhận.',card);
       const edit=form(card);
@@ -223,7 +272,23 @@
           if(key==='major' && data.majors.length) {
             const selected=data.fields.major || data.major || '';
             select(edit,label,key,[...new Set([...data.majors,...(selected?[selected]:[])])],selected);
-          } else input(edit,label,key,data.fields[key] || data[key] || '','text',required);
+          } else if(declarationChoices[key]) {
+            const selected=data.fields[key]||'';
+            const choices=declarationChoices[key];
+            const box=select(edit,label,key,choices,selected);
+            box.required=Boolean(selected && !choices.includes(selected));
+            if(box.required) box.options[0].textContent='Chọn lại ('+selected+')';
+          } else {
+            const box=input(edit,label,key,data.fields[key]||data[key]||'','text',required);
+            if(key==='studentCode') setupStudentCode(box);
+            if(key==='class') {
+              const section=make('label','Khóa (tự nhận từ mã lớp)',edit);
+              const preview=make('output',null,section,'academic-notice');
+              const refresh=()=>{preview.textContent=cohortFromClass(box.value)||'Chưa xác định';};
+              box.addEventListener('input',refresh);
+              refresh();
+            }
+          }
         }
       }
       submit(edit,'Lưu kê khai',async record=>{
@@ -232,8 +297,8 @@
       });
     }
     function showSurvey(data) {
-      survey.replaceChildren();
-      const card=section(survey,data.title);
+      surveyStatus.replaceChildren();
+      const card=section(surveyStatus,data.title);
       if (!data.due) {
         make('p','Bạn đã hoàn thành khảo sát của quý này.',card);
         if(dialog.open) dialog.close();
@@ -267,6 +332,7 @@
       submit(edit,'Nộp khảo sát',async record=>{
         await rpc('answer_survey',{p_quarter:data.quarter,p_answers:data.questions.map((_,i)=>Number(record[i]))});
         await loadStudent(true);
+        if(survey.parentElement.classList.contains('on')) await loadSurveyHistory();
       });
       button(dialog,'Đăng xuất',()=>window.doLogout());
       if (!dialog.open) dialog.showModal();
@@ -275,9 +341,10 @@
       const id=account()?.id;
       if(!id || !document.body.classList.contains('authed') || document.body.classList.contains('ff-restricted')) {
         ++revision;
+        ++historyRevision;
         currentId=null;currentSurvey=null;
         if(dialog.open) dialog.close();
-        [profile,declare,survey].forEach(body=>body.replaceChildren());
+        [profile,declare,surveyStatus,surveyHistory].forEach(body=>body.replaceChildren());
         return;
       }
       const request=++revision;
@@ -291,8 +358,8 @@
         showSurvey(data.survey);
       } catch(error) {
         if(request!==revision) return;
-        for(const body of [profile,declare,survey]) {
-          if(body.parentElement.classList.contains('on') || !body.childElementCount) {
+        for(const body of [profile,declare,surveyStatus]) {
+          if(body.closest('.home-pane')?.classList.contains('on') || !body.childElementCount) {
             body.replaceChildren();notice(body,error.message);
           }
         }
@@ -384,6 +451,19 @@
     return 'Quý '+Math.ceil(month/3)+' / '+year;
   };
 
+  function surveyEntry(parent,title,response,questions) {
+    const entry=make('details',null,parent,'academic-record academic-survey-entry');
+    const summary=make('summary',null,entry);
+    make('strong',title,summary);
+    make('span',dateText(response.submittedAt),summary,'academic-survey-date');
+    const answers=make('ol',null,entry,'academic-answer-list');
+    questions.forEach((question,i)=>{
+      const field=make('li',null,answers);
+      make('strong',question.prompt,field);
+      make('span',question.choices[response.answers[i]]??'Không có câu trả lời',field);
+    });
+  }
+
   async function loadSurveyInbox(root) {
     const loading=notice(null,'Đang tải bài khảo sát…');
     root.replaceChildren(loading);
@@ -393,10 +473,26 @@
     const counts=notice(results);
     const list=make('div',null,results,'academic-results');
     const pagination=make('div',null,results,'academic-pagination');
-    let quarterControl, revision=0;
+    let quarterControl, revision=0, selectedQuarter, exporting=false;
+    const exportStatus=notice(card);
+    const exportButton=button(filters,'Xuất Excel',async ()=>{
+      const quarter=selectedQuarter;
+      if(!quarter || exporting) return;
+      exporting=true;
+      exportButton.disabled=true;
+      exportStatus.textContent='Đang tạo Excel…';
+      try {
+        const data=await rpc('survey_export',{p_quarter:quarter});
+        await window.StudyTSurveyExcel.download(quarter,quarterLabel(quarter),data.title,data.questions,data.responses,dateText);
+        exportStatus.textContent='Đã tạo file Excel.';
+      } catch(error) { exportStatus.textContent=error.message; }
+      finally { exporting=false; exportButton.disabled=!selectedQuarter; }
+    },true);
+    exportButton.disabled=true;
     async function draw(quarter=null,page=0) {
       const request=++revision;
       counts.textContent='Đang tải…';
+      selectedQuarter=null; exportButton.disabled=true;
       list.replaceChildren();
       pagination.replaceChildren();
       try {
@@ -405,25 +501,17 @@
         if(!quarterControl) {
           quarterControl=select(filters,'Quý khảo sát','quarter',
             data.quarters.map(q=>[q,quarterLabel(q)]),data.quarter,null);
+          filters.prepend(quarterControl.parentElement);
           quarterControl.onchange=()=>draw(quarterControl.value);
         }
+        selectedQuarter=data.total ? data.quarter : null;
+        exportButton.disabled=exporting || !selectedQuarter;
         counts.textContent=data.title+' · '+data.total+' bài đã nộp';
         if(!data.responses.length) {
           notice(list,'Chưa có bài nộp trong quý này.');
           return;
         }
-        for(const response of data.responses) {
-          const entry=make('details',null,list,'academic-record academic-survey-entry');
-          const summary=make('summary',null,entry);
-          make('strong',response.name,summary);
-          make('span',dateText(response.submittedAt),summary,'academic-survey-date');
-          const answers=make('ol',null,entry,'academic-answer-list');
-          data.questions.forEach((question,i)=>{
-            const field=make('li',null,answers);
-            make('strong',question.prompt,field);
-            make('span',question.choices[response.answers[i]] ?? 'Không có câu trả lời',field);
-          });
-        }
+        for(const response of data.responses) surveyEntry(list,response.name,response,data.questions);
         if(page>0) button(pagination,'Trang trước',()=>draw(data.quarter,page-1));
         if(data.hasMore) button(pagination,'Trang sau',()=>draw(data.quarter,page+1));
       } catch(error) {
