@@ -1,22 +1,12 @@
 :root {
   color-scheme: dark;
-  --bg: #141517;
-  --panel: #1e2024;
-  --field: #17191d;
-  --line: #383e47;
+  --bg: #000;
+  --panel: #202020;
+  --field: #121212;
+  --line: #3b3b3b;
   --ink: #eef2f8;
   --muted: #aeb9c8;
   --accent: #9bc7ff;
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #edf2f8;
-  --panel: #fff;
-  --field: #f7f9fc;
-  --line: #ccd6e3;
-  --ink: #172638;
-  --muted: #53647a;
-  --accent: #1f5b9e;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

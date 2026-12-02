@@ -23,14 +23,16 @@
     return {year, term, start:dataset.semesterStart};
   }
 
-  function sessionsFor(schedule, selectedWeek = 0) {
+  function sessionsFor(schedule) {
     const start = Date.parse(schedule.start + 'T00:00:00Z');
     const sessions = [];
     for (const course of schedule.courses) {
       for (const session of course.sessions || []) {
-        if (!dayNames[session.day - 2] || !Array.isArray(session.weeks)) continue;
+        if (!dayNames[session.day - 2] || !Array.isArray(session.weeks) ||
+            !Number.isInteger(session.from) || !Number.isInteger(session.to) ||
+            session.from < 1 || session.to < session.from) continue;
         const weeks = session.weeks.filter(week => {
-          if (!Number.isInteger(week) || week < 1 || (selectedWeek && week !== selectedWeek)) return false;
+          if (!Number.isInteger(week) || week < 1) return false;
           const date = new Date(start + (7 * (week - 1) + session.day - 2) * dayMs).toISOString().slice(0,10);
           return (!session.start || date >= session.start) && (!session.end || date <= session.end);
         });
@@ -39,6 +41,73 @@
     }
     return sessions.sort((a,b) => a.session.day - b.session.day || a.session.from - b.session.from
       || a.course.name.localeCompare(b.course.name,'vi'));
+  }
+
+  function layoutDay(meetings) {
+    const blocks = [];
+    let lanes = [];
+    let cluster = [];
+    let end = 0;
+    function finishCluster() {
+      for (const block of cluster) block.columns = lanes.length;
+      cluster = [];
+      lanes = [];
+    }
+    for (const meeting of meetings) {
+      const {from, to} = meeting.session;
+      if (from > end) finishCluster();
+      let lane = lanes.findIndex(lastPeriod => lastPeriod < from);
+      if (lane < 0) lane = lanes.length;
+      lanes[lane] = to;
+      end = Math.max(end, to);
+      const block = {...meeting, lane};
+      cluster.push(block);
+      blocks.push(block);
+    }
+    finishCluster();
+    return blocks;
+  }
+
+  function drawGrid(results, meetings, week, start, periodCount) {
+    const days = dayNames.map((name,index) => ({
+      name, index, blocks:layoutDay(meetings.filter(item => item.session.day === index + 2))
+    }));
+    const grid = node('div',null,'study-term-grid');
+    grid.style.setProperty('--term-period-count',periodCount);
+    grid.style.gridTemplateColumns = '52px ' + days.map(({blocks}) => {
+      const lanes = Math.max(1,...blocks.map(block => block.columns));
+      return 'minmax(' + 125 * lanes + 'px,1fr)';
+    }).join(' ');
+
+    grid.append(node('strong','Tiết','study-term-grid-head study-term-grid-corner'));
+    for(const {name,index} of days) {
+      const heading = node('div',null,'study-term-grid-head');
+      heading.append(node('strong',name));
+      if(week) heading.append(node('small',formatDate.format(new Date(start+((week-1)*7+index)*dayMs))));
+      grid.append(heading);
+    }
+
+    const periods = node('div',null,'study-term-grid-periods');
+    for(let period=1;period<=periodCount;period++) periods.append(node('span',String(period).padStart(2,'0')));
+    grid.append(periods);
+    for(const {name,blocks} of days) {
+      const day = node('section',null,'study-term-grid-day');
+      day.setAttribute('aria-label',name);
+      for (const {course, session, weeks, lane, columns} of blocks) {
+        const card = node('article',null,'study-term-meeting');
+        card.style.gridRow = session.from + ' / ' + (session.to + 1);
+        card.style.setProperty('--term-lane',lane);
+        card.style.setProperty('--term-lanes',columns);
+        const periodLabel = 'Tiết ' + session.from + (session.to!==session.from?'–'+session.to:'');
+        card.append(node('strong',course.name),node('small',[course.id,periodLabel].filter(Boolean).join(' · ')));
+        if(session.room) card.append(node('small',session.room));
+        if(session.teacherName) card.append(node('small',session.teacherName));
+        if(!week) card.append(node('small','Tuần ' + weeks.join(', ')));
+        day.append(card);
+      }
+      grid.append(day);
+    }
+    results.append(grid);
   }
 
   function renderTerm(term, schedule) {
@@ -65,27 +134,18 @@
       select.add(new Option('Tuần ' + week + ' · ' + formatDate.format(new Date(start + (week - 1)*7*dayMs)), week));
     }
     label.append(select);
-    const results = node('div',null,'study-term-days');
+    const results = node('div',null,'study-term-scroll');
+    results.tabIndex = 0;
+    results.setAttribute('role','region');
+    results.setAttribute('aria-label','Lưới thời khóa biểu theo ngày và tiết');
+    const periodCount = Math.max(1,...sessions.map(item => item.session.to));
     function draw() {
-      results.replaceChildren();
       const week = Number(select.value);
-      const visible = week ? sessionsFor(schedule,week) : sessions;
-      for (const [index, name] of dayNames.entries()) {
-        const meetings = visible.filter(item => item.session.day === index + 2);
-        if (!meetings.length) continue;
-        const group = node('div',null,'study-term-day');
-        const dayTitle = week ? name + ' · ' + formatDate.format(new Date(start + ((week - 1)*7 + index)*dayMs)) : name;
-        group.append(node('h4',dayTitle));
-        for (const {course, session, weeks} of meetings) {
-          const row = node('article',null,'study-term-meeting');
-          row.append(node('strong',course.name),
-            node('small',[course.id,'Tiết ' + session.from + '–' + session.to,session.room,session.teacherName].filter(Boolean).join(' · ')));
-          if (!week) row.append(node('small','Tuần ' + weeks.join(', ')));
-          group.append(row);
-        }
-        results.append(group);
-      }
-      if (!results.childElementCount) results.append(node('p','Không có buổi học trong lịch này.'));
+      const visible = week ? sessions.filter(item => item.weeks.includes(week)) : sessions;
+      results.replaceChildren();
+      if (visible.length) drawGrid(results,visible,week,start,periodCount);
+      else results.append(node('p','Không có buổi học trong lịch này.'));
+      results.scrollTo(0,0);
     }
     select.onchange = draw;
     section.append(node('p',schedule.courses.length + ' lớp · Tuần 1 bắt đầu ' + formatDate.format(new Date(start))),label,results);

@@ -2625,7 +2625,7 @@ function list(){
  G('tkL').innerHTML=arr.length?arr.map(card).join(''):`<div class="gc-empty">${all.length?'Không có đầu việc phù hợp bộ lọc.':'Chưa có đầu việc nào. Bấm “+ Thêm đầu việc” để theo dõi bài tập lớn, thực hành, báo cáo, đồ án hay thuyết trình.'}</div>`}
 
 function render(){load();const P=G('tkPane');if(!P)return;
- P.innerHTML=`<div class="tk"><div class="tk-h"><div><h2>Bài tập &amp; Đồ án</h2><p>Theo dõi bài tập lớn, bài thực hành, báo cáo, đồ án và thuyết trình: trạng thái, hạn nộp, liên kết tài liệu và nhận xét sau khi hoàn thành.</p></div><div class="tk-header-actions"><button type="button" class="tk-open-tasks ghost" onclick="window.nvA?.show()">${window.StudyTUI.icon('start')}<span>Nhiệm vụ</span></button><button type="button" onclick="tkA.add()">+ Thêm đầu việc</button></div></div>
+ P.innerHTML=`<div class="tk"><div class="tk-h"><div><h2>Bài tập &amp; Đồ án</h2><p>Theo dõi bài tập lớn, bài thực hành, báo cáo, đồ án và thuyết trình: trạng thái, hạn nộp, liên kết tài liệu và nhận xét sau khi hoàn thành.</p></div><div class="tk-header-actions"><button type="button" class="tk-open-tasks ghost" onclick="window.nvA?.show()"><span>🎯 Nhiệm vụ</span></button><button type="button" onclick="tkA.add()">+ Thêm đầu việc</button></div></div>
 <div class="tk-k" id="tkK"></div>
 <div class="tk-f">${[['all','Tất cả']].concat(ST.map(s=>[s[0],s[1]])).map(([v,l])=>`<button type="button" class="ghost ${F.st===v?'on':''}" onclick="tkA.fs('${v}')">${l}</button>`).join('')}<select onchange="tkA.ft(this.value)"><option value="all">Mọi loại</option>${TY.map(x=>`<option ${F.ty===x?'selected':''}>${x}</option>`).join('')}</select><input type="search" placeholder="Tìm đầu việc..." value="${esc(F.q)}" oninput="tkA.fq(this.value)"></div>
 <div id="tkL" class="tk-list"></div><datalist id="tkCo">${courses().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>`;list()}
@@ -4420,7 +4420,7 @@ function html(){
  ${R(t('Xem trước'),'',`<span class="sy-prev" id="syPrev">${esc(preview())}</span>`)}</div>
  <div class="st-card"><h3>${t('Trạng thái đồng bộ dữ liệu')}</h3><p class="st-sub">${t('Kiểm tra kết nối tới máy chủ và dữ liệu lưu trên trình duyệt này.')}</p>
  ${statusRow()}
- ${R('',t('Dữ liệu tài khoản, điểm thi nằm trên máy chủ; dữ liệu luyện tập nằm trên trình duyệt này nên hãy xuất sao lưu ở tab Dữ liệu.'),`<button type="button" class="primary" id="syCheck" ${SY.busy?'disabled':''}>${SY.busy?t('Đang kiểm tra…'):'🔄 '+t('Kiểm tra ngay')}</button>`)}</div>
+ ${R('',t('Dữ liệu tài khoản, điểm thi nằm trên máy chủ; dữ liệu luyện tập nằm trên trình duyệt này nên hãy xuất sao lưu ở tab Dữ liệu.'),`<button type="button" class="primary" id="syCheck" ${SY.busy?'disabled':''}>${SY.busy?t('Đang kiểm tra…'):t('Kiểm tra ngay')}</button>`)}</div>
  <div class="st-card"><h3>${t('Phiên bản')}</h3>
  ${R(t('Phiên bản ứng dụng'),'',`<b>StudyT v${APP_VERSION}</b>`)}
  ${R(t('Ngày phát hành'),'',esc(APP_BUILD))}
@@ -6836,7 +6836,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=35">
+<link rel="stylesheet" href="./studyt-registration.css?v=36">
 <script src="./studyt-enrollment.js?v=12" defer></script>
 <script src="./studyt-mailbox.js?v=4" defer></script>
 <script src="./studyt-academic.js?v=8" defer></script>
