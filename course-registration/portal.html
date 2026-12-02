@@ -5,28 +5,28 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Đăng ký học phần · StudyT</title>
   <script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')==='light'?'light':'dark';</script>
-  <link rel="stylesheet" href="../studyt-course-portal.css?v=2">
+  <link rel="stylesheet" href="../studyt-course-portal.css?v=3">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script defer src="../studyt-enrollment-config.js"></script>
-  <script defer src="../studyt-ui-icons.js?v=2"></script>
-  <script defer src="../studyt-course-portal.js?v=2"></script>
+  <script defer src="../studyt-ui-icons.js?v=3"></script>
+  <script defer src="../studyt-course-portal.js?v=3"></script>
 </head>
 <body>
 <main class="course-portal">
   <header class="portal-heading">
     <a href="../index.html" data-icon="back">Trang chủ</a>
-    <h1 data-icon="start">Đăng ký học phần</h1>
+    <h1>Đăng ký học phần</h1>
   </header>
   <form id="portal-login" autocomplete="off">
-    <h2 data-icon="lock">Đăng nhập học viên</h2>
-    <label><span data-icon="user">Tài khoản</span><input name="username" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+    <h2>Đăng nhập học viên</h2>
+    <label><span data-icon="badge">MSSV</span><input name="studentCode" inputmode="numeric" pattern="[0-9]{4,20}" maxlength="20" autocomplete="off" spellcheck="false" required></label>
     <label><span data-icon="lock">Mật khẩu</span><input name="password" type="password" autocomplete="new-password" required></label>
-    <label><span data-icon="shield">Mã bảo vệ</span><input name="protection" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" required></label>
     <div class="portal-challenge">
+      <label><span data-icon="shield">Mã bảo vệ</span><input name="protection" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" required></label>
       <canvas id="portal-code" width="240" height="72" aria-label="Ảnh mã bảo vệ"></canvas>
       <button type="button" id="portal-refresh-code" data-icon="refresh" aria-label="Tạo mã bảo vệ mới" title="Tạo mã bảo vệ mới"></button>
     </div>
-    <button id="portal-submit" class="portal-primary" data-icon="start">Đăng nhập</button>
+    <button id="portal-submit" class="portal-primary">Đăng nhập</button>
   </form>
   <section id="portal-actions" hidden>
     <h2><span data-icon="user" id="portal-name-icon"></span><span id="portal-name"></span></h2>
@@ -43,10 +43,6 @@
     <dl id="portal-details"></dl>
   </section>
   <div id="portal-workspace" hidden>
-    <header id="portal-simulation-bar" hidden>
-      <button type="button" id="portal-back" data-icon="back" aria-label="Về trang đăng ký học phần" title="Về trang đăng ký học phần"></button>
-      <h2 data-icon="layers">Mô phỏng học phần</h2>
-    </header>
     <iframe id="portal-planner" title="Công cụ xếp lịch học phần"></iframe>
   </div>
 </main>
