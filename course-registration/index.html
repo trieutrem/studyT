@@ -6,6 +6,7 @@
     const portalMode = ['simulation','live'].includes(preferences.get('mode'));
     const chosenTheme = portalMode ? 'dark' : preferences.get('theme');
     const language = preferences.get('lang');
+    if(language==='en')document.documentElement.lang='en';
     if (chosenTheme === 'dark' || chosenTheme === 'light') localStorage.setItem('huit.theme', JSON.stringify(chosenTheme));
     if (language === 'vi' || language === 'en') localStorage.setItem('huit.language', JSON.stringify(language));
     const theme = portalMode ? 'dark' : parent !== window ? parent.document.documentElement.dataset.theme : JSON.parse(localStorage.getItem('huit.theme'));
@@ -23,4 +24,4 @@
 <script src="/studyt-enrollment-bootstrap.js?v=2"></script>
   <script type="module" crossorigin src="/course-registration/assets/index-C36q6b0S-v36.js"></script>
   <link rel="stylesheet" crossorigin href="/course-registration/assets/index-BjEkcit1.css?v=32">
-<link rel="stylesheet" href="/studyt-registration.css?v=36"></head><body><p id="planner-closed" hidden>Hiện không trong thời gian đăng ký học phần.</p><div id="root"><p id="planner-startup">Đang mở công cụ xếp lịch học phần…</p></div><script src="/studyt-ui-icons.js?v=3"></script><script src="/studyt-enrollment.js?v=12"></script><script src="/studyt-full-schedule.js?v=4"></script></body></html>
+<link rel="stylesheet" href="/studyt-registration.css?v=37"></head><body><p id="planner-closed" hidden>Hiện không trong thời gian đăng ký học phần.</p><div id="root"><p id="planner-startup">Đang mở công cụ xếp lịch học phần…</p></div><script src="/studyt-language.js?v=1"></script><script src="/studyt-ui-icons.js?v=4"></script><script src="/studyt-enrollment.js?v=13"></script><script src="/studyt-full-schedule.js?v=5"></script></body></html>

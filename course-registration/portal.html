@@ -5,11 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Đăng ký học phần · StudyT</title>
   <meta name="theme-color" content="#000000">
+  <script>
+    const language=new URLSearchParams(location.search).get('lang');
+    if(language==='en')document.documentElement.lang='en';
+  </script>
   <link rel="stylesheet" href="../studyt-course-portal.css?v=4">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script defer src="../studyt-enrollment-config.js"></script>
-  <script defer src="../studyt-ui-icons.js?v=3"></script>
-  <script defer src="../studyt-course-portal.js?v=3"></script>
+  <script defer src="../studyt-language.js?v=1"></script>
+  <script defer src="../studyt-ui-icons.js?v=4"></script>
+  <script defer src="../studyt-course-portal.js?v=4"></script>
 </head>
 <body>
 <main class="course-portal">
