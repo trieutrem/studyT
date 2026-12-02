@@ -1,6 +1,8 @@
 (() => {
   const planner = location.pathname.startsWith('/course-registration');
-  const liveRegistration = planner && new URLSearchParams(location.search).get('mode')==='live';
+  const plannerMode = new URLSearchParams(location.search).get('mode');
+  const liveRegistration = planner && plannerMode==='live';
+  const embeddedSimulation = planner && plannerMode==='simulation' && window.parent!==window;
   function showLiveCatalog(open) {
     if(!liveRegistration) return;
     document.getElementById('root').style.display=open?'block':'none';
@@ -326,14 +328,22 @@
   });
   submit.disabled = true;
   submit.classList.add('enrollment-save');
-  const back = el('a','←','enrollment-back');
-  back.href = '/index.html';
-  back.title = 'Về Trang chủ';
+  const back = el(embeddedSimulation?'button':'a',null,'enrollment-back');
+  back.innerHTML = window.StudyTUI.icon('back');
+  if(embeddedSimulation) {
+    back.type = 'button';
+    back.title = 'Quay về trang đăng ký học phần';
+    back.onclick = () => parent.postMessage({type:'studyt-simulation-back'},location.origin);
+  } else {
+    back.href = '/index.html';
+    back.title = 'Về Trang chủ';
+  }
   back.setAttribute('aria-label',back.title);
   function showPlanner(data) {
     showLiveCatalog(data.phase==='open');
     submit.disabled = data.phase !== 'open' || pending;
     submit.textContent = data.phase === 'ineligible' ? 'Chưa có đợt phù hợp' : 'Lưu đăng ký';
+    submit.insertAdjacentHTML('afterbegin',window.StudyTUI.icon('save'));
     submit.title = status.textContent || phases[data.phase];
   }
   async function answer(paid) {
@@ -417,7 +427,7 @@
       const nav = header?.querySelector('.main-nav');
       if (!nav) return;
       if (liveRegistration && submit.parentNode !== nav) nav.append(submit);
-      if (window.parent===window && back.parentNode !== header) header.prepend(back);
+      if ((embeddedSimulation || window.parent===window) && back.parentNode !== header) header.prepend(back);
     };
     new MutationObserver(mountPlannerNav).observe(document.querySelector('#root'), { childList:true, subtree:true });
     mountPlannerNav();

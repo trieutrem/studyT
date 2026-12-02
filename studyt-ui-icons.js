@@ -29,10 +29,31 @@
     trash: '<path d="M3 6h18m-13 0V3h8v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     home: '<path d="m3 10 9-7 9 7m-16-1v12h14V9M9 21v-7h6v7"/>',
+    badge: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="1.5"/><path d="M5.5 15a2.5 2.5 0 1 1 5 0M14 10h4m-4 4h4"/>',
+    clipboard: '<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9zm0 9h6m-6 4h6"/>',
+    wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="m5 6 13-3v3m3 5h-5a2 2 0 0 0 0 4h5"/>',
+    grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+    search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
+    chevronDown: '<path d="m5 9 7 7 7-7"/>',
+    chevronLeft: '<path d="m15 5-7 7 7 7"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    pin: '<path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+    upload: '<path d="M4 15v5h16v-5m-8 2V4M8 8l4-4 4 4"/>',
+    sheet: '<path d="M6 3h8l4 4v14H6zm8 0v5h4M9 12h6m-6 4h6m-3-4v4"/>',
+    checked: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+    filter: '<path d="M4 7h16M4 12h16M4 17h16"/><path d="M8 4v6m8-1v6m-5-1v6"/>',
+    exchange: '<path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/>',
+    alert: '<path d="M12 3 2 20h20zm0 6v4m0 3h.01"/>',
+    link: '<path d="M14 4h6v6m0-6-9 9M10 4H4v16h16v-6"/>',
+    loader: '<path d="M21 12a9 9 0 1 1-9-9"/>',
+    doubleCheck: '<path d="m3 12 4 4L17 6m-6 10L21 6"/>',
+    save: '<path d="M4 4h13l3 3v13H4zm4 0v6h8V4M8 20v-6h8v6"/>',
     idea: '<path d="M9 18h6m-5 3h4M8 13a6 6 0 1 1 8 0c-1 .9-1 2-1 3H9c0-1 0-2-1-3Z"/>'
   };
-  function icon(name) {
-    return `<svg class="study-line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${shapes[name] || ''}</svg>`;
+  function icon(name, size = 18) {
+    return `<svg class="study-line-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${shapes[name] || ''}</svg>`;
   }
   function deviceIcon() {
     const {userAgent, platform, maxTouchPoints} = navigator;

@@ -11,7 +11,6 @@
   let code='', account=null, mode='', revision=0;
   const icon=window.StudyTUI.icon;
   const workspace=byId('portal-workspace');
-  const simulationBar=byId('portal-simulation-bar');
   for(const item of document.querySelectorAll('[data-icon]'))item.insertAdjacentHTML('afterbegin',icon(item.dataset.icon));
   function challenge() {
     const canvas=byId('portal-code'),ctx=canvas.getContext('2d');
@@ -50,21 +49,24 @@
     if(error) throw error;
     return data;
   }
-  async function signIn(username,password) {
-    let emails;
-    if(username.includes('@')){
-      const gmail=username.match(/^([^@]+)@gmail\.com$/);
-      emails=[gmail?gmail[1].split('+')[0].replaceAll('.','')+'@gmail.com':username];
-    }else{
-      if(!/^[a-z0-9._-]{3,30}$/.test(username)) throw Error('Tên đăng nhập không hợp lệ.');
-      emails=[username+'@studyt.app',username+'@quizmaster.app'];
-    }
-    for(const email of emails){
-      const {data,error}=await client.auth.signInWithPassword({email,password});
-      if(!error&&data.user)return data.user;
-      if(error&&!/invalid login|invalid credentials|email address.*invalid/i.test(error.message))throw error;
-    }
-    throw Error('Tài khoản hoặc mật khẩu không đúng.');
+  async function signIn(studentCode,password) {
+    // Use the signed-in StudyT account to read its own declaration, without a public MSSV → email lookup.
+    const homeClient=window.supabase.createClient(url,key,{auth:{detectSessionInUrl:false}});
+    const {data:session,error:sessionError}=await homeClient.auth.getUser();
+    const user=session?.user;
+    if(sessionError||!user?.email)throw Error('Hãy đăng nhập ở Trang chủ StudyT trước khi vào cổng học phần.');
+
+    const {data:declaration,error}=await homeClient.rpc('studyt_academic_read');
+    if(error)throw error;
+    if(!declaration)throw Error('Tài khoản này không thuộc khu vực đăng ký học viên.');
+    if(!declaration.fields?.studentCode)throw Error('Hãy bổ sung MSSV tại Thông tin chung → Kê khai thông tin.');
+    if(declaration.fields.studentCode!==studentCode)throw Error('MSSV hoặc mật khẩu không đúng.');
+
+    const {data,error:loginError}=await client.auth.signInWithPassword({email:user.email,password});
+    if(loginError||data?.user?.id!==user.id)throw Error('MSSV hoặc mật khẩu không đúng.');
+    const profile=await rpc('academic_read');
+    if(profile?.fields?.studentCode!==studentCode)throw Error('MSSV đã thay đổi. Hãy kiểm tra lại hồ sơ kê khai.');
+    return {user:data.user,profile};
   }
   function displayProfile(profile) {
     const target=byId('portal-details');
@@ -73,10 +75,10 @@
     const fields=profile.fields||{};
     const cohort=fields.class?.trim().match(/^\d{2}/)?.[0];
     for(const [glyph,title,value] of [
-      ['user','Họ và tên',profile.name],['shield','MSSV',fields.studentCode],['users','Lớp',fields.class],
+      ['user','Họ và tên',profile.name],['badge','MSSV',fields.studentCode],['users','Lớp',fields.class],
       ['calendar','Khóa',cohort && 'Khóa '+cohort],['mail','Email',profile.email],
       ['book','Ngành',profile.major||fields.major],['layers','Chuyên ngành',fields.specialty],
-      ['start','Trạng thái',profile.status]
+      ['clipboard','Trạng thái',fields.status||profile.status]
     ]){
       const field=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
       dt.innerHTML=icon(glyph);
@@ -90,7 +92,6 @@
     mode='';
     workspace.hidden=true;
     workspace.inert=true;
-    simulationBar.hidden=true;
     document.body.classList.remove('portal-expanded');
     byId('portal-actions').inert=false;
     document.querySelector('.portal-heading').inert=false;
@@ -120,11 +121,10 @@
       workspace.hidden=false;
       workspace.inert=false;
       if(next==='simulation'){
-        simulationBar.hidden=false;
         document.body.classList.add('portal-expanded');
         byId('portal-actions').inert=true;
         document.querySelector('.portal-heading').inert=true;
-        byId('portal-back').focus();
+        frame.focus();
       }
     }catch(error){
       if(request===revision)message.textContent=error.message||'Không kiểm tra được đợt đăng ký.';
@@ -143,9 +143,7 @@
     submit.disabled=true;
     message.textContent='Đang đăng nhập…';
     try{
-      const user=await signIn(form.elements.username.value.trim().toLowerCase(),form.elements.password.value);
-      const profile=await rpc('academic_read');
-      if(!profile)throw Error('Tài khoản này không thuộc khu vực đăng ký học viên.');
+      const {user,profile}=await signIn(form.elements.studentCode.value.trim(),form.elements.password.value);
       account=user.id;
       displayProfile(profile);
       form.reset();
@@ -163,10 +161,6 @@
     challenge();
     form.elements.protection.focus();
   };
-  byId('portal-back').onclick=()=>{
-    choose('profile');
-    document.querySelector('[data-portal-mode="simulation"]').focus();
-  };
   byId('portal-logout').onclick=async ()=>{
     account=null;++revision;closePlanner();
     byId('portal-profile').hidden=true;
@@ -176,7 +170,12 @@
     form.hidden=false;challenge();message.textContent='';
   };
   window.addEventListener('message',event=>{
-    if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.type==='studyt-registration-closed'&&mode==='live'){
+    if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
+    if(event.data?.type==='studyt-simulation-back'&&mode==='simulation'){
+      choose('profile');
+      document.querySelector('[data-portal-mode="simulation"]').focus();
+    }
+    if(event.data?.type==='studyt-registration-closed'&&mode==='live'){
       ++revision;closePlanner();message.textContent='Đợt đăng ký học phần đã đóng hoặc không còn khả dụng.';
     }
   });

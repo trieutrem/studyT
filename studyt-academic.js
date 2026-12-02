@@ -235,7 +235,8 @@
         for(const [key,label] of items) {
           const cell=make('div',null,box);
           make('dt',label,cell);
-          const value=key==='cohort'?cohortFromClass(data.fields.class):data[key] || data.fields[key];
+          const value=key==='cohort'?cohortFromClass(data.fields.class):
+            key==='status'?data.fields.status||data.status:data[key]||data.fields[key];
           make('dd',value || 'Chưa có thông tin',cell);
         }
       }
@@ -264,12 +265,15 @@
         return;
       }
       make('p','Hạn kê khai đến '+dateText(data.until)+' (giờ Việt Nam).',card);
-      make('p','Khóa, ngành dùng để xét quyền đăng ký và trạng thái do quản trị viên xác nhận.',card);
+      make('p','Khóa và ngành dùng để xét quyền đăng ký do quản trị viên xác nhận.',card);
       const edit=form(card);
       for (const [,items] of fields) {
         for(const [key,label,required] of items) {
-          if(['email','cohort','status'].includes(key)) continue;
-          if(key==='major' && data.majors.length) {
+          if(['email','cohort'].includes(key)) continue;
+          if(key==='status') {
+            select(edit,label,key,statuses.slice(1),data.fields.status ||
+              (statuses.slice(1).includes(data.status)?data.status:''));
+          } else if(key==='major' && data.majors.length) {
             const selected=data.fields.major || data.major || '';
             select(edit,label,key,[...new Set([...data.majors,...(selected?[selected]:[])])],selected);
           } else if(declarationChoices[key]) {

@@ -1555,19 +1555,42 @@ html body #nvBox button.st-class-post {
 
 /* Desktop workspace navigation and StudyT class cards. */
 #study-sidebar-toggle { display: none; }
+.study-sidebar-header { display: contents; }
 @media (min-width: 701px) {
-  html body.authed:has(nav#homeTabs) #study-sidebar-toggle {
-    display: grid; place-items: center; position: fixed; inset: auto auto 17px 12px; z-index: 120;
-    width: 39px; height: 39px; padding: 0; border-radius: 10px;
-    background: var(--panel,#fff); color: var(--ink,#172638); border: 1px solid var(--line,#8894a6);
-    box-shadow: 0 3px 12px #0002;
+  html body.authed nav#homeTabs .study-sidebar-header {
+    display: flex !important; align-items: center; gap: 8px; flex: none;
+    padding: 0 3px 12px; margin-bottom: 5px; border-bottom: 1px solid var(--line,#dbe1ec);
   }
-  html body.authed:not(.st-sidebar-collapsed) nav#homeTabs.home-tabs { padding-bottom: 65px !important; }
-  html body.authed.st-sidebar-collapsed:has(nav#homeTabs) #study-sidebar-toggle { inset: 14px auto auto 12px; }
+  html body.authed #homeTabs .study-sidebar-header .stux-brand {
+    flex: 1; min-width: 0; min-height: 48px; gap: 8px;
+    padding: 0; margin: 0; border: 0;
+  }
+  html body.authed #homeTabs .study-sidebar-header .stux-brand img {
+    flex: none; width: 52px; height: 52px;
+  }
+  html body.authed #homeTabs.settings-mode .study-sidebar-header .stux-brand { display: none !important; }
+  html body.authed #homeTabs.settings-mode .study-sidebar-header { justify-content: flex-end; }
+  html body.authed:has(nav#homeTabs) #study-sidebar-toggle {
+    display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0;
+    border-radius: 9px; background: var(--panel,#fff); color: var(--ink,#172638);
+    border: 1px solid var(--line,#8894a6);
+  }
+  html body.ff-restricted.authed #homeTabs .study-sidebar-header #study-sidebar-toggle {
+    opacity: 1 !important; pointer-events: auto !important; filter: none !important; cursor: pointer !important;
+  }
+  #study-sidebar-toggle:hover { box-shadow: 0 0 0 1px currentColor; }
+  #study-sidebar-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  html body.authed.st-sidebar-collapsed #landingView > #study-sidebar-toggle {
+    position: fixed; inset: 14px auto auto 12px; z-index: 210; width: 38px !important;
+  }
   html body.authed.st-sidebar-collapsed nav#homeTabs.home-tabs { display: none !important; }
   html[data-qm-nav] body.authed.st-sidebar-collapsed:has(nav#homeTabs.home-tabs) #landingView#landingView,
   html body.authed.st-sidebar-collapsed #landingView#landingView { padding-left: 62px !important; }
   #study-sidebar-toggle[aria-expanded="false"] svg { transform: scaleX(-1); }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  html body.authed #homeTabs .study-sidebar-header .stux-brand img { width: 33px; height: 33px; }
+  html body.authed #homeTabs .study-sidebar-header .stux-brand strong { font-size: 20px; }
 }
 #nvBox .nv-class-shelf { margin-top: 24px; }
 #nvBox .nv-class-shelf > h3, #nvBox .nv-class-code, #nvBox .nv-group-heading h3,
@@ -1606,3 +1629,20 @@ html[data-theme="dark"] #nvBox .nv-class-card { background: #202225; border-colo
   display: inline-flex; align-items: center; gap: 8px;
 }
 #nvBox .nv-back-assignments { margin-bottom: 13px; }
+
+.planner-embedded-simulation #root .topbar {
+  position: sticky; top: 0; z-index: 25;
+}
+.planner-embedded-simulation .studyt-scheduler header.topbar > .enrollment-back {
+  min-width: 35px; min-height: 38px; background: transparent !important;
+  border: 0 !important; box-shadow: none !important; color: inherit;
+}
+.planner-embedded-simulation .studyt-scheduler header.topbar > .enrollment-back:hover {
+  background: color-mix(in srgb,currentColor 10%,transparent) !important;
+}
+.studyt-scheduler .rendered-icon.study-academic-symbol {
+  display: inline-grid; place-items: center; vertical-align: middle;
+  width: var(--symbol-size); height: var(--symbol-size); flex: none;
+}
+.studyt-scheduler .study-academic-symbol svg { width: 100%; height: 100%; }
+.studyt-scheduler .main-nav .enrollment-save { display: inline-flex; align-items: center; gap: 7px; }
