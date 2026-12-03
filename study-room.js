@@ -15,7 +15,12 @@ function mount(){
  const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
  dialog.style='padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#141516';
  frame.style='width:100%;height:100%;border:0;display:block';frame.title=button.textContent;
- frame.dataset.owner=me.id;frame.src='study-room.html';dialog.append(frame);document.body.append(dialog);
+ frame.askTutor=async payload=>{
+   if(me?.id!==frame.dataset.owner)throw Error('401');
+   const {data,error}=await sb.functions.invoke('studyt-tutor',{body:payload});
+   if(error)throw Error(String(error.context?.status||503));
+   return data.answer;
+ };frame.dataset.owner=me.id;frame.src='study-room.html';dialog.append(frame);document.body.append(dialog);
  dialog.onclose=()=>dialog.remove();dialog.showModal();
  };menu.append(button);
 }

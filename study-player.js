@@ -14,7 +14,7 @@ const request=indexedDB.open(prefix+'files',1);
 request.onupgradeneeded=()=>request.result.createObjectStore('files');
 const db=await new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});
 const files=new Map();
-let active,url,media,tab=0,key='',page=1;
+let active,url,media,tab=0,page=1;
 const state=id=>JSON.parse(localStorage.getItem(prefix+id)||'{"at":0,"notes":[]}');
 function patch(id,fields){localStorage.setItem(prefix+id,JSON.stringify({...state(id),...fields}))}
 function library(){const list=$('.items');list.replaceChildren();for(const [id,file] of files){const b=btn((file.type.startsWith('video')?'▶ ':'📄 ')+file.name,()=>open(id));b.setAttribute('aria-pressed',active===id);list.append(b)}}
@@ -31,17 +31,15 @@ function jump(n){if(media)media.currentTime=n;else{const input=$('#position inpu
 function panel(){const p=$('#panel');p.replaceChildren();$('nav').replaceChildren();if(!active)return;
 [t('✎ Ghi chú','✎ Notes'),t('🎓 Gia sư AI','🎓 AI tutor')].forEach((name,i)=>{const b=btn(name,()=>{tab=i;panel()});b.setAttribute('aria-pressed',tab===i);$('nav').append(b)});
 const input=make('textarea');if(!tab){input.placeholder=t('Ghi chú tại vị trí đang học…','Note at this position…');p.append(input,btn(t('Lưu ghi chú','Save note'),()=>{if(!input.value.trim())return;patch(active,{notes:[...state(active).notes,{pos:at(),text:input.value.trim()}]});panel()}));for(const note of state(active).notes)p.append(btn(mark(note.pos,!!media)+' · '+note.text,()=>jump(note.pos)));return}
-const secret=make('input');secret.type='password';secret.placeholder='Gemini API key';secret.value=key;secret.oninput=()=>key=secret.value;
 input.placeholder=t('Bạn muốn hỏi gì về bài này?','What would you like to ask?');
-const answer=make('p'),hint=make('small',t('Khi hỏi, tệp được gửi tới Google Gemini bằng khóa của bạn. Giới hạn 14 MB mỗi tệp cho AI.','Asking sends this file to Google Gemini using your key. AI file limit: 14 MB.'));
+const answer=make('p'),hint=make('small',t('Khi hỏi, tệp được gửi tới Google Gemini. Giới hạn 14 MB mỗi tệp cho AI.','Asking sends this file to Google Gemini. AI file limit: 14 MB.'));
 async function ask(practice){const file=files.get(active),pos=at(),video=!!media;
-if(!key||(!practice&&!input.value.trim())){answer.textContent=t('Nhập khóa API và câu hỏi.','Enter your API key and question.');return}
+if(!practice&&!input.value.trim()){answer.textContent=t('Nhập câu hỏi của bạn.','Enter your question.');return}
 if(file.size>14*1024*1024){answer.textContent=t('Hãy dùng một đoạn video hoặc PDF nhỏ hơn 14 MB.','Use a clip or PDF under 14 MB.');return}
 buttons.forEach(b=>b.disabled=true);answer.textContent=t('Đang đọc nguồn…','Reading source…');
 try{const data=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=()=>no(reader.error);reader.readAsDataURL(file)});
 const prompt=(en?'Answer in English. ':'Trả lời bằng tiếng Việt. ')+'Use only the attached source. Cite the relevant page or timestamp, and say when evidence is missing. Current position: '+mark(pos,video)+'. '+(practice?'Create a similar practice question at this position, with a hint.':input.value);
-const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:file.type,data}},{text:prompt}]}]})});
-const result=await r.json();if(!r.ok)throw Error(result.error?.message||r.status);const response=result.candidates?.[0]?.content?.parts?.map(x=>x.text).join('\n');if(!response)throw Error(t('Không có phản hồi','No response'));answer.textContent=response;answer.append(make('br'),btn(mark(pos,video),()=>jump(pos)),btn(t('Lưu vào ghi chú','Save to notes'),()=>{patch(active,{notes:[...state(active).notes,{pos,text:response}]});tab=0;panel()}))
-}catch(err){answer.textContent=err.message}finally{buttons.forEach(b=>b.disabled=false)}}
-const buttons=[btn(t('Hỏi AI','Ask AI'),()=>ask(false)),btn(t('Bài tương tự','Similar exercise'),()=>ask(true))];p.append(hint,secret,input,...buttons,answer)}
+const response=await frameElement.askTutor({data,mime:file.type,prompt});answer.textContent=response;answer.append(make('br'),btn(mark(pos,video),()=>jump(pos)),btn(t('Lưu vào ghi chú','Save to notes'),()=>{patch(active,{notes:[...state(active).notes,{pos,text:response}]});tab=0;panel()}))
+}catch(err){answer.textContent=err.message==='429'?t('AI đang bận. Vui lòng thử lại sau.','AI is busy. Please retry later.'):err.message==='401'?t('Vui lòng đăng nhập lại.','Please sign in again.'):t('Gia sư AI hiện chưa sẵn sàng. Vui lòng thử lại hoặc liên hệ quản trị viên.','The tutor is unavailable. Please retry or contact the administrator.')}finally{buttons.forEach(b=>b.disabled=false)}}
+const buttons=[btn(t('Hỏi AI','Ask AI'),()=>ask(false)),btn(t('Bài tương tự','Similar exercise'),()=>ask(true))];input.maxLength=7000;p.append(hint,input,...buttons,answer)}
 })();
