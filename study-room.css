@@ -1,0 +1,46 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#09090b;color:#f3f4f8;font:16px/1.55 system-ui,sans-serif}
+header,main{width:min(100%,1440px);margin:auto;padding:24px clamp(14px,4vw,44px)}
+header{display:flex;align-items:center;gap:14px;padding-bottom:4px}
+h1{font-size:clamp(22px,4vw,32px);margin:0}
+h2{font-size:clamp(16px,3vw,20px);margin:0 0 14px;overflow-wrap:anywhere}
+h1,h2,button{display:flex;align-items:center;gap:9px}
+svg{width:20px;height:20px;flex:none;color:#a9c5ff}
+h1 svg{width:30px;height:30px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+section{background:#161618;border:1px solid #ffffff17;border-radius:20px;padding:clamp(14px,3vw,24px);min-width:0}
+section:has(nav:empty){display:none}
+section:has(nav){background:linear-gradient(110deg,#090914ee,#12172bdd),url('./assets/aurora-hero.webp') center/cover,#10111b}
+button,input,textarea,summary{font:inherit;color:inherit;border:1px solid #ffffff25;border-radius:12px;padding:8px 13px;background:#222226}
+button,summary{cursor:pointer}
+button:hover,summary:hover{background:#303038}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #91b7ff;outline-offset:3px}
+#back{border:0;background:transparent;border-radius:0;padding:8px}
+#back span:empty{display:none}
+.items,nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+nav{margin:0 0 18px}
+.items button{max-width:100%;min-width:0}
+.items span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button[aria-pressed=true]{background:#263557;border-color:#89aaff60}
+#upload{max-width:100%}
+video,iframe{display:block;width:100%;background:#08080a;border:0;border-radius:13px}
+iframe{height:clamp(320px,66dvh,1000px)}
+video{max-height:75dvh}
+#position label{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;color:#c7c9d1}
+#position input{width:75px}
+textarea{display:block;width:100%;min-height:85px;resize:vertical;margin-bottom:12px}
+#panel>button{margin:9px 0;max-width:100%;text-align:left;overflow-wrap:anywhere}
+.tutor-composer{background:#101116;border:1px solid #ffffff2b;border-radius:22px;padding:12px}
+.tutor-composer textarea{background:transparent;border:0;margin:0}
+.tutor-actions{display:flex;align-items:center;justify-content:space-between;padding:3px;gap:12px}
+.tutor-actions details{position:relative}
+.tutor-actions summary{display:grid;place-items:center;width:42px;height:42px;padding:0;list-style:none;font-size:24px}
+.tutor-actions summary::-webkit-details-marker{display:none}
+.tutor-actions details button{position:absolute;bottom:calc(100% + 8px);left:0;white-space:nowrap;background:#262936}
+.tutor-send{justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;background:#285fb9;font-size:24px}
+.tutor-send:hover{background:#3678db}
+button:disabled{opacity:.6;cursor:wait}
+.tutor-answer{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px}
+.tutor-answer button{display:inline-flex;margin:10px 8px 0 0}
+output:empty,.tutor-answer:empty{display:none}
