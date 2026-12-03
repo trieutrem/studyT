@@ -1,0 +1,35 @@
+// Deploy to the same Supabase project used by StudyT.
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+function reply(status: number, payload: object) {
+  return Response.json(payload, { status, headers: cors });
+}
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, {headers: cors});
+  if (req.method !== "POST") return reply(405, {});
+  try {
+    const authorization = req.headers.get("Authorization");
+    if (!authorization?.startsWith("Bearer ")) return reply(401, {});
+    const auth = await fetch(Deno.env.get("SUPABASE_URL") + "/auth/v1/user", {
+      headers: {authorization, apikey: Deno.env.get("SUPABASE_ANON_KEY")!},
+    });
+    if (!auth.ok || !(await auth.json()).id) return reply(401, {});
+    const key = Deno.env.get("GEMINI_API_KEY");
+    if (!key) return reply(503, {});
+    const {data, mime, prompt} = await req.json();
+    if (typeof data !== "string" || !data.length || data.length > 19573420 ||
+        typeof prompt !== "string" || !prompt.trim() || prompt.length > 8000 ||
+        !(mime === "application/pdf" || /^video\/[a-z0-9.+-]+$/i.test(mime))) return reply(400, {});
+    const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+    const result = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method:"POST", headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:mime,data}},{text:prompt}]}]}),
+    });
+    if (!result.ok) return reply(result.status === 429 ? 429 : 502, {});
+    const answer = (await result.json()).candidates?.[0]?.content?.parts?.map((part:{text?:string})=>part.text || "").join("\n");
+    return answer ? reply(200,{answer}) : reply(502,{});
+  } catch { return reply(502,{}); }
+});
