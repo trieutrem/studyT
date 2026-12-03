@@ -67,3 +67,23 @@ body>svg[aria-hidden]{width:0;height:0}
 .items{display:grid;gap:8px}
 .items button{width:100%;text-align:left}
 @media(max-width:480px){header{gap:8px}header h1{font-size:20px}}
+#drawer{background:#09090b;padding-inline:14px}
+#folder-label{background:#19191c;border:0;border-radius:12px;padding:12px 14px;font-weight:650}
+#folder-label::after{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px}
+#folder[open]>summary::after{transform:rotate(225deg)}
+.folder-body{margin:8px 0 0 11px;padding:0 0 0 10px;border-left:1px solid #323237}
+.folder-body .items{gap:4px;margin-top:4px}
+.folder-body button{border:0;background:transparent;border-radius:10px;padding:10px 12px;min-height:44px;font-weight:550;line-height:1.4}
+.folder-body button:hover{background:#1b1c20}
+.folder-body button[aria-pressed=true]{background:#172b44;color:#f1f6ff}
+.folder-body .items button>span:last-child{white-space:normal;overflow-wrap:anywhere}
+#add-file{width:100%;color:#b6d3ff;text-align:left}
+.pdf-bar,.pdf-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px}
+.pdf-bar input{width:70px}
+.pdf-rail{height:79dvh;overflow:auto;position:relative;background:#333;overscroll-behavior:contain;overflow-anchor:none}
+.pdf-sheet{position:relative;background:white;margin:0 auto 10px;width:100%;max-width:1100px}
+.pdf-sheet canvas{display:block;width:100%;height:100%}
+.pdf-rail.selecting{touch-action:none;cursor:crosshair;user-select:none}
+.pdf-box{position:absolute;background:#4193ff33;border:2px solid #287de2;pointer-events:none}
+.pdf-actions{position:absolute;top:0;left:0;background:#17191e;border-radius:10px;pointer-events:auto;width:max-content;max-width:min(90vw,330px);z-index:3}
+@media(max-width:700px){.pdf-actions{position:fixed;inset:auto 10px 12px;width:auto;justify-content:center}}
