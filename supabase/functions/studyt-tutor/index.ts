@@ -23,13 +23,26 @@ Deno.serve(async (req) => {
     if (typeof data !== "string" || !data.length || data.length > 19573420 ||
         typeof prompt !== "string" || !prompt.trim() || prompt.length > 8000 ||
         !(mime === "application/pdf" || /^video\/[a-z0-9.+-]+$/i.test(mime))) return reply(400, {});
-    const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+    const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
     const result = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
       method:"POST", headers:{"Content-Type":"application/json","x-goog-api-key":key},
       body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:mime,data}},{text:prompt}]}]}),
     });
-    if (!result.ok) return reply(result.status === 429 ? 429 : 502, {});
-    const answer = (await result.json()).candidates?.[0]?.content?.parts?.map((part:{text?:string})=>part.text || "").join("\n");
-    return answer ? reply(200,{answer}) : reply(502,{});
-  } catch { return reply(502,{}); }
+    if (!result.ok) {
+      const failure = await result.json().catch(() => null);
+      const reason = failure?.error?.details?.find((item: {reason?: string}) => item.reason)?.reason;
+      console.error("studyt-tutor Gemini HTTP", result.status, failure?.error?.status ?? "", reason ?? "", "model", model);
+      return reply(result.status === 429 ? 429 : 502, {});
+    }
+    const payload = await result.json();
+    const answer = payload.candidates?.[0]?.content?.parts?.map((part:{text?:string})=>part.text || "").join("\n");
+    if (!answer?.trim()) {
+      console.error("studyt-tutor Gemini empty answer", payload.promptFeedback?.blockReason ?? "", payload.candidates?.[0]?.finishReason ?? "");
+      return reply(502,{});
+    }
+    return reply(200,{answer});
+  } catch (error) {
+    console.error("studyt-tutor request failed", error instanceof Error ? error.name : "UnknownError");
+    return reply(502,{});
+  }
 });
