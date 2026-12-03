@@ -1,6 +1,8 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StudyT · Study space</title>
-<link rel="stylesheet" href="study-room.css?v=49">
+<link rel="stylesheet" href="study-room.css?v=50">
 <header><button id="menu-toggle" aria-controls="drawer" aria-expanded="false" aria-haspopup="dialog"></button><h1></h1><button id="back" aria-label="Close">←</button></header>
 <dialog id="drawer" aria-labelledby="drawer-title"><div class="drawer-bar"><h2 id="drawer-title"></h2><button id="dismiss">×</button></div>
-<details id="folder"><summary id="folder-label"></summary><div class="folder-body"><button id="add-file" type="button"></button><input hidden id="upload" type="file" multiple accept="video/*,application/pdf"><div class="items"></div></div></details></dialog>
-<main><aside id="study-links"></aside><section id="reading"><h2 id="title"></h2><div id="viewer"></div><div id="position"></div></section><section id="study-chat"><button id="chat-handle" type="button"></button><nav></nav><div id="panel"></div></section><output role="status"></output></main><script src="study-player.js?v=49"></script></html>
+<button id="new-chat" type="button"></button><div id="conversation-list"></div></dialog>
+<input hidden id="upload" type="file" multiple accept="video/*,application/pdf">
+<dialog id="preview" aria-labelledby="title"><div class="drawer-bar"><h2 id="title"></h2><button id="close-preview" type="button">×</button></div><div id="viewer"></div><div id="position"></div></dialog>
+<main><section id="study-chat"><div id="panel"></div></section><output role="status"></output></main><script src="study-player.js?v=50"></script></html>

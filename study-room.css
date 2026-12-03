@@ -125,3 +125,23 @@ main{grid-template-columns:155px minmax(0,1.6fr) minmax(300px,1fr);gap:12px;alig
  .chat-thread{max-height:30dvh}
  .pdf-actions{bottom:66dvh}
 }
+main{display:block;width:min(100%,1100px);padding:8px clamp(12px,3vw,32px) 20px}
+#study-chat{display:block;position:static;max-height:none;overflow:visible;background:#12151c;padding:clamp(12px,3vw,24px)}
+#panel{display:flex;flex-direction:column;min-height:calc(100dvh - 165px)}
+.chat-thread{flex:1;max-height:calc(100dvh - 255px);min-height:180px}
+.tutor-composer{margin-top:auto}
+.tutor-actions details{position:relative}
+.tutor-actions details[open]{display:block}
+.composer-popup{position:absolute;bottom:calc(100% + 10px);left:0;z-index:10;width:min(260px,76vw);max-height:min(54dvh,430px);overflow:auto;padding:6px;background:#1c202b;border:1px solid #40485b;border-radius:14px;box-shadow:0 12px 40px #0009}
+.composer-popup button{width:100%;text-align:left;border:0;background:transparent}
+.composer-popup button:hover{background:#30394b}
+.conversation-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;margin:6px 0}
+.conversation-row button:first-child{text-align:left;overflow-wrap:anywhere}
+.conversation-row [aria-current=true]{background:#203555}
+#new-chat{width:100%;margin-bottom:12px}
+#preview{width:min(1120px,96vw);max-height:94dvh;background:#161922;border:1px solid #414957;border-radius:16px;color:inherit}
+#preview::backdrop{background:#03040bc7}
+.chat-sources button{min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.chat-sources:empty{display:none}
+.pdf-actions{bottom:auto}
+@media(max-width:700px){.pdf-actions{bottom:16px}}
