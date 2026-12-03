@@ -87,3 +87,41 @@ body>svg[aria-hidden]{width:0;height:0}
 .pdf-box{position:absolute;background:#4193ff33;border:2px solid #287de2;pointer-events:none}
 .pdf-actions{position:absolute;top:0;left:0;background:#17191e;border-radius:10px;pointer-events:auto;width:max-content;max-width:min(90vw,330px);z-index:3}
 @media(max-width:700px){.pdf-actions{position:fixed;inset:auto 10px 12px;width:auto;justify-content:center}}
+.chat-thread{max-height:65dvh;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.chat-turn{margin:0 0 22px;overflow-wrap:anywhere}
+.chat-question{margin:8px 0 14px auto;width:fit-content;max-width:86%;padding:10px 16px;background:#26344b;border-radius:17px 17px 4px 17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-reply{white-space:pre-wrap;margin:6px 0 10px}
+.chat-turn button{display:inline-flex;margin:3px 6px 3px 0}
+#panel [role=status]:not(:empty){padding:10px 0}
+header,main{width:100%;max-width:1800px}
+main{grid-template-columns:155px minmax(0,1.6fr) minmax(300px,1fr);gap:12px;align-items:start}
+#study-links{display:grid;gap:8px}
+#study-links button{width:100%;text-align:left}
+#study-chat{padding:14px}
+#study-chat nav{display:flex;margin-bottom:10px}
+#reading{padding:12px}
+#chat-handle{display:none}
+.chat-thread{max-height:46dvh}
+.chat-reply{background:#22252e;border:1px solid #353947;border-radius:14px;padding:10px}
+.chat-reply p{margin:6px 0}
+.chat-reply h3{margin:12px 0 4px}
+.code-block{border:1px solid #3a4050;border-radius:9px;overflow:hidden;background:#10141d}
+.code-block>div{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#272d3b}
+.code-block pre{margin:0;padding:10px;overflow:auto}
+.chat-table{overflow:auto}
+.chat-table td,.chat-table th{border:1px solid #444;padding:6px;text-align:left}
+.chat-table table{border-collapse:collapse}
+.chat-quick,.chat-sources{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chat-sources img{width:48px;height:34px;object-fit:contain}
+#chat-search,#panel select{margin:6px 0;width:100%;background:#191e28;color:inherit;border:1px solid #3b4353;border-radius:9px;padding:7px}
+.tutor-actions details[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.tutor-actions details button{position:static;white-space:normal}
+@media(max-width:1020px){main{grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr)}#study-links{display:none}}
+@media(max-width:700px){
+ main{display:block;padding:8px 10px 65dvh}
+ #chat-handle{display:flex;margin:0 auto 6px;padding:2px 12px}
+ #study-chat:not(:has(nav:empty)){display:block;position:fixed;inset:auto 0 0;z-index:8;max-height:64dvh;overflow:auto;border-radius:18px 18px 0 0;box-shadow:0 -12px 50px #000a}
+ #study-chat.chat-collapsed{max-height:53px;overflow:hidden}
+ .chat-thread{max-height:30dvh}
+ .pdf-actions{bottom:66dvh}
+}

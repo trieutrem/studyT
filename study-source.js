@@ -8,8 +8,8 @@ function canvasFor(width,height){
   return {canvas,scale};
 }
 
-export async function sourceForQuestion(file,url,video,position){
-  if(file.size<=14*1024*1024)return file;
+export async function sourceForQuestion(file,url,video,position,forcePosition=false){
+  if(!forcePosition&&file.size<=14*1024*1024)return file;
   if(video){
     if(video.readyState<2||!video.videoWidth)throw Error('VIDEO_NOT_READY');
     const {canvas}=canvasFor(video.videoWidth,video.videoHeight);
