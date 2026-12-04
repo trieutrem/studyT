@@ -26,8 +26,8 @@ function mount(){
    if(me?.id!==frame.dataset.owner)throw Error('401');
    const {data,error}=await sb.functions.invoke('studyt-tutor',{body:payload});
    if(error)throw Error(String(error.context?.status||503));
-   return data.answer;
- };frame.dataset.owner=me.id;frame.src='study-room.html?v=53';dialog.append(frame);document.body.append(dialog);
+   return data;
+ };frame.dataset.owner=me.id;frame.src='study-room.html?v=54';dialog.append(frame);document.body.append(dialog);
  dialog.onclose=()=>dialog.remove();dialog.showModal();
  };menu.append(button);
 }

@@ -202,3 +202,17 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 .tutor-mic{border-radius:50%;width:44px;height:44px;padding:0;justify-content:center}
 .tutor-mic[aria-pressed=true]{color:#fff;background:#603030;border-color:#bc6666}
 .tutor-composer small:empty{display:none}
+#study-chat{background:#000;border:0;box-shadow:none}
+.tutor-composer,.tutor-composer textarea{background:#191919}
+#menu-toggle,#dismiss,#back{background:transparent;border:0;border-radius:8px}
+#menu-toggle:hover,#dismiss:hover,#back:hover{background:#262626}
+#back{margin-left:0}
+#new-chat{background:transparent;border:0;border-radius:11px;text-align:left}
+#new-chat:hover{background:#262626}
+.composer-popup,.composer-popup button{background:#202020}
+.composer-popup button:hover{background:#353535}
+#header-chat-actions{position:relative;z-index:13}
+#header-chat-actions summary{list-style:none;display:grid;place-items:center;min-width:36px;min-height:36px;padding:0;cursor:pointer}
+#header-chat-actions summary::-webkit-details-marker{display:none}
+.web-references{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.web-references a{color:#e4e4e4;background:#303030;border-radius:8px;padding:3px 8px;overflow-wrap:anywhere}
