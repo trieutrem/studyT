@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 8000) return reply(400, {});
     const hasAttachment = data !== undefined || mime !== undefined;
     if (hasAttachment && (typeof data !== "string" || !data.length || data.length > 19573420 ||
-        !(mime === "application/pdf" || mime === "image/jpeg" || mime === "audio/webm" || mime === "audio/mp4" || mime === "audio/ogg" || /^video\/[a-z0-9.+-]+$/i.test(mime)))) return reply(400, {});
+        !(mime === "application/pdf" || /^image\/(jpeg|png|webp)$/.test(mime) || mime === "audio/webm" || mime === "audio/mp4" || mime === "audio/ogg" || /^video\/[a-z0-9.+-]+$/i.test(mime)))) return reply(400, {});
     const parts = hasAttachment ? [{inline_data:{mime_type:mime,data}},{text:prompt}] : [{text:prompt}];
     const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
     const generate = (search: boolean) => fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {

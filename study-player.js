@@ -16,7 +16,7 @@ function iconLabel(node, icon, label) {
 const status=value=>document.querySelector('output').textContent=value;
 window.addEventListener('unhandledrejection',e=>status(String(e.reason?.message||e.reason)));
 $('#back').onclick=()=>frameElement.parentNode.close();
-iconLabel($('h1'),'start',t('Không gian tự học','Study space'));
+$('h1').textContent=t('Không gian tự học','Study space');
 iconLabel($('#back'),'back');
 $('#back').setAttribute('aria-label',t('Quay lại','Back'));
 const toggle=$('#menu-toggle'),drawer=$('#drawer');
@@ -72,6 +72,8 @@ function saveTurn(turn){
   return new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
 }
 const files=new Map();
+const pendingImages=new Map();
+const isImage=file=>/^image\/(png|jpeg|webp|gif)$/.test(file?.type||'');
 let attachments=[],audioClip=null,recording=null;
 let reader=null,openVersion=0;
 let active,url,media,tab=1,page=1;
@@ -235,17 +237,21 @@ $('#upload').onchange=async e=>{
   e.target.value='';
   for(const file of selected){
     if(file.size>maxFileBytes){skipped.push(file.name);continue}
-    if(!file.type.startsWith('video/')&&file.type!=='application/pdf')continue;
+    if(!file.type.startsWith('video/')&&file.type!=='application/pdf'&&!isImage(file))continue;
     const id=crypto.randomUUID(),tx=db.transaction('files','readwrite');
     tx.objectStore('files').put(file,id);
     await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
-    files.set(id,file);target.fileIds.push(id);target.source=id;target.updated=Date.now();saveChats();
+    files.set(id,file);target.fileIds.push(id);
+    if(isImage(file))pendingImages.set(target.id,[...(pendingImages.get(target.id)||[]),id]);target.source=id;target.updated=Date.now();saveChats();
   }
   if(current===target&&target.source)open(target.source);
   if(skipped.length)status(t('Tệp vượt giới hạn 500 MB','Files exceeding 500 MB')+' — '+skipped.join(', '));
 };
 function open(id){if(recording?.state==='recording')recording.stop();attachments=[];audioClip=null;const version=++openVersion;reader?.dispose();reader=null;active=id;const f=files.get(id);if(url)URL.revokeObjectURL(url);url=null;media=null;page=1;$('#viewer').replaceChildren();if(!f){panel();return}url=URL.createObjectURL(f);$('#title').textContent=f.name;$('#position').replaceChildren();media=null;
-if(f.type.startsWith('video')){const v=make('video');media=v;v.controls=true;v.playsInline=true;v.src=url;v.onloadedmetadata=()=>v.currentTime=state(id).at;v.ontimeupdate=()=>{const at=Math.floor(v.currentTime);if(active===id&&at!==state(id).at)patch(id,{at})};$('#viewer').replaceChildren(v)}
+if(isImage(f)){
+  const image=make('img');image.className='study-image-preview';image.src=url;image.alt=f.name;$('#viewer').append(image);
+}
+else if(f.type.startsWith('video')){const v=make('video');media=v;v.controls=true;v.playsInline=true;v.src=url;v.onloadedmetadata=()=>v.currentTime=state(id).at;v.ontimeupdate=()=>{const at=Math.floor(v.currentTime);if(active===id&&at!==state(id).at)patch(id,{at})};$('#viewer').replaceChildren(v)}
 else{
   page=Math.max(1,state(id).at);$('#viewer').replaceChildren();
   import('./pdf-reader.js?v=47').then(({createReader})=>{
@@ -263,7 +269,7 @@ function showPreview(id,n,region){
   if(!files.has(id))return;
   if(active!==id)open(id);
   if(!preview.open)preview.showModal();
-  if(n==null)return;
+  if(n==null||isImage(files.get(id)))return;
   if(media){if(media.readyState)jump(n,region);else media.addEventListener('loadedmetadata',()=>jump(n,region),{once:true});}
   else {page=n;patch(id,{at:n});reader?.go(n,region);}
 }
@@ -335,6 +341,27 @@ input.placeholder=t('Nhắn cho FromtremAI…','Message FromtremAI…');
 const thread=make('div'),answer=make('div');
 thread.className='chat-thread';thread.setAttribute('role','log');
 answer.setAttribute('role','status');
+function imageStrip(ids,removable=false){
+  const strip=make('div');strip.className='message-images';
+  for(const id of ids){
+    const file=files.get(id);if(!isImage(file))continue;
+    const thumb=btn('',()=>showPreview(id));thumb.title=file.name;
+    const image=make('img');image.alt=file.name;
+    const link=URL.createObjectURL(file);image.onload=image.onerror=()=>URL.revokeObjectURL(link);image.src=link;
+    thumb.append(image);strip.append(thumb);
+    if(removable){
+      const remove=btn('×',()=>{
+        pendingImages.set(current.id,(pendingImages.get(current.id)||[]).filter(value=>value!==id));
+        if(active===id){
+          current.source=current.fileIds.find(value=>value!==id&&!isImage(files.get(value)))||null;
+          saveChats();open(current.source);
+        }else panel();
+      });
+      remove.setAttribute('aria-label',t('Bỏ ảnh khỏi tin nhắn','Remove image from message'));strip.append(remove);
+    }
+  }
+  return strip;
+}
 function drawTurn(turn){
   const row=make('article');row.className='chat-turn';
   const q=make('div',turn.question);q.className='chat-question';
@@ -366,14 +393,14 @@ function drawTurn(turn){
     reply.append(work,btn(t('Nhận xét','Review attempt'),()=>{if(work.value.trim())ask('review',work.value,turn.id)}),btn(t('Đáp án mẫu','Model answer'),()=>ask('solution',turn.question,turn.id)));
   }
   const sourceId=turn.sourceId|| (files.has(chatFile)?chatFile:null);
-  const source=btn(mark(turn.pos,turn.video),()=>showPreview(sourceId,turn.pos,turn.region));
+  const source=btn(isImage(files.get(sourceId))?t('Xem ảnh','View image'):mark(turn.pos,turn.video),()=>showPreview(sourceId,turn.pos,turn.region));
   if(!sourceId)source.style.display='none';
   const save=btn(t('Lưu vào ghi chú','Save to notes'),()=>{
     patch(sourceId||chatFile,{notes:[...state(sourceId||chatFile).notes,{pos:turn.pos,region:turn.region,text:turn.question+'\n\n'+turn.reply}]});
     if(sourceId&&sourceId!==active)open(sourceId);tab=0;panel();
   });
   if(!sourceId)save.style.display='none';
-  row.append(q,make('strong','FromtremAI'),reply,source,save,edit,fork,pin,card);
+  row.append(imageStrip(turn.imageIds||[]),q,reply,source,save,edit,fork,pin,card);
   thread.append(row);
 }
 async function refreshChat(){
@@ -382,10 +409,10 @@ async function refreshChat(){
   thread.replaceChildren();
   history.forEach(drawTurn);
   const waiting=pendingChats.get(chatFile);
-  if(waiting){const q=make('div',waiting);q.className='chat-question';thread.append(q)}
+  if(waiting){const q=make('div',waiting.question);q.className='chat-question';thread.append(imageStrip(waiting.imageIds),q)}
   buttons.forEach(b=>b.disabled=chat.locked||Boolean(waiting));
   answer.textContent=waiting?t('Đang trả lời…','Answering…'):'';
-  thread.scrollTop=thread.scrollHeight;
+
 }
 const modes={
   exercise:t('Ra một bài tương tự để tôi làm. Chưa đưa đáp án.','Create a similar exercise. Withhold the solution.'),
@@ -404,21 +431,25 @@ async function ask(mode,work,from){
  const picked=sourceMode.value==='auto'?attachments.slice():[];
 
  const sourceId=active,file=files.get(sourceId),region=picked.at(-1)?.region,selected=picked.length,pos=region?.page||at(),video=!!media;
+ const queued=pendingImages.get(chatFile)||[];
+ if(queued.length>4 && mode!=='voice' && mode!=='speaking'){answer.textContent=t('Chọn tối đa 4 ảnh cho mỗi tin nhắn.','Select up to 4 images per message.');return}
+ const imageIds=mode==='voice'||mode==='speaking'?[]:queued.length?queued:isImage(file)?[sourceId]:[];
  const question=(modes[mode]?(modes[mode]+' '+(work??input.value)):input.value).trim().slice(0,6500);
  if(chat.locked||!question||pendingChats.has(chatFile))return;
- pendingChats.set(chatFile,question);
+ pendingChats.set(chatFile,{question,imageIds});
  buttons.forEach(b=>b.disabled=true);
  input.value='';fitComposer();
- refreshChat();
  let errorText='';
-try{const previewUrl=url,previewMedia=media,clip=audioClip;
-const {sourceForQuestion}=await import('./study-source.js?v=47');
+try{await refreshChat();
+if(thread.isConnected)composer.scrollIntoView({block:'nearest'});
+const previewUrl=url,previewMedia=media,clip=audioClip;
+const {sourceForQuestion}=await import('./study-source.js?v=55');
 if(sourceMode.value==='file'&&file?.size>14*1024*1024)throw Error('FILE_LIMIT');
 const voiceMode=mode==='speaking'||mode==='voice';
-const source=voiceMode?clip:selected?await combineRegions(await Promise.all(picked.map(item=>item.shot))):file?await sourceForQuestion(file,previewUrl,previewMedia,pos,sourceMode.value==='page'):null;
+const source=voiceMode?clip:imageIds.length?await combineRegions(await Promise.all(imageIds.map(id=>sourceForQuestion(files.get(id),null,null,1,imageIds.length>1)))):selected?await combineRegions(await Promise.all(picked.map(item=>item.shot))):file?await sourceForQuestion(file,previewUrl,previewMedia,pos,sourceMode.value==='page'):null;
 if(voiceMode&&!source)throw Error('NO_AUDIO');
 const data=source?await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=()=>no(reader.error);reader.readAsDataURL(source)}):undefined;
-const instruction=(en?'Answer in English. ':'Trả lời bằng tiếng Việt. ')+(selected?'Regions from pages '+picked.map(item=>item.region.page).join(', ')+'. ':'')+(voiceMode?'The attachment is the learner’s recording. ':'')+(source&&!voiceMode?'Use the attached source and cite the relevant location. Current position: '+mark(pos,video)+'. ':source?'Answer using the recording and the conversation when relevant. ':'Use web search when available. Cross-check factual claims against independent reliable sources where possible. Answer using the conversation when relevant. ');
+const instruction=(en?'Answer in English. ':'Trả lời bằng tiếng Việt. ')+(imageIds.length?'Inspect the attached image or montage in upload order. ':'')+(selected&&!imageIds.length?'Regions from pages '+picked.map(item=>item.region.page).join(', ')+'. ':'')+(voiceMode?'The attachment is the learner’s recording. ':'')+(source&&!voiceMode?'Use the attached source and cite the relevant location. Current position: '+(imageIds.length?'attached image(s)':mark(pos,video))+'. ':source?'Answer using the recording and the conversation when relevant. ':'Use web search when available. Cross-check factual claims against independent reliable sources where possible. Answer using the conversation when relevant. ');
 const history=await chatHistory(chatFile);
 const recent=history.filter(turn=>isBranch?turn.id<=isBranch||turn.branch===isBranch:!turn.branch).slice(-8).map(turn=>'User: '+turn.question+'\nFromtremAI: '+turn.reply).join('\n');
 const subtitles=video?nearbySubtitles(state(sourceId).subtitles||'',pos):'';
@@ -428,7 +459,8 @@ const prompt=instruction+'\nRecent conversation:\n'+(budget?recent.slice(-budget
 const result=await frameElement.askTutor(source?{data,mime:source.type,prompt}:{prompt});
 const response=result?.answer;
 if(typeof response!=='string'||!response.trim())throw Error('502');
-await saveTurn({file:chatFile,question,reply:response,webSources:result.sources||[],webUnavailable:result.webUnavailable,pos,video,region,sourceId,mode,branch:isBranch});
+await saveTurn({file:chatFile,question,reply:response,imageIds,webSources:result.sources||[],webUnavailable:result.webUnavailable,pos,video,region,sourceId,mode,branch:isBranch});
+if(imageIds.length){pendingImages.set(chatFile,(pendingImages.get(chatFile)||[]).filter(id=>!imageIds.includes(id)));if(current===chat)queuedPreview.replaceWith(queuedPreview= imageStrip(pendingImages.get(chatFile)||[],true));}
 if(voiceMode&&current===chat&&audioClip===clip){audioClip=null;audioStatus.textContent=''}
 if(!chat.named&&(!chat.title||!history.length)){chat.title=chatTitle(question);chat.named=true;}chat.updated=Date.now();saveChats();renderChats();
 }catch(err){errorText=err.message==='FILE_LIMIT'?t('Tệp quá lớn để hỏi toàn bộ. Hãy chọn một trang hoặc vùng.','File too large. Choose a page or region.'):err.message==='NO_AUDIO'?t('Hãy thu âm trước.','Record an answer first.'):err.message==='VIDEO_NOT_READY'?t('Hãy phát video rồi dừng tại đoạn muốn hỏi.','Play the video and pause at the desired frame.'):err.message==='INVALID_PAGE'?t('Số trang vượt quá số trang của PDF.','Page number exceeds PDF length.'):err.message==='429'?t('AI đang bận. Vui lòng thử lại sau.','AI is busy. Please retry later.'):err.message==='401'?t('Vui lòng đăng nhập lại.','Please sign in again.'):t('FromtremAI hiện chưa sẵn sàng. Vui lòng thử lại hoặc liên hệ quản trị viên.','FromtremAI is unavailable. Please retry or contact the administrator.')}finally{
@@ -436,6 +468,7 @@ if(!chat.named&&(!chat.title||!history.length)){chat.title=chatTitle(question);c
  if(current===chat&&tab===1){
    if(!thread.isConnected)panel();
    else await refreshChat();
+   $('.tutor-composer')?.scrollIntoView({block:'nearest'});
    if(errorText){const current=$('#panel [role="status"]');if(current)current.textContent=errorText;const field=$('#panel textarea');if(field&&!field.value)field.value=question}
  }
 }}
@@ -467,7 +500,7 @@ menu.ontoggle=()=>{
 };
 menu.onkeydown=event=>{if(event.key==='Escape'&&menu.open){event.stopPropagation();menu.open=false;plus.focus()}};
 
-const uploadButton=lineButton('upload',t('Tải file lên','Upload file'),()=>{menu.open=false;$('#upload').click()});uploadButton.disabled=Boolean(chat.locked);
+const uploadButton=lineButton('upload',t('Thêm ảnh và tệp','Add images and files'),()=>{menu.open=false;$('#upload').click()});uploadButton.disabled=Boolean(chat.locked);
 menuPopup.append(uploadButton,practice);
 
 for(const [mode,vi,en] of [['hint','Gợi ý','Hint'],['exercise','Luyện tập','Practice'],['rubric','Chấm bài','Grade'],['review','Tìm lỗi','Find error'],['explain','Từng dòng','Line by line'],['diagram','Sơ đồ','Diagram'],['quiz','Kiểm tra','Quiz']]){
@@ -525,9 +558,9 @@ mic.setAttribute('aria-pressed','false');
 mic.disabled=Boolean(chat.locked);
 const audioStatus=make('small');audioStatus.setAttribute('role','status');
 const sendControls=make('div');sendControls.className='send-controls';sendControls.append(mic,send);
-actions.append(menu,sendControls);
+actions.append(menu,input,sendControls);
 composer.append(audioStatus);
-composer.append(input,actions);
+composer.append(actions);
 const fileChips=$('#uploaded-files');fileChips.replaceChildren();
 for(const id of chat.fileIds){
   const file=files.get(id);if(!file)continue;
@@ -536,7 +569,8 @@ for(const id of chat.fileIds){
   fileChips.append(chip);
 }
 if(!fileChips.childNodes.length)fileChips.append(make('p',t('Chưa có tệp tải lên.','No uploaded files.')));
-composer.prepend(sources);
+let queuedPreview=imageStrip(pendingImages.get(chatFile)||[],true);
+composer.prepend(sources,queuedPreview);
 function fitComposer(){
   input.style.height='auto';input.style.height=Math.min(160,input.scrollHeight)+'px';
 }

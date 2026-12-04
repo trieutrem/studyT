@@ -9,6 +9,17 @@ function canvasFor(width,height){
 }
 
 export async function sourceForQuestion(file,url,video,position,forcePosition=false){
+  if(file.type.startsWith('image/')){
+    if(!forcePosition&&file.type!=='image/gif'&&file.size<=4_000_000)return file;
+    const image=await createImageBitmap(file);
+    try{
+      const {canvas}=canvasFor(image.width,image.height);
+      const context=canvas.getContext('2d');
+      context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      return await jpeg(canvas);
+    }finally{image.close()}
+  }
   if(!forcePosition&&file.size<=14*1024*1024)return file;
   if(video){
     if(video.readyState<2||!video.videoWidth)throw Error('VIDEO_NOT_READY');
