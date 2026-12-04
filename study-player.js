@@ -441,7 +441,7 @@ async function ask(mode,work,from){
  input.value='';fitComposer();
  let errorText='';
 try{await refreshChat();
-if(thread.isConnected)composer.scrollIntoView({block:'nearest'});
+if(thread.isConnected)window.scrollTo(0,document.documentElement.scrollHeight);
 const previewUrl=url,previewMedia=media,clip=audioClip;
 const {sourceForQuestion}=await import('./study-source.js?v=55');
 if(sourceMode.value==='file'&&file?.size>14*1024*1024)throw Error('FILE_LIMIT');
@@ -468,7 +468,7 @@ if(!chat.named&&(!chat.title||!history.length)){chat.title=chatTitle(question);c
  if(current===chat&&tab===1){
    if(!thread.isConnected)panel();
    else await refreshChat();
-   $('.tutor-composer')?.scrollIntoView({block:'nearest'});
+   if($('.tutor-composer'))window.scrollTo(0,document.documentElement.scrollHeight);
    if(errorText){const current=$('#panel [role="status"]');if(current)current.textContent=errorText;const field=$('#panel textarea');if(field&&!field.value)field.value=question}
  }
 }}

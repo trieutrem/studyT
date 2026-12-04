@@ -230,3 +230,25 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 /* Let the study page own conversation scrolling. */
 #study-chat,.chat-thread{overflow:visible;max-height:none}
 .chat-thread{overscroll-behavior:auto;scrollbar-gutter:auto}
+
+/* Keep the room controls visible while the document scrolls. */
+body > header{
+  position:sticky;
+  top:0;
+  z-index:18;
+  background:#000;
+  padding-top:max(12px,env(safe-area-inset-top));
+  padding-bottom:10px;
+}
+#study-chat .tutor-composer{
+  position:sticky;
+  bottom:max(0px,env(safe-area-inset-bottom));
+  z-index:5;
+  box-shadow:0 10px 0 5px #000,0 6px 20px #0009;
+}
+.tutor-actions{align-items:center}
+.tutor-actions summary,.tutor-mic,.tutor-send{border:0;align-self:center}
+.tutor-actions summary,.tutor-mic{background:transparent}
+.tutor-actions summary:hover,.tutor-mic:hover{background:#303030}
+.tutor-mic[aria-pressed=true]{background:#603030}
+#drawer{z-index:20}
