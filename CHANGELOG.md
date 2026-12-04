@@ -1,3 +1,11 @@
+# StudyT v73 — Tài khoản bị xoá thì đăng xuất ngay
+
+- Khi quản trị viên xoá một tài khoản, máy đang đăng nhập tài khoản đó bị đăng xuất ngay, hiện thông báo "Tài khoản đã bị xoá" và xoá dữ liệu cục bộ của tài khoản trên máy.
+  - Tức thì: trang quản trị gửi tín hiệu qua Supabase Realtime (kênh `studyt-account`).
+  - Dự phòng: cứ 45 giây, khi quay lại tab hoặc khi có mạng lại, ứng dụng tự kiểm tra tài khoản còn tồn tại.
+  - An toàn: tín hiệu chỉ là lời nhắc, máy người dùng luôn hỏi lại máy chủ trước khi đăng xuất; mất mạng không bao giờ làm đăng xuất.
+- File mới `studyt-guard.js`. Không cần chạy thêm SQL.
+
 # StudyT v72 — Tinh chỉnh giao diện
 
 - **Trang chủ:** thẻ "Trạng thái học hôm nay" nằm hết chiều ngang dưới lời chào, chữ không còn bị bóp thành nhiều dòng.
