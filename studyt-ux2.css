@@ -146,3 +146,21 @@ html body #stux-guest .stux-guest-feature-icon.st3d-icon{width:clamp(88px,10vw,1
 @keyframes stuxPigDepth{0%,100%{transform:translateY(0) scale(.96)}50%{transform:translateY(-7px) scale(1.025)}}
 @media(max-width:700px){#stux-guest .stux-pig-energy{inset:0 5%}#stux-guest .stux-guest-pig{max-width:90%}}
 @media(prefers-reduced-motion:reduce){#stux-guest .stux-pig-energy i,#stux-guest .stux-pig-energy b,#stux-guest .stux-guest-pig{animation:none!important}}
+
+/* v77: heo 3D trong khu vườn (trang đăng nhập) */
+#stux-guest .stux-guest-visual .stpig-host{position:absolute;inset:0;z-index:3;opacity:0;transition:opacity .8s ease}
+#stux-guest .stux-guest-visual.stpig-on .stpig-host{opacity:1}
+#stux-guest .stux-guest-visual.stpig-on :is(.stux-guest-pig,.stux-pig-energy,.stux-guest-orb){opacity:0!important;visibility:hidden!important;animation:none!important;pointer-events:none}
+#stux-guest .stux-guest-visual .stpig-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}
+#stux-guest .stux-guest-visual .stpig-canvas.grab{cursor:grabbing}
+#stux-guest .stux-guest-visual .stpig-canvas:focus-visible{box-shadow:inset 0 0 0 3px #ffffffaa;border-radius:20px}
+#stux-guest .stux-guest-visual.stpig-on .stux-guest-float{z-index:4;pointer-events:none}
+@media(max-width:700px){#stux-guest .stux-guest-visual.stpig-on{min-height:340px}}
+
+/* v77: 3 ô tính năng ở giao diện tối */
+html[data-theme="dark"] #stux-guest .stux-guest-feature{background:linear-gradient(160deg,#171b26,#10131b)!important;border-color:#ffffff14!important;box-shadow:0 14px 34px #0007,inset 0 1px #ffffff0d!important}
+html[data-theme="dark"] #stux-guest .stux-guest-feature:hover{border-color:#ffffff2a!important;box-shadow:0 18px 40px #000a,inset 0 1px #ffffff14!important}
+html[data-theme="dark"] #stux-guest .stux-guest-feature h3{color:#f1f4fb!important}
+html[data-theme="dark"] #stux-guest .stux-guest-feature p{color:#9aa4b8!important}
+html[data-theme="dark"] #stux-guest .stux-guest-feature-intro h2{color:#eef2fb!important}
+html[data-theme="dark"] #stux-guest .stux-guest-feature-intro p{color:#9aa4b8!important}

@@ -41,10 +41,10 @@
     body.classList.toggle('st-sidebar-collapsed', !small.matches && collapsed);
     body.classList.toggle('st-sidebar-drawer-open', small.matches && drawerOpen);
     backdrop.hidden = !small.matches || !drawerOpen;
-    const mount = small.matches || collapsed ? landing : header;
+    const mount = small.matches || collapsed ? (small.matches ? landing : document.body) : header;
     if(toggle.parentElement!==mount){
-      if(mount===landing)landing.prepend(toggle);
-      else header.append(toggle);
+      if(mount!==header)mount.prepend(toggle);
+      else header.prepend(toggle);
     }
     updateLabel();
   }

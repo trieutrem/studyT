@@ -9,6 +9,14 @@
 - **Báo rõ khi mạng chặn:** khi không nối được 2 lần, ô của người đó ghi "Mạng chặn kết nối trực tiếp" kèm hướng dẫn.
 - **Máy chủ chuyển tiếp TURN (cần cho 4G, wifi trường/công ty):** Edge Function mới `supabase/functions/studyt-turn`. Chỉ người đã đăng nhập mới được cấp; khoá bí mật nằm trên máy chủ.
 
+## v77 — Heo 3D trong vườn, nút ≡ đứng yên
+
+- Trang đăng nhập: heo StudyT thành **mô hình 3D xoay 360°** trong một khu vườn nhỏ (cỏ, hàng rào, cây táo, bụi hoa, luống cà rốt). Heo tự đi dạo, tìm táo/cà rốt để ăn, nhảy cẫng lên, vẫy tai, ngoáy đuôi, chớp mắt; bấm vào heo để heo nhảy, kéo để xoay. Không có WebGL thì giữ ảnh heo cũ.
+- Bỏ dòng chữ "STUDYT · KHÔNG GIAN HỌC TẬP" phía trên tiêu đề.
+- 3 ô tính năng (Học theo môn / Luyện đề / Tiến độ) có nền tối hợp giao diện tối.
+- Nút ≡ (thu gọn thanh điều hướng) luôn ở bên trái, ở trang chủ lẫn Cài đặt; khi thu gọn, nút đứng đúng góc trái trên cùng, không bị đẩy ra giữa màn hình.
+- Quản trị học phần: Ngành → Khoa (đổi số phiên bản tệp để trình duyệt tải bản mới).
+
 ## v76 — Khoa, đợt đăng ký theo hồ sơ, thêm ếch/muỗi/bọ rùa 3D
 
 **Cần chạy SQL một lần:** mở Supabase → SQL Editor → dán toàn bộ `supabase/migrations/20261204050000_round_match_khoa.sql` → Run.

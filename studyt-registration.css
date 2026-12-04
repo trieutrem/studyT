@@ -1912,6 +1912,21 @@ html body #homeTabs:not(.settings-mode) .study-sidebar-header>.study-settings-he
 html body #homeTabs.settings-mode>.study-sidebar-header{display:flex !important;justify-content:space-between;align-items:center;gap:6px}
 html body #homeTabs.settings-mode .study-sidebar-header>.study-settings-heading{display:flex;flex:1;align-items:center;border:0;padding:0;order:-1}
 
-/* v76: ở trang Cài đặt, nút mở/thu thanh điều hướng (≡) nằm bên trái tiêu đề */
-html body #homeTabs.settings-mode>.study-sidebar-header{justify-content:flex-start !important}
-html body #homeTabs.settings-mode>.study-sidebar-header>#study-sidebar-toggle{order:-2;margin:0 4px 0 0}
+
+/* v77: nút ≡ luôn nằm bên trái đầu thanh điều hướng (trang chủ và Cài đặt) — thu gọn thì vẫn ở đúng góc trái, không nhảy xa */
+@media (min-width: 701px) {
+  html body.authed nav#homeTabs .study-sidebar-header{justify-content:flex-start !important}
+  html body.authed nav#homeTabs .study-sidebar-header>#study-sidebar-toggle{order:-2 !important;margin:0 6px 0 0 !important}
+  html body.authed.st-sidebar-collapsed #study-sidebar-toggle{
+    position:fixed !important;top:calc(16px + env(safe-area-inset-top,0px)) !important;left:16px !important;right:auto !important;bottom:auto !important;
+    inset:calc(16px + env(safe-area-inset-top,0px)) auto auto 16px !important;transform:none !important;translate:none !important;margin:0 !important;z-index:345 !important;
+    width:38px !important;height:38px !important;min-height:38px !important}
+}
+@media (min-width: 701px) {
+  html body.authed.st-sidebar-collapsed > #study-sidebar-toggle{display:grid !important;place-items:center;padding:0 !important;border:0 !important;border-radius:10px !important;
+    background:transparent !important;box-shadow:none !important;color:var(--ink,#14243a);cursor:pointer}
+  html[data-theme="dark"] body.authed.st-sidebar-collapsed > #study-sidebar-toggle{color:#e8edf5}
+  html body.authed.st-sidebar-collapsed > #study-sidebar-toggle:hover{background:color-mix(in srgb,currentColor 10%,transparent) !important}
+  html body.authed.st-sidebar-collapsed > #study-sidebar-toggle .study-line-icon{width:22px;height:22px}
+  html body:not(.authed) > #study-sidebar-toggle{display:none !important}
+}
