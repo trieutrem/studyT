@@ -1,0 +1,81 @@
+/* StudyT Plus — style cho các tiện ích bổ sung */
+:root{--stplus-bg:#fff;--stplus-ink:#172033;--stplus-muted:#68748a;--stplus-line:#e3e9f2;--stplus-accent:#315efb}
+html[data-theme="dark"]{--stplus-bg:#151a2b;--stplus-ink:#e8ecf7;--stplus-muted:#9aa5bd;--stplus-line:#2a3350;--stplus-accent:#6d8dff}
+
+/* Form đăng nhập */
+.stplus-pw{position:relative;display:block}
+.stplus-pw>input{width:100%;padding-right:46px!important;box-sizing:border-box}
+.stplus-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:32px;padding:0!important;border-radius:9px!important;background:transparent!important;border:0!important;color:var(--stplus-muted)!important;font-size:16px;line-height:1;box-shadow:none!important}
+.stplus-eye[aria-pressed="true"]{color:var(--stplus-accent)!important}
+.stplus-eye:focus-visible{outline:2px solid var(--stplus-accent);outline-offset:1px}
+.stplus-caps{display:block;margin-top:6px;color:#b45309;font-weight:700;font-size:12px}
+.stplus-caps[hidden]{display:none}
+.stplus-link{background:none!important;border:0!important;box-shadow:none!important;color:var(--stplus-accent)!important;padding:4px 2px!important;font-size:13px;font-weight:700;cursor:pointer;display:block;margin:2px 0 10px auto}
+.stplus-link:hover{text-decoration:underline}
+.stplus-link[hidden]{display:none}
+
+/* Hộp thoại */
+.stplus-modal{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:stplus-fade .15s ease-out}
+.stplus-box{position:relative;width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--stplus-bg);color:var(--stplus-ink);border:1px solid var(--stplus-line);border-radius:20px;padding:24px;box-shadow:0 30px 80px rgba(20,30,70,.28);box-sizing:border-box}
+.stplus-box h3{margin:0 0 6px;font-size:19px}
+.stplus-sub{margin:0 0 16px;color:var(--stplus-muted);font-size:13.5px;line-height:1.55}
+.stplus-x{position:absolute;right:12px;top:10px;width:34px;height:34px;padding:0!important;border-radius:10px!important;background:transparent!important;border:0!important;color:var(--stplus-muted)!important;font-size:22px;line-height:1}
+.stplus-field{display:block;margin:0 0 12px}
+.stplus-field>span{display:block;font-size:12.5px;font-weight:700;color:var(--stplus-muted);margin-bottom:6px}
+.stplus-field>input{width:100%;box-sizing:border-box;border:1px solid var(--stplus-line);border-radius:12px;padding:11px 12px;background:transparent;color:inherit;font:inherit}
+.stplus-field>input:focus{outline:2px solid var(--stplus-accent);outline-offset:0;border-color:transparent}
+.stplus-box .primary.full{width:100%;margin-top:4px}
+.stplus-msg{display:none;margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.5}
+.stplus-msg.show{display:block}
+.stplus-msg.error{background:#fff0f1;color:#b4232f}
+.stplus-msg.info{background:#eef3ff;color:#2848c9}
+.stplus-msg.ok{background:#e8f8ef;color:#13743f}
+html[data-theme="dark"] .stplus-msg.error{background:#3a1820;color:#ffb3bb}
+html[data-theme="dark"] .stplus-msg.info{background:#1d2a52;color:#b7c7ff}
+html[data-theme="dark"] .stplus-msg.ok{background:#14352a;color:#9ee6bf}
+.stplus-note{display:block;margin:10px 0 0;color:var(--stplus-muted);font-size:12px;line-height:1.5}
+.stplus-strength{height:6px;border-radius:99px;background:var(--stplus-line);overflow:hidden;margin:-4px 0 4px}
+.stplus-strength>i{display:block;height:100%;width:0;background:#dc2626;transition:width .2s,background .2s}
+.stplus-strength>i[data-s="2"]{background:#f59e0b}
+.stplus-strength>i[data-s="3"]{background:#16a34a}
+.stplus-strength>i[data-s="4"]{background:#15803d}
+@keyframes stplus-fade{from{opacity:0}to{opacity:1}}
+
+/* Thẻ ôn tập */
+.stplus-cardbar{margin:12px 0 4px}
+.stplus-search{flex:1 1 200px;min-width:0;border:1px solid var(--stpro-line,var(--stplus-line));border-radius:9px;padding:8px 10px;background:transparent;color:inherit;font:inherit}
+.stplus-search[hidden]{display:none}
+.stplus-bulk{margin-top:12px}
+.stplus-bulk>summary{cursor:pointer;font-weight:700}
+.stplus-bulk[open]>summary{margin-bottom:10px}
+.stplus-flash{padding:20px!important}
+.stplus-flash .stplus-q{display:block;font-size:19px;line-height:1.45;margin:12px 0 4px;white-space:pre-wrap}
+.stplus-flash .stplus-a{white-space:pre-wrap;font-size:15.5px;border-left:3px solid var(--stpro-accent,var(--stplus-accent));padding:8px 12px;margin:12px 0 0;background:var(--stpro-soft,transparent);border-radius:0 10px 10px 0}
+.stplus-flash .stplus-a[hidden],.stplus-flash .stpro-row[hidden]{display:none}
+.stplus-kbd{margin-top:10px!important}
+.stpro-item>p{white-space:pre-wrap}
+
+/* Pomodoro */
+.stplus-clock{font-size:46px!important;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.stpro-pill.stplus-break{background:#e8f8ef;color:#13743f}
+.stplus-check{display:flex;align-items:center;gap:6px;font-size:13px;margin:6px 0 10px;cursor:pointer}
+
+/* Tiến độ: bản đồ nhiệt + thời gian theo môn */
+.stplus-heat{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:13px;gap:3px;margin:10px 0 8px;overflow-x:auto;padding-bottom:2px}
+.stplus-heat>i,.stplus-legend>i{display:block;width:13px;height:13px;border-radius:3px;background:var(--stpro-line,var(--stplus-line))}
+.stplus-heat>i[data-l="x"]{visibility:hidden}
+.stplus-heat>i[data-l="1"],.stplus-legend>i[data-l="1"]{background:color-mix(in srgb,var(--stpro-accent,#315efb) 28%,transparent)}
+.stplus-heat>i[data-l="2"],.stplus-legend>i[data-l="2"]{background:color-mix(in srgb,var(--stpro-accent,#315efb) 52%,transparent)}
+.stplus-heat>i[data-l="3"],.stplus-legend>i[data-l="3"]{background:color-mix(in srgb,var(--stpro-accent,#315efb) 76%,transparent)}
+.stplus-heat>i[data-l="4"],.stplus-legend>i[data-l="4"]{background:var(--stpro-accent,#315efb)}
+.stplus-legend{display:flex;align-items:center;gap:4px}
+.stplus-legend>span{margin:0 4px}
+.stplus-bar{display:grid;grid-template-columns:minmax(80px,30%) 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.stplus-bar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stplus-bar>b{font-variant-numeric:tabular-nums}
+
+@media (prefers-reduced-motion:reduce){.stplus-modal{animation:none}}
+
+/* Mở lại không gian Sổ tay / Thẻ nhớ khi được gọi chủ động (v5 ẩn mọi thứ của stpro; nút nổi cũ vẫn ẩn) */
+html body #stpro-shell.stpro-open{display:flex!important}
+.stplus-box .stplus-note{margin-bottom:10px}

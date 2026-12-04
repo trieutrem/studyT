@@ -132,7 +132,7 @@
    case 'news':if(typeof window.stuxOpenNews==='function')window.stuxOpenNews();break;
    case 'quiz':if(typeof window.openMode==='function')window.openMode('quiz');else nav('self');break;
    case 'essay':if(typeof window.openMode==='function')window.openMode('essay');else nav('self');break;
-   case 'pro':source('stpro-launch');break;
+   case 'pro':if(window.StudyTPro)window.StudyTPro.open(IS_ADMIN?'qa':'today');else source('stpro-launch');break;
    case 'search':$('#stux-search-input')?.focus();break;
    case 'settings':if(!nav('st'))source('btnUsers');break;
    case 'users':if(!source('btnUsers'))nav('st');break;
