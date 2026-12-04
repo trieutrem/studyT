@@ -170,11 +170,13 @@ async function shareChat(item){
   const history=await chatHistory(item.id);
   if(!dialog.open||item.locked)return;
   const snapshot={title:item.title||t('Cuộc hội thoại','Conversation'),turns:history.map(({question,reply})=>({question,reply}))};
-  const stream=new Blob([JSON.stringify(snapshot)]).stream().pipeThrough(new CompressionStream('gzip'));
-  const compressed=new Uint8Array(await new Response(stream).arrayBuffer());
-  if(compressed.length>45000){dialog.append(make('p',t('Hội thoại quá dài để tạo liên kết.','This conversation is too long to share as a link.')),btn(t('Đóng','Close'),()=>dialog.close()));return}
   const link=new URL('study-share.html',location.href);
-  link.hash=btoa(Array.from(compressed,byte=>String.fromCharCode(byte)).join(''));
+  try{link.hash=await frameElement.publishStudyChat(snapshot)}
+  catch{
+    if(dialog.open)dialog.append(make('p',t('Chưa tạo được liên kết. Kiểm tra cài đặt chia sẻ hoặc thử lại.','Unable to create the link. Check sharing setup or retry.')),btn(t('Đóng','Close'),()=>dialog.close()));
+    return;
+  }
+  if(!dialog.open)return;
   const field=make('input');field.readOnly=true;field.value=link.href;field.setAttribute('aria-label',t('Liên kết chia sẻ','Share link'));
   dialog.append(field,btn(t('Sao chép','Copy'),async()=>{field.select();try{await navigator.clipboard.writeText(field.value)}catch{document.execCommand('copy')}}),btn(t('Đóng','Close'),()=>dialog.close()));
 }
@@ -227,7 +229,7 @@ $('#upload').onchange=async e=>{
   if(current===target&&target.source)open(target.source);
   if(skipped.length)status(t('Tệp vượt giới hạn 500 MB','Files exceeding 500 MB')+' — '+skipped.join(', '));
 };
-function open(id){attachments=[];audioClip=null;const version=++openVersion;reader?.dispose();reader=null;active=id;const f=files.get(id);if(url)URL.revokeObjectURL(url);url=null;media=null;page=1;$('#viewer').replaceChildren();if(!f){panel();return}url=URL.createObjectURL(f);$('#title').textContent=f.name;$('#position').replaceChildren();media=null;
+function open(id){if(recording?.state==='recording')recording.stop();attachments=[];audioClip=null;const version=++openVersion;reader?.dispose();reader=null;active=id;const f=files.get(id);if(url)URL.revokeObjectURL(url);url=null;media=null;page=1;$('#viewer').replaceChildren();if(!f){panel();return}url=URL.createObjectURL(f);$('#title').textContent=f.name;$('#position').replaceChildren();media=null;
 if(f.type.startsWith('video')){const v=make('video');media=v;v.controls=true;v.playsInline=true;v.src=url;v.onloadedmetadata=()=>v.currentTime=state(id).at;v.ontimeupdate=()=>{const at=Math.floor(v.currentTime);if(active===id&&at!==state(id).at)patch(id,{at})};$('#viewer').replaceChildren(v)}
 else{
   page=Math.max(1,state(id).at);$('#viewer').replaceChildren();
@@ -262,27 +264,9 @@ function installVideoTools(menu,fileId,speaking,quiz){
     video.addEventListener('timeupdate',check);
     menu.open=false;
   }));
-  const record=lineButton('start',t('Thu âm luyện nói','Record speaking'),async()=>{
-    if(recording){if(recording.state==='recording')recording.stop();return}
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      let capture;
-      try{capture=new MediaRecorder(stream)}catch(error){stream.getTracks().forEach(track=>track.stop());throw error}
-      recording=capture;
-      const chunks=[];
-      capture.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-      capture.onstop=()=>{
-        stream.getTracks().forEach(track=>track.stop());recording=null;
-        if(active===fileId)audioClip=new Blob(chunks,{type:capture.mimeType.split(';')[0]});
-        record.lastChild.textContent=t('Thu âm luyện nói','Record speaking');
-      };
-      capture.start();
-      setTimeout(()=>{if(capture.state==='recording')capture.stop()},60000);
-      record.lastChild.textContent=t('Dừng thu âm','Stop recording');
-    }catch{status(t('Không mở được micrô.','Unable to open microphone.'))}
-  });
-  menu.append(record,lineButton('clipboard',t('Nhận xét bản thu','Review recording'),speaking));
+  menu.append(lineButton('clipboard',t('Nhận xét bản thu','Review recording'),speaking));
 }
+
 function nearbySubtitles(text,pos){
   const seconds=value=>value.replace(',','.').split(':').reduce((sum,x)=>sum*60+Number(x),0);
   return text.split(/\r?\n\s*\r?\n/).filter(block=>{
@@ -387,6 +371,7 @@ const modes={
   explain:t('Giải thích từng dòng và cho một ví dụ nhỏ.','Explain line by line and give a small example.'),
   diagram:t('Vẽ sơ đồ bằng chữ và mũi tên.','Draw a diagram using text and arrows.'),
   quiz:t('Hỏi tôi một câu kiểm tra và chờ tôi trả lời.','Ask one quiz question and wait for my answer.'),
+  voice:t('Trả lời câu hỏi trong bản thu.', 'Answer the spoken question in the recording.'),
   speaking:t('Nhận xét nội dung và cách diễn đạt của bản thu rồi hỏi thêm một câu.','Review the recording for content and expression, then ask a follow-up.')
 };
 async function ask(mode,work,from){
@@ -401,13 +386,14 @@ async function ask(mode,work,from){
  input.value='';fitComposer();
  refreshChat();
  let errorText='';
-try{const previewUrl=url,previewMedia=media;
+try{const previewUrl=url,previewMedia=media,clip=audioClip;
 const {sourceForQuestion}=await import('./study-source.js?v=47');
 if(sourceMode.value==='file'&&file?.size>14*1024*1024)throw Error('FILE_LIMIT');
-const source=mode==='speaking'?audioClip:selected?await combineRegions(await Promise.all(picked.map(item=>item.shot))):file?await sourceForQuestion(file,previewUrl,previewMedia,pos,sourceMode.value==='page'):null;
-if(mode==='speaking'&&!source)throw Error('NO_AUDIO');
+const voiceMode=mode==='speaking'||mode==='voice';
+const source=voiceMode?clip:selected?await combineRegions(await Promise.all(picked.map(item=>item.shot))):file?await sourceForQuestion(file,previewUrl,previewMedia,pos,sourceMode.value==='page'):null;
+if(voiceMode&&!source)throw Error('NO_AUDIO');
 const data=source?await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=()=>no(reader.error);reader.readAsDataURL(source)}):undefined;
-const instruction=(en?'Answer in English. ':'Trả lời bằng tiếng Việt. ')+(selected?'Regions from pages '+picked.map(item=>item.region.page).join(', ')+'. ':'')+(mode==='speaking'?'The attachment is the learner’s spoken answer. ':'')+(source?'Use the attached source and cite the relevant location. Current position: '+mark(pos,video)+'. ':'Answer the question using the conversation when relevant. ');
+const instruction=(en?'Answer in English. ':'Trả lời bằng tiếng Việt. ')+(selected?'Regions from pages '+picked.map(item=>item.region.page).join(', ')+'. ':'')+(voiceMode?'The attachment is the learner’s recording. ':'')+(source&&!voiceMode?'Use the attached source and cite the relevant location. Current position: '+mark(pos,video)+'. ':'Answer the question using the conversation when relevant. ');
 const history=await chatHistory(chatFile);
 const recent=history.filter(turn=>isBranch?turn.id<=isBranch||turn.branch===isBranch:!turn.branch).slice(-8).map(turn=>'User: '+turn.question+'\nFromtremAI: '+turn.reply).join('\n');
 const subtitles=video?nearbySubtitles(state(sourceId).subtitles||'',pos):'';
@@ -417,6 +403,7 @@ const prompt=instruction+'\nRecent conversation:\n'+(budget?recent.slice(-budget
 const response=await frameElement.askTutor({data,mime:source?.type,prompt});
 if(typeof response!=='string'||!response.trim())throw Error('502');
 await saveTurn({file:chatFile,question,reply:response,pos,video,region,sourceId,mode,branch:isBranch});
+if(voiceMode&&current===chat&&audioClip===clip){audioClip=null;audioStatus.textContent=''}
 if(!chat.named&&(!chat.title||!history.length)){chat.title=chatTitle(question);chat.named=true;}chat.updated=Date.now();saveChats();renderChats();
 }catch(err){errorText=err.message==='FILE_LIMIT'?t('Tệp quá lớn để hỏi toàn bộ. Hãy chọn một trang hoặc vùng.','File too large. Choose a page or region.'):err.message==='NO_AUDIO'?t('Hãy thu âm trước.','Record an answer first.'):err.message==='VIDEO_NOT_READY'?t('Hãy phát video rồi dừng tại đoạn muốn hỏi.','Play the video and pause at the desired frame.'):err.message==='INVALID_PAGE'?t('Số trang vượt quá số trang của PDF.','Page number exceeds PDF length.'):err.message==='429'?t('AI đang bận. Vui lòng thử lại sau.','AI is busy. Please retry later.'):err.message==='401'?t('Vui lòng đăng nhập lại.','Please sign in again.'):t('FromtremAI hiện chưa sẵn sàng. Vui lòng thử lại hoặc liên hệ quản trị viên.','FromtremAI is unavailable. Please retry or contact the administrator.')}finally{
  pendingChats.delete(chatFile);
@@ -432,7 +419,7 @@ actions.className='tutor-actions';
 plus.setAttribute('aria-label',t('Thêm tùy chọn','More options'));
 const practice=btn('',()=>{menu.open=false;ask('exercise')});
 practice.innerHTML=parent.StudyTUI.icon('book');practice.append(make('span',t('Bài tương tự','Similar exercise')));
-const send=btn('↑',()=>ask());
+const send=btn('↑',()=>{if(recording?.state==='recording')return;ask(audioClip?'voice':undefined)});
 send.className='tutor-send';
 send.setAttribute('aria-label',t('Gửi câu hỏi','Send question'));
 send.title=send.getAttribute('aria-label');
@@ -442,7 +429,7 @@ input.setAttribute('aria-label',t('Câu hỏi','Question'));
 input.onkeydown=event=>{
   if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){
     event.preventDefault();
-    if(!send.disabled)ask();
+    if(!send.disabled)send.click();
   }
 };
 const menuPopup=make('div');menuPopup.className='composer-popup';
@@ -479,7 +466,41 @@ if(media){
   }));
 }
 
-actions.append(menu,send);
+const mic=btn('',async()=>{
+  if(recording?.state==='recording'){recording.stop();return}
+  if(chat.locked||current!==chat)return;
+  mic.disabled=true;
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(current!==chat||chat.locked){stream.getTracks().forEach(track=>track.stop());return}
+    const capture=new MediaRecorder(stream);
+    const chunks=[];
+    capture.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)};
+    capture.onstop=()=>{
+      stream.getTracks().forEach(track=>track.stop());
+      recording=null;
+      mic.setAttribute('aria-pressed','false');
+      if(current!==chat||!mic.isConnected||!chunks.length)return;
+      audioClip=new Blob(chunks,{type:capture.mimeType.split(';')[0]});
+      audioStatus.textContent=t('Đã thu âm. Bấm gửi để hỏi bằng giọng nói.','Recording ready. Press send to ask.');
+    };
+    capture.start();recording=capture;
+    mic.setAttribute('aria-pressed','true');
+    audioStatus.textContent=t('Đang thu âm… Bấm mic để dừng.','Recording… Press mic to stop.');
+    setTimeout(()=>{if(capture.state==='recording')capture.stop()},60000);
+  }catch{stream?.getTracks().forEach(track=>track.stop());audioStatus.textContent=t('Không mở được micrô.','Unable to open microphone.')}
+  finally{mic.disabled=Boolean(chat.locked)}
+});
+mic.className='tutor-mic';
+mic.innerHTML='<svg class="study-line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg>';
+mic.setAttribute('aria-label',t('Bắt đầu hoặc dừng thu âm','Start or stop recording'));
+mic.setAttribute('aria-pressed','false');
+mic.disabled=Boolean(chat.locked);
+const audioStatus=make('small');audioStatus.setAttribute('role','status');
+const sendControls=make('div');sendControls.className='send-controls';sendControls.append(mic,send);
+actions.append(menu,sendControls);
+composer.append(audioStatus);
 composer.append(input,actions);
 const fileChips=$('#uploaded-files');fileChips.replaceChildren();
 for(const id of chat.fileIds){
@@ -491,8 +512,6 @@ for(const id of chat.fileIds){
 if(!fileChips.childNodes.length)fileChips.append(make('p',t('Chưa có tệp tải lên.','No uploaded files.')));
 composer.prepend(sources);
 function fitComposer(){
-  const longest=Math.max(0,...input.value.split('\n').map(line=>line.length));
-  composer.style.setProperty('--composer-width',Math.min(1050,620+longest*3)+'px');
   input.style.height='auto';input.style.height=Math.min(160,input.scrollHeight)+'px';
 }
 input.addEventListener('input',fitComposer);

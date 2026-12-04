@@ -193,3 +193,12 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-vi
 .study-popup input{width:100%;margin:0 0 9px}
 .study-popup button{display:inline-flex;margin-right:6px}
 @media(max-width:700px){.sidebar-open header,.sidebar-open main{margin-left:0;width:100%}.conversation-row summary{opacity:1}}
+.conversation-row>button,.conversation-row summary,.composer-popup button,.conversation-actions button{border-radius:9px}
+.composer-popup,.conversation-actions,.study-popup{border-radius:14px}
+.composer-popup,.composer-popup button{background:#202020}
+.composer-popup button:hover{background:#333}
+.tutor-composer{width:100%;border-radius:20px}
+.send-controls{display:flex;gap:8px;align-items:center}
+.tutor-mic{border-radius:50%;width:44px;height:44px;padding:0;justify-content:center}
+.tutor-mic[aria-pressed=true]{color:#fff;background:#603030;border-color:#bc6666}
+.tutor-composer small:empty{display:none}

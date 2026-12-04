@@ -10,9 +10,20 @@ import {formatReply} from './tutor-format.js?v=52';
 const host=document.querySelector('#shared-items');
 const title=document.querySelector('#share-title');
 try{
-  const bytes=Uint8Array.from(atob(location.hash.slice(1)),character=>character.charCodeAt(0));
-  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const chat=JSON.parse(await new Response(stream).text());
+  const token=location.hash.slice(1);
+  let chat;
+  if(/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(token)){
+    const response=await fetch('https://fptzipckjixsqghxtliy.supabase.co'+ '/rest/v1/rpc/studyt_read_chat',{
+      method:'POST',headers:{apikey:'sb_publishable_DnuhYQtrXe7ffbEQNlWUlQ_aOOghF8k','Content-Type':'application/json'},
+      body:JSON.stringify({token})
+    });
+    if(!response.ok)throw Error('Invalid link');
+    chat=await response.json();
+  } else {
+    const bytes=Uint8Array.from(atob(token),character=>character.charCodeAt(0));
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    chat=JSON.parse(await new Response(stream).text());
+  }
   title.textContent=chat.title;
   for(const turn of chat.turns){
     const question=document.createElement('p'),reply=document.createElement('div');
