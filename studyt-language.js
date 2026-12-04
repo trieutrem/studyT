@@ -314,6 +314,8 @@
   "Tên khảo sát": "Survey title",
   "Mỗi dòng gồm câu hỏi và các phương án, cách nhau bằng dấu |": "One question per line. Separate the question and answer choices with |.",
   "Lưu bộ câu hỏi": "Save questions",
+  "Xóa đợt": "Delete round",
+  "Bạn có muốn xóa đợt đăng ký này?": "Delete this registration round?",
   "Đợt đăng ký theo khóa và ngành": "Registration by cohort and major",
   "Thêm khóa, ngành hoặc năm học tại Quản lý thông tin sinh viên. Công bố danh mục lớp đúng năm học trước khi tạo đợt.": "Add cohorts, majors, or academic years in Student management. Publish the course catalogue for the relevant year before creating the period.",
   "Hủy đợt": "Cancel period",

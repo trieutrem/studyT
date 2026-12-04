@@ -252,3 +252,10 @@ body > header{
 .tutor-actions summary:hover,.tutor-mic:hover{background:#303030}
 .tutor-mic[aria-pressed=true]{background:#603030}
 #drawer{z-index:20}
+#panel [role=status]:has(.study-spinner){display:flex;align-items:center;gap:8px}
+.study-spinner{width:14px;height:14px;border:2px solid #565656;border-top-color:#eee;border-radius:50%;animation:study-spin .8s linear infinite}
+@keyframes study-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.study-spinner{animation:none}}
+.web-references{align-items:center;gap:6px}
+.web-references a,.web-references button{display:inline-flex;align-items:center;font-size:.78rem;padding:3px 9px;margin:0;min-height:25px;text-decoration:none;border-radius:999px;max-width:100%}
+.web-references a:hover{text-decoration:underline}

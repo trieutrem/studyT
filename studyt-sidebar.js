@@ -12,6 +12,8 @@
   const brand = nav.querySelector('.stux-brand');
   nav.prepend(header);
   if (brand) header.append(brand);
+  const settingsHeading=nav.querySelector('.study-settings-heading');
+  if(settingsHeading)header.append(settingsHeading);
 
   const toggle = document.createElement('button');
   toggle.id = 'study-sidebar-toggle';

@@ -1879,3 +1879,35 @@ html[data-theme="dark"] body #landingView nav#homeTabs.home-tabs :is(.nv-subs,.s
 html[data-theme="dark"] body #landingView nav#homeTabs.home-tabs :is(.nv-subs,.study-other-items,.study-admin-learning-items) button[aria-current="page"] {
   background: #122134 !important;
 }
+
+html[data-theme="dark"] {
+  --bg:#000 !important; --panel:#191919 !important; --line:#383838 !important; --ink:#f1f1f1 !important; --muted:#b8b8b8 !important;
+}
+html[data-theme="dark"] body,html[data-theme="dark"] body[style]{background:#000 !important}
+html[data-theme="dark"] :is(.academic-card,.academic-row,.study-course-tool,.study-course-fees,.study-settings-nav,.subj,.modal){background-color:#191919 !important;border-color:#383838 !important}
+html[data-theme="dark"] :is(.academic-form,.study-course-tool,#dnModal) :is(input,select,textarea){background:#222 !important;color:#f1f1f1 !important;border-color:#414141 !important}
+.academic-round-catalog{margin:12px 0}
+.academic-round-catalog summary{cursor:pointer;width:fit-content}
+.academic-with-icon{column-gap:10px}
+.academic-with-icon>.study-line-icon{flex-shrink:0;margin-inline-end:2px}
+
+html body.authed #landingView nav#homeTabs.home-tabs > button[data-p="home"]{
+  min-height:44px !important;
+  padding-block:8px !important;
+}
+html body #landingView #homeTabs .academic-nav .study-other-toggle:hover,
+html body #landingView #homeTabs .study-other-toggle:hover,
+html body #landingView #homeTabs button[data-p="tk"]:hover{
+  background:var(--sidebar-hover,#e9ebef) !important;border-color:transparent !important;box-shadow:none !important;transform:none !important;
+}
+html[data-theme="dark"]{--sidebar-hover:#242424}
+html body #landingView nav#homeTabs.home-tabs > button[data-p="tk"]::after{
+  width:7px;height:7px;border-width:0 1.5px 1.5px 0;margin:0;
+  top:50%;transform:translateY(-50%) rotate(-45deg);
+}
+html body #landingView nav#homeTabs.home-tabs > button[data-p="tk"][aria-expanded="true"]::after{
+  margin:0;transform:translateY(-50%) rotate(45deg);
+}
+html body #homeTabs:not(.settings-mode) .study-sidebar-header>.study-settings-heading{display:none}
+html body #homeTabs.settings-mode>.study-sidebar-header{display:flex !important;justify-content:space-between;align-items:center;gap:6px}
+html body #homeTabs.settings-mode .study-sidebar-header>.study-settings-heading{display:flex;flex:1;align-items:center;border:0;padding:0;order:-1}

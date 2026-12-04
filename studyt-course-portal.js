@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const registrationPage=new URL(location.href).searchParams.get('mode')==='live';
   const t=window.StudyTLanguage.t;
   if(document.documentElement.lang==='en'){
     document.title=t('Đăng ký học phần')+' · StudyT';
@@ -25,6 +26,13 @@
   let code='', account=null, mode='', revision=0;
   const icon=window.StudyTUI.icon;
   const workspace=byId('portal-workspace');
+  if(registrationPage){
+    const back=document.querySelector('.portal-heading a');
+    const destination=new URL('portal.html',location.href);
+    destination.searchParams.set('lang',document.documentElement.lang);
+    back.href=destination.href;
+    back.textContent=document.documentElement.lang==='en'?'Course portal':'Cổng học phần';
+  }
   for(const item of document.querySelectorAll('[data-icon]'))item.insertAdjacentHTML('afterbegin',icon(item.dataset.icon));
   function challenge() {
     const canvas=byId('portal-code'),ctx=canvas.getContext('2d');
@@ -120,12 +128,11 @@
     if(!account||next==='profile')return;
     try{
       if(next==='live'){
-        const state=await rpc('registration_status');
-        if(request!==revision||!account)return;
-        if(state?.phase!=='open'){
-          message.textContent=t(state?.phase==='ineligible'?'Chưa có đợt đăng ký dành cho khóa và ngành của bạn.':'Hiện không trong thời gian đăng ký học phần.');
-          return;
-        }
+        const destination=new URL('portal.html',location.href);
+        destination.searchParams.set('mode','live');
+        destination.searchParams.set('lang',document.documentElement.lang);
+        location.assign(destination.href);
+        return;
       }
       const planner=new URL('index.html',location.href);
       planner.searchParams.set('mode',next);
@@ -164,7 +171,15 @@
       form.reset();
       form.hidden=true;
       byId('portal-actions').hidden=false;
-      choose('profile');
+      if(registrationPage){
+        for(const button of document.querySelectorAll('[data-portal-mode]'))button.hidden=true;
+        const root=byId('portal-registration');root.hidden=false;
+        message.textContent=document.documentElement.lang==='en'?'Loading registration…':'Đang tải đăng ký học phần…';
+        try{
+          const {renderRegistration}=await import('./study-registration-page.js?v=61');
+          if(account===user.id)await renderRegistration({root,client,profile,message});
+        }catch(error){if(account===user.id)message.textContent=error.message;}
+      }else choose('profile');
     }catch(error){
       await client.auth.signOut({scope:'local'}).catch(()=>{});
       message.textContent=error.message||t('Không đăng nhập được.');
@@ -179,6 +194,8 @@
   byId('portal-logout').onclick=async ()=>{
     account=null;++revision;closePlanner();
     byId('portal-profile').hidden=true;
+    byId('portal-registration').hidden=true;
+    byId('portal-registration').replaceChildren();
     byId('portal-details').replaceChildren();
     byId('portal-actions').hidden=true;
     await client.auth.signOut({scope:'local'});

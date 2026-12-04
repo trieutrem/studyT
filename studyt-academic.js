@@ -360,7 +360,7 @@
       data.questions.forEach(({prompt,choices},i)=>{
         const group=make('fieldset',null,edit);
         const legend=make('legend',null,group);
-        glyph(make('span',(i+1)+'. '+prompt,legend),'book');
+        make('span',(i+1)+'. '+prompt,legend);
         choices.forEach((choice,j)=>{
           const label=make('label',null,group,'academic-choice');
           const option=make('input',null,label);
@@ -426,16 +426,21 @@
       audiences(root,data);
     } catch(error) { root.replaceChildren(notice(null,error.message)); }
   }
+  const semesterOptions=[1,2,3].map(number=>[number,t('Học kỳ')+' '+number]);
+  function addYearSemester(edit){
+    const field=input(edit,'Năm bắt đầu năm học','value','','number',true);
+    field.min=2000;field.max=2199;
+    select(edit,'Học kỳ','semester',semesterOptions);
+  }
   function catalogs(root,data) {
     const card=section(root,'Khóa, ngành và năm học');
     const list=(items)=>items.join(', ') || 'Chưa có';
     make('p','Khóa: '+list(data.cohorts),card);
     make('p','Ngành: '+list(data.majors),card);
-    make('p','Năm học: '+list(data.years.map(year=>year+'–'+(year+1))),card);
+    make('p','Năm học và học kỳ: '+list((data.semesters||[]).map(({year,semester})=>year+'–'+(year+1)+' · HK'+semester)),card);
     for(const [key,label] of [['cohort','Khóa'],['major','Ngành'],['year','Năm bắt đầu năm học']]) {
       const edit=form(card);
-      const field=input(edit,label,'value','',key==='year'?'number':'text',true);
-      if(key==='year') {field.min=2000;field.max=2199;}
+      if(key==='year')addYearSemester(edit);else input(edit,label,'value','','text',true);
       submit(edit,'Thêm '+(key==='year'?'năm học':label.toLowerCase()),async record=>{
         await saveAction(key,record);
         await loadAdmin(root,false);
@@ -501,7 +506,7 @@
     const answers=make('ol',null,entry,'academic-answer-list');
     questions.forEach((question,i)=>{
       const field=make('li',null,answers);
-      glyph(make('strong',question.prompt,field),'book');
+      make('strong',question.prompt,field);
       glyph(make('span',question.choices[response.answers[i]]??'Không có câu trả lời',field),'check');
     });
   }
@@ -592,18 +597,37 @@
   }
   function rounds(root,data) {
     const card=section(root,'Đợt đăng ký theo khóa và ngành');
-    make('p','Thêm khóa, ngành hoặc năm học tại Quản lý thông tin sinh viên. Công bố danh mục lớp đúng năm học trước khi tạo đợt.',card);
+    make('p','Công bố danh mục lớp đúng năm học và học kỳ trước khi tạo đợt.',card);
+    const setup=make('details',null,card,'academic-round-catalog');
+    make('summary','Thêm năm học hoặc khóa',setup);
+    for(const [key,label] of [['year','Năm bắt đầu năm học'],['cohort','Khóa']]){
+      const addForm=form(setup);
+      if(key==='year')addYearSemester(addForm);else input(addForm,label,'value','','text',true);
+      submit(addForm,key==='year'?'Thêm năm học':'Thêm khóa',async record=>{
+        await saveAction(key,record);await loadAdmin(root,true);
+      });
+    }
     for(const row of data.rounds) {
       const detail=make('div',null,card,'academic-row');
-      make('span',row.academic_year+'–'+(row.academic_year+1)+' · '+row.cohort+' · '+row.major+' · '+dateText(row.opens_at)+' – '+dateText(row.closes_at),detail);
-      if(Date.parse(row.opens_at)>Date.now()) button(detail,'Hủy đợt',async()=>{
-        if(!confirm('Hủy đợt đăng ký chưa mở này?')) return;
-        try {await saveAction('cancel_round',{id:row.id});await loadAdmin(root,true);}
-        catch(error) {alert(error.message);}
+      make('span',row.academic_year+'–'+(row.academic_year+1)+' · HK'+(row.semester||'—')+' · '+row.cohort+' · '+row.major+' · '+dateText(row.opens_at)+' – '+dateText(row.closes_at),detail);
+      const remove=button(detail,'Xóa đợt',async()=>{
+        const label=row.academic_year+'–'+(row.academic_year+1)+' · HK'+(row.semester||'—')+' · '+row.cohort+' · '+row.major;
+        if(!confirm(t('Bạn có muốn xóa đợt đăng ký này?')+'\n'+label))return;
+        remove.disabled=true;
+        try {await rpc('delete_registration_round',{p_id:row.id});await loadAdmin(root,true);}
+        catch(error){alert(error.message);remove.disabled=false;}
       });
     }
     const edit=form(card);
-    select(edit,'Năm học','year',data.years.map(y=>[y,y+'–'+(y+1)]));
+    const year=select(edit,'Năm học','year',data.years.map(y=>[y,y+'–'+(y+1)]));
+    const semester=select(edit,'Học kỳ','semester',[]);
+    function filterSemesters(){
+      semester.options.length=1;
+      for(const row of data.semesters||[])if(Number(year.value)===row.year){
+        make('option',t('Học kỳ')+' '+row.semester,semester).value=row.semester;
+      }
+    }
+    year.onchange=filterSemesters;filterSemesters();
     select(edit,'Khóa','cohort',data.cohorts);
     select(edit,'Ngành','major',data.majors);
     dates(edit);

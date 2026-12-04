@@ -367,14 +367,13 @@ function drawTurn(turn){
   const q=make('div',turn.question);q.className='chat-question';
   const reply=make('div');reply.className='chat-reply';formatReply(reply,turn.reply,t);
   if(turn.webUnavailable)reply.append(make('small',t('Chưa xác minh câu trả lời bằng nguồn web.','This answer was not verified against web sources.')));
+  const references=make('div');references.className='web-references';
   if(turn.webSources?.length){
-    const references=make('div');references.className='web-references';
-    references.append(make('strong',t('Nguồn tham khảo','Sources')));
     for(const item of turn.webSources){
       if(typeof item.url!=='string'||!item.url.startsWith('https://'))continue;
       const link=make('a',item.title||item.url);link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';references.append(link);
     }
-    reply.append(references);
+
   }
   const edit=btn(t('Sửa và gửi lại','Edit and resend'),()=>{input.value=turn.question;input.focus()});
   const fork=btn(t('Hỏi theo nhánh','Ask in branch'),()=>{branch=turn.id;input.focus();input.placeholder=t('Hỏi tiếp từ câu này…','Continue from this turn…')});
@@ -400,7 +399,9 @@ function drawTurn(turn){
     if(sourceId&&sourceId!==active)open(sourceId);tab=0;panel();
   });
   if(!sourceId)save.style.display='none';
-  row.append(imageStrip(turn.imageIds||[]),q,reply,source,save,edit,fork,pin,card);
+  references.prepend(source);
+  if(sourceId||references.querySelector('a'))reply.append(references);
+  row.append(imageStrip(turn.imageIds||[]),q,reply,save,edit,fork,pin,card);
   thread.append(row);
 }
 async function refreshChat(){
@@ -411,7 +412,11 @@ async function refreshChat(){
   const waiting=pendingChats.get(chatFile);
   if(waiting){const q=make('div',waiting.question);q.className='chat-question';thread.append(imageStrip(waiting.imageIds),q)}
   buttons.forEach(b=>b.disabled=chat.locked||Boolean(waiting));
-  answer.textContent=waiting?t('Đang trả lời…','Answering…'):'';
+  answer.replaceChildren();
+  if(waiting){
+    const spinner=make('span');spinner.className='study-spinner';spinner.setAttribute('aria-hidden','true');
+    answer.append(spinner,make('span',t('Đang trả lời…','Answering…')));
+  }
 
 }
 const modes={

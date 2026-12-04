@@ -39,6 +39,10 @@
   const file = add('input',null,fileLabel);
   file.type = 'file';
   file.accept = '.xls,.xlsx';
+  const catalogYear = add('input',null,add('label','Năm bắt đầu năm học',catalog));
+  catalogYear.type='number';catalogYear.min=2000;catalogYear.max=2199;catalogYear.required=true;
+  const catalogSemester = add('select',null,add('label','Học kỳ',catalog));
+  for(const number of [1,2,3])add('option','Học kỳ '+number,catalogSemester).value=number;
   const check = add('p',null,catalog);
   check.setAttribute('role','status');
   const warnings = add('ul',null,catalog);
@@ -52,9 +56,20 @@
   year.pattern = '[0-9]{4}-[0-9]{4}';
   year.required = true;
   const cohortLabel = add('label','Khóa',form);
-  const cohort = add('select',null,cohortLabel);
-  for (const name of ['K14','K15','K16','K26']) add('option',name,cohort).value = name;
+  const cohort = add('input',null,cohortLabel);
   cohort.value = 'K15';
+  cohort.required = true;
+  cohort.pattern = '[Kk][0-9]{1,3}';
+  cohort.maxLength = 4;
+  const cohortOptions = add('datalist',null,cohortLabel);
+  cohortOptions.id='study-course-fee-cohorts';
+  cohort.setAttribute('list',cohortOptions.id);
+  function refreshCohorts(){
+    const choices=new Set(['K14','K15','K16','K26',...Object.keys(profiles).map(key=>key.split('|')[1]).filter(Boolean)]);
+    cohortOptions.replaceChildren();
+    for(const name of choices)add('option',name,cohortOptions).value=name;
+  }
+  refreshCohorts();
   const inputs = Object.fromEntries(fields.map(([key,label]) => {
     const labelNode = add('label',label,form);
     const input = add('input',null,labelNode);
@@ -71,7 +86,7 @@
   store.type = 'submit';
   const feeStatus = add('p',null,fee);
   feeStatus.setAttribute('role','status');
-  const feeKey = () => year.value + '|' + cohort.value + '|common';
+  const feeKey = () => year.value + '|' + cohort.value.toUpperCase() + '|common';
   const canPublish = () => available && ['unconfigured','upcoming'].includes(phase) && !publishing;
   function updateControls() {
     file.disabled = !canPublish();
@@ -93,6 +108,7 @@
       phase = windowStatus.catalogLocked === undefined ? windowStatus.phase : (windowStatus.catalogLocked ? 'open' : 'unconfigured');
       available = Boolean(result);
       profiles = result.fees || {};
+      refreshCohorts();
       version.textContent = result.filename ? result.filename + ' · ' + result.classCount + ' lớp' : 'Đang dùng thời khóa biểu HUIT đi kèm.';
       reference.textContent = '';
       fillFees();
@@ -119,16 +135,19 @@
       check.textContent = 'Xem trước: ' + data.courses.length + ' lớp · ' + data.subjectCount + ' môn · Tuần 1: ' + data.semesterStart + '.';
       for (const warning of data.warnings.slice(0,5)) add('li',warning.message,warnings);
       if (data.warnings.length > 5) add('li','Còn ' + (data.warnings.length - 5) + ' cảnh báo khác.',warnings);
+      const [startYear,month]=data.semesterStart.split('-').map(Number);
+      catalogYear.value=startYear-(month<8?1:0);
+      catalogSemester.value=month>=8?'1':month>=6?'3':'2';
       preview = {...data,warnings:data.warnings.slice(0,100)};
     } catch(error) {check.textContent = note(error);}
     updateControls();
   };
   publish.onclick = async () => {
-    if (!preview || !canPublish() || !confirm('Công bố danh mục lớp mới cho học viên?')) return;
+    if (!preview || !canPublish() || !catalogYear.reportValidity() || !confirm('Công bố danh mục lớp mới cho học viên?')) return;
     publishing = true;
     updateControls();
     try {
-      await rpc('publish_course_dataset',{p_dataset:preview});
+      await rpc('publish_course_dataset',{p_dataset:{...preview,academicYear:catalogYear.valueAsNumber,semester:Number(catalogSemester.value)}});
       preview = null;
       file.value = '';
       warnings.replaceChildren();
@@ -142,12 +161,15 @@
     event.preventDefault();
     if (store.disabled) return;
     store.disabled = true;
+    const [start,end]=year.value.split('-').map(Number);
+    if(end!==start+1){feeStatus.textContent='Năm học phải gồm hai năm liên tiếp.';store.disabled=false;return;}
     const key = feeKey();
     const profile = {...(profiles[key] || {}), source:source.value.trim() || 'Biểu phí dự kiến do quản trị viên StudyT cập nhật.'};
     for (const [name,input] of Object.entries(inputs)) profile[name] = input.valueAsNumber;
     try {
       await rpc('save_course_fee',{p_key:key,p_fee:profile});
       profiles[key] = profile;
+      refreshCohorts();
       feeStatus.textContent = 'Đã lưu biểu phí ' + key.replace('|common','').replace('|',' · ') + '.';
     } catch(error) {feeStatus.textContent = note(error);}
     finally {store.disabled = !available;}

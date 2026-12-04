@@ -321,7 +321,7 @@ img,video{max-width:100%}
 @media(max-height:480px) and (orientation:landscape){#qmVisit{font-size:10px;padding:2px 7px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#6757d9"><script id="studyt-pwa-register">if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
-<script src="./studyt-language.js?v=1"></script>
+<script src="./studyt-language.js?v=60"></script>
 <script src="./studyt-ui-icons.js?v=4"></script>
 </head>
 <body>
@@ -1201,7 +1201,7 @@ function prRes(){const r=pr,R=r.res;$('prRun').style.display='none';$('prRes').s
  $('prRes').innerHTML=`<div class="big-score">${R.score.toFixed(1)}<span style="font-size:22px;color:var(--muted)">/10</span></div><p class="sub">Đúng ${R.c}/${R.total} · sai ${nw-R.un} · bỏ trống ${R.un} · ${mm(R.secs)}${R.auto?' (hết giờ, bài tự nộp)':''}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${nw?`<button class="primary" onclick="prRetry()">Ôn lại ${nw} câu sai/bỏ trống</button>`:''}<button class="secondary" onclick="prAgain()">Ôn lại với tuỳ chọn khác</button><button class="ghost" onclick="prLeave()">Về trang chủ</button></div><div class="sectionhead" style="margin-top:22px"><h3>Xem lại bài</h3><div class="actions"><button class="${prF==='all'?'secondary':'ghost'}" onclick="prFilter('all')">Tất cả</button><button class="${prF==='wrong'?'secondary':'ghost'}" onclick="prFilter('wrong')">Chỉ câu sai/bỏ trống</button></div></div><div class="question-list">${it.map(x=>`<article class="qcard"><div class="qtop"><span class="qnum">Câu ${x.i+1}${r.cfg.scope==='range'?` (gốc ${x.q.no})`:''}</span><div class="qtext">${esc(x.q.question)}</div><span class="qmeta ${x.ok?'ok':'warn'}">${x.ok?'Đúng':x.a.length?'Sai':'Bỏ trống'}</span></div><div class="options">${x.q.options.map((o,j)=>`<div class="option ${x.q.answerIndices.includes(j)?'correct':x.a.includes(j)?'wrong':''}"><span class="letter">${o.label}</span><span class="optiontext">${esc(o.text)}</span></div>`).join('')}</div>${x.q.explanation?`<div class="answerhint">${esc(x.q.explanation)}</div>`:''}</article>`).join('')||'<div class="empty">Không có câu nào để hiển thị.</div>'}</div>`}
 /* ---- Tài liệu đọc (trong mục Bài ôn) ---- */
 let docs=[],docErr='';
-async function loadDocs(){docErr='';try{let{data,error}=await sb.from('study_docs').select('id,title,description,published,publish_at,folder_id,chapter_id,created_at').order('created_at',{ascending:true});if(error&&/chapter_id/.test(error.message)){({data,error}=await sb.from('study_docs').select('id,title,description,published,publish_at,folder_id,created_at').order('created_at',{ascending:true}))}if(error&&/publish_at|folder_id/.test(error.message)){({data,error}=await sb.from('study_docs').select('id,title,description,published,created_at').order('created_at',{ascending:true}))}if(error)throw error;docs=(window.natSort?natSort(data||[]):(data||[]))}catch(e){docs=[];docErr=e.message||'lỗi'}}
+async function loadDocs(){docErr='';try{let{data,error}=await sb.from('study_docs').select('id,title,description,published,publish_at,folder_id,chapter_id,created_at,is_reference').order('created_at',{ascending:true});if(error&&/is_reference/.test(error.message)){({data,error}=await sb.from('study_docs').select('id,title,description,published,publish_at,folder_id,chapter_id,created_at').order('created_at',{ascending:true}))}if(error&&/chapter_id/.test(error.message)){({data,error}=await sb.from('study_docs').select('id,title,description,published,publish_at,folder_id,created_at').order('created_at',{ascending:true}))}if(error&&/publish_at|folder_id/.test(error.message)){({data,error}=await sb.from('study_docs').select('id,title,description,published,created_at').order('created_at',{ascending:true}))}if(error)throw error;docs=(window.natSort?natSort(data||[]):(data||[]))}catch(e){docs=[];docErr=e.message||'lỗi'}}
 {const _lp=loadPractices;loadPractices=async function(){await _lp();await loadDocs()}}
 {const _rp=renderPr;renderPr=function(){_rp();const g=$('prGrid');if(!g)return;const adm=me&&me.role==='admin';
  if(adm&&docErr&&/study_docs|relation|schema cache|does not exist/.test(docErr))g.insertAdjacentHTML('afterbegin','<div class="warn" style="grid-column:1/-1">Chưa dùng được Tài liệu đọc ('+esc(docErr)+'). Hãy chạy file bai_on_OOP_tai_lieu.sql trong Supabase.</div>');
@@ -1290,12 +1290,12 @@ async function dnTake(f){if(!f)return;dnData=null;$('dnS').disabled=true;$('dnFo
  $('dnX').onclick=()=>$('dnModal').classList.remove('show');
  $('dnS').onclick=async()=>{if(!dnData)return;const title=$('dnT').value.trim();if(!title){dnMsg('Hãy nhập tên tài liệu.','err');return}const m=$('dnM').value,row={title,description:$('dnD').value.trim()||null,content:dnData.html,published:m==='now'};
   if(m==='sched'){const v=$('dnAt').value;if(!v||isNaN(new Date(v))){dnMsg('Hãy chọn ngày giờ công bố.','err');return}if(new Date(v)<=new Date()){dnMsg('Ngày giờ hẹn phải ở tương lai. Muốn hiện ngay thì chọn “Công bố ngay”.','err');return}row.publish_at=new Date(v).toISOString()}
-  $('dnS').disabled=true;dnMsg('Đang lưu…');if(window.__dnF)row.folder_id=window.__dnF;if(window.__dnC)row.chapter_id=window.__dnC;if($('dnCol')&&$('dnCol').checked)row.collect=true;const{error}=await sb.from('study_docs').insert(row);if(error){dnMsg('Lỗi: '+dnNeedSql(error.message),'err');$('dnS').disabled=false;return}
-  $('dnModal').classList.remove('show');await loadDocs();renderHome();try{homeNote(m==='now'?`Đã đăng tài liệu “${title}”.`:m==='sched'?`Đã lưu tài liệu “${title}”, sẽ công bố lúc ${dnFmt(row.publish_at)}.`:`Đã lưu tài liệu “${title}” ở trạng thái chưa công bố.`)}catch(e){}}}
+  $('dnS').disabled=true;dnMsg('Đang lưu…');if(window.__dnRef)row.is_reference=true;if(window.__dnF)row.folder_id=window.__dnF;if(window.__dnC)row.chapter_id=window.__dnC;if($('dnCol')&&$('dnCol').checked)row.collect=true;const{error}=await sb.from('study_docs').insert(row);if(error){dnMsg('Lỗi: '+dnNeedSql(error.message),'err');$('dnS').disabled=false;return}
+  $('dnModal').classList.remove('show');await loadDocs();renderHome();if($('pfView')?.style.display==='block')pfRender();try{homeNote(m==='now'?`Đã đăng tài liệu “${title}”.`:m==='sched'?`Đã lưu tài liệu “${title}”, sẽ công bố lúc ${dnFmt(row.publish_at)}.`:`Đã lưu tài liệu “${title}” ở trạng thái chưa công bố.`)}catch(e){}}}
 {$('dsX').onclick=()=>$('dsModal').classList.remove('show');
  $('dsS').onclick=async()=>{const v=$('dsT').value;if(!v||isNaN(new Date(v))){alert('Hãy chọn ngày giờ công bố.');return}if(new Date(v)<=new Date()){alert('Ngày giờ hẹn phải ở tương lai.');return}const er=await dnUpd(dsId,{published:false,publish_at:new Date(v).toISOString()});if(er){alert(er);return}$('dsModal').classList.remove('show');await loadDocs();renderHome()};
  $('dsC').onclick=async()=>{const er=await dnUpd(dsId,{publish_at:null});if(er){alert(er);return}$('dsModal').classList.remove('show');await loadDocs();renderHome()}}
-Object.assign(window,{__dnConvert:dnConvert,__rPdf:rPdf,__rHtml:rHtml,dnOpen(){dnData=null;$('dnForm').style.display='none';$('dnS').disabled=true;$('dnM').value='draft';$('dnTw').style.display='none';$('dnAt').value='';dnMsg('');$('dnModal').classList.add('show')},
+Object.assign(window,{__dnConvert:dnConvert,__rPdf:rPdf,__rHtml:rHtml,dnOpen(reference=false){window.__dnRef=reference===true;const heading=$('dnModal').querySelector('h2,h3');if(heading)heading.textContent=window.__dnRef?'Thêm đề tham khảo':'Thêm tài liệu đọc';dnData=null;$('dnForm').style.display='none';$('dnS').disabled=true;$('dnM').value='draft';$('dnTw').style.display='none';$('dnAt').value='';dnMsg('');$('dnModal').classList.add('show')},
  docSch(id){const d=docs.find(x=>x.id===id);if(!d)return;dsId=id;const fut=d.publish_at&&new Date(d.publish_at)>new Date();$('dsI').textContent=d.title+(fut?' · đang hẹn '+dnFmt(d.publish_at):'');$('dsT').value=fut?dnLocal(new Date(d.publish_at)):dnTomorrow();$('dsC').style.display=d.publish_at?'':'none';$('dsModal').classList.add('show')}});
 /* ---- BÀI ÔN dạng thư mục: admin tạo bài ôn trống → bấm vào để thêm bộ câu hỏi / tài liệu đọc ---- */
 let pfs=[],pfErr='',pfCur=null;
@@ -1304,7 +1304,7 @@ async function loadFolders(){pfErr='';try{const{data,error}=await sb.from('study
 const prTile=(p,adm)=>{const s=prHist(p.id);return `<div class="subj" onclick="prOpen('${p.id}')"><h3>${esc(p.title)}</h3><span>Bộ câu hỏi · ${p.num_questions} câu${adm&&!p.published?' · <b>chưa công bố</b>':''}</span><span>${s&&s.n?`Lần ôn gần nhất ${(+s.score).toFixed(1)}/10 · đã ôn ${s.n} lần`:'Chưa ôn lần nào'}${s&&s.wrong&&s.wrong.length?` · <b>${s.wrong.length} câu sai cần ôn</b>`:''}${s&&s.exWrong&&s.exWrong.length?` · <b>${s.exWrong.length} câu sai ở kỳ thi cần ôn</b>`:''}</span>${adm?`<div class="subj-act"><button class="ghost" onclick="event.stopPropagation();prPub('${p.id}',${!p.published})">${p.published?'Ẩn':'Công bố'}</button> <button class="ghost" onclick="event.stopPropagation();prDel('${p.id}')">Xóa</button></div>`:''}</div>`};
 const dcTile=(d,adm)=>`<div class="subj" onclick="docOpen('${d.id}')"><h3>${esc(d.title)}</h3><span>Tài liệu đọc${adm?' · '+docSt(d):''}</span><span>${esc(d.description||'')}</span>${adm?`<div class="subj-act"><button class="ghost" onclick="event.stopPropagation();docPub('${d.id}',${!dnVis(d)})">${dnVis(d)?'Ẩn':'Công bố'}</button> <button class="ghost" onclick="event.stopPropagation();docSch('${d.id}')">Hẹn giờ</button> <button class="ghost" onclick="event.stopPropagation();docDel('${d.id}')">Xóa</button></div>`:''}</div>`;
 const pfNum=(f,adm)=>{const np=prs.filter(p=>p.folder_id===f.id&&(adm||p.published)).length,cs=chs.filter(c=>c.folder_id===f.id&&(adm||c.published));
- const nd=cs.reduce((n,c)=>n+chNd(c.id,adm),0)+docs.filter(d=>!d.chapter_id&&d.folder_id===f.id&&(adm||dnVis(d))).length;return[np,cs.length,nd]};
+ const nd=cs.reduce((n,c)=>n+chNd(c.id,adm),0)+docs.filter(d=>!d.is_reference&&!d.chapter_id&&d.folder_id===f.id&&(adm||dnVis(d))).length;return[np,cs.length,nd]};
 const pfCard=(f,adm)=>{const[np,nc,nd]=pfNum(f,adm);
  return `<div class="subj" onclick="pfOpen('${f.id}','quiz')"><h3>${esc(f.title)}</h3><span>${np} bộ trắc nghiệm · ${nc} chương · ${nd} tài liệu đọc</span><span>${esc(f.description||'')}${adm&&!f.published?' <b>· chưa công bố</b>':''}</span>${adm?`<div class="subj-act"><button class="ghost" onclick="event.stopPropagation();pfPub('${f.id}',${!f.published})">${f.published?'Ẩn':'Công bố'}</button> <button class="ghost" onclick="event.stopPropagation();pfRename('${f.id}')">Đổi tên</button> <button class="ghost" onclick="event.stopPropagation();pfDel('${f.id}')">Xóa</button></div>`:''}</div>`};
 renderPr=function(){const g=$('prGrid');if(!g)return;const adm=me&&me.role==='admin';let h='';const m=pfErr||prErr;
@@ -1321,7 +1321,7 @@ const pfAddBtn=(html,b)=>{const i=html.lastIndexOf('</div></div>');return i<0?ht
 function pfRender(){const none=pfCur==='none';const f=none?{id:'none',title:'Chưa phân môn',published:true}:pfs.find(x=>x.id===pfCur);if(!f){goHome();return}const adm=me&&me.role==='admin';
  $('pfH').textContent=f.title;$('pfSub').textContent=none?'Nội dung cũ chưa thuộc môn học nào':(adm&&!f.published?'Chưa công bố · chỉ admin thấy':(f.description||'Môn học'));
  const inF=x=>none?!x.folder_id:x.folder_id===f.id;
- const ps=prs.filter(p=>inF(p)&&(adm||p.published)),cs=chs.filter(c=>inF(c)&&(adm||c.published)),ls=docs.filter(d=>!d.chapter_id&&inF(d)&&(adm||dnVis(d)));
+ const ps=prs.filter(p=>inF(p)&&(adm||p.published)),cs=chs.filter(c=>inF(c)&&(adm||c.published)),ls=docs.filter(d=>!d.is_reference&&!d.chapter_id&&inF(d)&&(adm||dnVis(d)));
  const nd=cs.reduce((n,c)=>n+chNd(c.id,adm),0)+ls.length;let h='';
  if(adm&&!none)h+=`<div class="pf-bar"><button class="${f.published?'ghost':'primary'}" onclick="pfPub('${f.id}',${!f.published})">${f.published?'Ẩn môn học này':'Công bố môn học này'}</button><button class="ghost" onclick="pfRename('${f.id}')">Đổi tên</button></div>`;
  if(none&&adm)h+='<div class="pf-empty">Đây là nội dung cũ chưa thuộc môn học nào. Bấm <b>Chuyển môn</b> trên từng mục để xếp vào môn học.</div>';
@@ -1355,17 +1355,17 @@ Object.assign(window,{
  async pfMove(kind,id){if(!pfs.length){alert('Hãy tạo môn học trước rồi mới chuyển vào.');return}const v=prompt('Chuyển vào môn học nào? Nhập số:\n'+pfs.map((f,i)=>(i+1)+'. '+f.title).join('\n'));if(v===null)return;const f=pfs[(+v)-1];if(!f){alert('Số không hợp lệ.');return}
   const{error}=await sb.from(kind==='pr'?'practices':'study_chapters').update({folder_id:f.id}).eq('id',id);if(error){alert(error.message);return}await loadPractices();renderHome()},
  pfAddQ(){window.__pf=pfCur;prNew()},
- pfAddDoc(){window.__dnF=pfCur;dnOpen()}});
+ pfAddDoc(){window.__dnF=pfCur;window.__dnC=null;dnOpen()}});
 /* ---- TÀI LIỆU ĐỌC theo CHƯƠNG: tạo chương trước → rồi mới upload tài liệu vào chương đó ---- */
 let chs=[],chErr='',chCur=null,prCat='quiz';
 async function loadChapters(){chErr='';try{const{data,error}=await sb.from('study_chapters').select('*').order('created_at',{ascending:true});if(error)throw error;chs=(window.natSort?natSort(data||[]):(data||[]))}catch(e){chs=[];chErr=e.message||'lỗi'}}
 {const _lc=loadPractices;loadPractices=async function(){await _lc();await loadChapters()}}
-const chNd=(id,adm)=>docs.filter(d=>(id==='none'?!d.chapter_id:d.chapter_id===id)&&(adm||dnVis(d))).length;
+const chNd=(id,adm)=>docs.filter(d=>!d.is_reference&&(id==='none'?!d.chapter_id:d.chapter_id===id)&&(adm||dnVis(d))).length;
 const chCard=(c,adm)=>`<div class="subj" onclick="chOpen('${c.id}')"><h3>${esc(c.title)}</h3><span>${chNd(c.id,adm)} tài liệu đọc${adm&&!c.published?' · <b>chưa công bố</b>':''}</span><span>${esc(c.description||'')}</span>${adm?`<div class="subj-act"><button class="ghost" onclick="event.stopPropagation();chPub('${c.id}',${!c.published})">${c.published?'Ẩn':'Công bố'}</button> <button class="ghost" onclick="event.stopPropagation();chRename('${c.id}')">Đổi tên</button> <button class="ghost" onclick="event.stopPropagation();chDel('${c.id}')">Xóa</button></div>`:''}</div>`;
 const chDocTile=(d,adm)=>`<div class="subj" onclick="docOpen('${d.id}')"><h3>${esc(d.title)}</h3><span>Tài liệu đọc${adm?' · '+docSt(d):''}</span><span>${esc(d.description||'')}</span>${adm?`<div class="subj-act"><button class="ghost" onclick="event.stopPropagation();docPub('${d.id}',${!dnVis(d)})">${dnVis(d)?'Ẩn':'Công bố'}</button> <button class="ghost" onclick="event.stopPropagation();docSch('${d.id}')">Hẹn giờ</button> <button class="ghost" onclick="event.stopPropagation();docMove('${d.id}')">Chuyển chương</button> <button class="ghost" onclick="event.stopPropagation();docDel('${d.id}')">Xóa</button></div>`:''}</div>`;
 renderPr=function(){const g=$('prGrid');if(!g)return;const adm=me&&me.role==='admin';
  const vf=pfs.filter(f=>adm||f.published);
- const oq=prs.filter(p=>!p.folder_id&&(adm||p.published)).length,oc=chs.filter(c=>!c.folder_id&&(adm||c.published)).length,od=docs.filter(d=>!d.chapter_id&&!d.folder_id&&(adm||dnVis(d))).length;
+ const oq=prs.filter(p=>!p.folder_id&&(adm||p.published)).length,oc=chs.filter(c=>!c.folder_id&&(adm||c.published)).length,od=docs.filter(d=>!d.is_reference&&!d.chapter_id&&!d.folder_id&&(adm||dnVis(d))).length;
  let h='';const m=pfErr||prErr||chErr;
  if(adm&&m&&/study_folders|folder_id|relation|schema cache|does not exist/.test(m))h+='<div class="warn" style="grid-column:1/-1">Chưa dùng được Môn học ('+esc(m)+'). Hãy chạy file bai_on_thu_muc_xep_hang.sql trong Supabase (SQL Editor).</div>';
  h+=vf.map(f=>pfCard(f,adm)).join('');
@@ -1375,7 +1375,7 @@ renderPr=function(){const g=$('prGrid');if(!g)return;const adm=me&&me.role==='ad
  g.innerHTML=h};
 document.body.insertAdjacentHTML('beforeend','<div id="chView" class="app" style="display:none"><header class="topbar"><div class="brand"><div class="logo">Ô</div><div><h1 id="chH"></h1><p id="chSub"></p></div></div><div class="homebar"><button class="nav-home" id="chBack" style="display:none" onclick="chBackF()">← Về môn học</button><button class="nav-home" onclick="goHome()">← Về trang chủ</button></div></header><div id="chBody"></div></div><div class="modalback" id="chModal"><div class="modal"><h3>Tạo chương mới</h3><p class="sub">Tạo chương trước, sau đó bấm vào chương để upload tài liệu đọc vào chương đó.</p><label class="field"><span>Tên chương</span><input id="chT" maxlength="120" placeholder="Ví dụ: Chương 1 — Giới thiệu"></label><label class="field"><span>Mô tả ngắn (không bắt buộc)</span><input id="chD" maxlength="200"></label><p class="small" id="chMsg" style="color:#b3261e"></p><div class="modalbuttons"><button class="ghost" type="button" id="chX">Hủy</button><button class="primary" type="button" id="chS">Tạo chương</button></div></div></div>');
 function chRender(){const adm=me&&me.role==='admin';let c=null,ds;{const cc=chs.find(x=>x.id===chCur);const bk=$('chBack');if(bk){bk.style.display=cc&&cc.folder_id&&pfs.some(f=>f.id===cc.folder_id)?'':'none'}}
- if(chCur==='none'){$('chH').textContent='Tài liệu chưa phân chương';$('chSub').textContent=adm?'Tài liệu cũ chưa thuộc chương nào':'Tài liệu đọc';ds=docs.filter(d=>!d.chapter_id&&(adm||dnVis(d)))}
+ if(chCur==='none'){$('chH').textContent='Tài liệu chưa phân chương';$('chSub').textContent=adm?'Tài liệu cũ chưa thuộc chương nào':'Tài liệu đọc';ds=docs.filter(d=>!d.is_reference&&!d.chapter_id&&(adm||dnVis(d)))}
  else{c=chs.find(x=>x.id===chCur);if(!c){goHome();return}$('chH').textContent=c.title;$('chSub').textContent=adm&&!c.published?'Chưa công bố · chỉ admin thấy':(c.description||'Chương tài liệu đọc');ds=docs.filter(d=>d.chapter_id===c.id&&(adm||dnVis(d)))}
  let h='';
  if(adm&&c){h+=`<div class="pf-bar"><button class="${c.published?'ghost':'primary'}" onclick="chPub('${c.id}',${!c.published})">${c.published?'Ẩn chương này':'Công bố chương này'}</button><button class="ghost" onclick="chRename('${c.id}')">Đổi tên</button></div>`;
@@ -1571,7 +1571,7 @@ const subjOf=yid=>pfs.filter(f=>yid==='none'?!f.year_id:f.year_id===yid);
 const visSubj=(yid,adm)=>subjOf(yid).filter(f=>adm||f.published);
 const refsOf=(fid,adm)=>prs.filter(p=>p.folder_id===fid&&p.kind==='ref'&&(adm||p.published));
 const quizOf=(fid,adm)=>prs.filter(p=>p.folder_id===fid&&p.kind!=='ref'&&(adm||p.published));
-function counts(f,adm){const cs=chs.filter(c=>c.folder_id===f.id&&(adm||c.published));const nd=cs.reduce((n,c)=>n+chNd(c.id,adm),0)+docs.filter(d=>!d.chapter_id&&d.folder_id===f.id&&(adm||dnVis(d))).length;return{q:quizOf(f.id,adm).length,c:cs.length,d:nd,r:refsOf(f.id,adm).length}}
+function counts(f,adm){const cs=chs.filter(c=>c.folder_id===f.id&&(adm||c.published));const nd=cs.reduce((n,c)=>n+chNd(c.id,adm),0)+docs.filter(d=>!d.is_reference&&!d.chapter_id&&d.folder_id===f.id&&(adm||dnVis(d))).length;return{q:quizOf(f.id,adm).length,c:cs.length,d:nd,r:refsOf(f.id,adm).length+docs.filter(d=>d.is_reference&&d.folder_id===f.id&&(adm||dnVis(d))).length}}
 
 /* ---------- tải dữ liệu ---------- */
 async function loadYears(){yrErr='';try{const{data,error}=await sb.from('study_years').select('*');if(error)throw error;yrs=(data||[]).slice().sort((a,b)=>String(b.title).localeCompare(String(a.title),'vi',{numeric:true}))}catch(e){yrs=[];yrErr=e.message||'lỗi'}}
@@ -1588,7 +1588,7 @@ renderPr=function(){const g=$('prGrid');if(!g)return;const adm=isAdm();
  const vy=yrs.filter(y=>adm||y.published);h+=vy.map(y=>yrCard(y,adm)).join('');
  const lg=visSubj('none',adm).length;
  if(lg)h+=`<div class="subj ch-none" onclick="yrOpen('none')"><h3>Chưa phân năm học</h3><span>${lg} môn học</span><span>${adm?'Nội dung cũ — mở ra rồi dùng “Chuyển năm” để xếp vào năm học.':''}</span></div>`;
- const oq=prs.filter(p=>!p.folder_id&&(adm||p.published)).length,oc=chs.filter(c=>!c.folder_id&&(adm||c.published)).length,od=docs.filter(d=>!d.chapter_id&&!d.folder_id&&(adm||dnVis(d))).length;
+ const oq=prs.filter(p=>!p.folder_id&&(adm||p.published)).length,oc=chs.filter(c=>!c.folder_id&&(adm||c.published)).length,od=docs.filter(d=>!d.is_reference&&!d.chapter_id&&!d.folder_id&&(adm||dnVis(d))).length;
  if(oq+oc+od)h+=`<div class="subj ch-none" onclick="yrToSubj('none')"><h3>Chưa phân môn</h3><span>${oq} bộ trắc nghiệm · ${oc} chương · ${od} tài liệu lẻ</span><span>${adm?'Nội dung cũ — mở ra rồi dùng “Chuyển môn” để xếp vào môn học.':''}</span></div>`;
  if(adm)h+='<button class="subj add" onclick="yrNew()">+ Tạo năm học</button>';
  else if(!vy.length&&!lg&&!(oq+oc+od))h+='<div class="empty" style="grid-column:1/-1">Chưa có năm học nào được công bố.</div>';
@@ -1637,19 +1637,20 @@ pfRender=function(){const none=pfCur==='none';const f=none?{id:'none',title:'Ch�
  const yb=$('pfBackY');if(yb){yb.style.display=none?'none':'';yb.textContent=y?'← Về '+yrName(y):'← Về năm học'}
  const inF=x=>none?!x.folder_id:x.folder_id===f.id;
  const all=prs.filter(p=>inF(p)&&(adm||p.published)),pq=all.filter(p=>p.kind!=='ref'),pRef=all.filter(p=>p.kind==='ref');
- const cs=chs.filter(c=>inF(c)&&(adm||c.published)),ls=docs.filter(d=>!d.chapter_id&&inF(d)&&(adm||dnVis(d)));
+ const refFiles=docs.filter(d=>d.is_reference&&inF(d)&&(adm||dnVis(d)));
+ const cs=chs.filter(c=>inF(c)&&(adm||c.published)),ls=docs.filter(d=>!d.is_reference&&!d.chapter_id&&inF(d)&&(adm||dnVis(d)));
  const nd=cs.reduce((n,c)=>n+chNd(c.id,adm),0)+ls.length;let h='';
  if(adm&&!none)h+=`<div class="pf-bar"><button class="${f.published?'ghost':'primary'}" onclick="pfPub('${f.id}',${!f.published})">${f.published?'Ẩn môn học này':'Công bố môn học này'}</button><button class="ghost" onclick="pfRename('${f.id}')">Đổi tên</button></div>`;
  if(none&&adm)h+='<div class="pf-empty">Đây là nội dung cũ chưa thuộc môn học nào. Bấm <b>Chuyển môn</b> trên từng mục để xếp vào môn học.</div>';
- if(adm&&!none&&!pq.length&&!nd&&!pRef.length)h+='<div class="pf-empty">Môn học đang trống. Trong <b>Tài liệu đọc</b>: tab <b>Trắc nghiệm</b> để thêm bộ câu hỏi, tab <b>Tài liệu đọc</b> để tạo chương hoặc upload tài liệu. Trong <b>Đề tham khảo</b>: bấm <b>+ Thêm đề tham khảo</b>.</div>';
+ if(adm&&!none&&!pq.length&&!nd&&!pRef.length&&!refFiles.length)h+='<div class="pf-empty">Môn học đang trống. Trong <b>Tài liệu đọc</b>: tab <b>Trắc nghiệm</b> để thêm bộ câu hỏi, tab <b>Tài liệu đọc</b> để tạo chương hoặc upload tài liệu. Trong <b>Đề tham khảo</b>: bấm <b>+ Thêm đề tham khảo</b>.</div>';
  const sub=pfSec==='read'?`<div class="pf-sub"><button class="${pfTab==='quiz'?'on':''}" onclick="pfSetTab('quiz')">Trắc nghiệm<i>${pq.length}</i></button><button class="${pfTab==='doc'?'on':''}" onclick="pfSetTab('doc')">Tài liệu<i>${nd}</i></button></div>`:'';
- h+=`<div class="pf-nav"><div class="pf-sec"><button class="${pfSec==='read'?'on':''}" onclick="pfSetSec('read')">Tài liệu đọc<i>${pq.length+nd}</i></button><button class="${pfSec==='ref'?'on':''}" onclick="pfSetSec('ref')">Đề tham khảo<i>${pRef.length}</i></button></div>${sub}</div>`;
+ h+=`<div class="pf-nav"><div class="pf-sec"><button class="${pfSec==='read'?'on':''}" onclick="pfSetSec('read')">Tài liệu đọc<i>${pq.length+nd}</i></button><button class="${pfSec==='ref'?'on':''}" onclick="pfSetSec('ref')">Đề tham khảo<i>${pRef.length+refFiles.length}</i></button></div>${sub}</div>`;
  const mvP=p=>none&&adm?pfAddBtn(prTile(p,adm),`<button class="ghost" onclick="event.stopPropagation();pfMove('pr','${p.id}')">Chuyển môn</button>`):prTile(p,adm);
  const mvC=c=>none&&adm?pfAddBtn(chCard(c,adm),`<button class="ghost" onclick="event.stopPropagation();pfMove('ch','${c.id}')">Chuyển môn</button>`):chCard(c,adm);
  if(pfSec==='ref'){
   const rt=p=>mvP(p).replace('Bộ câu hỏi','Đề tham khảo');
-  h+='<div class="subj-grid">'+pRef.map(rt).join('')+(adm&&!none?'<button class="subj add" onclick="pfAddRef()">+ Thêm đề tham khảo</button>':'')+'</div>';
-  if(!pRef.length&&!(adm&&!none))h+='<div class="empty">Chưa có đề tham khảo nào được công bố.</div>'}
+  h+='<div class="subj-grid">'+refFiles.map(d=>chDocTile(d,adm).replace('<span>Tài liệu đọc','<span>Đề tham khảo')).join('')+pRef.map(rt).join('')+(adm&&!none?'<button class="subj add" onclick="pfAddRef()">+ Thêm đề tham khảo</button>':'')+'</div>';
+  if(!pRef.length&&!refFiles.length&&!(adm&&!none))h+='<div class="empty">Chưa có đề tham khảo nào được công bố.</div>'}
  else{
   if(pfTab==='quiz'){
    h+='<div class="subj-grid">'+pq.map(mvP).join('')+(adm&&!none?'<button class="subj add" onclick="pfAddQ()">+ Thêm bộ câu hỏi</button>':'')+'</div>';
@@ -1678,7 +1679,7 @@ Object.assign(window,{
  pfBackYear(){const f=pfs.find(x=>x.id===pfCur);yrOpen(f&&f.year_id&&yrs.some(y=>y.id===f.year_id)?f.year_id:'none')},
  pfSetSec(k){pfSec=k;pfRender()},
  pfAddQ(){window.__pkRef=0;window.__pf=pfCur;prNew()},
- pfAddRef(){window.__pkRef=1;window.__pf=pfCur;prNew()},
+ pfAddRef(){window.__dnF=pfCur;window.__dnC=null;dnOpen(true)},
  yrNew(){$('yrT').value='';$('yrMsg').textContent='';$('yrModal').classList.add('show');setTimeout(()=>$('yrT').focus(),50)},
  yrAddSubj(){window.__yrF=yrCur;pfNew()},
  async yrPub(id,v){const{error}=await sb.from('study_years').update({published:v}).eq('id',id);if(error)alert(error.message);await loadYears();renderHome()},
@@ -6839,12 +6840,12 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=39">
-<script src="./studyt-enrollment.js?v=13" defer></script>
+<link rel="stylesheet" href="./studyt-registration.css?v=58">
+<script src="./studyt-enrollment.js?v=60" defer></script>
 <script src="./studyt-mailbox.js?v=4" defer></script>
-<script src="./studyt-academic.js?v=9" defer></script>
+<script src="./studyt-academic.js?v=61" defer></script>
 <script src="./studyt-classroom.js?v=4" defer></script>
-<script src="./studyt-sidebar.js?v=3" defer></script>
-<script defer src="study-room.js?v=57"></script>
+<script src="./studyt-sidebar.js?v=58" defer></script>
+<script defer src="study-room.js?v=58"></script>
 </body>
 </html>

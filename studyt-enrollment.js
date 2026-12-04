@@ -3,7 +3,8 @@
   const planner = location.pathname.startsWith('/course-registration');
   const plannerMode = new URLSearchParams(location.search).get('mode');
   const liveRegistration = planner && plannerMode==='live';
-  const embeddedSimulation = planner && plannerMode==='simulation' && window.parent!==window;
+  const simulation = planner && plannerMode==='simulation';
+  const embeddedSimulation = simulation && window.parent!==window;
   function showLiveCatalog(open) {
     if(!liveRegistration) return;
     document.getElementById('root').style.display=open?'block':'none';
@@ -309,8 +310,7 @@
     plannerStatus.hidden = false;
     toastTimer = setTimeout(() => { plannerStatus.hidden = true; }, 5500);
   };
-  const submit = button('Lưu đăng ký', async () => {
-    if (!liveRegistration) return;
+  const submit = liveRegistration ? button('Lưu đăng ký', async () => {
     const ids = draftIds();
     if (!ids.length && !confirm(t('Danh sách đang trống. Xóa các lớp đã lưu trong đợt này?'))) return;
     if (pending || current?.phase !== 'open') return;
@@ -326,9 +326,8 @@
       notifyPlanner(t('Đã lưu {count} lớp vào Thời khóa biểu StudyT.',{count:data.courses.length}));
     } catch (error) {notifyPlanner(t(errorText(error)));}
     finally { pending = false; submit.disabled = current?.phase !== 'open'; }
-  });
-  submit.disabled = true;
-  submit.classList.add('enrollment-save');
+  }) : null;
+  if(submit){submit.disabled = true;submit.classList.add('enrollment-save');}
   const back = el(embeddedSimulation?'button':'a',null,'enrollment-back');
   back.innerHTML = window.StudyTUI.icon('back');
   if(embeddedSimulation) {
@@ -373,6 +372,7 @@
     const account = planner ? (await client()?.auth.getSession())?.data?.session?.user : (typeof me !== 'undefined' ? me : null);
     if (request !== revision) return;
     if (planner && account && account.id !== plannerContext?.uid) {
+      if(!submit)return;
       showLiveCatalog(false);
       submit.title = 'Tài khoản đã thay đổi. Hãy tải lại trang để dùng đúng bản nháp.';
       submit.disabled = true;
@@ -384,7 +384,7 @@
       scheduleWeek = null;
       scheduleFilter = 'all';
       current = null;
-      if (planner) { submit.textContent = 'Lưu đăng ký'; submit.title = 'Hãy đăng nhập StudyT để lưu đăng ký.'; submit.disabled = true; }
+      if (planner && submit) { submit.textContent = 'Lưu đăng ký'; submit.title = 'Hãy đăng nhập StudyT để lưu đăng ký.'; submit.disabled = true; }
       else if (admin) content.replaceChildren();
       else { status.textContent = 'Hãy đăng nhập để xem thời khóa biểu.'; content.replaceChildren(); if (payment.open) payment.close(); }
       lastUser = null;
@@ -404,7 +404,7 @@
       const data = await rpc('registration_status');
       if (request !== revision) return;
       setStatus(data);
-      if (planner) showPlanner(data);
+      if (planner && submit) showPlanner(data);
       else if (admin) renderAdmin();
       else {
         renderSchedule(data);
@@ -418,7 +418,7 @@
     } catch (error) {
       if (request !== revision) return;
       status.textContent = t(errorText(error));
-      if (planner) { showLiveCatalog(false); submit.title = status.textContent; submit.disabled = true; }
+      if (planner && submit) { showLiveCatalog(false); submit.title = status.textContent; submit.disabled = true; }
     }
   }
   if (planner) {
@@ -428,7 +428,7 @@
       back.setAttribute('aria-label',label);
       const closed=document.getElementById('planner-closed');
       if(closed)closed.textContent=t('Hiện không trong thời gian đăng ký học phần.');
-      if(current)showPlanner(current);
+      if(current&&submit)showPlanner(current);
     };
     syncLanguage();
     new MutationObserver(syncLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -442,6 +442,7 @@
     };
     new MutationObserver(mountPlannerNav).observe(document.querySelector('#root'), { childList:true, subtree:true });
     mountPlannerNav();
+    if(simulation)return;
     window.studyTPlannerReady?.then(context => {
       plannerContext = context;
       standalone = context.client;
@@ -449,7 +450,7 @@
       standalone.auth.onAuthStateChange(() => setTimeout(refresh, 0));
       window.addEventListener('focus',refresh);
       setInterval(()=>{if(document.visibilityState==='visible')refresh();},30000);
-    }).catch(error => { submit.title = t(errorText(error)); });
+    }).catch(error => { if(submit)submit.title = t(errorText(error)); });
   } else {
     const sidebar = document.querySelector('#homeTabs');
     const landing = document.querySelector('#landingView');
