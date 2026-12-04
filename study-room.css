@@ -145,3 +145,29 @@ main{display:block;width:min(100%,1100px);padding:8px clamp(12px,3vw,32px) 20px}
 .chat-sources:empty{display:none}
 .pdf-actions{bottom:auto}
 @media(max-width:700px){.pdf-actions{bottom:16px}}
+body{background:#000;color:#f3f3f3}
+main{width:min(100%,1720px);padding-inline:clamp(10px,2vw,26px)}
+#study-chat,#preview,#drawer,.composer-popup,.conversation-actions,#uploaded-files,.chat-reply,.code-block,.code-block>div,.chat-question,.tutor-composer,.pdf-rail{background:#191919;border-color:#393939}
+#drawer{background:#0b0b0b;width:min(340px,92vw)}
+button,summary,input,textarea{color:#ededed;background:#222;border-color:#393939}
+button:hover,summary:hover,.composer-popup button:hover{background:#303030}
+svg,#menu-toggle svg{color:#e3e3e3}
+button[aria-pressed=true],.conversation-row [aria-current=true]{background:#323232;border-color:#555}
+#back{margin-left:0}
+#uploaded-menu{position:relative;margin-left:auto;z-index:12}
+#uploaded-toggle,.conversation-row summary{display:grid;place-items:center;width:36px;height:36px;padding:0;list-style:none}
+#uploaded-toggle::-webkit-details-marker,.conversation-row summary::-webkit-details-marker{display:none}
+#uploaded-files,.conversation-actions{position:absolute;right:0;top:calc(100% + 5px);padding:5px;border:1px solid #393939;border-radius:10px;z-index:15;box-shadow:0 10px 25px #000a}
+#uploaded-files{width:min(320px,78vw);max-height:55dvh;overflow:auto}
+#uploaded-files button,.conversation-actions button{width:100%;overflow-wrap:anywhere;text-align:left;border:0;background:transparent}
+#uploaded-files button:hover,.conversation-actions button:hover{background:#303030}
+#uploaded-files p{margin:8px}
+.conversation-row{align-items:center;position:relative}
+.conversation-row details{position:relative}
+.conversation-row button:first-child{font-size:14px;min-width:0}
+.conversation-actions{width:155px}
+.conversation-actions button,.composer-popup button{padding:7px 9px;font-size:14px;border-radius:7px}
+.conversation-actions svg,.composer-popup svg{width:16px;height:16px}
+.tutor-send,.tutor-send:hover{background:#353535}
+
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline-color:#bdbdbd}

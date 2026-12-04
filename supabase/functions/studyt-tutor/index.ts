@@ -20,13 +20,15 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("GEMINI_API_KEY");
     if (!key) return reply(503, {});
     const {data, mime, prompt} = await req.json();
-    if (typeof data !== "string" || !data.length || data.length > 19573420 ||
-        typeof prompt !== "string" || !prompt.trim() || prompt.length > 8000 ||
-        !(mime === "application/pdf" || mime === "image/jpeg" || mime === "audio/webm" || mime === "audio/mp4" || mime === "audio/ogg" || /^video\/[a-z0-9.+-]+$/i.test(mime))) return reply(400, {});
+    if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 8000) return reply(400, {});
+    const hasAttachment = data !== undefined || mime !== undefined;
+    if (hasAttachment && (typeof data !== "string" || !data.length || data.length > 19573420 ||
+        !(mime === "application/pdf" || mime === "image/jpeg" || mime === "audio/webm" || mime === "audio/mp4" || mime === "audio/ogg" || /^video\/[a-z0-9.+-]+$/i.test(mime)))) return reply(400, {});
+    const parts = hasAttachment ? [{inline_data:{mime_type:mime,data}},{text:prompt}] : [{text:prompt}];
     const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
     const result = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
       method:"POST", headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:mime,data}},{text:prompt}]}]}),
+      body:JSON.stringify({contents:[{parts}]}),
     });
     if (!result.ok) {
       const failure = await result.json().catch(() => null);
