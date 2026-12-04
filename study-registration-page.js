@@ -78,7 +78,15 @@ export async function renderRegistration({root,client,profile,message}){
   const options=panel(t('Lớp học phần chờ đăng ký','Available class sections'));
   const detail=panel(t('Chi tiết lớp học phần','Class section details'));
   const done=panel(t('Lớp học phần đã đăng ký','Registered class sections'));
-  const onlyLabel=el('label');
+  done.section.classList.add('registration-printable');
+  const print=el('button');
+  print.type='button';print.className='registration-print';
+  print.innerHTML=window.StudyTUI.icon('printer');
+  print.title=t('In lớp đã đăng ký','Print registered classes');
+  print.setAttribute('aria-label',print.title);
+  print.onclick=()=>window.print();
+  done.head.append(print);
+  const onlyLabel=el('label');onlyLabel.className='registration-conflict-filter';
   const only=el('input');only.type='checkbox';onlyLabel.append(only,t(' Chỉ hiện lớp không trùng lịch',' Show classes without conflicts only'));
   options.head.append(onlyLabel);
   root.replaceChildren(info,availability,subjects.section,options.section,detail.section,done.section,resultNote);
@@ -108,7 +116,24 @@ export async function renderRegistration({root,client,profile,message}){
   const canRegister=()=>hasCatalog()&&!busy;
   const hasConflict=course=>saved().some(other=>conflicts(course,other,dataset?.semesterStart));
   function render(){
-    availability.textContent=!correctTerm()?t('Học kỳ đã chọn không có đợt đăng ký phù hợp.','The selected semester has no matching registration round.'):!roundOpen()?t('Hiện chưa có đợt đăng ký đang mở cho tài khoản này.','No registration round is open for this account.'):!hasCatalog()?t('Chưa có danh mục lớp phù hợp với đợt này.','A matching class catalog is not available.'):t('Đang mở đăng ký trên StudyT','Registration is open on StudyT');
+    if(state.phase==='ineligible'){
+      const assigned=profile.cohort&&profile.major;
+      availability.textContent=assigned
+        ? t('Chưa có đợt cho khóa và ngành đã xác nhận của tài khoản: ','No round matches the confirmed cohort and major: ')+profile.cohort+' · '+profile.major+'.'
+        : t('Hồ sơ chưa được quản trị viên xác nhận đủ khóa và ngành.','An administrator still needs to confirm the cohort and major on your profile.');
+    }else if(state.phase==='unconfigured'){
+      availability.textContent=t('Chưa có đợt đăng ký được thiết lập.','No registration round has been configured.');
+    }else if(!correctTerm()){
+      availability.textContent=t('Học kỳ đã chọn không khớp với đợt của tài khoản.','The selected semester does not match your registration round.');
+    }else if(!roundOpen()){
+      const time=new Intl.DateTimeFormat(english?'en-GB':'vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
+      availability.textContent=state.phase==='upcoming'&&state.opensAt
+        ? t('Đợt đăng ký mở lúc ','Registration opens at ')+time.format(new Date(state.opensAt))
+        : t('Đợt đăng ký đã đóng.','The registration round is closed.');
+    }else if(!hasCatalog()||!classes.length){
+      availability.textContent=t('Chưa có danh mục lớp đúng năm học và học kỳ được công bố.','No matching catalog has been published for this academic year and semester.');
+    }else availability.textContent=t('Đang mở đăng ký trên StudyT','Registration is open on StudyT');
+    print.disabled=!saved().length;
     search.disabled=!hasCatalog();
     only.disabled=!hasCatalog();
     const visible=hasCatalog()?[...groups].filter(([key])=>key.includes(normalize(search.value))):[];

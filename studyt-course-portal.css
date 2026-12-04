@@ -75,9 +75,35 @@ body.portal-expanded { overflow: hidden; }
 .registration-table-area .registration-selected td{background:#172c40}
 .registration-table-area td button{background:transparent;border:0;padding:0 4px;color:#a7d0f7;min-height:32px;text-align:left}
 .registration-table-area td button[aria-pressed=true]{font-weight:700}
-.registration-submit{margin:14px 16px}
+.registration-submit{display:block;margin:14px auto}
 .registration-submit:disabled{opacity:.45;cursor:default}
 .registration-controls select{
   min-height:42px;padding:8px 12px;border:1px solid #3b3b3b;border-radius:9px;
   background:#202020;color:inherit;font:inherit;
+}
+
+#portal-identity{display:flex;flex-wrap:wrap;gap:8px 24px;margin:10px 0 0}
+#portal-identity div{display:flex;gap:7px}
+#portal-identity dt{color:#bcbcbc}
+#portal-identity dd{margin:0;font-weight:600}
+.registration-section-title{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.registration-section-title h2{grid-column:2;text-align:center}
+.registration-conflict-filter,.registration-print{grid-column:3;justify-self:end}
+.registration-section-title .registration-conflict-filter{white-space:nowrap;gap:7px;min-height:0}
+.registration-conflict-filter input{width:16px;height:16px;flex:none;padding:0;margin:0}
+.registration-print{display:grid;place-items:center;min-height:34px;width:34px;padding:0}
+.registration-print:disabled{opacity:.45;cursor:default}
+@media(max-width:800px){
+ .registration-section-title:has(.registration-conflict-filter) .registration-conflict-filter{grid-column:1/-1}
+}
+@media print{
+ .portal-registration-page,.portal-registration-page *{color:#000!important;background:#fff!important;box-shadow:none!important}
+ .portal-registration-page .portal-heading a,.portal-registration-page #portal-actions nav,
+ .portal-registration-page #portal-actions [data-icon],.portal-registration-page #portal-message,
+ .portal-registration-page #portal-registration>:not(.registration-printable),.registration-print{display:none!important}
+ .portal-registration-page .course-portal{width:100%;max-width:none;padding:0}
+ .registration-printable,.registration-printable .registration-table-area{overflow:visible}
+ .registration-printable table{min-width:0}
+ .registration-printable td,.registration-printable th{padding:4px}
+ .registration-printable tr{break-inside:avoid}
 }

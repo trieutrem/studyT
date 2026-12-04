@@ -27,6 +27,7 @@
   const icon=window.StudyTUI.icon;
   const workspace=byId('portal-workspace');
   if(registrationPage){
+    document.body.classList.add('portal-registration-page');
     const back=document.querySelector('.portal-heading a');
     const destination=new URL('portal.html',location.href);
     destination.searchParams.set('lang',document.documentElement.lang);
@@ -95,6 +96,15 @@
     target.replaceChildren();
     byId('portal-name').textContent=profile.name||t('Học viên StudyT');
     const fields=profile.fields||{};
+    const identity=byId('portal-identity');
+    identity.replaceChildren();
+    identity.hidden=false;
+    for(const [label,value] of [['MSSV',fields.studentCode],['Giới tính',fields.gender],['Trạng thái',profile.status||fields.status]]){
+      const field=document.createElement('div'),name=document.createElement('dt'),entry=document.createElement('dd');
+      name.textContent=document.documentElement.lang==='en'&&label==='Giới tính'?'Gender':t(label);
+      entry.textContent=label==='MSSV'?(value||'—'):t(value||'Chưa có thông tin');
+      field.append(name,entry);identity.append(field);
+    }
     const cohort=fields.class?.trim().match(/^\d{2}/)?.[0];
     for(const [glyph,title,value] of [
       ['user','Họ và tên',profile.name],['badge','MSSV',fields.studentCode],['users','Lớp',fields.class],
@@ -176,7 +186,7 @@
         const root=byId('portal-registration');root.hidden=false;
         message.textContent=document.documentElement.lang==='en'?'Loading registration…':'Đang tải đăng ký học phần…';
         try{
-          const {renderRegistration}=await import('./study-registration-page.js?v=61');
+          const {renderRegistration}=await import('./study-registration-page.js?v=62');
           if(account===user.id)await renderRegistration({root,client,profile,message});
         }catch(error){if(account===user.id)message.textContent=error.message;}
       }else choose('profile');
