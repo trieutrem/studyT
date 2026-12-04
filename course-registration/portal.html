@@ -21,12 +21,12 @@
       matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>apply(resolve()));
     })();
   </script>
-  <link rel="stylesheet" href="../studyt-course-portal.css?v=67">
+  <link rel="stylesheet" href="../studyt-course-portal.css?v=76">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script defer src="../studyt-enrollment-config.js"></script>
-  <script defer src="../studyt-language.js?v=1"></script>
+  <script defer src="../studyt-language.js?v=76"></script>
   <script defer src="../studyt-ui-icons.js?v=4"></script>
-  <script defer src="../studyt-course-portal.js?v=67"></script>
+  <script defer src="../studyt-course-portal.js?v=76"></script>
 </head>
 <body>
 <main class="course-portal">
@@ -47,13 +47,15 @@
     <button id="portal-submit" class="portal-primary">Đăng nhập</button>
   </form>
   <section id="portal-actions" hidden>
-    <h2><span data-icon="user" id="portal-name-icon"></span><span id="portal-name"></span></h2>
+    <div class="portal-actions-head">
+      <h2><span data-icon="user" id="portal-name-icon"></span><span id="portal-name"></span></h2>
+      <button data-icon="logout" id="portal-logout">Đăng xuất</button>
+    </div>
     <dl id="portal-identity" hidden></dl>
     <nav aria-label="Chức năng học phần">
       <button data-icon="user" data-portal-mode="profile">Xem thông tin</button>
       <button data-icon="layers" data-portal-mode="simulation">Mô phỏng học phần</button>
       <button data-icon="calendar" data-portal-mode="live">Đăng ký học phần</button>
-      <button data-icon="logout" id="portal-logout">Đăng xuất</button>
     </nav>
   </section>
   <p id="portal-message" role="status"></p>
