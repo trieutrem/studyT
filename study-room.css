@@ -315,3 +315,9 @@ html[data-theme=light] .tutor-actions .composer-popup button:hover{background:#e
 header details>summary[aria-label]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 header details>summary[aria-label]:hover{background:#1f1f1f!important}
 html[data-theme=light] header details>summary[aria-label]:hover{background:#eef2f7!important}
+
+/* v72: thanh trên cùng gọn — ẩn tiêu đề "Không gian tự học" (vẫn đọc được bằng trình đọc màn hình), không viền, nền trùng nền trang */
+body > header h1{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+body > header #uploaded-menu{margin-left:auto}
+body > header{border:0!important;box-shadow:none!important}
+html[data-theme=light] body > header{border-bottom:0!important}

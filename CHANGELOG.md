@@ -1,3 +1,13 @@
+# StudyT v72 — Tinh chỉnh giao diện
+
+- **Trang chủ:** thẻ "Trạng thái học hôm nay" nằm hết chiều ngang dưới lời chào, chữ không còn bị bóp thành nhiều dòng.
+- **Phòng học AI trên điện thoại:** khung vừa khít màn hình (ô nhập tin nhắn không còn bị lố xuống dưới), ẩn dòng mô tả phụ trên thanh đầu cho gọn. Bỏ chữ "Không gian tự học" và viền bên trong phòng, nền trùng nền trang (đen thuần ở chế độ tối).
+- **Phiên tập trung:** bỏ nút "Ghi nhận thời gian học". Đồng hồ tự đếm thời gian đã học thực tế (hiện "Đã học … phút … giây") và tự cộng vào tiến độ khi hết phiên, khi tạm dừng (mỗi phút tròn), khi đặt lại hoặc khi đóng trang.
+- **Học nhóm:** thay danh sách tính năng bằng một câu ngắn trong khung bo tròn; huy hiệu LIVE nền đỏ, nhấp nháy như đang phát.
+- **Hôm nay:** các gợi ý "Việc nên làm tiếp" bỏ khung bo tròn, nền trùng nền trang.
+- **Thành tích:** bỏ khung viền quanh cảnh 3D, cảnh hoà vào nền trang.
+- Nút ngay dưới ô trống (ví dụ "Tạo thẻ nhớ") có khoảng cách, không còn dính sát.
+
 # StudyT v71 — Không gian tự học thành trang riêng, Thành tích 3D, gọi thoại/video trong Học nhóm
 
 - **Trang riêng thay cho cửa sổ nổi:** bấm "Không gian tự học" là chuyển sang trang riêng ngay trong tab (địa chỉ `#tu-hoc/<mục>`), nút Quay lại/Tiến của trình duyệt hoạt động, Esc hoặc nút 🏠 để về Trang chủ. Nút bảng điều khiển (cạnh tiêu đề) thu gọn thanh tab bên trái để mục đang xem hiện toàn màn hình, bấm lại để mở thanh tab (nhớ lựa chọn trên máy).

@@ -909,3 +909,38 @@ html[data-theme=light] .gr-tile{background:#1c1f26}
 .gr-head-r{flex-wrap:wrap}
 .gr-head-r>button{white-space:nowrap}
 @media (max-width:600px){.gr-head-r{width:100%;justify-content:flex-start}.gr-head-r .gr-code{flex:1 0 100%}.gr-head-r .stpro-btn,.gr-head-r>button{flex:1 1 auto}}
+
+/* ===== v72 ===== */
+/* Thẻ Trạng thái học: nằm hết chiều ngang dưới lời chào, không bị ép vào cột hẹp */
+.stux-hero-grid>.stst-card{grid-column:1/-1;order:9;margin:0}
+.stst-card{container-type:inline-size}
+.stst-stat{white-space:nowrap}
+.stst-actions button{white-space:nowrap}
+@container (max-width:620px){.stst-card{grid-template-columns:auto 1fr}.stst-actions{grid-column:1/-1;flex-direction:row}.stst-actions button{flex:1}}
+/* Phòng học AI: khung vừa khít phần còn lại của màn hình (không lố xuống dưới), không viền, nền trùng nền trang */
+html body #stpro-app.stn-app .stpro-pane.stn-room-pane{height:100%;min-height:0}
+.stn-room{height:100%;min-height:360px;border:0;border-radius:0;background:var(--nv-bg)}
+@media (min-width:1200px){.stn-room{height:100%}}
+html body #stpro-app.stn-app #stpro-body:has(>.stn-room-pane.active){padding-bottom:10px!important}
+@media (max-width:600px){
+  html body #stpro-app.stn-app #stpro-body:has(>.stn-room-pane.active){padding:6px 0 0!important}
+  html body #stpro-app.stn-app .stn-headtitle small{display:none!important}
+}
+/* Học nhóm: một câu giới thiệu thay cho danh sách, huy hiệu LIVE đỏ đang phát */
+.gr-pitch{display:inline-block;margin:14px 0 0;padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:600;font-size:14.5px;line-height:1.45;backdrop-filter:blur(6px);max-width:560px}
+@media (max-width:600px){.gr-pitch{border-radius:18px}}
+html body .gr-hero-clock.gr-live-badge{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:999px;background:#e11d48!important;color:#fff!important;font:800 20px/1 var(--nv-font);letter-spacing:.08em;box-shadow:0 0 0 0 rgba(225,29,72,.55),0 14px 30px -10px rgba(225,29,72,.7);animation:grLive 1.8s ease-out infinite}
+.gr-live-badge i{width:10px;height:10px;border-radius:50%;background:#fff;animation:grLiveDot 1.2s ease-in-out infinite}
+@keyframes grLive{0%{box-shadow:0 0 0 0 rgba(225,29,72,.55),0 14px 30px -10px rgba(225,29,72,.7)}70%{box-shadow:0 0 0 16px rgba(225,29,72,0),0 14px 30px -10px rgba(225,29,72,.7)}100%{box-shadow:0 0 0 0 rgba(225,29,72,0),0 14px 30px -10px rgba(225,29,72,.7)}}
+@keyframes grLiveDot{50%{opacity:.25;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.gr-live-badge,.gr-live-badge i{animation:none}}
+/* Gợi ý ở Hôm nay: bỏ khung bo tròn, nền trùng nền trang (đen thuần ở chế độ tối) */
+html body #stpro-app.stn-app .stn-sug{border:0;border-radius:12px;background:transparent;box-shadow:none;padding:12px 6px}
+html body #stpro-app.stn-app .stn-sug:hover{background:var(--nv-hover,rgba(127,127,127,.1));box-shadow:none;transform:none}
+html body #stpro-app.stn-app .stn-sug:hover .stn-sug-go{transform:translateX(4px)}
+/* Thành tích: bỏ khung viền quanh cảnh 3D, cảnh hoà vào nền trang */
+.gw-stage{border:0!important;border-radius:0!important;box-shadow:none!important}
+html[data-theme=dark] .gw-stage{background:radial-gradient(55% 50% at 50% 45%,#0f1a24 0%,#000 70%)}
+html:not([data-theme=dark]) .gw-stage{background:radial-gradient(55% 50% at 50% 45%,#eef4fb 0%,var(--nv-bg) 72%)}
+/* Nút ngay dưới ô trống không dính sát vào ô */
+html body #stpro-app.stn-app .stpro-empty+button,html body #stpro-app.stn-app .stpro-empty+.stpro-row{margin-top:16px}

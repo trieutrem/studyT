@@ -740,13 +740,11 @@
       const hero = make('section', 'gr-hero');
       const hl = make('div', 'gr-hero-l');
       hl.append(make('p', 'stn-eyebrow', 'Học cùng nhau, theo thời gian thực'), make('h3', '', 'Phòng học nhóm'),
-        make('p', 'stn-lead', 'Tạo phòng, gửi mã cho bạn bè rồi cùng trò chuyện, gọi thoại, bật camera và bấm giờ tập trung. Phòng không giới hạn thời gian: mở đến khi mọi người rời đi hoặc chủ phòng kết thúc.'));
-      const feats = make('ul', 'gr-feats');
-      [['🎙', 'Gọi thoại'], ['📷', 'Gọi video'], ['💬', 'Trò chuyện realtime'], ['⏱', 'Pomodoro chung'], ['🎯', 'Mục tiêu chung'], ['⚡', 'Đố nhanh từ thẻ nhớ']].forEach(([i, t]) => { const li = make('li'); li.append(make('span', '', i), document.createTextNode(' ' + t)); feats.append(li); });
-      hl.append(feats);
+        make('p', 'stn-lead', 'Tạo phòng, gửi mã cho bạn bè là học cùng nhau ngay.'));
+      hl.append(make('p', 'gr-pitch', 'Nói chuyện, nhìn thấy nhau và cùng tập trung — như ngồi chung một bàn học.'));
       const art = make('div', 'gr-hero-art'); art.setAttribute('aria-hidden', 'true');
       ['MA', 'TL', 'HN', 'QP'].forEach((n, i) => { const a = make('span', 'gr-av gr-av-' + i, n); art.append(a); });
-      art.append(make('b', 'gr-hero-clock', '● LIVE'));
+      const live = make('b', 'gr-hero-clock gr-live-badge'); live.append(make('i'), document.createTextNode('LIVE')); art.append(live);
       hero.append(hl, art);
       pane.append(hero);
 

@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StudyT · Study space</title>
-<link rel="stylesheet" href="study-room.css?v=71">
+<link rel="stylesheet" href="study-room.css?v=72">
 <script>/* Đồng bộ sáng/tối với trang chính, đổi ngay khi người dùng đổi giao diện */
 (()=>{const r=document.documentElement;try{const p=parent.document.documentElement;const s=()=>{r.dataset.theme=p.dataset.theme==='light'?'light':'dark'};s();new MutationObserver(s).observe(p,{attributes:true,attributeFilter:['data-theme']});if(frameElement&&frameElement.closest('#stpro-app'))r.classList.add('in-workspace')}catch(e){r.dataset.theme='dark'}})();</script>
 <header><button id="back" aria-label="Close"></button><button id="menu-toggle" aria-controls="drawer" aria-expanded="false" aria-haspopup="dialog"></button><h1></h1><details id="uploaded-menu"><summary id="uploaded-toggle"></summary><div id="uploaded-files"></div></details><div id="header-chat-actions"></div></header>
@@ -7,4 +7,4 @@
 <button id="new-chat" type="button"></button><div id="conversation-list"></div><div id="sidebar-grip" role="separator" aria-label="Thay đổi độ rộng" aria-orientation="vertical" tabindex="0"></div></aside>
 <input hidden id="upload" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/*,application/pdf">
 <dialog id="preview" aria-labelledby="title"><div class="drawer-bar"><h2 id="title"></h2><button id="close-preview" type="button">×</button></div><div id="viewer"></div><div id="position"></div></dialog>
-<main><section id="study-chat"><div id="panel"></div></section><output role="status"></output></main><script src="study-player.js?v=71"></script></html>
+<main><section id="study-chat"><div id="panel"></div></section><output role="status"></output></main><script src="study-player.js?v=72"></script></html>
