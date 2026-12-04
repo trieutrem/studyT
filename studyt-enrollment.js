@@ -14,7 +14,7 @@
   const admin = document.body.dataset.studytEnrollment === 'admin';
   const phases = {
     unconfigured: 'Quản trị viên chưa đặt thời gian đăng ký.',
-    ineligible: 'Hiện chưa có đợt đăng ký dành cho khóa và ngành của bạn.',
+    ineligible: 'Hiện chưa có đợt đăng ký dành cho khóa và khoa của bạn. Hãy kiểm tra Lớp và Khoa trong hồ sơ kê khai.',
     upcoming: 'Chưa tới giờ mở đăng ký.',
     open: 'Đang mở đăng ký.',
     closed: 'Đã đóng đăng ký. Thời khóa biểu đã chốt.'

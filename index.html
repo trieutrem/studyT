@@ -322,7 +322,7 @@ img,video{max-width:100%}
 @media(max-height:480px) and (orientation:landscape){#qmVisit{font-size:10px;padding:2px 7px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#6757d9"><script id="studyt-pwa-register">if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
-<script src="./studyt-language.js?v=60"></script>
+<script src="./studyt-language.js?v=76"></script>
 <script src="./studyt-ui-icons.js?v=4"></script>
 </head>
 <body>
@@ -4022,7 +4022,7 @@ function openItem(id){load();const o=id&&P.items.find(x=>x.id===id);
 function openProf(){load();const p=P.profile;
  G('pfMb').innerHTML=`<h3>Thông tin cá nhân trong hồ sơ</h3><div class="pf-form">
  <label class="w">Họ và tên<input value="${E(p.name||(typeof me!=='undefined'&&me&&me.name)||'')}" oninput="pfA.p('name',this)"></label>
- <label>Ngành học<input value="${E(p.major)}" oninput="pfA.p('major',this)" placeholder="VD: Công nghệ thông tin"></label>
+ <label>Khoa<input value="${E(p.major)}" oninput="pfA.p('major',this)" placeholder="VD: Công nghệ thông tin"></label>
  <label>Trường<input value="${E(p.school)}" oninput="pfA.p('school',this)" placeholder="VD: HUFI"></label>
  <label class="w">Dòng giới thiệu ngắn<input value="${E(p.headline)}" oninput="pfA.p('headline',this)" placeholder="VD: Sinh viên CNTT, quan tâm cơ sở dữ liệu và phát triển web"></label>
  <label class="w">Giới thiệu bản thân<textarea rows="4" oninput="pfA.p('about',this)">${E(p.about)}</textarea></label></div>
@@ -6870,22 +6870,22 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-v93.css?v=9.6">
 <link rel="stylesheet" href="./studyt-freefire.css?v=1.0.19">
 <script src="./studyt-freefire.js?v=1.0.24" defer></script>
-<link rel="stylesheet" href="./studyt-registration.css?v=58">
-<script src="./studyt-enrollment.js?v=60" defer></script>
+<link rel="stylesheet" href="./studyt-registration.css?v=76">
+<script src="./studyt-enrollment.js?v=76" defer></script>
 <script src="./studyt-mailbox.js?v=4" defer></script>
-<script src="./studyt-academic.js?v=61" defer></script>
+<script src="./studyt-academic.js?v=76" defer></script>
 <script src="./studyt-classroom.js?v=4" defer></script>
 <script src="./studyt-sidebar.js?v=58" defer></script>
-<script defer src="study-room.js?v=72"></script>
+<script defer src="study-room.js?v=76"></script>
 <link rel="stylesheet" href="./studyt-plus.css?v=1">
 <script src="./studyt-plus.js?v=2" defer></script>
 <script src="./studyt-sync.js?v=5" defer></script>
-<script src="./studyt-grow.js?v=1" defer></script>
-<script src="./studyt-learn.js?v=6" defer></script>
-<script src="./studyt-group.js?v=4" defer></script>
+<script src="./studyt-grow.js?v=2" defer></script>
+<script src="./studyt-learn.js?v=7" defer></script>
+<script src="./studyt-group.js?v=5" defer></script>
 <script src="./studyt-status.js?v=2" defer></script>
 <script src="./studyt-guard.js?v=1" defer></script>
-<link rel="stylesheet" href="./studyt-nova.css?v=8">
+<link rel="stylesheet" href="./studyt-nova.css?v=9">
 <script src="./studyt-nova.js?v=1" defer></script>
 </body>
 </html>

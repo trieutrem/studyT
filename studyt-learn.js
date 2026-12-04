@@ -90,9 +90,23 @@
     E.app.classList.add('stn-app');
     const side = make('aside', 'stn-side');
     const brand = make('div', 'stn-brand');
-    brand.innerHTML = '<span class="stn-logo" aria-hidden="true">' + icon('book') + '</span>';
+    // v76: ảnh đại diện của người dùng thay cho biểu tượng quyển sách
+    const logo = make('span', 'stn-logo stn-avatar'); logo.setAttribute('aria-hidden', 'true'); brand.append(logo);
     const bt = make('div'); bt.append(make('strong', '', 'Không gian tự học'), make('small', '', 'StudyT'));
     brand.append(bt);
+    let logoSig = '';
+    function paintLogo() {
+      let id = '', nm = '', av = '';
+      try { if (typeof me !== 'undefined' && me) { id = me.id || ''; nm = me.name || me.full_name || me.username || ''; } } catch (_) {}
+      try { av = localStorage.getItem('qm_avatar_v1_' + (id || 'guest')) || ''; } catch (_) {}
+      const sig = id + '|' + av.length + '|' + av.slice(-24) + '|' + nm;
+      if (sig === logoSig) return; logoSig = sig;
+      logo.replaceChildren();
+      if (av) { const im = new Image(); im.src = av; im.alt = ''; im.decoding = 'async'; logo.append(im); logo.classList.add('has-img'); }
+      else { logo.classList.remove('has-img'); logo.textContent = (nm.trim().split(/\s+/).pop() || 'S').charAt(0).toUpperCase(); }
+    }
+    paintLogo(); setInterval(() => { if (!document.hidden && E.app.isConnected) paintLogo(); }, 3000);
+    addEventListener('storage', e => { if (!e.key || e.key.startsWith('qm_avatar_v1_')) paintLogo(); });
     const lvl = make('button', 'stn-level'); lvl.type = 'button'; lvl.addEventListener('click', () => go('badges'));
     side.append(brand, lvl);
     E.app.insertBefore(side, E.app.firstChild);
@@ -462,13 +476,21 @@
     const xpForGrowth = g => { const u = clamp01(g) * 11, L = Math.floor(u), f = u - L; return Math.round(40 * L * L + f * (40 * (L + 1) * (L + 1) - 40 * L * L)); };
     const seenKey = () => 'studyt_grow_seen_' + (P.key ? P.key() : '');
     const userSeed = () => { let h = 7; for (const c of String(P.key ? P.key() : 'x')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-    function companionKind() { const d = D(); return d.companion === 'butterfly' || d.companion === 'tree' ? d.companion : (localStorage.getItem('studyt_companion') || 'tree'); }
+    // bạn đồng hành 3D: [biểu tượng, tên, chữ khi đang tải, phần thưởng mỗi cột mốc, khi đạt cấp 12]
+    const KINDS = {
+      tree: ['🌱', 'Cây', 'Đang gieo hạt…', 'một chùm hoa trên cây', 'cây thành cổ thụ.'],
+      butterfly: ['🦋', 'Bướm', 'Đang chuẩn bị kén…', 'một bướm nhỏ bay cùng', 'bướm bay lượn tự do.'],
+      frog: ['🐸', 'Ếch', 'Đang thả trứng xuống ao…', 'một chú ếch nhỏ quanh ao', 'ếch nhảy quanh ao.'],
+      mosquito: ['🦟', 'Muỗi', 'Đang đổ nước vào ao…', 'một chú muỗi bay cùng', 'muỗi bay vo ve.'],
+      ladybug: ['🐞', 'Bọ rùa', 'Đang đặt trứng lên lá…', 'một bọ rùa nhỏ bay cùng', 'bọ rùa tung cánh bay.']
+    };
+    function companionKind() { const d = D(); if (KINDS[d.companion]) return d.companion; const l = localStorage.getItem('studyt_companion'); return KINDS[l] ? l : 'tree'; }
     function ensureStage(kind, g, extras) {
       const key = P.key ? P.key() : '';
       if (gw.ctrl && gw.key !== key) { try { gw.ctrl.dispose(); } catch (_) {} gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false }; }
       if (!gw.stage) {
         gw.stage = make('div', 'gw-stage'); gw.host = make('div', 'gw-3d'); gw.stage.append(gw.host);
-        gw.host.append(make('div', 'gw-loading', kind === 'butterfly' ? 'Đang chuẩn bị kén…' : 'Đang gieo hạt…'));
+        gw.host.append(make('div', 'gw-loading', KINDS[kind][2]));
       }
       if (gw.ctrl) { gw.ctrl.setKind(kind); gw.ctrl.setGrowth(g); gw.ctrl.setExtras(extras); return; }
       if (gw.loading || gw.failed || !window.StudyTGrow) return;
@@ -477,8 +499,8 @@
       const from = Number.isFinite(seen) ? Math.min(seen, g) : Math.max(0, g - .12);
       window.StudyTGrow.mount(gw.host, { kind, growth: g, from, extras, seed: userSeed() }).then(c => {
         gw.ctrl = c; gw.loading = false; gw.host.querySelector('.gw-loading')?.remove();
-        const canvas = gw.host.querySelector('canvas'); if (canvas) canvas.setAttribute('aria-label', (kind === 'butterfly' ? 'Bướm' : 'Cây') + ' 3D của bạn. Kéo hoặc dùng phím mũi tên để xoay, cuộn để phóng to.');
-        if (from < g - .004) toast((companionKind() === 'butterfly' ? '🦋 Bướm' : '🌱 Cây') + ' của bạn đã lớn thêm từ lần trước!', 'ok');
+        const canvas = gw.host.querySelector('canvas'); if (canvas) canvas.setAttribute('aria-label', KINDS[companionKind()][1] + ' 3D của bạn. Kéo hoặc dùng phím mũi tên để xoay, cuộn để phóng to.');
+        if (from < g - .004) toast(KINDS[companionKind()][0] + ' ' + KINDS[companionKind()][1] + ' của bạn đã lớn thêm từ lần trước!', 'ok');
         try { localStorage.setItem(seenKey(), String(g)); } catch (_) {}
       }).catch(e => {
         console.warn('[StudyT Grow]', e); gw.loading = false; gw.failed = true;
@@ -498,11 +520,11 @@
         const need = Math.max(0, xpForGrowth(st.next) - s.xp), from = xpForGrowth(STAGE_FROM(kind, g)), to = xpForGrowth(st.next);
         const bar = make('div', 'gw-bar'); const f = make('i'); f.style.width = Math.round(clamp01((s.xp - from) / Math.max(1, to - from)) * 100) + '%'; bar.append(f);
         ov.append(bar, make('small', 'gw-next', 'Còn ' + need + ' XP nữa đến giai đoạn "' + st.nextName + '"'));
-      } else ov.append(make('small', 'gw-next', 'Đã trưởng thành hoàn toàn 🎉 Mỗi cột mốc mới thêm ' + (kind === 'butterfly' ? 'một bướm nhỏ.' : 'một chùm hoa.')));
+      } else ov.append(make('small', 'gw-next', 'Đã trưởng thành hoàn toàn 🎉 Mỗi cột mốc mới thêm ' + KINDS[kind][3] + '.'));
       const pick = make('div', 'gw-pick'); pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Chọn bạn đồng hành');
-      [['tree', '🌱', 'Cây'], ['butterfly', '🦋', 'Bướm']].forEach(([k, ic, lb]) => {
-        const b = make('button', kind === k ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(kind === k));
-        b.append(make('span', '', ic), document.createTextNode(' ' + lb));
+      Object.entries(KINDS).forEach(([k, [ic, lb]]) => {
+        const b = make('button', kind === k ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(kind === k)); b.title = lb; b.setAttribute('aria-label', lb);
+        b.append(make('span', 'gw-pic', ic), make('span', 'gw-plb', lb));
         b.addEventListener('click', () => { if (companionKind() === k) return; D().companion = k; try { localStorage.setItem('studyt_companion', k); } catch (_) {} save(); renderBadges(); });
         pick.append(b);
       });
@@ -515,8 +537,8 @@
       [['⭐', 'Cấp ' + s.level, s.xp + ' XP'], ['⏱️', fmtMin(s.totalMin), 'Tổng thời gian'], ['🔥', s.best + ' ngày', 'Chuỗi dài nhất'], ['🃏', s.reviews, 'Lượt ôn thẻ'], ['✅', s.tasksDone, 'Việc hoàn thành'], ['🏅', gotN + '/' + BADGES.length, 'Cột mốc']].forEach(([ic, v, t]) => { const k = make('div', 'gw-kpi'); k.append(make('span', 'gw-kic', ic), make('b', '', String(v)), make('small', '', t)); kp.append(k); });
       B.append(kp);
       const how = make('section', 'stpro-card gw-how');
-      how.append(make('h3', '', kind === 'butterfly' ? 'Bướm lớn lên nhờ điểm kinh nghiệm (XP)' : 'Cây lớn lên nhờ điểm kinh nghiệm (XP)'),
-        make('p', 'stpro-muted', '1 phút học = 1 XP · 1 lượt ôn thẻ = 2 · 1 câu luyện đúng = 1 · 1 việc xong = 5 · 1 chủ đề lộ trình = 8 · 1 lỗi đã sửa = 5 · 1 ghi chú = 3 · 1 trang nhật ký = 10. Đạt cấp 12 (' + xpForGrowth(1) + ' XP) là ' + (kind === 'butterfly' ? 'bướm bay lượn tự do.' : 'cây thành cổ thụ.')));
+      how.append(make('h3', '', KINDS[kind][1] + ' lớn lên nhờ điểm kinh nghiệm (XP)'),
+        make('p', 'stpro-muted', '1 phút học = 1 XP · 1 lượt ôn thẻ = 2 · 1 câu luyện đúng = 1 · 1 việc xong = 5 · 1 chủ đề lộ trình = 8 · 1 lỗi đã sửa = 5 · 1 ghi chú = 3 · 1 trang nhật ký = 10. Đạt cấp 12 (' + xpForGrowth(1) + ' XP) là ' + KINDS[kind][4]));
       const list = make('div', 'gw-miles');
       BADGES.forEach(([id, ic, name, desc, fn]) => {
         const [v, max] = fn(s), got = d.badges && d.badges[id];
@@ -528,7 +550,7 @@
         row.append(make('span', 'gw-mic', ic), info, right);
         list.append(row);
       });
-      how.append(make('h3', 'gw-mtitle', 'Cột mốc · ' + gotN + '/' + BADGES.length + (kind === 'butterfly' ? ' (mỗi cột mốc = một bướm nhỏ bay cùng)' : ' (mỗi cột mốc = một chùm hoa trên cây)')), list);
+      how.append(make('h3', 'gw-mtitle', 'Cột mốc · ' + gotN + '/' + BADGES.length + ' (mỗi cột mốc = ' + KINDS[kind][3] + ')'), list);
       B.append(how);
     }
     const STAGE_FROM = (kind, g) => { let f = 0; ((window.StudyTGrow && window.StudyTGrow.STAGES[kind]) || []).forEach(s => { if (g >= s[0]) f = s[0]; }); return f; };

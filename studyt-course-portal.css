@@ -58,7 +58,7 @@ nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .portal-challenge { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,43%) 44px; align-items: end; gap: 8px; }
 .portal-challenge canvas { width: 100%; height: 44px; }
 #portal-actions nav { margin-top: 18px; }
-#portal-logout { margin-inline-start: auto; }
+
 canvas { border-radius: 8px; max-width: 100%; height: auto; }
 #portal-refresh-code { width: 44px; padding: 0; flex: none; color: var(--accent); }
 #portal-message { padding: 12px 16px; margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
@@ -71,7 +71,7 @@ iframe { display: block; width: 100%; height: 80vh; min-height: 460px; border: 1
 body.portal-expanded { overflow: hidden; }
 .portal-expanded #portal-workspace { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 2; background: var(--bg); }
 .portal-expanded iframe { flex: 1; height: 0; min-height: 0; border: 0; border-radius: 0; }
-@media (max-width: 580px) { dl { grid-template-columns: 1fr; } #portal-logout { margin-inline-start: 0; } }
+@media (max-width: 580px) { dl { grid-template-columns: 1fr; } }
 @media (max-width: 420px) {
   .portal-challenge { grid-template-columns: minmax(0,1fr) minmax(0,43%) 36px; gap: 6px; }
   #portal-refresh-code { width: 36px; }
@@ -136,3 +136,9 @@ button:hover:not(:disabled){background:var(--hover)}
 .portal-primary:hover:not(:disabled),button[aria-pressed="true"]:hover{background:var(--primary);filter:brightness(1.08)}
 html[data-theme="light"] form,html[data-theme="light"] section:not(.registration-section){box-shadow:0 1px 2px #0f172a0d,0 8px 24px #0f172a0f}
 html[data-theme="light"] canvas{box-shadow:0 0 0 1px var(--line)}
+
+/* v76: nút Đăng xuất nằm cùng hàng với tên học viên */
+.portal-actions-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.portal-actions-head h2{margin:0;min-width:0;overflow-wrap:anywhere}
+#portal-logout{flex:none;margin:0;min-height:38px;padding:7px 14px}
+@media (max-width:420px){#portal-logout{padding:7px 11px;font-size:14px}}

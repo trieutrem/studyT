@@ -923,7 +923,7 @@ html body #stpro-app.stn-app .stpro-pane.stn-room-pane{height:100%;min-height:0}
 @media (min-width:1200px){.stn-room{height:100%}}
 html body #stpro-app.stn-app #stpro-body:has(>.stn-room-pane.active){padding-bottom:10px!important}
 @media (max-width:600px){
-  html body #stpro-app.stn-app #stpro-body:has(>.stn-room-pane.active){padding:6px 0 0!important}
+  html body #stpro-app.stn-app #stpro-body:has(>.stn-room-pane.active){padding:0!important}
   html body #stpro-app.stn-app .stn-headtitle small{display:none!important}
 }
 /* Học nhóm: một câu giới thiệu thay cho danh sách, huy hiệu LIVE đỏ đang phát */
@@ -946,3 +946,38 @@ html:not([data-theme=dark]) .gw-stage{background:radial-gradient(55% 50% at 50% 
 html body #stpro-app.stn-app .stpro-empty+button,html body #stpro-app.stn-app .stpro-empty+.stpro-row{margin-top:16px}
 .gr-tile audio{display:none}
 .gr-cnote.warn{color:#f59e0b;font-weight:600}
+
+/* ===== v76 ===== */
+/* Thành tích: khung thông tin gọn, không che mô hình 3D */
+.gw-pick{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 36px)}
+.gw-pick button{display:inline-flex;align-items:center;gap:6px;padding:7px 11px}
+.gw-pic{font-size:16px;line-height:1}
+@media (max-width:900px){.gw-plb{display:none}.gw-pick button{padding:7px 9px}}
+@media (max-width:560px){
+  .gw-stage{height:min(72vh,620px)}
+  .gw-pick{left:auto;right:10px;top:10px;gap:2px;padding:3px;border-radius:12px;max-width:none}
+  .gw-pick button{padding:6px 7px;border-radius:9px}
+  .gw-pic{font-size:17px}
+  .gw-over{top:auto;bottom:10px;left:10px;right:10px;max-width:none;padding:8px 12px;border-radius:14px}
+  .gw-over .stn-eyebrow{font-size:10px;margin:0}
+  .gw-over h3{font-size:16px}
+  .gw-desc{display:none}
+  .gw-bar{height:5px;margin:6px 0 4px}
+  .gw-next{font-size:11px;display:block;line-height:1.3}
+  .gw-hint{display:none}
+}
+/* Thanh bên "Không gian tự học": đen thuần + ảnh đại diện */
+html[data-theme=dark] body #stpro-app.stn-app .stn-side{background:#000!important;border-right-color:#000!important}
+html[data-theme=dark] body #stpro-app.stn-app .stn-side .stn-level,html[data-theme=dark] body #stpro-app.stn-app .stn-side .stn-autobak{background:#000}
+html body #stpro-app.stn-app .stn-logo.stn-avatar{width:38px!important;height:38px!important;min-width:38px;border-radius:50%!important;overflow:hidden;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--nv-blue),var(--nv-teal))!important;color:#fff!important;font:800 16px var(--nv-font)}
+html body #stpro-app.stn-app .stn-logo.stn-avatar.has-img{background:#111!important}
+.stn-logo.stn-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+/* Thẻ tập trung: giãn cách dòng "Đã học…" và các nút */
+.stn-fc-timer .stplus-clock+.stpro-muted{margin:8px 0 18px;line-height:1.5}
+.stn-fc-timer .stpro-row{gap:12px;flex-wrap:wrap;row-gap:12px}
+.stn-fc-timer .stpro-row .stpro-btn{padding-inline:18px;min-height:42px}
+html body #stpro-shell #stpro-app.stn-app.stn-zen .stn-fc-timer .stplus-clock+.stpro-muted{margin:14px auto 34px;max-width:36ch;font-size:15px}
+html body #stpro-shell #stpro-app.stn-app.stn-zen .stn-fc-timer .stpro-row{gap:16px;row-gap:14px;margin-top:6px}
+html body #stpro-shell #stpro-app.stn-app.stn-zen .stn-fc-timer .stpro-btn{min-height:46px;padding-inline:22px}
+html body #stpro-shell #stpro-app.stn-app.stn-zen .stn-fc-timer .stpro-pill{margin-bottom:6px}

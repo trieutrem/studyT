@@ -321,3 +321,16 @@ body > header h1{position:absolute!important;width:1px;height:1px;overflow:hidde
 body > header #uploaded-menu{margin-left:auto}
 body > header{border:0!important;box-shadow:none!important}
 html[data-theme=light] body > header{border-bottom:0!important}
+
+/* v76: khi đã mở "Cuộc hội thoại" thì ẩn nút danh sách cạnh mũi tên (trong bảng hội thoại đã có nút đóng/mở) */
+.sidebar-open header #menu-toggle{display:none!important}
+/* v76: điện thoại (trong Không gian tự học) — khung chat nằm ngay dưới thanh trên, không để trống phía trên; ô nhập nâng lên một chút */
+@media(max-width:700px){
+ html.in-workspace body > header{padding-top:4px!important;padding-bottom:4px!important}
+ .in-workspace main{padding:0 10px!important}
+ .in-workspace #study-chat:not(:has(nav:empty)){position:static!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;padding:4px 0 0!important}
+ .in-workspace #chat-handle{display:none!important}
+ .in-workspace #panel{min-height:calc(100dvh - 70px)!important}
+ .in-workspace .chat-thread{max-height:none!important}
+ .in-workspace #study-chat .tutor-composer{bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 26px 0 16px #000,0 6px 20px #0009}
+}

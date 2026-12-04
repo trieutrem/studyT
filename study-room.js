@@ -19,7 +19,7 @@ function makeFrame(){
    if(error)throw Error(String(error.context?.status||503));
    return data;
  };
- frame.dataset.owner=me.id;frame.src='study-room.html?v=72';
+ frame.dataset.owner=me.id;frame.src='study-room.html?v=76';
  return frame;
 }
 window.StudyTRoom={makeFrame};

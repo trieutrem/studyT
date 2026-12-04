@@ -1911,3 +1911,7 @@ html body #landingView nav#homeTabs.home-tabs > button[data-p="tk"][aria-expande
 html body #homeTabs:not(.settings-mode) .study-sidebar-header>.study-settings-heading{display:none}
 html body #homeTabs.settings-mode>.study-sidebar-header{display:flex !important;justify-content:space-between;align-items:center;gap:6px}
 html body #homeTabs.settings-mode .study-sidebar-header>.study-settings-heading{display:flex;flex:1;align-items:center;border:0;padding:0;order:-1}
+
+/* v76: ở trang Cài đặt, nút mở/thu thanh điều hướng (≡) nằm bên trái tiêu đề */
+html body #homeTabs.settings-mode>.study-sidebar-header{justify-content:flex-start !important}
+html body #homeTabs.settings-mode>.study-sidebar-header>#study-sidebar-toggle{order:-2;margin:0 4px 0 0}

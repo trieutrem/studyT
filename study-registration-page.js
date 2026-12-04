@@ -117,10 +117,11 @@ export async function renderRegistration({root,client,profile,message}){
   const hasConflict=course=>saved().some(other=>conflicts(course,other,dataset?.semesterStart));
   function render(){
     if(state.phase==='ineligible'){
-      const assigned=profile.cohort&&profile.major;
-      availability.textContent=assigned
-        ? t('Chưa có đợt cho khóa và ngành đã xác nhận của tài khoản: ','No round matches the confirmed cohort and major: ')+profile.cohort+' · '+profile.major+'.'
-        : t('Hồ sơ chưa được quản trị viên xác nhận đủ khóa và ngành.','An administrator still needs to confirm the cohort and major on your profile.');
+      const k=(profile.cohort||'').match(/\d{2}$/)?.[0]||profile.fields?.class?.trim().match(/^(\d{2})(?!\d)/)?.[1]||'';
+      const khoa=profile.major||profile.fields?.major||'';
+      availability.textContent=k&&khoa
+        ? t('Chưa có đợt đăng ký cho Khóa ','No registration round for cohort ')+k+' · '+khoa+t('. Đợt sẽ hiện khi quản trị viên mở cho khóa và khoa này.','. It appears once an administrator opens one for this cohort and faculty.')
+        : t('Hồ sơ còn thiếu Lớp hoặc Khoa. Hãy cập nhật tại Thông tin chung → Kê khai thông tin.','Your profile is missing a class or faculty. Update it under Profile → Declaration.');
     }else if(state.phase==='unconfigured'){
       availability.textContent=t('Chưa có đợt đăng ký được thiết lập.','No registration round has been configured.');
     }else if(!correctTerm()){

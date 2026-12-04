@@ -9,6 +9,19 @@
 - **Báo rõ khi mạng chặn:** khi không nối được 2 lần, ô của người đó ghi "Mạng chặn kết nối trực tiếp" kèm hướng dẫn.
 - **Máy chủ chuyển tiếp TURN (cần cho 4G, wifi trường/công ty):** Edge Function mới `supabase/functions/studyt-turn`. Chỉ người đã đăng nhập mới được cấp; khoá bí mật nằm trên máy chủ.
 
+## v76 — Khoa, đợt đăng ký theo hồ sơ, thêm ếch/muỗi/bọ rùa 3D
+
+**Cần chạy SQL một lần:** mở Supabase → SQL Editor → dán toàn bộ `supabase/migrations/20261204050000_round_match_khoa.sql` → Run.
+
+- Đăng ký học phần: sinh viên tự vào đợt theo **Lớp** (2 số đầu = khóa, ví dụ 24DTH01 → khóa 24) và **Khoa** đã kê khai, không cần chờ quản trị viên xác nhận. Khóa được so theo 2 chữ số ("Khóa 24", "K24", "24", "2024" đều khớp).
+- "Ngành" đổi thành **Khoa** ở hồ sơ, kê khai, quản trị, đợt đăng ký, đối tượng xem. Quản trị: thêm / **sửa tên** / **xoá** Khoa (đổi tên cập nhật luôn hồ sơ, đợt, đối tượng đang dùng tên cũ).
+- Trang Đăng ký học phần: nút **Đăng xuất** nằm cùng hàng tên học viên; **Trạng thái** lấy từ thông tin hồ sơ.
+- Thành tích: thêm **Ếch** (trứng → nòng nọc → mọc chân → ếch), **Muỗi** (bè trứng → lăng quăng → cung quăng → bay), **Bọ rùa** (trứng → ấu trùng → nhộng → bọ rùa bay), xoay 360°. Trên điện thoại, khung thông tin thu gọn xuống dưới, bộ chọn chỉ còn biểu tượng.
+- Phòng học AI trên điện thoại: khung chat nằm ngay dưới thanh trên, ô nhập nâng lên; khi đã mở "Cuộc hội thoại" thì ẩn nút danh sách trùng lặp cạnh mũi tên.
+- Thanh bên Không gian tự học: nền đen thuần, ảnh đại diện thay biểu tượng quyển sách.
+- Thẻ tập trung / Zen: giãn cách dòng "Đã học…" và các nút.
+- Cài đặt: nút ≡ chuyển sang bên trái. Học nhóm: bỏ chữ "theo thời gian thực".
+
 ## Cách bật TURN (một lần)
 1. Chọn một nhà cung cấp và đặt bí mật trong Supabase → Edge Functions → Secrets:
    - **Cloudflare Realtime TURN** (dash.cloudflare.com → Realtime → TURN Server → tạo khoá): `CF_TURN_KEY_ID`, `CF_TURN_KEY_API_TOKEN`

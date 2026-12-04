@@ -814,7 +814,7 @@
       pane.replaceChildren();
       const hero = make('section', 'gr-hero');
       const hl = make('div', 'gr-hero-l');
-      hl.append(make('p', 'stn-eyebrow', 'Học cùng nhau, theo thời gian thực'), make('h3', '', 'Phòng học nhóm'),
+      hl.append(make('p', 'stn-eyebrow', 'Học cùng nhau'), make('h3', '', 'Phòng học nhóm'),
         make('p', 'stn-lead', 'Tạo phòng, gửi mã cho bạn bè là học cùng nhau ngay.'));
       hl.append(make('p', 'gr-pitch', 'Nói chuyện, nhìn thấy nhau và cùng tập trung — như ngồi chung một bàn học.'));
       const art = make('div', 'gr-hero-art'); art.setAttribute('aria-hidden', 'true');

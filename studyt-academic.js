@@ -10,7 +10,7 @@
   const fields = [
     ['THÔNG TIN CÁ NHÂN', [['name','Họ và tên',true],['email','Email'],['gender','Giới tính'],['ethnicity','Dân tộc'],
       ['nationality','Quốc tịch'],['birthplace','Nơi sinh'],['religion','Tôn giáo'],['residence','Nơi sống']]],
-    ['THÔNG TIN ĐÀO TẠO', [['studentCode','Mã số sinh viên'],['class','Lớp',true],['cohort','Khóa'],['major','Ngành',true],['specialty','Chuyên ngành'],
+    ['THÔNG TIN ĐÀO TẠO', [['studentCode','Mã số sinh viên'],['class','Lớp',true],['cohort','Khóa'],['major','Khoa',true],['specialty','Chuyên ngành'],
       ['level','Bậc đào tạo',true],['program','Loại hình đào tạo',true],['status','Trạng thái']]]
   ];
   function cohortFromClass(value) {
@@ -433,12 +433,28 @@
     select(edit,'Học kỳ','semester',semesterOptions);
   }
   function catalogs(root,data) {
-    const card=section(root,'Khóa, ngành và năm học');
+    const card=section(root,'Khóa, khoa và năm học');
     const list=(items)=>items.join(', ') || 'Chưa có';
     make('p','Khóa: '+list(data.cohorts),card);
-    make('p','Ngành: '+list(data.majors),card);
+    const khoa=make('div',null,card,'academic-khoa');
+    make('p','Khoa:'+(data.majors.length?'':' Chưa có'),khoa);
+    for(const name of data.majors){
+      const row=make('div',null,khoa,'academic-row');
+      make('span',name,row);
+      button(row,'Sửa',async()=>{
+        const value=prompt(t('Tên mới cho khoa'),name);
+        if(value==null||!value.trim()||value.trim()===name)return;
+        try{await rpc('manage_khoa',{p_action:'rename',p_old:name,p_new:value.trim()});await loadAdmin(root,false);}
+        catch(error){alert(error.message);}
+      });
+      button(row,'Xóa',async()=>{
+        if(!confirm(t('Xóa khoa')+' "'+name+'"? '+t('Sinh viên đang thuộc khoa này sẽ về trạng thái chưa xác nhận khoa.')))return;
+        try{await rpc('manage_khoa',{p_action:'delete',p_old:name});await loadAdmin(root,false);}
+        catch(error){alert(error.message);}
+      });
+    }
     make('p','Năm học và học kỳ: '+list((data.semesters||[]).map(({year,semester})=>year+'–'+(year+1)+' · HK'+semester)),card);
-    for(const [key,label] of [['cohort','Khóa'],['major','Ngành'],['year','Năm bắt đầu năm học']]) {
+    for(const [key,label] of [['cohort','Khóa'],['major','Khoa'],['year','Năm bắt đầu năm học']]) {
       const edit=form(card);
       if(key==='year')addYearSemester(edit);else input(edit,label,'value','','text',true);
       submit(edit,'Thêm '+(key==='year'?'năm học':label.toLowerCase()),async record=>{
@@ -467,7 +483,7 @@
     });
   }
   function students(root,data) {
-    const card=section(root,'Xác nhận khóa, ngành và trạng thái');
+    const card=section(root,'Xác nhận khóa, khoa và trạng thái');
     const search=form(card);
     input(search,'Tìm theo tên, tên đăng nhập hoặc email','q','','search',true);
     const matches=make('div',null,card,'academic-results');
@@ -486,7 +502,7 @@
         }
         const edit=form(entry);
         const cohort=select(edit,'Khóa đã xác nhận','cohort',data.cohorts,student.cohort,'Chưa xác nhận');
-        const major=select(edit,'Ngành đã xác nhận','major',data.majors,student.major,'Chưa xác nhận');
+        const major=select(edit,'Khoa đã xác nhận','major',data.majors,student.major,'Chưa xác nhận');
         cohort.required=false;major.required=false;
         select(edit,'Trạng thái','status',statuses,student.status || statuses[0],null);
         submit(edit,'Lưu xác nhận',record=>saveAction('student',{...record,id:student.id}));
@@ -596,8 +612,8 @@
     });
   }
   function rounds(root,data) {
-    const card=section(root,'Đợt đăng ký theo khóa và ngành');
-    make('p','Công bố danh mục lớp đúng năm học và học kỳ trước khi tạo đợt.',card);
+    const card=section(root,'Đợt đăng ký theo khóa và khoa');
+    make('p','Công bố danh mục lớp đúng năm học và học kỳ trước khi tạo đợt. Sinh viên tự vào đợt theo Lớp (2 số đầu = khóa) và Khoa đã kê khai, không cần chờ xác nhận.',card);
     const setup=make('details',null,card,'academic-round-catalog');
     make('summary','Thêm năm học hoặc khóa',setup);
     for(const [key,label] of [['year','Năm bắt đầu năm học'],['cohort','Khóa']]){
@@ -629,7 +645,7 @@
     }
     year.onchange=filterSemesters;filterSemesters();
     select(edit,'Khóa','cohort',data.cohorts);
-    select(edit,'Ngành','major',data.majors);
+    select(edit,'Khoa','major',data.majors);
     dates(edit);
     submit(edit,'Tạo đợt đăng ký',async record=>{
       await saveAction('round',withOffset(record));
@@ -638,7 +654,7 @@
   }
   function audiences(root,data) {
     const card=section(root,'Đối tượng được xem tài liệu, bài ôn và kỳ thi');
-    make('p','Có thể thêm nhiều cặp khóa và ngành. Nội dung chưa gán đối tượng tiếp tục theo quyền công bố hiện có.',card);
+    make('p','Có thể thêm nhiều cặp khóa và khoa. Nội dung chưa gán đối tượng tiếp tục theo quyền công bố hiện có.',card);
     const search=form(card);
     select(search,'Loại nội dung','kind',Object.entries(types),'study_docs',null);
     input(search,'Tên nội dung (để trống để xem nội dung gần đây)','q','','search');
@@ -669,7 +685,7 @@
             const row=make('div',null,pairs,'academic-row');
             make('span',pair.cohort+' · '+pair.major,row);
             button(row,'Bỏ cặp này',async()=>{
-              if(!confirm('Bỏ cặp khóa và ngành? Khi bỏ cặp cuối, nội dung trở về quyền công bố chung.')) return;
+              if(!confirm('Bỏ cặp khóa và khoa? Khi bỏ cặp cuối, nội dung trở về quyền công bố chung.')) return;
               try {await rpc('audience_write',{p_kind:kind,p_item:id,p_cohort:pair.cohort,p_major:pair.major,p_add:false});await choose();}
               catch(error) {alert(error.message);}
             });
@@ -678,7 +694,7 @@
       };
       item.onchange=choose;
       select(edit,'Khóa được xem','cohort',data.cohorts);
-      select(edit,'Ngành được xem','major',data.majors);
+      select(edit,'Khoa được xem','major',data.majors);
       submit(edit,'Thêm đối tượng',async record=>{
         await rpc('audience_write',{p_kind:kind,p_item:record.item,p_cohort:record.cohort,p_major:record.major,p_add:true});
         await choose();

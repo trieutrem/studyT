@@ -99,7 +99,7 @@
     const identity=byId('portal-identity');
     identity.replaceChildren();
     identity.hidden=false;
-    for(const [label,value] of [['MSSV',fields.studentCode],['Giới tính',fields.gender],['Trạng thái',profile.status||fields.status]]){
+    for(const [label,value] of [['MSSV',fields.studentCode],['Giới tính',fields.gender],['Trạng thái',fields.status||profile.status]]){
       const field=document.createElement('div'),name=document.createElement('dt'),entry=document.createElement('dd');
       name.textContent=document.documentElement.lang==='en'&&label==='Giới tính'?'Gender':t(label);
       entry.textContent=label==='MSSV'?(value||'—'):t(value||'Chưa có thông tin');
@@ -109,7 +109,7 @@
     for(const [glyph,title,value] of [
       ['user','Họ và tên',profile.name],['badge','MSSV',fields.studentCode],['users','Lớp',fields.class],
       ['calendar','Khóa',cohort && t('Khóa')+' '+cohort],['mail','Email',profile.email],
-      ['book','Ngành',profile.major||fields.major],['layers','Chuyên ngành',fields.specialty],
+      ['book','Khoa',profile.major||fields.major],['layers','Chuyên ngành',fields.specialty],
       ['clipboard','Trạng thái',fields.status||profile.status]
     ]){
       const field=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
@@ -186,7 +186,7 @@
         const root=byId('portal-registration');root.hidden=false;
         message.textContent=document.documentElement.lang==='en'?'Loading registration…':'Đang tải đăng ký học phần…';
         try{
-          const {renderRegistration}=await import('./study-registration-page.js?v=62');
+          const {renderRegistration}=await import('./study-registration-page.js?v=76');
           if(account===user.id)await renderRegistration({root,client,profile,message});
         }catch(error){if(account===user.id)message.textContent=error.message;}
       }else choose('profile');

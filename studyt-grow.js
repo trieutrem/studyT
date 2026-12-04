@@ -1,5 +1,5 @@
 /* StudyT Grow — "bạn đồng hành" 3D ở mục Thành tích (v71).
-   Hai lựa chọn, lớn lên theo XP của người học:
+   Năm lựa chọn (v76 thêm ếch, muỗi, bọ rùa), lớn lên theo XP của người học:
    · Cây: hạt giống → nảy mầm (hai lá mầm) → cây con → cây non → cây trưởng thành → cổ thụ nở hoa (mỗi huy hiệu = một chùm hoa).
    · Bướm: kén xanh ngọc → kén sẫm màu thấy cánh → phá kén → treo mình dang cánh → bay lượn (mỗi huy hiệu = một bướm nhỏ bay cùng).
    Dựng thủ tục bằng three.js (tải từ CDN khi mở mục), có gió, ánh sáng, đổ bóng; kéo để xoay 360°, cuộn/chụm để phóng to. */
@@ -22,6 +22,9 @@
 
   const STAGES = {
     tree: [[0, 'Hạt giống', 'Gieo hạt bằng phiên học đầu tiên'], [.06, 'Nảy mầm', 'Hai lá mầm đầu tiên vươn khỏi đất'], [.16, 'Cây con', 'Thân non xanh, những cành đầu tiên'], [.35, 'Cây non', 'Tán lá bắt đầu xoè rộng'], [.6, 'Cây trưởng thành', 'Thân gỗ vững chãi, tán lá dày'], [.85, 'Cổ thụ nở hoa', 'Mỗi huy hiệu là một chùm hoa trên cây']],
+    frog: [[0, 'Trứng ếch', 'Chùm trứng trong veo nổi trên mặt ao'], [.2, 'Nòng nọc', 'Nòng nọc quẫy đuôi bơi quanh ao'], [.42, 'Mọc chân', 'Chân sau rồi chân trước dần mọc ra'], [.64, 'Ếch con', 'Đuôi ngắn dần, lên ngồi trên lá súng'], [.85, 'Ếch trưởng thành', 'Mỗi cột mốc là một chú ếch nhỏ ngồi quanh ao']],
+    mosquito: [[0, 'Bè trứng', 'Trứng xếp thành bè nổi trên mặt nước'], [.25, 'Lăng quăng', 'Ấu trùng treo mình dưới mặt nước để thở'], [.5, 'Cung quăng', 'Nhộng cong như dấu phẩy, nổi lững lờ'], [.7, 'Vũ hoá', 'Muỗi đứng trên mặt nước chờ cánh khô'], [.85, 'Bay vo ve', 'Mỗi cột mốc là một chú muỗi bay cùng']],
+    ladybug: [[0, 'Trứng vàng', 'Chùm trứng nhỏ dựng đứng trên lá'], [.25, 'Ấu trùng', 'Ấu trùng gai đen đốm cam bò tìm mồi'], [.5, 'Nhộng', 'Nhộng bám chặt trên mặt lá'], [.65, 'Bọ rùa non', 'Cánh vàng nhạt, chấm đen hiện dần'], [.85, 'Bọ rùa bay', 'Mỗi cột mốc là một chú bọ rùa nhỏ bay cùng']],
     butterfly: [[0, 'Kén xanh ngọc', 'Bên trong kén, sâu đang biến đổi'], [.3, 'Kén sắp nở', 'Vỏ kén trong dần, lộ màu cánh'], [.5, 'Phá kén', 'Bướm chui ra khỏi kén'], [.62, 'Dang cánh', 'Treo mình bơm máu cho cánh dãn ra và khô'], [.85, 'Bay lượn', 'Mỗi huy hiệu là một bướm nhỏ bay cùng']]
   };
   const stageOf = (kind, g) => { const st = STAGES[kind]; let i = 0; st.forEach((s, k) => { if (g >= s[0]) i = k; }); return { i, name: st[i][1], desc: st[i][2], next: st[i + 1] ? st[i + 1][0] : null, nextName: st[i + 1] ? st[i + 1][1] : null }; };
@@ -161,13 +164,15 @@
     blade.computeVertexNormals();
     const gm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .8, side: T.DoubleSide });
     addWind(gm, uniforms, { h: 5.9, a: .05 });
-    const N = 1400, grass = new T.InstancedMesh(blade, gm, N), m = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(), p = new T.Vector3(), col = new T.Color();
+    const N = 1400, grass = new T.InstancedMesh(blade, gm, N), m = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(), p = new T.Vector3(), col = new T.Color(), keep = [];
     for (let i = 0; i < N; i++) {
       const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * (R - .06); if (d < .42) { i--; continue; }
       p.set(Math.cos(a) * d, 0, Math.sin(a) * d); q.setFromEuler(new T.Euler((rand() - .5) * .3, rand() * Math.PI, (rand() - .5) * .3)); const k = .55 + rand() * .9; s.set(k, k * (.7 + rand() * .7), k);
-      m.compose(p, q, s); grass.setMatrixAt(i, m); col.setHSL(.24 + rand() * .07, .55 + rand() * .2, .26 + rand() * .16); grass.setColorAt(i, col);
+      m.compose(p, q, s); grass.setMatrixAt(i, m); keep.push([d, m.clone()]); col.setHSL(.24 + rand() * .07, .55 + rand() * .2, .26 + rand() * .16); grass.setColorAt(i, col);
     }
     grass.receiveShadow = true; g.add(grass);
+    const zero = new T.Matrix4().makeScale(0, 0, 0);
+    g.userData.clear = r => { keep.forEach(([d, mm], i) => grass.setMatrixAt(i, d < r ? zero : mm)); grass.instanceMatrix.needsUpdate = true; };
     return g;
   }
 
@@ -516,6 +521,400 @@
     };
   }
 
+  /* ================= v76: ẾCH · MUỖI · BỌ RÙA ================= */
+  const P3 = (T, a) => new T.Vector3(a[0], a[1], a[2]);
+  // gộp nhiều ống (chân, ngón…) thành một mesh cho nhẹ
+  function tubesMesh(T, list, mat) {
+    const geos = list.map(([pts, r0, r1]) => ({ geo: taperTube(T, pts.map(p => P3(T, p)), r0, r1, 10, 6).geo, matrix: new T.Matrix4() }));
+    const m = new T.Mesh(mergeGeos(T, geos), mat); m.castShadow = true; return m;
+  }
+  function spotTex(T, base, spot, n, seed) {
+    return canvasTex(T, 256, 128, (g, w, h) => {
+      g.fillStyle = base; g.fillRect(0, 0, w, h); const r = rng(seed); g.fillStyle = spot;
+      for (let i = 0; i < n; i++) { g.globalAlpha = .45 + r() * .5; g.beginPath(); g.ellipse(r() * w, r() * h * .75, 4 + r() * 10, 3 + r() * 7, r() * 3, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+    });
+  }
+  // ao nước dùng chung (ếch, muỗi): lòng ao, mặt nước trong, đá viền, lau sậy, gợn sóng
+  function buildPond(T, root, rand, R) {
+    const g = new T.Group(); root.add(g);
+    const bed = new T.Mesh(new T.CircleGeometry(R + .05, 64), new T.MeshStandardMaterial({ color: 0x1c2b24, roughness: 1 }));
+    bed.rotation.x = -Math.PI / 2; bed.position.y = .004; bed.receiveShadow = true; g.add(bed);
+    const waterM = new T.MeshPhysicalMaterial({ color: 0x2c7f8f, roughness: .05, metalness: .1, clearcoat: 1, clearcoatRoughness: .04, transparent: true, opacity: .66, depthWrite: false });
+    const water = new T.Mesh(new T.CircleGeometry(R, 72), waterM); water.rotation.x = -Math.PI / 2; water.position.y = .03; water.renderOrder = 2; water.receiveShadow = true; g.add(water);
+    const rockM = new T.MeshStandardMaterial({ color: 0x8d877f, roughness: .9, flatShading: true });
+    for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2 + rand() * .12; const r = new T.Mesh(new T.DodecahedronGeometry(.07 + rand() * .07, 0), rockM); r.position.set(Math.cos(a) * (R + .04), .02, Math.sin(a) * (R + .04)); r.scale.y = .5 + rand() * .3; r.rotation.set(rand(), rand(), rand()); r.castShadow = r.receiveShadow = true; g.add(r); }
+    const reedM = new T.MeshStandardMaterial({ color: 0x6f9a45, roughness: .7 }), headM = new T.MeshStandardMaterial({ color: 0x5a3b22, roughness: .9 });
+    for (let i = 0; i < 10; i++) {
+      const a = (i < 5 ? 2.3 : 5.2) + rand() * 1.1, d = R + .14 + rand() * .22, h = .65 + rand() * .65, x = Math.cos(a) * d, z = Math.sin(a) * d;
+      const st = taperTube(T, [new T.Vector3(x, 0, z), new T.Vector3(x + (rand() - .5) * .08, h * .5, z + (rand() - .5) * .08), new T.Vector3(x + (rand() - .5) * .18, h, z + (rand() - .5) * .18)], .015, .006, 8, 5);
+      const m = new T.Mesh(st.geo, reedM); m.castShadow = true; g.add(m);
+      if (i % 2 === 0) { const hd = new T.Mesh(new T.CapsuleGeometry(.026, .13, 4, 8), headM); hd.position.copy(st.curve.getPointAt(.8)); hd.castShadow = true; g.add(hd); }
+    }
+    const rips = Array.from({ length: 4 }, (_, i) => { const m = new T.Mesh(new T.RingGeometry(.92, 1, 40), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .033; m.renderOrder = 3; g.add(m); return { m, ph: i / 4, c: -1 }; });
+    return {
+      y: .03, R,
+      update(t, spots) {
+        rips.forEach((r, i) => {
+          const u = t * .32 + r.ph, cyc = Math.floor(u), k = u - cyc;
+          if (cyc !== r.c) { r.c = cyc; const s = spots[i % Math.max(1, spots.length)] || [(rand() - .5) * R, (rand() - .5) * R]; let x = s[0], z = s[1]; const d = Math.hypot(x, z); if (d > R * .85) { x *= R * .85 / d; z *= R * .85 / d; } r.m.position.x = x; r.m.position.z = z; }
+          const sc = .03 + k * .32; r.m.scale.set(sc, sc, sc); r.m.material.opacity = (1 - k) * .3;
+        });
+      }
+    };
+  }
+
+  /* ---------------- ẾCH ---------------- */
+  function buildFrogModel(T, tint, light) {
+    const f = new T.Group(), body = new T.Group(); f.add(body);
+    const skin = new T.MeshPhysicalMaterial({ map: spotTex(T, '#ffffff', '#24401a', 24, 5), color: tint || 0x5aa83c, roughness: .36, clearcoat: .8, clearcoatRoughness: .25 });
+    const belly = new T.MeshStandardMaterial({ color: 0xeae4b8, roughness: .6 });
+    const dark = new T.MeshStandardMaterial({ color: 0x0d0d0d, roughness: .25 });
+    const S = (r, m, sc, p) => { const o = new T.Mesh(new T.SphereGeometry(r, light ? 18 : 28, light ? 12 : 20), m); o.scale.set(...sc); o.position.set(...p); o.castShadow = !light; body.add(o); return o; };
+    const trunk = S(.2, skin, [1, .62, 1.22], [0, .15, -.02]); trunk.rotation.x = -.28;
+    const tum = S(.185, belly, [.94, .5, 1.1], [0, .12, 0]); tum.rotation.x = -.28;
+    const head = S(.16, skin, [1.12, .62, 1], [0, .22, .2]);
+    const throat = S(.1, belly, [1.1, .55, .9], [0, .15, .25]);
+    const eyes = [];
+    [-1, 1].forEach(s => {
+      eyes.push(S(.058, skin, [1, .9, 1], [s * .09, .29, .22]));
+      eyes.push(S(.05, new T.MeshPhysicalMaterial({ color: 0xc99a1e, roughness: .1, clearcoat: 1 }), [1, 1, 1], [s * .1, .3, .245]));
+      const pu = S(.028, dark, [1.4, .62, .55], [s * .118, .303, .284]); eyes.push(pu);
+    });
+    const mg = new T.TorusGeometry(.158, .0055, 6, 32, Math.PI * .9); mg.rotateZ(.05 * Math.PI);
+    const mouth = new T.Mesh(mg, dark); mouth.rotation.x = Math.PI / 2; mouth.scale.set(1.1, 1, 1); mouth.position.set(0, .205, .2); body.add(mouth);
+    const back = [], front = [];
+    [-1, 1].forEach(s => {
+      const hip = new T.Group(); hip.position.set(s * .14, .12, -.14); body.add(hip);
+      const toes = [-.5, 0, .5].map(a => [[[s * .2, -.11, -.1], [s * (.22 + Math.sin(a) * .03), -.115, -.02], [s * (.25 + Math.sin(a) * .09), -.118, .07 + Math.cos(a) * .02]], .015, .008]);
+      hip.add(tubesMesh(T, [[[[0, 0, 0], [s * .1, -.02, .1], [s * .17, -.05, .14]], .062, .045], [[[s * .17, -.05, .14], [s * .2, -.08, .02], [s * .2, -.11, -.1]], .043, .024], ...toes], skin));
+      back.push(hip);
+      const sh = new T.Group(); sh.position.set(s * .1, .12, .16); body.add(sh);
+      sh.add(tubesMesh(T, [[[[0, 0, 0], [s * .06, -.06, .04], [s * .08, -.11, .08]], .032, .02], ...[-.5, 0, .5].map(a => [[[s * .08, -.11, .08], [s * (.09 + a * .05), -.117, .1], [s * (.1 + a * .07), -.118, .13 + Math.cos(a) * .015]], .011, .006])], skin));
+      front.push(sh);
+    });
+    // đuôi nòng nọc: vây mỏng uốn lượn
+    const tail = new T.Group(); tail.position.set(0, .14, -.2); body.add(tail);
+    const fin = new T.PlaneGeometry(.62, .18, 16, 1); fin.translate(.31, 0, 0); fin.rotateY(Math.PI / 2);
+    { const p = fin.attributes.position; for (let i = 0; i < p.count; i++) { const z = -p.getZ(i) / .62; p.setY(i, p.getY(i) * (1 - z * .55) * Math.sin(Math.min(1, (1 - z) * 4 + .2) * Math.PI / 2)); } }
+    const finBase = Float32Array.from(fin.attributes.position.array);
+    const finM = new T.MeshPhysicalMaterial({ color: 0x3b3426, roughness: .3, transparent: true, opacity: .82, side: T.DoubleSide, clearcoat: .6 });
+    const finMesh = new T.Mesh(fin, finM); tail.add(finMesh);
+    const green = new T.Color(tint || 0x5aa83c), brown = new T.Color(0x3a3527);
+    let lastT = -1;
+    return {
+      group: f, skin,
+      pose(o) {
+        // o.tad: 0 = ếch, 1 = nòng nọc · o.lb/o.lf: chân sau/trước · o.tail · o.jump · o.breath · o.t
+        const tad = o.tad || 0;
+        skin.color.copy(green).lerp(brown, tad);
+        trunk.scale.set(lerp(1, 1.1, tad), lerp(.62, .82, tad), lerp(1.22, 1.08, tad));
+        head.scale.set(lerp(1.12, 1.18, tad), lerp(.62, .78, tad), 1);
+        eyes.forEach(e => { e.visible = tad < .85; });
+        mouth.visible = tad < .5;
+        back.forEach(h => h.scale.setScalar(Math.max(.001, o.lb)));
+        front.forEach(h => h.scale.setScalar(Math.max(.001, o.lf)));
+        const j = o.jump || 0;
+        back.forEach(h => { h.rotation.x = -j * 1.15; });
+        front.forEach(h => { h.rotation.x = j * .7; });
+        body.rotation.x = -j * .35;
+        throat.scale.set(1.1, .55 * (1 + (o.breath || 0) * .55), .9 * (1 + (o.breath || 0) * .2));
+        tail.visible = o.tail > .02; tail.scale.setScalar(Math.max(.001, o.tail));
+        if (tail.visible && Math.abs(o.t - lastT) > .01) {
+          lastT = o.t; const p = fin.attributes.position, amp = o.wiggle == null ? .06 : o.wiggle;
+          for (let i = 0; i < p.count; i++) { const z = -finBase[i * 3 + 2]; p.setX(i, Math.sin(z * 11 - o.t * 13) * amp * z * 1.6); }
+          p.needsUpdate = true;
+        }
+      }
+    };
+  }
+  function buildFrogScene(T, root, uniforms, rand) {
+    const pond = buildPond(T, root, rand, 1.25);
+    const padM = new T.MeshStandardMaterial({ color: 0x3f8f3a, roughness: .55, side: T.DoubleSide });
+    const pad = (x, z, r, rot) => { const m = new T.Mesh(new T.CircleGeometry(r, 40, rot, Math.PI * 2 - .35), padM); m.rotation.x = -Math.PI / 2; m.position.set(x, pond.y + .004, z); m.receiveShadow = true; m.renderOrder = 4; root.add(m); };
+    pad(.15, .1, .42, .4); pad(-.62, -.45, .24, 2); pad(.72, -.55, .18, 4); pad(-.55, .66, .2, 1);
+    const pet = leafGeo(T, .11, .2), list = [];
+    for (let i = 0; i < 12; i++) { const q = new T.Quaternion().setFromEuler(new T.Euler(i % 2 ? .45 : .95, i / 12 * Math.PI * 2 + (i % 2) * .3, 0, 'YXZ')); list.push({ geo: pet, matrix: new T.Matrix4().compose(new T.Vector3(-.62, pond.y + .015, -.45), q, new T.Vector3(1, 1, 1)), color: new T.Color().setHSL(.94, .72, i % 2 ? .74 : .64) }); }
+    const lotus = new T.Mesh(mergeGeos(T, list), new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .5 })); lotus.castShadow = true; root.add(lotus);
+    const core = new T.Mesh(new T.CylinderGeometry(.035, .03, .03, 16), new T.MeshStandardMaterial({ color: 0xf3c63b, roughness: .6 })); core.position.set(-.62, pond.y + .04, -.45); root.add(core);
+    // trứng ếch: chùm hạt trong veo, nhân đen
+    const eggs = new T.Group(); eggs.position.set(-.2, pond.y, .5); root.add(eggs);
+    const eggM = new T.MeshPhysicalMaterial({ color: 0xe6f2ea, roughness: .05, transparent: true, opacity: .55, clearcoat: 1, depthWrite: false });
+    const dotM = new T.MeshStandardMaterial({ color: 0x14110d, roughness: .5 });
+    const eggGeo = new T.SphereGeometry(.032, 14, 10), dotGeo = new T.SphereGeometry(.011, 8, 6), eggList = [];
+    for (let i = 0; i < 70; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * .26; const e = new T.Mesh(eggGeo, eggM), dt = new T.Mesh(dotGeo, dotM); e.position.set(Math.cos(a) * d, (rand() - .5) * .03, Math.sin(a) * d * .7); dt.position.copy(e.position); e.renderOrder = 5; eggs.add(e, dt); eggList.push([e, dt]); }
+    const frog = buildFrogModel(T); root.add(frog.group);
+    const kids = [0x6cb84a, 0x8fbf3a, 0x4c9a5a, 0xa8b83a].flatMap((c, i) => [c, c, c]).map((c, i) => { const m = buildFrogModel(T, c, true); m.group.visible = false; root.add(m.group); const a = i * .53 + .4, r = 1.6 + (i % 3) * .17; m.group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); m.group.lookAt(0, 0, 0); m.group.scale.setScalar(.42 + (i % 3) * .05); return { m, ph: i * 1.9 }; });
+    const padTop = new T.Vector3(.15, pond.y + .006, .1);
+    const hops = [padTop, new T.Vector3(1.62, 0, .45), padTop, new T.Vector3(-.5, 0, -1.58), padTop, new T.Vector3(-1.2, 0, 1.08)];
+    const pos = new T.Vector3(), look = new T.Vector3();
+    return {
+      height: () => 1,
+      update(g, t, extrasN) {
+        const hatch = smooth((g - .17) / .06);
+        eggs.visible = hatch < .99; eggM.opacity = .55 * (1 - hatch);
+        eggList.forEach(([e, d], i) => { const k = clamp(hatch * 1.8 - (i % 7) * .1); e.scale.setScalar(1 - k * .5); d.visible = k < .4; });
+        frog.group.visible = g >= .18;
+        const tad = 1 - smooth((g - .4) / .28), sc = lerp(.42, 1, smooth((g - .2) / .62)) * .82;
+        frog.group.scale.setScalar(sc);
+        const o = { tad, lb: smooth((g - .42) / .1), lf: smooth((g - .52) / .1), tail: 1 - smooth((g - .6) / .22), t, breath: 0, jump: 0 };
+        const spots = [[eggs.position.x, eggs.position.z]];
+        if (g < .64) {
+          const a = t * .42, r = .66 + Math.sin(t * .3) * .12;
+          pos.set(Math.cos(a) * r, pond.y - .115 * sc, Math.sin(a) * r * .85); look.set(Math.cos(a + .08) * r, pos.y, Math.sin(a + .08) * r * .85);
+          frog.group.position.copy(pos); frog.group.lookAt(look); o.wiggle = .07;
+          spots.unshift([pos.x, pos.z], [pos.x * .9, pos.z * .9]);
+        } else if (g < .86 || reduced()) {
+          frog.group.position.copy(padTop); frog.group.rotation.set(0, Math.sin(t * .2) * .7 + .6, 0);
+          o.breath = Math.max(0, Math.sin(t * 2.4)) ** 3; o.wiggle = .03;
+        } else {
+          const per = 6.5, i = Math.floor(t / per), u = (t % per) / per, a = hops[i % hops.length], b = hops[(i + 1) % hops.length];
+          const s = smooth(u / .11);
+          pos.copy(a).lerp(b, s); pos.y += Math.sin(Math.PI * s) * .38;
+          frog.group.position.copy(pos);
+          if (u < .11) { look.copy(b); look.y = pos.y; frog.group.lookAt(look); }
+          o.jump = u < .11 ? Math.sin(Math.PI * s) : 0; o.breath = u > .2 ? Math.max(0, Math.sin(t * 2.4)) ** 3 : 0;
+        }
+        frog.pose(o);
+        kids.forEach((k, i) => {
+          const on = g >= .86 && i < extrasN; k.m.group.visible = on; if (!on) return;
+          const hop = reduced() ? 0 : Math.max(0, Math.sin(t * 1.1 + k.ph)) ** 10;
+          k.m.group.position.y = hop * .14;
+          k.m.pose({ tad: 0, lb: 1, lf: 1, tail: 0, t, jump: hop, breath: Math.max(0, Math.sin(t * 2.2 + k.ph)) ** 3 });
+        });
+        pond.update(t, spots);
+      },
+      focus(g) { const m = smooth((g - .3) / .4), k = smooth((g - .84) / .1); return { y: lerp(lerp(.05, .14, m), .2, k), dist: lerp(lerp(2.3, 3.1, m), 5.8, k) }; }
+    };
+  }
+
+  /* ---------------- MUỖI ---------------- */
+  function buildMosquitoModel(T, tint, light) {
+    const q = new T.Group();
+    const dark = new T.MeshStandardMaterial({ color: tint || 0x221c19, roughness: .45 });
+    const white = new T.MeshStandardMaterial({ color: 0xf4f1ea, roughness: .5 });
+    const seg = light ? 12 : 20;
+    const thorax = new T.Mesh(new T.SphereGeometry(.07, seg, seg * .8), dark); thorax.scale.set(.9, 1, 1.25); thorax.castShadow = !light; q.add(thorax);
+    [-1, 1].forEach(s => { const w = new T.Mesh(new T.SphereGeometry(.009, 8, 6), white); w.scale.set(1, .5, 4); w.position.set(s * .022, .066, .0); q.add(w); });
+    const head = new T.Mesh(new T.SphereGeometry(.036, seg, seg * .8), dark); head.position.set(0, -.005, .095); q.add(head);
+    const eyeM = new T.MeshPhysicalMaterial({ color: 0x2a0c0c, roughness: .15, clearcoat: 1 });
+    [-1, 1].forEach(s => { const e = new T.Mesh(new T.SphereGeometry(.026, 12, 10), eyeM); e.position.set(s * .022, .002, .1); q.add(e); });
+    const stripe = canvasTex(T, 16, 128, (g, w, h) => { g.fillStyle = '#1d1815'; g.fillRect(0, 0, w, h); g.fillStyle = '#ece8de'; for (let i = 0; i < 8; i++) g.fillRect(0, i * 16 + 2, w, 4); });
+    const prof = []; for (let i = 0; i <= 14; i++) { const t = i / 14; prof.push(new T.Vector2(Math.sin(Math.PI * Math.pow(t, .7)) * .042 + .004, t * .36)); }
+    const abd = new T.Mesh(new T.LatheGeometry(prof, 14), new T.MeshStandardMaterial({ map: stripe, roughness: .5 })); abd.rotation.x = -Math.PI / 2 - .14; abd.position.set(0, .005, -.065); abd.castShadow = !light; q.add(abd);
+    const leg = [];
+    [-1, 1].forEach(s => [0, 1, 2].forEach(i => {
+      const z = .03 - i * .035;
+      if (i < 2) leg.push([[[s * .03, -.04, z], [s * .15, .06, z + (i ? -.04 : .07)], [s * .3, -.22, z + (i ? -.16 : .2)]], .007, .003]);
+      else leg.push([[[s * .03, -.04, z], [s * .12, .02, z - .12], [s * .2, .06, z - .4]], .007, .003]);
+    }));
+    leg.push([[[0, -.02, .12], [0, -.06, .22], [0, -.1, .33]], .006, .003]);           // vòi
+    [-1, 1].forEach(s => leg.push([[[s * .01, .015, .125], [s * .04, .07, .2], [s * .07, .1, .27]], .004, .002])); // râu
+    q.add(tubesMesh(T, leg, dark));
+    [-1, 1].forEach(s => [0, 1].forEach(i => { const k = new T.Mesh(new T.SphereGeometry(.009, 6, 5), white); k.position.set(s * (i ? .15 : .15), .06, i ? -.045 : .1); q.add(k); }));
+    const ws = new T.Shape(); ws.absellipse(0, .17, .045, .17, 0, Math.PI * 2);
+    const wg = new T.ShapeGeometry(ws, 20); wg.rotateX(-Math.PI / 2);
+    const wm = new T.MeshPhysicalMaterial({ color: 0xdfe8f0, transparent: true, opacity: .34, roughness: .2, iridescence: 1, iridescenceIOR: 1.35, side: T.DoubleSide, depthWrite: false });
+    const wings = [-1, 1].map(s => { const flap = new T.Group(); flap.position.set(s * .03, .06, .03); const spread = new T.Group(); flap.add(spread); const m = new T.Mesh(wg, wm); spread.add(m); q.add(flap); return { flap, spread, s, m }; });
+    return {
+      group: q,
+      pose(flap, open, size) { wings.forEach(w => { w.flap.rotation.z = w.s * flap; w.spread.rotation.y = w.s * -open; w.m.scale.setScalar(size == null ? 1 : size); }); }
+    };
+  }
+  function buildMosquitoScene(T, root, uniforms, rand) {
+    const pond = buildPond(T, root, rand, 1.2);
+    const padM = new T.MeshStandardMaterial({ color: 0x4a8f3e, roughness: .6, side: T.DoubleSide });
+    [[.75, -.5, .22, 1], [-.7, .55, .18, 3]].forEach(([x, z, r, rot]) => { const m = new T.Mesh(new T.CircleGeometry(r, 36, rot, Math.PI * 2 - .4), padM); m.rotation.x = -Math.PI / 2; m.position.set(x, pond.y + .004, z); m.renderOrder = 4; root.add(m); });
+    // bè trứng
+    const raft = new T.InstancedMesh(new T.CylinderGeometry(.009, .006, .05, 6), new T.MeshStandardMaterial({ color: 0x3a2d22, roughness: .6 }), 96);
+    { const m = new T.Matrix4(); let n = 0; for (let x = -6; x <= 6; x++) for (let z = -4; z <= 4; z++) { if (n >= 96 || (x * x) / 40 + (z * z) / 17 > 1) continue; m.makeTranslation(x * .019, pond.y + .012, z * .019); raft.setMatrixAt(n++, m); } raft.count = n; }
+    raft.position.set(.1, 0, .2); root.add(raft);
+    // lăng quăng: thân đốt treo dưới mặt nước, ống thở chạm mặt nước
+    const larva = new T.Group(); root.add(larva);
+    const lm = new T.MeshPhysicalMaterial({ color: 0x8a7a5c, roughness: .5, transparent: true, opacity: .93, clearcoat: .4 });
+    const lsegs = [];
+    const lhead = new T.Mesh(new T.SphereGeometry(.03, 14, 10), lm); lhead.position.z = .06; larva.add(lhead);
+    const lth = new T.Mesh(new T.SphereGeometry(.048, 16, 12), lm); lth.scale.set(1.1, .85, 1); larva.add(lth);
+    for (let i = 0; i < 8; i++) { const s = new T.Mesh(new T.SphereGeometry(.03 - i * .0016, 12, 8), lm); s.scale.z = 1.25; s.position.z = -.07 - i * .042; larva.add(s); lsegs.push(s); }
+    const siphon = new T.Mesh(new T.CylinderGeometry(.008, .012, .1, 8), lm); siphon.position.set(0, .04, -.4); siphon.rotation.x = .9; larva.add(siphon); lsegs.push(siphon);
+    const brushM = new T.MeshStandardMaterial({ color: 0x9a8c74 });
+    [-1, 1].forEach(s => { const b = new T.Mesh(new T.ConeGeometry(.012, .05, 6), brushM); b.position.set(s * .02, 0, .1); b.rotation.x = Math.PI / 2; larva.add(b); });
+    larva.scale.setScalar(1.25);
+    // cung quăng: hình dấu phẩy
+    const pupa = new T.Group(); root.add(pupa);
+    const pm = new T.MeshPhysicalMaterial({ color: 0x3b3027, roughness: .35, clearcoat: .7, transparent: true, opacity: 1 });
+    const pball = new T.Mesh(new T.SphereGeometry(.075, 24, 18), pm); pball.scale.set(.9, 1, 1.05); pball.castShadow = true; pupa.add(pball);
+    const curl = []; for (let i = 0; i <= 10; i++) { const a = -.2 - i / 10 * 3.6; curl.push(new T.Vector3(0, Math.sin(a) * .1 - .01, Math.cos(a) * .1 - .02 - i * .004)); }
+    const pt = taperTube(T, curl, .04, .012, 24, 8); const ptail = new T.Mesh(pt.geo, pm); ptail.castShadow = true; pupa.add(ptail);
+    [-1, 1].forEach(s => { const tr = new T.Mesh(new T.ConeGeometry(.012, .05, 8, 1, true), pm); tr.position.set(s * .03, .085, .02); tr.rotation.z = -s * .3; pupa.add(tr); });
+    pupa.scale.setScalar(1.3);
+    const mos = buildMosquitoModel(T); root.add(mos.group); mos.group.scale.setScalar(1.25);
+    const swarm = Array.from({ length: 12 }, (_, i) => { const m = buildMosquitoModel(T, [0x221c19, 0x3a2a22, 0x2a2630][i % 3], true); m.group.scale.setScalar(.55 + (i % 3) * .08); m.group.visible = false; root.add(m.group); return { m, ph: i * 1.7 + rand() * 2, sp: .8 + rand() * .5 }; });
+    const ap = new T.Vector3(.15, pond.y, .15), tmp = new T.Vector3(), nx = new T.Vector3();
+    const flight = (t, ph, r, out) => out.set(Math.sin(t * .5 + ph) * 1.3 * r + Math.sin(t * 3.1 + ph) * .05, 1.05 + Math.sin(t * .9 + ph * 2) * .3 + Math.sin(t * 4.3 + ph) * .04, Math.sin(t * 1 + ph * 1.3) * .9 * r + Math.cos(t * 2.7 + ph) * .05);
+    return {
+      height: () => 1.4,
+      update(g, t, extrasN) {
+        const hatch = smooth((g - .22) / .05), toPupa = smooth((g - .48) / .04), emerge = smooth((g - .68) / .06), fly = smooth((g - .85) / .04);
+        raft.visible = hatch < .98; raft.scale.setScalar(1 - hatch * .3);
+        larva.visible = g >= .22 && toPupa < .5;
+        if (larva.visible) {
+          const wig = reduced() ? 0 : (Math.sin(t * .7) > .55 ? 1 : .18);
+          const dive = Math.max(0, Math.sin(t * .45)) ** 6 * .25;
+          larva.position.set(Math.sin(t * .2) * .3, pond.y - .015 - dive, Math.cos(t * .17) * .25);
+          larva.rotation.set(.45 + dive, t * .1, 0);
+          larva.scale.setScalar(lerp(1, 1.8, smooth((g - .22) / .25)));
+          lsegs.forEach((s, i) => { s.position.x = Math.sin(t * 9 - i * .8) * .025 * wig * (i / 8); });
+        }
+        pupa.visible = toPupa >= .5 && g < .85 + .02;
+        if (pupa.visible) {
+          const bob = Math.sin(t * 1.2) * .006, tumble = reduced() ? 0 : Math.max(0, Math.sin(t * .35)) ** 12 * 2.4;
+          pupa.position.set(ap.x, pond.y - .04 + bob, ap.z); pupa.rotation.set(tumble, t * .05, 0);
+          pm.opacity = lerp(1, .45, emerge); pm.color.setRGB(lerp(.23, .72, emerge), lerp(.19, .7, emerge), lerp(.15, .6, emerge));
+          if (emerge > 0) pupa.rotation.x = 0;
+        }
+        mos.group.visible = g >= .68;
+        if (g < .85 || fly < .02) {
+          tmp.copy(ap); tmp.y = pond.y + lerp(.05, .26, emerge); mos.group.position.copy(tmp); mos.group.rotation.set(0, .6 + Math.sin(t * .2) * .2, 0);
+          mos.pose(.25 + Math.sin(t * 2) * .05 * emerge, .15, lerp(.35, 1, smooth((g - .72) / .1)));
+        } else {
+          flight(t, 0, 1, tmp); flight(t + .04, 0, 1, nx);
+          if (fly < 1) tmp.lerp(new T.Vector3(ap.x, pond.y + .26, ap.z), 1 - fly);
+          mos.group.position.copy(tmp); mos.group.lookAt(nx); mos.group.rotateX(-.25);
+          mos.pose(reduced() ? .6 : .2 + Math.sin(t * 95) * .9, .9, 1);
+        }
+        swarm.forEach((e, i) => {
+          const on = fly > .5 && i < extrasN; e.m.group.visible = on; if (!on) return;
+          const tt = t * e.sp; flight(tt, e.ph, .7 + (i % 3) * .12, tmp); flight(tt + .04, e.ph, .7 + (i % 3) * .12, nx); tmp.y += (i % 4) * .1 - .05; nx.y += (i % 4) * .1 - .05;
+          e.m.group.position.copy(tmp); e.m.group.lookAt(nx); e.m.pose(reduced() ? .6 : .2 + Math.sin(t * 90 + i) * .9, .9, 1);
+        });
+        const spots = [[ap.x, ap.z]]; if (larva.visible) spots.unshift([larva.position.x, larva.position.z]);
+        pond.update(t, spots);
+      },
+      focus(g) { const m = smooth((g - .3) / .4), k = smooth((g - .84) / .1); return { y: lerp(lerp(.03, .12, m), 1.0, k), dist: lerp(lerp(1.8, 2.3, m), 5.2, k) }; }
+    };
+  }
+
+  /* ---------------- BỌ RÙA ---------------- */
+  function buildLadybugModel(T, tint, light) {
+    const b = new T.Group();
+    const black = new T.MeshStandardMaterial({ color: 0x0c0c0e, roughness: .32 });
+    const white = new T.MeshStandardMaterial({ color: 0xf2efe6, roughness: .5 });
+    const shellM = new T.MeshPhysicalMaterial({ color: tint || 0xd8261a, roughness: .16, clearcoat: 1, clearcoatRoughness: .06 });
+    const spotT = canvasTex(T, 256, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#0b0b0b'; [[.5, .4, 20], [.27, .74, 17], [.75, .72, 16], [.06, .16, 18]].forEach(([u, v, r]) => { g.beginPath(); g.ellipse(u * w, v * h, r * 1.2, r, 0, 0, 7); g.fill(); }); });
+    const spotM = new T.MeshStandardMaterial({ map: spotT, transparent: true, opacity: 1, roughness: .3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const seg = light ? 16 : 28;
+    const under = new T.Mesh(new T.SphereGeometry(.13, seg, 12), black); under.scale.set(1, .35, 1.15); under.position.y = .05; under.castShadow = !light; b.add(under);
+    const halves = [-1, 1].map(s => {
+      const geo = new T.SphereGeometry(.16, seg, 12, s > 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI, 0, Math.PI / 2);
+      const pivot = new T.Group(); pivot.position.set(0, .1, .1); b.add(pivot);
+      const holder = new T.Group(); holder.position.set(0, -.05, -.1); holder.scale.set(1, .72, 1.2); pivot.add(holder);
+      const shell = new T.Mesh(geo, shellM); shell.castShadow = !light; holder.add(shell);
+      const spots = new T.Mesh(geo, spotM); spots.scale.setScalar(1.004); spots.renderOrder = 6; holder.add(spots);
+      return { pivot, s };
+    });
+    const pron = new T.Mesh(new T.SphereGeometry(.085, seg, 12), black); pron.scale.set(1.3, .62, .75); pron.position.set(0, .07, .17); b.add(pron);
+    [-1, 1].forEach(s => { const w = new T.Mesh(new T.SphereGeometry(.03, 10, 8), white); w.scale.set(1, .55, .8); w.position.set(s * .078, .075, .19); b.add(w); });
+    const head = new T.Mesh(new T.SphereGeometry(.05, seg, 10), black); head.scale.set(1.2, .72, .8); head.position.set(0, .05, .235); b.add(head);
+    [-1, 1].forEach(s => { const e = new T.Mesh(new T.SphereGeometry(.011, 8, 6), white); e.position.set(s * .036, .062, .262); b.add(e); });
+    const legs = [];
+    [-1, 1].forEach(s => [.1, .02, -.07].forEach((z, i) => legs.push([[[s * .06, .04, z], [s * .14, .055, z + (1 - i) * .04], [s * .18, .004, z + (1 - i) * .08]], .011, .006])));
+    [-1, 1].forEach(s => legs.push([[[s * .03, .06, .26], [s * .055, .085, .3], [s * .075, .08, .335]], .006, .009]));
+    b.add(tubesMesh(T, legs, black));
+    const ws = new T.Shape(); ws.absellipse(0, .17, .07, .17, 0, Math.PI * 2);
+    const wg = new T.ShapeGeometry(ws, 20); wg.rotateX(-Math.PI / 2);
+    const wm = new T.MeshPhysicalMaterial({ color: 0x8a6a4a, transparent: true, opacity: .45, roughness: .3, side: T.DoubleSide, depthWrite: false, iridescence: .6 });
+    const wings = [-1, 1].map(s => { const flap = new T.Group(); flap.position.set(s * .04, .11, .06); const spread = new T.Group(); flap.add(spread); spread.add(new T.Mesh(wg, wm)); b.add(flap); return { flap, spread, s }; });
+    const red = new T.Color(tint || 0xd8261a), pale = new T.Color(0xf0dc98);
+    return {
+      group: b,
+      pose(open, flap, ripe) {
+        halves.forEach(h => h.pivot.rotation.set(-.55 * open, h.s * .3 * open, h.s * .75 * open));
+        wings.forEach(w => { w.flap.visible = open > .3; w.flap.rotation.z = w.s * flap; w.spread.rotation.y = w.s * -lerp(.1, 1.15, open); });
+        shellM.color.copy(pale).lerp(red, ripe); spotM.opacity = smooth((ripe - .25) / .6);
+      }
+    };
+  }
+  function buildLadybugScene(T, root, uniforms, rand, mats) {
+    // lá lớn nằm ngang làm "sân khấu"
+    const L = 1.5, W = .55, Y0 = .85, Z0 = -.65;
+    const arch = z => .04 * Math.sin(clamp((z - Z0) / L) * Math.PI) - .1 * Math.pow(clamp((z - Z0) / L), 2.2);
+    const leafY = (x, z) => Y0 + arch(z) - 1.1 * x * x;
+    const sh = new T.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(W * .95, L * .15, W * .75, L * .8, 0, L); sh.bezierCurveTo(-W * .75, L * .8, -W * .95, L * .15, 0, 0);
+    const lg = new T.ShapeGeometry(sh, 28); lg.rotateX(Math.PI / 2);
+    { const p = lg.attributes.position, uv = lg.attributes.uv; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + Z0; uv.setXY(i, x / W * .5 + .5, (z - Z0) / L); p.setXYZ(i, x, leafY(x, z), z); } lg.computeVertexNormals(); }
+    const veinT = canvasTex(T, 256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#4f8a2e'); gr.addColorStop(.5, '#6aa63c'); gr.addColorStop(1, '#4f8a2e'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(210,240,160,.55)'; g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.lineWidth = 2.4; for (let i = 1; i < 9; i++) { const y = i * h / 9.5; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(w / 2, h - y); g.quadraticCurveTo(w / 2 + s * w * .2, h - y - 30, w / 2 + s * w * .45, h - y - 70); g.stroke(); }); } });
+    const leaf = new T.Mesh(lg, new T.MeshStandardMaterial({ map: veinT, roughness: .6, side: T.DoubleSide })); leaf.castShadow = leaf.receiveShadow = true; root.add(leaf);
+    const stem = taperTube(T, [new T.Vector3(.05, 0, -.95), new T.Vector3(.02, .45, -.85), new T.Vector3(0, Y0 - .03, Z0 - .02)], .035, .018, 16, 8);
+    const sm = new T.Mesh(stem.geo, new T.MeshStandardMaterial({ color: 0x5d8c36, roughness: .7 })); sm.castShadow = true; root.add(sm);
+    // vài lá phụ + cây thứ hai
+    const lf = leafGeo(T, .5, .9), list = [];
+    [[.25, 1.3], [.5, 3.6], [.7, 5.2]].forEach(([f, a]) => { const at = stem.curve.getPointAt(f); const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(Math.cos(a), .6, Math.sin(a)).normalize()); list.push({ geo: lf, matrix: new T.Matrix4().compose(at, q, new T.Vector3(.5, .5, .5)), color: new T.Color().setHSL(.27, .5, .4 + rand() * .08) }); });
+    const st2 = taperTube(T, [new T.Vector3(1.1, 0, .6), new T.Vector3(1.05, .4, .55), new T.Vector3(1.15, .75, .5)], .025, .012, 10, 6); const s2 = new T.Mesh(st2.geo, sm.material); s2.castShadow = true; root.add(s2);
+    for (let i = 0; i < 6; i++) { const at = st2.curve.getPointAt(.3 + i * .12); const a = i * 2.3; const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(Math.cos(a), .55, Math.sin(a)).normalize()); list.push({ geo: lf, matrix: new T.Matrix4().compose(at, q, new T.Vector3(.4, .4, .4)), color: new T.Color().setHSL(.26, .48, .38 + rand() * .1) }); }
+    const lm = new T.Mesh(mergeGeos(T, list), mats.leaf); lm.castShadow = true; root.add(lm);
+    // rệp xanh trên thân (mồi của bọ rùa)
+    const aphM = new T.MeshStandardMaterial({ color: 0x9bd35a, roughness: .5 });
+    for (let i = 0; i < 9; i++) { const at = st2.curve.getPointAt(.35 + rand() * .55); const a = rand() * 6.28; const ap = new T.Mesh(new T.SphereGeometry(.016, 8, 6), aphM); ap.scale.z = 1.4; ap.position.set(at.x + Math.cos(a) * .026, at.y, at.z + Math.sin(a) * .026); root.add(ap); }
+    const on = (x, z, out) => out.set(x, leafY(x, z), z);
+    // trứng vàng dựng đứng
+    const eggs = new T.Group(); root.add(eggs);
+    const eggM = new T.MeshPhysicalMaterial({ color: 0xf6c83a, roughness: .25, clearcoat: .8 });
+    for (let i = 0; i < 18; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * .07, x = .05 + Math.cos(a) * d, z = .15 + Math.sin(a) * d; const e = new T.Mesh(new T.CapsuleGeometry(.012, .028, 4, 8), eggM); e.position.set(x, leafY(x, z) + .026, z); e.rotation.set((rand() - .5) * .2, 0, (rand() - .5) * .2); e.castShadow = true; eggs.add(e); }
+    // ấu trùng: đốt đen xám, đốm cam, gai
+    const larva = new T.Group(); root.add(larva);
+    const lbm = new T.MeshStandardMaterial({ color: 0x23262e, roughness: .55 }), orm = new T.MeshStandardMaterial({ color: 0xf07a1a, roughness: .5 });
+    const lsegs = [];
+    for (let i = 0; i < 10; i++) { const r = i < 1 ? .028 : .04 - Math.abs(i - 3) * .0035; const s = new T.Mesh(new T.SphereGeometry(Math.max(.014, r), 12, 8), lbm); s.scale.set(1.2, .7, 1); s.position.set(0, .03, .2 - i * .045); s.castShadow = true; larva.add(s); lsegs.push(s);
+      if (i === 3 || i === 6) [-1, 1].forEach(sd => { const o = new T.Mesh(new T.SphereGeometry(.013, 8, 6), orm); o.position.set(sd * .028, .02, 0); s.add(o); });
+      if (i > 0 && i < 9) [-1, 1].forEach(sd => { const c = new T.Mesh(new T.ConeGeometry(.007, .025, 5), lbm); c.position.set(sd * .03, .02, 0); c.rotation.z = -sd * .8; s.add(c); }); }
+    larva.add(tubesMesh(T, [-1, 1].flatMap(sd => [.15, .11, .07].map(z => [[[sd * .02, .02, z], [sd * .06, .03, z + .01], [sd * .075, 0, z + .02]], .006, .004])), lbm));
+    // nhộng
+    const pupa = new T.Group(); root.add(pupa);
+    const pT = canvasTex(T, 128, 64, (g, w, h) => { g.fillStyle = '#e8862a'; g.fillRect(0, 0, w, h); g.fillStyle = '#20120a'; for (let i = 0; i < 10; i++) { g.beginPath(); g.ellipse((i * 37) % w, 14 + (i % 3) * 14, 7, 4, 0, 0, 7); g.fill(); } });
+    const pd = new T.Mesh(new T.SphereGeometry(.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshPhysicalMaterial({ map: pT, roughness: .4, clearcoat: .5 })); pd.scale.set(1, .8, 1.35); pd.castShadow = true; pupa.add(pd);
+    const bug = buildLadybugModel(T); root.add(bug.group);
+    const tints = [0xd8261a, 0xe8501a, 0xc71f2d, 0xf0a020];
+    const kids = Array.from({ length: 12 }, (_, i) => { const m = buildLadybugModel(T, tints[i % tints.length], true); m.group.scale.setScalar(.45 + (i % 3) * .05); m.group.visible = false; root.add(m.group); return { m, ph: i * 1.7 + rand() * 3, sp: .6 + rand() * .4 }; });
+    const tmp = new T.Vector3(), nx = new T.Vector3(), tip = new T.Vector3(); on(0, .7, tip);
+    const path = (t, r, out) => { const a = t * .55; return on(Math.sin(a) * .16 * r, .1 + Math.sin(a * 2) * .35 * r, out); };
+    const flight = (t, ph, r, out) => out.set(Math.sin(t * .4 + ph) * 1.5 * r, 1.25 + Math.sin(t * .8 + ph * 2) * .35, Math.sin(t * .55 + ph * 1.3) * 1.2 * r);
+    const face = (grp, p, n) => { grp.position.copy(p); grp.lookAt(n); };
+    return {
+      height: () => 1.2,
+      update(g, t, extrasN) {
+        const hatch = smooth((g - .22) / .05);
+        eggs.visible = hatch < .98; eggs.scale.setScalar(1 - hatch * .4); eggs.position.y = -hatch * .02;
+        larva.visible = g >= .23 && g < .5;
+        if (larva.visible) {
+          const sc = lerp(.35, 1, smooth((g - .23) / .22)); larva.scale.setScalar(sc);
+          const tt = reduced() ? 0 : t * .5; path(tt, 1, tmp); path(tt + .05, 1, nx); tmp.y += .002; face(larva, tmp, nx);
+          lsegs.forEach((s, i) => { s.position.y = .03 + Math.max(0, Math.sin(t * 5 - i * .7)) * .012; });
+        }
+        pupa.visible = g >= .5 && g < .66;
+        if (pupa.visible) { on(.02, .2, tmp); pupa.position.copy(tmp); pupa.rotation.set(Math.max(0, Math.sin(t * .6)) ** 14 * -.35, .4, 0); }
+        bug.group.visible = g >= .65;
+        const ripe = smooth((g - .65) / .18), fly = smooth((g - .86) / .04);
+        if (g < .86 || fly < .02 || reduced()) {
+          const tt = t * .25; path(tt, .55, tmp); path(tt + .05, .55, nx); face(bug.group, tmp, nx);
+          bug.pose(0, 0, ripe);
+        } else {
+          const cyc = (t % 24) / 24;
+          if (cyc < .66) { flight(t, 0, 1, tmp); flight(t + .05, 0, 1, nx); if (cyc > .56) { const k = smooth((cyc - .56) / .1); tmp.lerp(tip, k); nx.lerp(on(0, .3, new T.Vector3()), k); } face(bug.group, tmp, nx); bug.pose(1, Math.sin(t * 40) * .9, 1); }
+          else if (cyc < .94) { const k = smooth((cyc - .66) / .28); on(0, lerp(.7, .1, k), tmp); on(0, lerp(.7, .1, k) - .1, nx); face(bug.group, tmp, nx); bug.pose(0, 0, 1); }
+          else { const k = smooth((cyc - .94) / .06); on(0, .1, tmp); tmp.lerp(flight(t, 0, 1, new T.Vector3()), k); flight(t + .05, 0, 1, nx); face(bug.group, tmp, nx); bug.pose(Math.min(1, k * 3), Math.sin(t * 40) * .9, 1); }
+          if (fly < 1) { on(0, .1, nx); bug.group.position.lerp(nx, 1 - fly); }
+        }
+        kids.forEach((e, i) => {
+          const onN = fly > .5 && i < extrasN; e.m.group.visible = onN; if (!onN) return;
+          const tt = t * e.sp; flight(tt, e.ph, .85 + (i % 3) * .1, tmp); flight(tt + .05, e.ph, .85 + (i % 3) * .1, nx); tmp.y += (i % 4) * .12 - .15; nx.y += (i % 4) * .12 - .15;
+          face(e.m.group, tmp, nx); e.m.pose(1, reduced() ? .6 : Math.sin(t * 38 + i) * .9, 1);
+        });
+      },
+      focus(g) { const k = smooth((g - .84) / .1); return { y: lerp(Y0 - .05, 1.05, k), dist: lerp(lerp(1.7, 2.1, smooth((g - .3) / .4)), 5.4, k) }; }
+    };
+  }
+
   /* ---------------- dựng cảnh + điều khiển xoay 360° ---------------- */
   async function mount(container, opts = {}) {
     const T = await loadThree();
@@ -538,7 +937,7 @@
     const uniforms = { uTime: { value: 0 } };
     const world = new T.Group(); scene.add(world);
     const seed = opts.seed || 7;
-    buildIsland(T, world, uniforms, rng(seed * 13 + 1));
+    const island = buildIsland(T, world, uniforms, rng(seed * 13 + 1));
     const mats = {
       bark: new T.MeshStandardMaterial({ map: barkTex(T), bumpMap: barkTex(T, [128, 128, 128]), bumpScale: 2.2, roughness: .92 }),
       barkDry: new T.MeshStandardMaterial({ map: barkTex(T, [88, 78, 70]), roughness: .95 }),
@@ -559,7 +958,9 @@
       if (k === kind) return; kind = k;
       if (subRoot) { world.remove(subRoot); subRoot.traverse(o => { o.geometry && o.geometry.dispose(); }); }
       subRoot = new T.Group(); world.add(subRoot);
-      sub = k === 'butterfly' ? buildButterflyScene(T, subRoot, uniforms, rng(seed * 7 + 3), mats) : buildTree(T, subRoot, uniforms, rng(seed * 5 + 11), mats);
+      island.userData.clear(k === 'frog' ? 1.36 : k === 'mosquito' ? 1.31 : 0);
+      const B = { butterfly: buildButterflyScene, frog: buildFrogScene, mosquito: buildMosquitoScene, ladybug: buildLadybugScene }[k] || buildTree;
+      sub = B(T, subRoot, uniforms, rng(seed * (B === buildTree ? 5 : 7) + (B === buildTree ? 11 : 3)), mats);
       const f = sub.focus(gShown); target.y = f.y; dist = f.dist;
     }
     function applyTheme() {
@@ -602,7 +1003,7 @@
       sub.update(gShown, t, extrasN);
       if (t - lastInput > 3 && autoSpin) yaw += dt * .12;
       if (!ptrs.size) { yaw += vy * .9; vy *= .9; pitch = clamp(pitch + vp * .9, -.05, 1.25); vp *= .85; }
-      const f = sub.focus(gShown); camT.y = lerp(camT.y, f.y, Math.min(1, dt * 3)); if (t - lastInput > 2.5) dist = lerp(dist, f.dist, Math.min(1, dt * 2));
+      const f = sub.focus(gShown), asp = cam.aspect < 1 ? 1 + (1 - cam.aspect) * .75 : 1; camT.y = lerp(camT.y, f.y, Math.min(1, dt * 3)); if (t - lastInput > 2.5) dist = lerp(dist, f.dist * asp, Math.min(1, dt * 2));
       target.set(0, camT.y, 0);
       cam.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
       cam.lookAt(target);
