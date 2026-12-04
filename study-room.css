@@ -259,3 +259,46 @@ body > header{
 .web-references{align-items:center;gap:6px}
 .web-references a,.web-references button{display:inline-flex;align-items:center;font-size:.78rem;padding:3px 9px;margin:0;min-height:25px;text-decoration:none;border-radius:999px;max-width:100%}
 .web-references a:hover{text-decoration:underline}
+
+/* ===== v67: giao diện sáng theo trang chính (html[data-theme=light] do study-room.html đồng bộ) ===== */
+html[data-theme=light]{color-scheme:light}
+html[data-theme=light] body{background:#f6f7f9;background-image:none;color:#111318}
+html[data-theme=light] :is(#study-chat,#preview,.composer-popup,.conversation-actions,#uploaded-files,.code-block,.pdf-rail,.study-popup,section){background:#fff;border-color:#e4e7ec;color:#111318}
+html[data-theme=light] #study-chat{background:transparent}
+html[data-theme=light] .chat-reply{background:transparent;color:#111318}
+html[data-theme=light] .code-block>div{background:#f2f4f7}
+html[data-theme=light] :is(#drawer,.conversation-row>button){background:#fff;color:#111318}
+html[data-theme=light] #drawer{border-right:1px solid #e4e7ec}
+html[data-theme=light] #drawer::backdrop,html[data-theme=light] #preview::backdrop,html[data-theme=light] .study-popup::backdrop{background:#0f172a59}
+html[data-theme=light] :is(button,summary,input,textarea,select,#chat-search,#panel select){color:#111318;background:#fff;border-color:#d9dee6}
+html[data-theme=light] :is(button,summary):hover,html[data-theme=light] :is(.composer-popup,.conversation-actions,#uploaded-files) button:hover,html[data-theme=light] #new-chat:hover{background:#eef2f7}
+html[data-theme=light] :is(#menu-toggle,#dismiss,#back){background:transparent}
+html[data-theme=light] :is(#menu-toggle,#dismiss,#back):hover{background:#eef2f7}
+html[data-theme=light] :is(svg,#menu-toggle svg){color:#1f2937}
+html[data-theme=light] :is(button[aria-pressed=true],.conversation-row [aria-current=true],.folder-body button[aria-pressed=true]){background:#e8f0ff;border-color:#b9cdfa;color:#123a8a}
+html[data-theme=light] #folder-label{background:#f2f4f7}
+html[data-theme=light] .folder-body{border-left-color:#e4e7ec}
+html[data-theme=light] .folder-body button:hover{background:#f2f4f7}
+html[data-theme=light] .tutor-composer,html[data-theme=light] .tutor-composer textarea{background:#fff;border-color:#d9dee6}
+html[data-theme=light] .tutor-composer{box-shadow:0 6px 22px #0f172a14}
+html[data-theme=light] .tutor-send{background:#1d4ed8;color:#fff}
+html[data-theme=light] .tutor-send:hover{background:#2563eb}
+html[data-theme=light] .chat-question{background:#2563eb;color:#fff}
+html[data-theme=light] .chat-table :is(td,th){border-color:#d9dee6}
+html[data-theme=light] .web-references a{background:#eef2f7;color:#1f2937}
+html[data-theme=light] :is(.sidebar-group h3,.sidebar-group small,#position label){color:#5b6472}
+html[data-theme=light] .note-row{border-top-color:#e4e7ec}
+html[data-theme=light] .note-row p{color:#1f2937}
+html[data-theme=light] .pdf-actions{background:#fff;box-shadow:0 8px 24px #0f172a26}
+html[data-theme=light] .message-images button:has(img){background:#f2f4f7}
+html[data-theme=light] .study-spinner{border-color:#cfd5de;border-top-color:#1d4ed8}
+html[data-theme=light] :is(button,summary,textarea,input):focus-visible{outline-color:#2563eb}
+html[data-theme=light] .tutor-mic[aria-pressed=true]{background:#fde8e8;border-color:#f19999;color:#9b1c1c}
+/* Phòng học nằm trong Không gian tự học: bỏ khoảng thừa ở thanh trên */
+html.in-workspace header{padding-top:14px}
+html[data-theme=light] body > header{background:#f6f7f9;border-bottom:1px solid #e4e7ec}
+html[data-theme=light] h1{color:#111318}
+html[data-theme=light] #study-chat .tutor-composer{box-shadow:0 10px 0 5px #f6f7f9,0 6px 20px #0f172a1f}
+html[data-theme=light] :is(.tutor-actions summary,.tutor-mic):hover{background:#eef2f7}
+html[data-theme=light] .chat-reply{background:transparent}
+html[data-theme=light] #study-chat{box-shadow:0 -6px 24px #0f172a14!important}

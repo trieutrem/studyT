@@ -53,7 +53,9 @@
       const reviews = (d.reviewLog || []).length;
       const tasksDone = (d.tasks || []).filter(t => t.done).length;
       const quizCorrect = (d.quizLog || []).reduce((a, q) => a + (+q.correct || 0), 0);
-      const xp = totalMin + reviews * 2 + tasksDone * 5 + (d.journal || []).length * 10 + quizCorrect + (d.notes || []).length * 3;
+      const topicsDone = (d.roadmaps || []).reduce((a, r) => a + (r.topics || []).filter(t => t.done).length, 0);
+      const fixedMistakes = (d.mistakes || []).filter(m => m.fixedAt).length;
+      const xp = totalMin + reviews * 2 + tasksDone * 5 + topicsDone * 8 + fixedMistakes * 5 + (d.journal || []).length * 10 + quizCorrect + (d.notes || []).length * 3;
       const level = Math.floor(Math.sqrt(xp / 40)) + 1, lvFrom = 40 * (level - 1) ** 2, lvTo = 40 * level ** 2;
       const due = (d.cards || []).filter(x => !x.due || x.due <= Date.now()).length;
       return { byDay, streak, best, totalMin, reviews, tasksDone, quizCorrect, xp, level, lvPct: (xp - lvFrom) / (lvTo - lvFrom), lvLeft: lvTo - xp, due, todayMin: byDay[dk(t0)] || 0 };
@@ -74,7 +76,9 @@
       ['tasks20', '✅', 'Kỷ luật', 'Hoàn thành 20 việc trong kế hoạch', s => [s.tasksDone, 20]],
       ['journal7', '📔', 'Tự soi', 'Viết 7 trang nhật ký học', s => [(D().journal || []).length, 7]],
       ['perfect', '💯', 'Điểm tuyệt đối', 'Đúng 100% một bài luyện từ 10 câu', s => [(D().quizLog || []).some(q => q.total >= 10 && q.correct === q.total) ? 1 : 0, 1]],
-      ['quiz10', '🎯', 'Chăm luyện', 'Hoàn thành 10 bài luyện tập', s => [(D().quizLog || []).length, 10]]
+      ['quiz10', '🎯', 'Chăm luyện', 'Hoàn thành 10 bài luyện tập', s => [(D().quizLog || []).length, 10]],
+      ['fix10', '🛠️', 'Sửa sai', 'Khắc phục 10 lỗi trong Sổ lỗi sai', s => [(D().mistakes || []).filter(m => m.fixedAt).length, 10]],
+      ['roadmap', '🗺️', 'Về đích đề cương', 'Học xong mọi chủ đề của một lộ trình ôn thi', s => [(D().roadmaps || []).some(r => (r.topics || []).length && r.topics.every(t => t.done)) ? 1 : 0, 1]]
     ];
     function checkBadges(silent) {
       const s = stats(), d = D(); d.badges = d.badges || {}; let fresh = [];
@@ -113,19 +117,23 @@
     /* ---------- tab: thêm, đổi tên, sắp xếp, gắn icon ---------- */
     const META = {
       today: ['Hôm nay', 'home', 'Tổng quan và việc nên làm tiếp'],
+      room: ['Phòng học AI', 'idea', 'Hỏi gia sư FromtremAI, mở tài liệu, ghi chú theo trang'],
+      group: ['Học nhóm', 'users', 'Cùng bấm giờ, trò chuyện và đố nhau theo thời gian thực'],
       review: ['Thẻ nhớ', 'layers', 'Lặp lại ngắt quãng – nhớ lâu, ôn đúng lúc'],
       quiz: ['Luyện tập', 'check', 'Tự kiểm tra bằng trắc nghiệm hoặc tự gõ đáp án'],
+      mistakes: ['Sổ lỗi sai', 'bug', 'Mọi câu sai được ghi lại – sửa đúng chỗ hay sai nhất'],
       notebook: ['Sổ tay', 'book', 'Ghi chú, công thức, trích dẫn'],
       study: ['Tập trung', 'clock', 'Pomodoro, âm thanh nền và chế độ Zen'],
+      roadmap: ['Lộ trình ôn thi', 'sheet', 'Chia đề cương theo ngày đến kỳ thi, tự xếp lại khi trễ'],
       plan: ['Kế hoạch', 'calendar', 'Việc cần làm và đếm ngược kỳ thi'],
       journal: ['Nhật ký học', 'pin', 'Nhìn lại mỗi ngày để học tốt hơn'],
       progress: ['Tiến độ', 'grid', 'Chuỗi ngày học, bản đồ nhiệt, thời gian theo môn'],
       examlog: ['Kết quả thi', 'clipboard', 'Điểm và chủ đề cần ôn lại'],
       badges: ['Thành tích', 'badge', 'Cấp độ, điểm kinh nghiệm và huy hiệu']
     };
-    const GROUPS = [['Học', ['today', 'review', 'quiz', 'notebook', 'study']], ['Tổ chức', ['plan', 'journal']], ['Theo dõi', ['progress', 'examlog', 'badges']]];
+    const GROUPS = [['Học', ['today', 'room', 'group', 'review', 'quiz', 'mistakes', 'notebook', 'study']], ['Tổ chức', ['roadmap', 'plan', 'journal']], ['Theo dõi', ['progress', 'examlog', 'badges']]];
     const panes = {};
-    ['today', 'quiz', 'plan', 'journal', 'badges'].forEach(id => { panes[id] = E.addTab(id, META[id][0]); });
+    ['today', 'room', 'group', 'quiz', 'mistakes', 'roadmap', 'plan', 'journal', 'badges'].forEach(id => { panes[id] = E.addTab(id, META[id][0]); });
     E.tabs.querySelectorAll('button[data-tab]').forEach(b => { const m = META[b.dataset.tab]; if (!m) return; b.innerHTML = '<span class="stn-ic" aria-hidden="true">' + icon(m[1]) + '</span><span class="stn-lb"></span><span class="stn-badge" hidden></span>'; b.querySelector('.stn-lb').textContent = m[0]; b.setAttribute('aria-label', m[0]); });
     const byId = id => E.tabs.querySelector('button[data-tab="' + id + '"]');
     GROUPS.forEach(([label, ids]) => { E.tabs.append(make('div', 'stn-group', label)); ids.forEach(id => { const b = byId(id); if (b) E.tabs.append(b); }); });
@@ -147,6 +155,8 @@
       lvl.append(lt, bar); lvl.title = 'Còn ' + s.lvLeft + ' XP để lên cấp ' + (s.level + 1);
       const badge = (id, n) => { const b = byId(id); const x = b && b.querySelector('.stn-badge'); if (x) { x.hidden = !n; x.textContent = n > 99 ? '99+' : n; } };
       badge('review', s.due);
+      try { const rt = roadmapToday(); badge('roadmap', rt ? rt.open.length : 0); } catch (_) { badge('roadmap', 0); }
+      badge('mistakes', (D().mistakes || []).filter(m => !m.fixedAt && (m.count || 1) >= 2).length);
       const t0 = today0().getTime();
       badge('plan', (D().tasks || []).filter(t => !t.done && t.due && new Date(t.due + 'T00:00:00').getTime() <= t0).length);
     }
@@ -158,10 +168,10 @@
       if (onShow[id]) try { onShow[id](); } catch (e) { console.warn('[StudyT Learn]', id, e); }
       E.body.scrollTop = 0;
     }).observe(E.tabs, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
-    E.onRender(() => { checkBadges(true); syncHead(); const id = E.active(); if (onShow[id]) onShow[id](); });
+    E.onRender(() => { checkBadges(true); syncHead(); try { dispatchEvent(new CustomEvent('studyt:data')); } catch (_) {} const id = E.active(); if (onShow[id]) onShow[id](); });
     // Cập nhật chip khi có thay đổi dữ liệu
     const origPersist = P._onPersist;
-    Object.defineProperty(P, '_onPersist', { configurable: true, get() { return () => { try { syncHead(); checkBadges(); } catch (_) {} if (typeof this.__syncHook === 'function') this.__syncHook(); }; }, set(f) { this.__syncHook = f; } });
+    Object.defineProperty(P, '_onPersist', { configurable: true, get() { return () => { try { syncHead(); checkBadges(); } catch (_) {} try { dispatchEvent(new CustomEvent('studyt:data')); } catch (_) {} if (typeof this.__syncHook === 'function') this.__syncHook(); }; }, set(f) { this.__syncHook = f; } });
     if (origPersist) P.__syncHook = origPersist;
 
     /* ================= HÔM NAY ================= */
@@ -197,6 +207,8 @@
       const sug = [];
       const overdue = (d.tasks || []).filter(t => !t.done && t.due && t.due < dk(t0));
       const exams = (d.targets || []).map(x => ({ ...x, left: Math.ceil((new Date(x.date + 'T00:00:00') - t0) / DAY) })).filter(x => x.left >= 0).sort((a, b) => a.left - b.left);
+      try { const rt = roadmapToday(); if (rt && rt.open.length) { const f = rt.open[0]; sug.push(['📍', 'Lộ trình ' + rt.r.name + ': ' + f.title, rt.open.length + ' việc hôm nay · ~' + rt.open.reduce((a, i) => a + (i.minutes || 0), 0) + ' phút' + (rt.pace.late ? ' · đang chậm ' + rt.pace.late + ' chủ đề' : ''), () => go('roadmap')]); } else if (!rt && exams[0] && exams[0].left > 3) sug.push(['🗺️', 'Lập lộ trình cho ' + exams[0].name, 'Chia đề cương theo ngày, tự xếp lại khi trễ', () => { rmEdit = 'new'; go('roadmap'); }]); } catch (_) {}
+      try { const op = (d.mistakes || []).filter(m => !m.fixedAt && m.right && m.src !== 'exam'), rp = op.filter(m => (m.count || 1) >= 2); if (rp.length || op.length >= 5) sug.push(['🛠️', 'Sửa ' + (rp.length ? rp.length + ' lỗi lặp lại' : op.length + ' lỗi sai gần đây'), 'Luyện lại đúng câu hay sai · khoảng ' + Math.max(2, Math.round(Math.min(15, op.length) * 0.5)) + ' phút', () => { go('mistakes'); setTimeout(() => startDrill(op), 60); }]); } catch (_) {}
       if (s.due) sug.push(['🃏', 'Ôn ' + s.due + ' thẻ đến hạn', 'Khoảng ' + Math.max(1, Math.round(s.due * 0.3)) + ' phút', () => go('review')]);
       if (!(d.cards || []).length) sug.push(['✨', 'Tạo bộ thẻ nhớ đầu tiên', 'Dán 2 cột từ Excel hoặc tạo từ ghi chú', () => go('review')]);
       if (s.todayMin < goal) sug.push(['⏱️', 'Một phiên tập trung ' + (d.focusMin || 25) + ' phút', 'Còn ' + (goal - s.todayMin) + ' phút để đạt mục tiêu', () => go('study')]);
@@ -205,6 +217,7 @@
       const weak = (d.examResults || []).find(r => r.wrongTopics && r.score < 8);
       if (weak) sug.push(['📌', 'Ôn lại chủ đề yếu', weak.subject + ': ' + weak.wrongTopics.slice(0, 60), () => go('examlog')]);
       if (s.todayMin && !(d.journal || []).some(j => j.date === dk(t0))) sug.push(['📔', 'Viết nhật ký cuối ngày', '3 câu hỏi, 2 phút', () => go('journal')]);
+      if (sug.length < 4 && window.StudyTRoom) sug.push(['💡', 'Hỏi gia sư AI về bài đang học', 'Tải PDF, ảnh hoặc video rồi hỏi theo từng trang', () => go('room')]);
       if (!sug.length) sug.push(['🌿', 'Mọi thứ đã xong', 'Nghỉ ngơi hoặc thêm thẻ mới cho ngày mai', () => go('review')]);
       const list = make('div', 'stn-sugs');
       sug.slice(0, 5).forEach(([ic, t, sub, f]) => { const r = make('button', 'stn-sug'); r.type = 'button'; r.addEventListener('click', f); const tx = make('span', 'stn-sug-t'); tx.append(make('b', '', t), make('small', '', sub)); r.append(make('span', 'stn-sug-ic', ic), tx, make('span', 'stn-sug-go', '→')); list.append(r); });
@@ -340,20 +353,21 @@
       if (q.c.tags) card.append(make('small', 'stpro-muted', q.c.tags));
       const fb = make('div', 'stn-feedback'); fb.setAttribute('aria-live', 'polite');
       const nextB = btn(quiz.i + 1 < quiz.items.length ? 'Câu tiếp theo →' : 'Xem kết quả', () => { quiz.i++; if (quiz.i < quiz.items.length) renderQuestion(); else finishQuiz(); }, 'primary'); nextB.hidden = true;
-      const mark = (ok, detail) => { if (quiz.answered) return; quiz.answered = true; if (ok) quiz.right++; else quiz.wrong.push(q.c); fb.className = 'stn-feedback show ' + (ok ? 'ok' : 'bad'); fb.replaceChildren(make('b', '', ok ? 'Chính xác!' : 'Chưa đúng'), make('span', '', detail || (ok ? '' : 'Đáp án: ' + q.c.a))); nextB.hidden = false; nextB.focus(); top.lastChild.textContent = '✓ ' + quiz.right + '  ✗ ' + quiz.wrong.length; };
+      const mark = (ok, detail, given) => { if (quiz.answered) return; quiz.answered = true; if (ok) quiz.right++; else quiz.wrong.push(q.c);
+        try { if (ok) recordCorrect(q.c.q, q.c.id); else recordMistake({ q: q.c.q, wrong: given || '', right: q.c.a, subject: q.c.tags, src: 'quiz', cardId: q.c.id, cause: quiz.mode === 'type' ? guessCause(given, q.c.a) : '' }); save(); } catch (e) { console.warn('[StudyT] mistake', e); } fb.className = 'stn-feedback show ' + (ok ? 'ok' : 'bad'); fb.replaceChildren(make('b', '', ok ? 'Chính xác!' : 'Chưa đúng'), make('span', '', detail || (ok ? '' : 'Đáp án: ' + q.c.a))); nextB.hidden = false; nextB.focus(); top.lastChild.textContent = '✓ ' + quiz.right + '  ✗ ' + quiz.wrong.length; };
       if (quiz.mode === 'mc') {
         const opts = make('div', 'stn-opts');
-        q.opts.forEach((o, i) => { const b = make('button', 'stn-opt'); b.type = 'button'; b.append(make('kbd', '', String(i + 1)), make('span', '', o)); b.addEventListener('click', () => { if (quiz.answered) return; const ok = o === q.c.a; b.classList.add(ok ? 'ok' : 'bad'); opts.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.lastChild.textContent === q.c.a) x.classList.add('ok'); }); mark(ok); }); opts.append(b); });
+        q.opts.forEach((o, i) => { const b = make('button', 'stn-opt'); b.type = 'button'; b.append(make('kbd', '', String(i + 1)), make('span', '', o)); b.addEventListener('click', () => { if (quiz.answered) return; const ok = o === q.c.a; b.classList.add(ok ? 'ok' : 'bad'); opts.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.lastChild.textContent === q.c.a) x.classList.add('ok'); }); mark(ok, '', o); }); opts.append(b); });
         card.append(opts);
       } else if (quiz.mode === 'tf') {
         card.append(make('div', 'stn-tfshown', q.shown));
         const opts = make('div', 'stn-opts two');
-        [['Đúng', true], ['Sai', false]].forEach(([l, v], i) => { const b = make('button', 'stn-opt'); b.type = 'button'; b.append(make('kbd', '', String(i + 1)), make('span', '', l)); b.addEventListener('click', () => { if (quiz.answered) return; const ok = v === q.truth; b.classList.add(ok ? 'ok' : 'bad'); opts.querySelectorAll('button').forEach(x => x.disabled = true); mark(ok, ok ? '' : 'Đáp án đúng: ' + q.c.a); }); opts.append(b); });
+        [['Đúng', true], ['Sai', false]].forEach(([l, v], i) => { const b = make('button', 'stn-opt'); b.type = 'button'; b.append(make('kbd', '', String(i + 1)), make('span', '', l)); b.addEventListener('click', () => { if (quiz.answered) return; const ok = v === q.truth; b.classList.add(ok ? 'ok' : 'bad'); opts.querySelectorAll('button').forEach(x => x.disabled = true); mark(ok, ok ? '' : 'Đáp án đúng: ' + q.c.a, l + ' với “' + q.shown + '”'); }); opts.append(b); });
         card.append(opts);
       } else {
         const f = make('form', 'stn-inline'); const inp = make('input'); inp.placeholder = 'Gõ câu trả lời rồi nhấn Enter'; inp.setAttribute('aria-label', 'Câu trả lời'); inp.autocomplete = 'off';
-        f.append(inp, btn('Kiểm tra', () => f.requestSubmit(), 'primary'), btn('Không nhớ', () => { inp.disabled = true; mark(false); }));
-        f.addEventListener('submit', e => { e.preventDefault(); if (quiz.answered) { nextB.click(); return; } const sc = similar(inp.value, q.c.a); inp.disabled = true; mark(sc >= .85, sc >= .85 ? (sc < 1 ? 'Gần đúng chính tả – đáp án: ' + q.c.a : '') : sc >= .6 ? 'Gần đúng (' + Math.round(sc * 100) + '%). Đáp án: ' + q.c.a : 'Đáp án: ' + q.c.a); });
+        f.append(inp, btn('Kiểm tra', () => f.requestSubmit(), 'primary'), btn('Không nhớ', () => { inp.disabled = true; mark(false, '', ''); }));
+        f.addEventListener('submit', e => { e.preventDefault(); if (quiz.answered) { nextB.click(); return; } const sc = similar(inp.value, q.c.a); inp.disabled = true; mark(sc >= .85, sc >= .85 ? (sc < 1 ? 'Gần đúng chính tả – đáp án: ' + q.c.a : '') : sc >= .6 ? 'Gần đúng (' + Math.round(sc * 100) + '%). Đáp án: ' + q.c.a : 'Đáp án: ' + q.c.a, inp.value.trim()); });
         card.append(f); setTimeout(() => inp.focus(), 50);
       }
       card.append(fb, make('div', 'stpro-row stn-qnav'));
@@ -374,6 +388,7 @@
         row.append(btn('Luyện lại ' + wrong.length + ' câu sai', () => { const m = quiz.mode === 'mc' && [...new Set((D().cards || []).map(c => c.a))].length >= 4 ? 'mc' : 'type'; const answers = [...new Set((D().cards || []).map(c => c.a))]; quiz = { ...quiz, mode: m, i: 0, right: 0, wrong: [], startedAt: Date.now(), items: shuffle(wrong).map(c => ({ c, opts: m === 'mc' ? shuffle([c.a, ...shuffle(answers.filter(a => a !== c.a)).slice(0, 3)]) : null })) }; renderQuestion(); }, 'primary'));
         row.append(btn('Đưa câu sai vào ôn ngay', () => { const ids = new Set(wrong.map(c => c.id)); (D().cards || []).forEach(c => { if (ids.has(c.id)) { c.due = Date.now(); c.interval = 0; c.lapses = (c.lapses || 0) + 1; c.updatedAt = new Date().toISOString(); } }); save(); E.refresh(); toast('Đã đưa ' + wrong.length + ' thẻ vào hàng ôn tập.', 'ok'); }));
       }
+      if (wrong.length) row.append(btn('Mở Sổ lỗi sai', () => { mkFilter = 'open'; go('mistakes'); }));
       row.append(btn('Bài luyện mới', renderQuizSetup));
       card.append(row);
       if (wrong.length) { const l = make('div', 'stpro-list'); wrong.forEach(c => E.addItem(l, c.q, 'Đáp án: ' + c.a)); card.append(make('h3', 'stn-sub', 'Các câu cần xem lại'), l); }
@@ -518,13 +533,599 @@
       NB.insertBefore(c, NB.children[1] || null);
     }
 
+    /* ================= PHÒNG HỌC AI (không gian tự học gốc) ================= */
+    const R = panes.room;
+    R.classList.add('stn-room-pane');
+    let roomFrame = null, roomOwner = '';
+    function addStudyCard(item) {
+      const q = String(item && item.q || '').trim().slice(0, 500), a = String(item && item.a || '').trim().slice(0, 1500);
+      if (!q || !a) return false;
+      if ((D().cards || []).some(x => norm(x.q) === norm(q))) { toast('Thẻ này đã có trong Thẻ nhớ.', 'warn'); return false; }
+      arr('cards').push({ id: uid(), q, a, tags: item.tags || 'Gia sư AI', due: Date.now(), interval: 0, reps: 0, fromRoom: true });
+      save(); E.refresh(); toast('Đã thêm vào Thẻ nhớ – ôn lại theo lịch lặp ngắt quãng.', 'ok');
+      return true;
+    }
+    function renderRoom() {
+      const owner = (typeof me !== 'undefined' && me && me.id) || '';
+      if (roomFrame && roomOwner === owner && roomFrame.isConnected) return;
+      R.replaceChildren();
+      if (!owner || !window.StudyTRoom) { R.append(E.empty('Đăng nhập để dùng Phòng học AI.')); return; }
+      const wrap = make('div', 'stn-room');
+      wrap.close = () => P.close();                       // nút "Quay lại" trong phòng học gọi frameElement.parentNode.close()
+      roomFrame = window.StudyTRoom.makeFrame();
+      roomFrame.addStudyCard = addStudyCard;
+      roomOwner = owner;
+      wrap.append(roomFrame); R.append(wrap);
+    }
+    onShow.room = renderRoom;
+    new MutationObserver(() => { if (roomFrame && !document.body.classList.contains('authed')) { R.replaceChildren(); roomFrame = null; roomOwner = ''; } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    /* ================= LỘ TRÌNH ÔN THI ================= */
+    const RM = panes.roadmap;
+    const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const KIND = { learn: ['Học', 'learn'], review: ['Ôn nhắc', 'review'], total: ['Ôn tổng', 'total'], mock: ['Thi thử', 'mock'], exam: ['Ngày thi', 'exam'], rest: ['Nghỉ', 'rest'] };
+    const WLABEL = { 1: 'Dễ', 2: 'Vừa', 3: 'Khó' };
+    let rmOpen = '', rmDay = '', rmEdit = false;
+    const rmNow = () => new Date().toISOString();
+    const dParse = k => new Date(k + 'T00:00:00');
+    const addDays = (k, n) => { const d = dParse(k); d.setDate(d.getDate() + n); return dk(d); };
+    const fmtDay = (k, o) => dParse(k).toLocaleDateString('vi-VN', o || { weekday: 'short', day: 'numeric', month: 'numeric' });
+    const round5 = m => Math.max(10, Math.round(m / 5) * 5);
+    let fid = 0;
+    function fld(label, tag, ph) { const f = E.field(label, tag || 'input', ph || ''); const id = 'rm-f' + (++fid); f.input.id = id; const l = f.wrap.querySelector('label'); if (l) l.htmlFor = id; return f; }
+
+    /** Parse đề cương: mỗi dòng một chủ đề. "!" ở đầu = khó, "~" = dễ. */
+    function parseTopics(text) {
+      return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, 120).map(l => {
+        let w = 2; if (/^!/.test(l)) w = 3; else if (/^~/.test(l)) w = 1;
+        if (/\((khó|kho)\)\s*$/i.test(l)) w = 3; else if (/\((dễ|de)\)\s*$/i.test(l)) w = 1;
+        const title = l.replace(/^[!~]+\s*/, '').replace(/^[-•*\d.)\s]+(?=\S)/, m => /^\d+[.)]\s/.test(m) ? m : '').replace(/\s*\((khó|kho|dễ|de)\)\s*$/i, '').trim();
+        return { id: uid(), title: title.slice(0, 160), w, done: false };
+      }).filter(t => t.title);
+    }
+
+    /** Xếp lịch: các ngày học từ `from` tới trước ngày thi (bỏ ngày nghỉ), chia chủ đề theo độ khó,
+        chèn ôn nhắc (ngày +1, +3), dành ngày ôn tổng và thi thử. Gọi lại mỗi lần → tự xếp lại khi trễ. */
+    function buildPlan(r, from, topicsIn) {
+      const exam = r.examDate, rest = r.rest || [], mins = Math.max(15, +r.minutes || 60);
+      const days = []; let k = from > (r.start || from) ? from : (r.start || from);
+      for (let i = 0; i < 400 && k < exam; i++, k = addDays(k, 1)) if (!rest.includes(dParse(k).getDay())) days.push(k);
+      const topics = topicsIn || (r.topics || []).filter(t => !t.done);
+      const items = {}; const push = (day, it) => { (items[day] = items[day] || []).push(it); };
+      const n = days.length, mockOn = !!r.mock && n >= 3;
+      const avail = n - (mockOn ? 1 : 0);
+      const review = Math.min(Math.max(0, +r.reviewDays || 0), Math.max(0, avail - (topics.length ? 1 : 0)));
+      const learnDays = days.slice(0, avail - review);
+      const L = learnDays.length, W = topics.reduce((a, t) => a + (+t.w || 2), 0);
+      const span = {};
+      if (L && W) {
+        const per = W / L; let pos = 0;
+        topics.forEach(t => {
+          const w = +t.w || 2, a = pos / per, b = (pos + w) / per; pos += w;
+          const i0 = Math.floor(a + 1e-9), i1 = Math.max(i0, Math.ceil(b - 1e-9) - 1);
+          for (let i = i0; i <= i1 && i < L; i++) {
+            const share = Math.min(b, i + 1) - Math.max(a, i);
+            push(learnDays[i], { kind: 'learn', topic: t.id, title: t.title, w, minutes: round5(share * mins * 0.8), last: i === Math.min(i1, L - 1), part: i1 > i0 ? (i - i0 + 1) + '/' + (i1 - i0 + 1) : '' });
+          }
+          span[t.id] = [i0, Math.min(i1, L - 1)];
+          [1, 3].forEach(g => { const j = span[t.id][1] + g; if (j < L) push(learnDays[j], { kind: 'review', topic: t.id, title: t.title, minutes: 10 }); });
+        });
+      } else if (L) {
+        // Đã học hết chủ đề: ngày học còn lại dùng để ôn vòng tròn
+        const all = r.topics || [];
+        learnDays.forEach((d, i) => { if (all.length) { const t = all[i % all.length]; push(d, { kind: 'review', topic: t.id, title: t.title, minutes: round5(mins / 2) }); } });
+      }
+      const rv = days.slice(avail - review, avail), all = r.topics || [];
+      rv.forEach((d, i) => {
+        const chunk = all.filter((_, j) => rv.length ? j % rv.length === i : true);
+        push(d, { kind: 'total', title: chunk.length ? chunk.slice(0, 4).map(t => t.title).join(' · ') + (chunk.length > 4 ? ' …' : '') : 'Ôn toàn bộ', minutes: mins });
+      });
+      if (mockOn) push(days[n - 1], { kind: 'mock', title: 'Làm một đề thi thử có bấm giờ, chấm và ghi lỗi sai', minutes: mins });
+      push(exam, { kind: 'exam', title: r.name, minutes: 0 });
+      return { days, learnDays, items, span, review, mockOn, overload: L ? topics.length / L > 4 : topics.length > 0 };
+    }
+    function pace(r) {
+      const t0 = dk(today0());
+      const total = (r.topics || []).reduce((a, t) => a + (+t.w || 2), 0) || 1;
+      const doneW = (r.topics || []).filter(t => t.done).reduce((a, t) => a + (+t.w || 2), 0);
+      // Kế hoạch gốc (từ ngày bắt đầu, toàn bộ chủ đề): chủ đề nào lẽ ra phải xong trước hôm nay?
+      const base = buildPlan(r, r.start || t0, r.topics || []);
+      const due = (r.topics || []).filter(t => { const s = base.span[t.id]; return s && base.learnDays[s[1]] < t0; });
+      const late = due.filter(t => !t.done).length;
+      const left = Math.ceil((dParse(r.examDate) - today0()) / DAY);
+      return { pct: doneW / total, doneN: (r.topics || []).filter(t => t.done).length, n: (r.topics || []).length, late, left, ahead: !late && (r.topics || []).filter(t => t.done).length > due.length };
+    }
+    const rmList = () => arr('roadmaps');
+    const rmGet = id => rmList().find(r => r.id === id);
+    const touch = r => { r.updatedAt = rmNow(); save(); };
+    function todayItems(r) { const t0 = dk(today0()); return (buildPlan(r, t0).items[t0] || []).filter(i => i.kind !== 'exam'); }
+    function itemKey(it) { return it.kind + ':' + (it.topic || it.title); }
+    function isChecked(r, day, it) { if (it.kind === 'learn' && it.last) { const t = (r.topics || []).find(x => x.id === it.topic); return !!(t && t.done); } return ((r.log || {})[day] || []).includes(itemKey(it)); }
+    function setChecked(r, day, it, on) {
+      r.log = r.log || {}; const L = new Set(r.log[day] || []); const key = itemKey(it);
+      on ? L.add(key) : L.delete(key); r.log[day] = [...L];
+      // dọn nhật ký cũ hơn 60 ngày cho gọn dữ liệu đồng bộ
+      Object.keys(r.log).forEach(k => { if (k < addDays(dk(today0()), -60)) delete r.log[k]; });
+      if (it.kind === 'learn' && it.last) { const t = (r.topics || []).find(x => x.id === it.topic); if (t) { t.done = on; t.doneAt = on ? rmNow() : null; } }
+      touch(r);
+      if (on) { toast(it.kind === 'learn' && it.last ? 'Xong chủ đề: ' + it.title + ' · +8 XP' : 'Đã xong: ' + KIND[it.kind][0] + ' · ' + it.title, 'ok'); }
+      if (on && (r.topics || []).length && (r.topics || []).every(t => t.done)) { toast('Bạn đã học hết đề cương "' + r.name + '"! Phần còn lại là ôn tổng và thi thử.', 'gold'); confetti(); }
+    }
+    function startItem(r, it) {
+      if (it.kind === 'learn') {
+        go('study');
+        setTimeout(() => { const p = paneOf('study'); const f = p && [...p.querySelectorAll('.stpro-field')].find(x => /Môn học/.test(x.textContent)); const i = f && f.querySelector('input'); if (i) { i.value = (r.subject ? r.subject + ' – ' : '') + it.title; i.dispatchEvent(new Event('input', { bubbles: true })); } toast('Học: ' + it.title + ' · khoảng ' + it.minutes + ' phút'); }, 80);
+      } else if (it.kind === 'total') go('review');
+      else { quizTag = r.subject || ''; go('quiz'); }
+    }
+
+    function kindChip(kind) { return make('span', 'rm-k rm-k-' + KIND[kind][1], KIND[kind][0]); }
+    function itemRow(r, day, it, interactive) {
+      const row = make('div', 'rm-item rm-' + it.kind);
+      const on = isChecked(r, day, it); if (on) row.classList.add('done');
+      if (interactive && it.kind !== 'exam') {
+        const cb = make('input'); cb.type = 'checkbox'; cb.checked = on;
+        cb.setAttribute('aria-label', (it.kind === 'learn' && it.last ? 'Đã học xong chủ đề: ' : 'Đã làm xong: ') + it.title);
+        cb.addEventListener('change', () => { setChecked(r, day, it, cb.checked); renderRoadmap(); });
+        const lab = make('label', 'stn-check'); lab.append(cb, make('span')); row.append(lab);
+      }
+      const tx = make('div', 'rm-item-t');
+      const h = make('div', 'rm-item-h'); h.append(kindChip(it.kind), make('b', '', it.title)); tx.append(h);
+      const meta = [];
+      if (it.minutes) meta.push('~' + it.minutes + ' phút');
+      if (it.part) meta.push('phần ' + it.part);
+      if (it.kind === 'learn' && it.last) meta.push('đánh dấu là xong chủ đề');
+      if (it.kind === 'learn' && it.w) meta.push(WLABEL[it.w]);
+      if (meta.length) tx.append(make('small', '', meta.join(' · ')));
+      row.append(tx);
+      if (interactive && it.kind !== 'exam') row.append(btn(it.kind === 'learn' ? '▶ Học' : it.kind === 'total' ? 'Ôn thẻ' : 'Luyện', () => startItem(r, it)));
+      return row;
+    }
+
+    function exportTasks(r) {
+      const t0 = dk(today0()), its = todayItems(r); let n = 0;
+      its.forEach(it => {
+        const key = 'rm:' + r.id + ':' + t0 + ':' + itemKey(it);
+        if ((D().tasks || []).some(t => t.src === key)) return;
+        arr('tasks').unshift({ id: uid(), title: KIND[it.kind][0] + ': ' + it.title + (it.minutes ? ' (' + it.minutes + 'p)' : ''), subject: r.subject || r.name, due: t0, prio: it.kind === 'learn' ? 'high' : 'normal', done: false, src: key, createdAt: rmNow() }); n++;
+      });
+      save(); toast(n ? 'Đã thêm ' + n + ' việc vào Kế hoạch hôm nay.' : 'Các việc hôm nay đã có trong Kế hoạch.', n ? 'ok' : 'warn');
+    }
+    function exportIcs(r) {
+      const p = buildPlan(r, dk(today0())), esc = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+      const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StudyT//Lo trinh on thi//VI', 'CALSCALE:GREGORIAN'];
+      Object.keys(p.items).sort().forEach(day => {
+        const its = p.items[day], d = day.replace(/-/g, ''), e = addDays(day, 1).replace(/-/g, '');
+        L.push('BEGIN:VEVENT', 'UID:' + r.id + '-' + d + '@studyt', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + e,
+          'SUMMARY:' + esc((its.some(i => i.kind === 'exam') ? '🎯 ' : '📚 ') + r.name + ': ' + its.map(i => KIND[i.kind][0]).filter((v, i, a) => a.indexOf(v) === i).join(', ')),
+          'DESCRIPTION:' + esc(its.map(i => '• ' + KIND[i.kind][0] + ': ' + i.title + (i.minutes ? ' (~' + i.minutes + ' phút)' : '')).join('\n')), 'END:VEVENT');
+      });
+      L.push('END:VCALENDAR');
+      E.download('lo-trinh-' + norm(r.name).replace(/\s+/g, '-').slice(0, 40) + '.ics', L.join('\r\n') + '\r\n', 'text/calendar');
+    }
+
+    /* ----- form tạo / sửa ----- */
+    function roadmapForm(r) {
+      const editing = !!r, box = make('section', 'stpro-card rm-form');
+      box.append(make('h3', '', editing ? 'Sửa lộ trình' : 'Tạo lộ trình ôn thi'));
+      if (!editing) box.append(make('p', 'stpro-muted', 'Nhập đề cương và ngày thi, StudyT chia chủ đề theo độ khó vào các ngày học, tự chèn ôn nhắc, ngày ôn tổng và một buổi thi thử. Bạn học trễ thì lộ trình tự xếp lại.'));
+      const f = make('form', 'rm-grid');
+      const t0 = dk(today0()), future = (D().targets || []).filter(x => x.date > t0).sort((a, b) => a.date.localeCompare(b.date));
+      const ex = fld('Kỳ thi', 'select'); ex.input.add(new Option('— Kỳ thi mới —', ''));
+      future.forEach(x => ex.input.add(new Option(x.name + ' · ' + fmtDay(x.date, { day: 'numeric', month: 'numeric' }), x.id)));
+      const nm = fld('Tên kỳ thi', 'input', 'Ví dụ: Cuối kỳ Giải tích 1'), sj = fld('Môn (trùng chủ đề thẻ nhớ)', 'input', 'Ví dụ: Giải tích');
+      const dt = fld('Ngày thi', 'input'); dt.input.type = 'date'; dt.input.min = addDays(t0, 1);
+      const mn = fld('Mỗi ngày học', 'select'); [30, 45, 60, 90, 120, 180].forEach(m => mn.input.add(new Option(m + ' phút', m)));
+      const rvw = fld('Ngày ôn tổng cuối', 'select'); [0, 1, 2, 3, 4, 5].forEach(v => rvw.input.add(new Option(v ? v + ' ngày' : 'Không', v)));
+      nm.input.required = true; dt.input.required = true;
+      const restBox = make('fieldset', 'rm-rest'); restBox.append(make('legend', '', 'Ngày nghỉ trong tuần'));
+      const rest = new Set(r ? r.rest || [] : []);
+      [1, 2, 3, 4, 5, 6, 0].forEach(w => { const b = make('button', 'rm-wd' + (rest.has(w) ? ' on' : ''), WD[w]); b.type = 'button'; b.setAttribute('aria-pressed', String(rest.has(w))); b.addEventListener('click', () => { rest.has(w) ? rest.delete(w) : rest.add(w); b.classList.toggle('on', rest.has(w)); b.setAttribute('aria-pressed', String(rest.has(w))); preview(); }); restBox.append(b); });
+      const mockW = make('label', 'stplus-check rm-mock'); const mock = make('input'); mock.type = 'checkbox'; mockW.append(mock, document.createTextNode(' Dành ngày trước hôm thi để thi thử'));
+      const tp = fld('Đề cương (mỗi dòng một chủ đề)', 'textarea', 'Chương 1: Giới hạn và liên tục\n! Chương 2: Đạo hàm và ứng dụng\n~ Chương 3: Vi phân\n…\n\nĐầu dòng "!" = khó, "~" = dễ.');
+      tp.input.rows = 8;
+      const fromNotes = btn('Lấy tên ghi chú trong Sổ tay của môn này', () => {
+        const s = norm(sj.input.value); if (!s) { toast('Nhập tên môn trước nhé.', 'warn'); sj.input.focus(); return; }
+        const titles = (D().notes || []).filter(n => norm(n.subject || n.tags || '').includes(s) && n.title).map(n => n.title);
+        if (!titles.length) { toast('Chưa có ghi chú nào của môn này.', 'warn'); return; }
+        tp.input.value = (tp.input.value.trim() ? tp.input.value.trim() + '\n' : '') + [...new Set(titles)].join('\n'); preview();
+      });
+      fromNotes.classList.add('rm-link');
+      const sum = make('div', 'rm-preview'); sum.setAttribute('aria-live', 'polite');
+      if (r) { nm.input.value = r.name; sj.input.value = r.subject || ''; dt.input.value = r.examDate; mn.input.value = String(r.minutes || 60); rvw.input.value = String(r.reviewDays ?? 2); mock.checked = !!r.mock; ex.wrap.hidden = true; tp.wrap.hidden = true; fromNotes.hidden = true; }
+      else { mn.input.value = '60'; rvw.input.value = '2'; mock.checked = true; }
+      ex.input.addEventListener('change', () => { const x = future.find(y => y.id === ex.input.value); if (x) { nm.input.value = x.name; dt.input.value = x.date; if (x.subject) sj.input.value = x.subject; } preview(); });
+      function draft() { return { name: nm.input.value.trim(), subject: sj.input.value.trim(), examDate: dt.input.value, minutes: +mn.input.value, reviewDays: +rvw.input.value, mock: mock.checked, rest: [...rest], start: r ? r.start : t0, topics: r ? r.topics : parseTopics(tp.input.value) }; }
+      function preview() {
+        const x = draft(); sum.replaceChildren();
+        if (!x.examDate || x.examDate <= t0) { sum.append(make('span', '', 'Chọn ngày thi sau hôm nay để xem trước lộ trình.')); return; }
+        const p = buildPlan(x, t0, (x.topics || []).filter(t => !t.done));
+        const left = Math.ceil((dParse(x.examDate) - today0()) / DAY);
+        [['📅', left + ' ngày đến kỳ thi'], ['📖', p.learnDays.length + ' ngày học mới'], ['🔁', p.review + ' ngày ôn tổng'], ['🧩', (x.topics || []).length + ' chủ đề'], ['📝', p.mockOn ? 'Có thi thử' : 'Không thi thử']].forEach(([ic, t]) => sum.append(make('span', 'rm-pv', ic + ' ' + t)));
+        if (p.overload) sum.append(make('span', 'rm-pv warn', '⚠️ Hơn 4 chủ đề mỗi ngày – nên tăng thời gian, bớt ngày nghỉ hoặc gộp chủ đề.'));
+        if (!p.days.length) sum.append(make('span', 'rm-pv warn', '⚠️ Không còn ngày học nào trước kỳ thi.'));
+      }
+      [nm, sj, dt, mn, rvw, tp].forEach(x => x.input.addEventListener('input', preview)); mock.addEventListener('change', preview); [mn, rvw].forEach(x => x.input.addEventListener('change', preview));
+      f.append(ex.wrap, nm.wrap, sj.wrap, dt.wrap, mn.wrap, rvw.wrap, restBox, mockW, tp.wrap, fromNotes, sum);
+      const act = make('div', 'stpro-row rm-actions');
+      act.append(btn(editing ? 'Lưu thay đổi' : 'Tạo lộ trình', () => f.requestSubmit(), 'primary'));
+      if (editing || rmList().length) act.append(btn('Huỷ', () => { rmEdit = false; if (!editing) rmOpen = rmList()[0] ? rmList()[0].id : ''; renderRoadmap(); }));
+      f.append(act);
+      f.addEventListener('submit', e => {
+        e.preventDefault(); const x = draft();
+        if (!x.name) { toast('Nhập tên kỳ thi.', 'warn'); nm.input.focus(); return; }
+        if (!x.examDate || x.examDate <= t0) { toast('Ngày thi phải sau hôm nay.', 'warn'); dt.input.focus(); return; }
+        if (!editing && !x.topics.length) { toast('Thêm ít nhất một chủ đề vào đề cương.', 'warn'); tp.input.focus(); return; }
+        if (editing) { Object.assign(r, { name: x.name, subject: x.subject, examDate: x.examDate, minutes: x.minutes, reviewDays: x.reviewDays, mock: x.mock, rest: x.rest }); const tg = (D().targets || []).find(y => y.id === r.targetId); if (tg) { tg.name = x.name; tg.date = x.examDate; tg.subject = x.subject; } touch(r); rmEdit = false; toast('Đã cập nhật – lộ trình được xếp lại.', 'ok'); renderRoadmap(); return; }
+        let targetId = ex.input.value;
+        if (!targetId) { targetId = uid(); arr('targets').push({ id: targetId, name: x.name, date: x.examDate, subject: x.subject, createdAt: rmNow() }); }
+        const nr = { id: uid(), ...x, targetId, log: {}, createdAt: rmNow(), updatedAt: rmNow() };
+        rmList().unshift(nr); save(); rmOpen = nr.id; rmEdit = false; rmDay = '';
+        toast('Đã tạo lộ trình "' + x.name + '".', 'ok'); renderRoadmap();
+      });
+      preview(); box.append(f); return box;
+    }
+
+    /* ----- lịch dạng tuần ----- */
+    function calendar(r, p) {
+      const t0 = dk(today0()), cal = make('div', 'rm-cal'); cal.setAttribute('role', 'grid'); cal.setAttribute('aria-label', 'Lịch lộ trình theo tuần');
+      ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].forEach(w => cal.append(make('div', 'rm-cal-h', w)));
+      const first = (() => { const d = dParse(t0); const off = (d.getDay() + 6) % 7; d.setDate(d.getDate() - off); return dk(d); })();
+      const lastD = addDays(r.examDate, (7 - ((dParse(r.examDate).getDay() + 6) % 7) - 1));
+      for (let k = first, i = 0; k <= lastD && i < 140; k = addDays(k, 1), i++) {
+        const its = p.items[k] || [], cell = make('button', 'rm-cell'); cell.type = 'button';
+        if (k < t0) cell.classList.add('past'); if (k === t0) cell.classList.add('today'); if (k === (rmDay || t0)) cell.classList.add('sel');
+        if (k > r.examDate) cell.classList.add('after');
+        if ((r.rest || []).includes(dParse(k).getDay()) && k >= t0 && k < r.examDate) cell.classList.add('rest');
+        if (k === r.examDate) cell.classList.add('examday');
+        const top = make('span', 'rm-cell-d', String(dParse(k).getDate()) + (dParse(k).getDate() === 1 || k === first ? '/' + (dParse(k).getMonth() + 1) : ''));
+        cell.append(top);
+        const dots = make('span', 'rm-dots'); its.slice(0, 4).forEach(it => dots.append(make('i', 'rm-dot rm-k-' + KIND[it.kind][1]))); cell.append(dots);
+        const learn = its.filter(i => i.kind === 'learn'); if (learn.length) cell.append(make('span', 'rm-cell-t', learn[0].title));
+        else if (its[0]) cell.append(make('span', 'rm-cell-t', KIND[its[0].kind][0]));
+        const mins = its.reduce((a, i) => a + (i.minutes || 0), 0);
+        cell.setAttribute('aria-label', fmtDay(k, { weekday: 'long', day: 'numeric', month: 'numeric' }) + ': ' + (its.length ? its.map(i => KIND[i.kind][0] + ' ' + i.title).join('; ') + (mins ? ' – khoảng ' + mins + ' phút' : '') : 'không có việc'));
+        cell.addEventListener('click', () => { rmDay = k; renderRoadmap(); });
+        cal.append(cell);
+      }
+      return cal;
+    }
+
+    /* ----- màn hình chính ----- */
+    function renderRoadmap() {
+      RM.replaceChildren();
+      const list = rmList(), t0 = dk(today0());
+      if (rmEdit === 'new' || !list.length) { RM.append(roadmapForm(null)); return; }
+      let r = rmGet(rmOpen) || list.find(x => x.examDate >= t0) || list[0]; rmOpen = r.id;
+
+      // chọn lộ trình
+      {
+        const bar = make('div', 'rm-switch'); bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Các lộ trình');
+        list.slice().sort((a, b) => a.examDate.localeCompare(b.examDate)).forEach(x => { const pc = pace(x), b = make('button', 'rm-tab' + (x.id === r.id ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(x.id === r.id)); b.append(make('b', '', x.name), make('small', '', pc.left >= 0 ? 'còn ' + pc.left + ' ngày · ' + Math.round(pc.pct * 100) + '%' : 'đã thi')); b.addEventListener('click', () => { rmOpen = x.id; rmDay = ''; rmEdit = false; renderRoadmap(); }); bar.append(b); });
+        const add = make('button', 'rm-tab rm-add'); add.type = 'button'; add.textContent = '+ Lộ trình mới'; add.addEventListener('click', () => { rmEdit = 'new'; renderRoadmap(); }); bar.append(add);
+        RM.append(bar);
+      }
+      if (rmEdit === r.id) { RM.append(roadmapForm(r)); return; }
+
+      const pc = pace(r), p = buildPlan(r, t0);
+      // Tổng quan
+      const hero = make('section', 'stn-hero rm-hero');
+      const left = make('div', 'stn-hero-l');
+      left.append(make('p', 'stn-eyebrow', (r.subject ? r.subject + ' · ' : '') + 'Thi ' + fmtDay(r.examDate, { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' })), make('h3', '', r.name));
+      const status = pc.left < 0 ? ['Kỳ thi đã qua', 'muted'] : pc.late ? ['Chậm ' + pc.late + ' chủ đề so với kế hoạch – lộ trình đã xếp lại', 'late'] : pc.ahead ? ['Vượt tiến độ – rất tốt!', 'ok'] : ['Đúng tiến độ', 'ok'];
+      left.append(make('p', 'rm-status ' + status[1], status[0]));
+      const kp = make('div', 'stn-kpis');
+      [[Math.max(0, pc.left), 'ngày còn lại', '📅'], [pc.doneN + '/' + pc.n, 'chủ đề đã học', '🧩'], [p.learnDays.length, 'ngày học mới', '📖'], [(r.minutes || 60) + 'p', 'mỗi ngày', '⏱']].forEach(([v, l, ic]) => { const k = make('div', 'stn-kpi'); k.append(make('span', 'stn-kpi-ic', ic), make('b', '', String(v)), make('small', '', l)); kp.append(k); });
+      left.append(kp);
+      const act = make('div', 'stpro-row stn-quick');
+      act.append(btn('Đưa việc hôm nay vào Kế hoạch', () => exportTasks(r), 'primary'), btn('Tải lịch (.ics)', () => exportIcs(r)), btn('Sửa', () => { rmEdit = r.id; renderRoadmap(); }),
+        btn('Xoá', () => { if (!confirm('Xoá lộ trình "' + r.name + '"? Kỳ thi trong Đếm ngược vẫn được giữ.')) return; D().roadmaps = rmList().filter(x => x.id !== r.id); save(); rmOpen = ''; renderRoadmap(); }, 'danger'));
+      left.append(act);
+      hero.append(left, ring(pc.pct, Math.round(pc.pct * 100) + '%', 'đề cương'));
+      RM.append(hero);
+
+      const g = make('div', 'stn-grid2 rm-g2');
+      // Ngày được chọn (mặc định hôm nay)
+      const day = rmDay || t0, dItems = (p.items[day] || []);
+      const dc = make('section', 'stpro-card rm-daycard');
+      const isToday = day === t0;
+      dc.append(make('h3', '', isToday ? 'Hôm nay theo lộ trình' : fmtDay(day, { weekday: 'long', day: 'numeric', month: 'numeric' })));
+      const mins = dItems.reduce((a, i) => a + (i.minutes || 0), 0);
+      if (mins) dc.append(make('p', 'stpro-muted', 'Khoảng ' + fmtMin(mins) + (isToday ? '. Bấm ▶ Học để mở Tập trung với đúng chủ đề.' : '.')));
+      if (!dItems.length) dc.append(make('div', 'stpro-empty', day < t0 ? 'Ngày đã qua – các chủ đề chưa xong đã được dời sang ngày sau.' : (r.rest || []).includes(dParse(day).getDay()) ? 'Ngày nghỉ theo lộ trình. Nghỉ ngơi cũng là một phần của việc học 🌿' : 'Không có việc nào.'));
+      const il = make('div', 'rm-items'); dItems.forEach(it => il.append(itemRow(r, day, it, isToday && day < r.examDate))); dc.append(il);
+      if (!isToday) dc.append(btn('← Về hôm nay', () => { rmDay = ''; renderRoadmap(); }));
+      g.append(dc);
+
+      // Đề cương
+      const tc = make('section', 'stpro-card rm-topics'); tc.append(make('h3', '', 'Đề cương · ' + pc.doneN + '/' + pc.n));
+      tc.append(make('p', 'stpro-muted', 'Đổi độ khó, thứ tự hoặc thêm bớt chủ đề – lịch tự xếp lại ngay.'));
+      const tl = make('ol', 'rm-tlist');
+      (r.topics || []).forEach((t, i) => {
+        const li = make('li', 'rm-t' + (t.done ? ' done' : ''));
+        const cb = make('input'); cb.type = 'checkbox'; cb.checked = !!t.done; cb.setAttribute('aria-label', 'Đã học xong: ' + t.title);
+        cb.addEventListener('change', () => { t.done = cb.checked; t.doneAt = cb.checked ? rmNow() : null; touch(r); if (cb.checked) toast('Xong chủ đề: ' + t.title + ' · +8 XP', 'ok'); renderRoadmap(); });
+        const lab = make('label', 'stn-check'); lab.append(cb, make('span'));
+        const name = make('input', 'rm-tname'); name.value = t.title; name.setAttribute('aria-label', 'Tên chủ đề ' + (i + 1));
+        name.addEventListener('change', () => { const v = name.value.trim(); if (v) { t.title = v.slice(0, 160); touch(r); renderRoadmap(); } else name.value = t.title; });
+        const w = make('select', 'rm-tw'); w.setAttribute('aria-label', 'Độ khó của ' + t.title); [1, 2, 3].forEach(v => w.add(new Option(WLABEL[v], v))); w.value = String(t.w || 2);
+        w.addEventListener('change', () => { t.w = +w.value; touch(r); renderRoadmap(); });
+        const mv = (dir) => { const a = r.topics, j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; touch(r); renderRoadmap(); };
+        const up = make('button', 'stn-x rm-mv', '↑'); up.type = 'button'; up.setAttribute('aria-label', 'Đưa lên: ' + t.title); up.disabled = i === 0; up.addEventListener('click', () => mv(-1));
+        const dn = make('button', 'stn-x rm-mv', '↓'); dn.type = 'button'; dn.setAttribute('aria-label', 'Đưa xuống: ' + t.title); dn.disabled = i === r.topics.length - 1; dn.addEventListener('click', () => mv(1));
+        const del = make('button', 'stn-x'); del.type = 'button'; del.innerHTML = icon('trash') || '×'; del.setAttribute('aria-label', 'Xoá chủ đề ' + t.title);
+        del.addEventListener('click', () => { r.topics = r.topics.filter(x => x.id !== t.id); touch(r); renderRoadmap(); });
+        li.append(lab, name, w, up, dn, del); tl.append(li);
+      });
+      tc.append(tl);
+      const af = make('form', 'stn-inline'); const ai = make('input'); ai.placeholder = 'Thêm chủ đề… (Enter)'; ai.setAttribute('aria-label', 'Thêm chủ đề vào đề cương');
+      af.append(ai, btn('Thêm', () => af.requestSubmit(), 'primary'));
+      af.addEventListener('submit', e => { e.preventDefault(); const add = parseTopics(ai.value); if (!add.length) return; r.topics = (r.topics || []).concat(add); touch(r); renderRoadmap(); setTimeout(() => { const x = RM.querySelector('.rm-topics .stn-inline input'); if (x) x.focus(); }, 30); });
+      tc.append(af);
+      g.append(tc);
+      RM.append(g);
+
+      // Lịch
+      const cc = make('section', 'stpro-card rm-calcard');
+      const hh = make('div', 'rm-calhead'); hh.append(make('h3', '', 'Lịch ôn đến ngày thi'));
+      const legend = make('div', 'rm-legend'); ['learn', 'review', 'total', 'mock', 'exam'].forEach(k => { const s = make('span'); s.append(make('i', 'rm-dot rm-k-' + KIND[k][1]), document.createTextNode(KIND[k][0])); legend.append(s); });
+      hh.append(legend); cc.append(hh);
+      if (p.overload) cc.append(make('p', 'rm-status late', '⚠️ Mỗi ngày đang phải học hơn 4 chủ đề. Cân nhắc tăng thời gian mỗi ngày, bớt ngày nghỉ hoặc giảm ngày ôn tổng (bấm Sửa).'));
+      cc.append(calendar(r, p));
+      RM.append(cc);
+    }
+    onShow.roadmap = renderRoadmap;
+
+    /** Dùng cho Hôm nay / Trạng thái học: việc theo lộ trình của kỳ thi gần nhất. */
+    function roadmapToday() {
+      const t0 = dk(today0());
+      const r = rmList().filter(x => x.examDate > t0).sort((a, b) => a.examDate.localeCompare(b.examDate))[0];
+      if (!r) return null;
+      const its = todayItems(r), open = its.filter(i => !isChecked(r, t0, i));
+      return { r, items: its, open, pace: pace(r) };
+    }
+
+    /* ================= SỔ LỖI SAI ================= */
+    const MK = panes.mistakes;
+    const CAUSES = {
+      rush: ['Đọc đề vội', '🏃'], concept: ['Nhầm khái niệm', '🔀'], forget: ['Quên kiến thức', '🫥'],
+      calc: ['Tính toán / chính tả', '✏️'], gap: ['Chưa học tới', '📭'], other: ['Khác', '❔']
+    };
+    const SRC = { quiz: 'Luyện tập', card: 'Thẻ nhớ', exam: 'Kết quả thi', manual: 'Tự ghi', drill: 'Sửa lỗi', group: 'Học nhóm' };
+    const FIX_STREAK = 2;                         // đúng 2 lần liên tiếp → coi như đã khắc phục
+    let mkFilter = 'open', mkSubject = '', mkQuery = '', mkDrill = null, mkAddOpen = false;
+    const mistakes = () => arr('mistakes');
+    const mkKey = (q, cardId) => cardId ? 'card:' + cardId : 'q:' + norm(q).slice(0, 200);
+    function findMistake(q, cardId) { const k = mkKey(q, cardId); return mistakes().find(m => m.key === k); }
+
+    /** Ghi một lần sai. Gộp theo câu hỏi (hoặc thẻ) để đếm số lần lặp lại. */
+    function recordMistake({ q, wrong = '', right = '', subject = '', src = 'manual', cardId = null, cause = '' }) {
+      q = String(q || '').trim(); if (!q) return null;
+      const now = rmNowIso();
+      let m = findMistake(q, cardId);
+      if (m) {
+        m.count = (m.count || 1) + 1; m.lastAt = now; m.streak = 0; m.fixedAt = null; m.updatedAt = now;
+        if (wrong) { m.wrong = String(wrong).slice(0, 500); m.wrongs = [...new Set([String(wrong).slice(0, 200), ...(m.wrongs || [])])].slice(0, 5); }
+        if (!m.cause && cause) m.cause = cause;
+        m.src = src;
+      } else {
+        m = { id: uid(), key: mkKey(q, cardId), cardId, q: q.slice(0, 800), wrong: String(wrong).slice(0, 500), wrongs: wrong ? [String(wrong).slice(0, 200)] : [], right: String(right).slice(0, 1500), subject: String(subject || '').slice(0, 80), src, cause, count: 1, streak: 0, firstAt: now, lastAt: now, fixedAt: null, note: '', updatedAt: now };
+        mistakes().unshift(m);
+        if (mistakes().length > 2000) D().mistakes = mistakes().slice(0, 2000);
+      }
+      return m;
+    }
+    /** Ghi một lần làm đúng cho câu đã từng sai: đủ chuỗi đúng thì đánh dấu đã khắc phục. */
+    function recordCorrect(q, cardId) {
+      const m = findMistake(q, cardId); if (!m || m.fixedAt) return null;
+      m.streak = (m.streak || 0) + 1; m.updatedAt = rmNowIso();
+      if (m.streak >= FIX_STREAK) { m.fixedAt = rmNowIso(); toast('Đã khắc phục lỗi: ' + m.q.slice(0, 60) + (m.q.length > 60 ? '…' : '') + ' · +5 XP', 'ok'); }
+      return m;
+    }
+    const rmNowIso = () => new Date().toISOString();
+    const guessCause = (given, right) => { if (!given) return 'forget'; const sc = similar(given, right); return sc >= .6 ? 'calc' : ''; };
+
+    // Lấy chủ đề sai từ "Kết quả thi" (nhập tay) vào sổ, không tạo trùng
+    function importExamResults() {
+      let n = 0;
+      (D().examResults || []).forEach(r => {
+        if (!r || !r.wrongTopics) return;
+        String(r.wrongTopics).split(/[;,\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 30).forEach(tp => {
+          const key = mkKey('[' + (r.subject || '') + '] ' + tp);
+          if (mistakes().some(m => m.key === key || m.examRef === r.id + ':' + tp)) return;
+          const m = recordMistake({ q: '[' + (r.subject || 'Kỳ thi') + '] ' + tp, right: 'Tự giải thích lại kiến thức và làm thêm một ví dụ.', subject: r.subject || '', src: 'exam', cause: 'gap' });
+          if (m) { m.examRef = r.id + ':' + tp; if (r.date) { m.firstAt = m.lastAt = new Date(r.date + 'T12:00:00').toISOString(); } n++; }
+        });
+      });
+      return n;
+    }
+
+    // Móc vào thẻ nhớ (chấm "Quên" trong mục Thẻ nhớ gọi window.StudyTMistake.fromCard)
+    window.StudyTMistake = {
+      fromCard(c, r) {
+        try {
+          if (!c) return;
+          if (r === 'again') recordMistake({ q: c.q, right: c.a, subject: c.tags, src: 'card', cardId: c.id, cause: 'forget' });
+          else if (r === 'good' || r === 'easy') recordCorrect(c.q, c.id);
+        } catch (e) { console.warn('[StudyT] mistake', e); }
+      },
+      record: recordMistake,
+      correct: recordCorrect
+    };
+
+    function mkStats() {
+      const all = mistakes(), open = all.filter(m => !m.fixedAt), weekAgo = Date.now() - 7 * DAY;
+      const causes = {}; open.forEach(m => { const c = m.cause || 'unset'; causes[c] = (causes[c] || 0) + (m.count || 1); });
+      const subj = {}; open.forEach(m => { const s = m.subject || 'Chưa rõ môn'; subj[s] = (subj[s] || 0) + (m.count || 1); });
+      return {
+        all, open, repeat: open.filter(m => (m.count || 1) >= 2),
+        fixedWeek: all.filter(m => m.fixedAt && Date.parse(m.fixedAt) >= weekAgo).length,
+        newWeek: all.filter(m => Date.parse(m.firstAt) >= weekAgo).length,
+        causes, subj, fixedAll: all.filter(m => m.fixedAt).length
+      };
+    }
+
+    /* ----- luyện sửa lỗi ----- */
+    function startDrill(list) {
+      const pool = list.filter(m => m.right && m.src !== 'exam').sort((a, b) => (b.count || 1) - (a.count || 1) || String(a.lastAt).localeCompare(String(b.lastAt))).slice(0, 15);
+      if (!pool.length) { toast('Chưa có lỗi nào có đáp án để luyện lại.', 'warn'); return; }
+      mkDrill = { items: shuffle(pool.slice(0, 15)), i: 0, right: 0, fixed: 0 }; renderMistakes();
+      setTimeout(() => { const i = MK.querySelector('.mk-drill input'); if (i) i.focus(); }, 60);
+    }
+    function drillView() {
+      const dr = mkDrill, m = dr.items[dr.i];
+      const card = make('section', 'stpro-card stn-qcard mk-drill');
+      const top = make('div', 'stn-qtop'); top.append(make('span', 'stpro-pill', 'Sửa lỗi ' + (dr.i + 1) + '/' + dr.items.length), make('span', 'stn-qscore', '✓ ' + dr.right));
+      const pb = make('div', 'stpro-meter'); const pf = make('i'); pf.style.width = (dr.i / dr.items.length * 100) + '%'; pb.append(pf);
+      card.append(top, pb, make('div', 'stn-qtext', m.q));
+      const meta = [m.subject, 'Đã sai ' + (m.count || 1) + ' lần', m.cause ? CAUSES[m.cause] && CAUSES[m.cause][0] : ''].filter(Boolean);
+      card.append(make('small', 'stpro-muted', meta.join(' · ')));
+      if (m.wrongs && m.wrongs.length) { const w = make('p', 'mk-was'); w.append(make('span', '', 'Lần trước bạn trả lời: '), make('s', '', m.wrongs[0])); card.append(w); }
+      const fb = make('div', 'stn-feedback'); fb.setAttribute('aria-live', 'polite');
+      const f = make('form', 'stn-inline'); const inp = make('input'); inp.placeholder = 'Gõ câu trả lời đúng rồi nhấn Enter'; inp.setAttribute('aria-label', 'Câu trả lời'); inp.autocomplete = 'off';
+      let done = false;
+      const next = btn(dr.i + 1 < dr.items.length ? 'Câu tiếp →' : 'Xem kết quả', () => { dr.i++; if (dr.i >= dr.items.length) { toast('Xong lượt sửa lỗi: đúng ' + dr.right + '/' + dr.items.length + (dr.fixed ? ' · khắc phục ' + dr.fixed + ' lỗi' : '') + '.', 'ok'); mkDrill = null; checkBadges(); } renderMistakes(); setTimeout(() => { const i = MK.querySelector('.mk-drill input'); if (i) i.focus(); }, 60); }, 'primary');
+      next.hidden = true;
+      const finish = (ok, given) => {
+        if (done) return; done = true; inp.disabled = true;
+        if (ok) { dr.right++; const was = !m.fixedAt; recordCorrect(m.q, m.cardId); if (was && m.fixedAt) dr.fixed++; }
+        else recordMistake({ q: m.q, wrong: given, right: m.right, subject: m.subject, src: 'drill', cardId: m.cardId });
+        save();
+        fb.className = 'stn-feedback show ' + (ok ? 'ok' : 'bad');
+        fb.replaceChildren(make('b', '', ok ? (m.fixedAt ? 'Chính xác – lỗi này đã được khắc phục!' : 'Chính xác! Đúng thêm ' + (FIX_STREAK - (m.streak || 0)) + ' lần nữa là khắc phục.') : 'Vẫn chưa đúng'), make('span', '', 'Đáp án: ' + m.right));
+        next.hidden = false; next.focus();
+      };
+      f.append(inp, btn('Kiểm tra', () => f.requestSubmit(), 'primary'), btn('Không nhớ', () => finish(false, '')));
+      f.addEventListener('submit', e => { e.preventDefault(); if (done) { next.click(); return; } const v = inp.value.trim(); if (!v) { toast('Gõ câu trả lời trước nhé.', 'warn'); return; } finish(similar(v, m.right) >= .85, v); });
+      card.append(f, fb);
+      const nav = make('div', 'stpro-row stn-qnav'); nav.append(btn('Dừng', () => { mkDrill = null; renderMistakes(); }), next); card.append(nav);
+      return card;
+    }
+
+    /* ----- một dòng lỗi ----- */
+    function mistakeRow(m) {
+      const row = make('article', 'mk-row' + (m.fixedAt ? ' fixed' : '') + ((m.count || 1) >= 3 && !m.fixedAt ? ' hot' : ''));
+      const head = make('div', 'mk-head');
+      const cnt = make('span', 'mk-count', m.fixedAt ? '✓ Đã khắc phục' : 'Sai ' + (m.count || 1) + ' lần');
+      head.append(cnt, make('span', 'mk-src', SRC[m.src] || m.src));
+      if (m.subject) head.append(make('span', 'mk-subj', m.subject));
+      head.append(make('time', 'mk-time', new Date(m.lastAt).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })));
+      row.append(head, make('p', 'mk-q', m.q));
+      const ans = make('div', 'mk-ans');
+      if (m.wrong) { const w = make('div', 'mk-wrong'); w.append(make('small', '', 'Bạn trả lời'), make('span', '', m.wrong)); ans.append(w); }
+      if (m.right) { const r = make('div', 'mk-right'); r.append(make('small', '', 'Đáp án đúng'), make('span', '', m.right)); ans.append(r); }
+      if (ans.children.length) row.append(ans);
+      // Nguyên nhân
+      const cz = make('div', 'mk-causes'); cz.setAttribute('role', 'group'); cz.setAttribute('aria-label', 'Vì sao sai?');
+      cz.append(make('span', 'mk-cz-l', 'Vì sao sai?'));
+      Object.entries(CAUSES).forEach(([k, [l, ic]]) => { const b = make('button', 'mk-cz' + (m.cause === k ? ' on' : ''), ic + ' ' + l); b.type = 'button'; b.setAttribute('aria-pressed', String(m.cause === k)); b.addEventListener('click', () => { m.cause = m.cause === k ? '' : k; m.updatedAt = rmNowIso(); save(); renderMistakes(); }); cz.append(b); });
+      row.append(cz);
+      // Ghi chú cách tránh
+      const nt = make('input', 'mk-note'); nt.value = m.note || ''; nt.placeholder = 'Lần sau mình sẽ… (ghi cách tránh lỗi này)'; nt.setAttribute('aria-label', 'Ghi chú cách tránh lỗi');
+      nt.addEventListener('change', () => { m.note = nt.value.trim().slice(0, 300); m.updatedAt = rmNowIso(); save(); toast('Đã lưu ghi chú'); });
+      row.append(nt);
+      const act = make('div', 'mk-act');
+      if (!m.fixedAt && m.right && m.src !== 'exam') act.append(btn('Luyện lại câu này', () => startDrill([m])));
+      if (!m.cardId && m.right && m.src !== 'exam') act.append(btn('Tạo thẻ nhớ', () => {
+        if ((D().cards || []).some(c => norm(c.q) === norm(m.q))) { toast('Thẻ này đã có.', 'warn'); return; }
+        const id = uid(); arr('cards').push({ id, q: m.q, a: m.right, tags: m.subject || 'Sổ lỗi sai', due: Date.now(), interval: 0, reps: 0 }); m.cardId = id; m.key = 'card:' + id; save(); E.refresh(); toast('Đã tạo thẻ nhớ từ lỗi này.', 'ok'); renderMistakes();
+      }));
+      act.append(btn(m.fixedAt ? 'Mở lại' : 'Đã hiểu', () => { m.fixedAt = m.fixedAt ? null : rmNowIso(); m.streak = m.fixedAt ? FIX_STREAK : 0; m.updatedAt = rmNowIso(); save(); if (m.fixedAt) toast('Đã đánh dấu khắc phục · +5 XP', 'ok'); renderMistakes(); }));
+      const del = make('button', 'stn-x'); del.type = 'button'; del.innerHTML = icon('trash') || '×'; del.setAttribute('aria-label', 'Xoá lỗi: ' + m.q.slice(0, 40));
+      del.addEventListener('click', () => { D().mistakes = mistakes().filter(x => x.id !== m.id); save(); renderMistakes(); });
+      act.append(del); row.append(act);
+      return row;
+    }
+
+    /* ----- form ghi lỗi tay ----- */
+    function addForm() {
+      const box = make('section', 'stpro-card mk-add');
+      const f = make('form', 'rm-grid');
+      const q = fld('Câu hỏi / bài', 'textarea', 'Ví dụ: Tính đạo hàm của y = x·ln x'), w = fld('Mình đã làm', 'input', 'Ví dụ: ln x'), r = fld('Đáp án đúng', 'input', 'Ví dụ: ln x + 1'), s = fld('Môn', 'input', 'Ví dụ: Giải tích'), c = fld('Vì sao sai?', 'select');
+      q.input.rows = 2; c.input.add(new Option('— Chọn sau —', '')); Object.entries(CAUSES).forEach(([k, [l]]) => c.input.add(new Option(l, k)));
+      f.append(q.wrap, w.wrap, r.wrap, s.wrap, c.wrap);
+      const a = make('div', 'stpro-row rm-actions'); a.append(btn('Ghi vào sổ', () => f.requestSubmit(), 'primary'), btn('Đóng', () => { mkAddOpen = false; renderMistakes(); })); f.append(a);
+      f.addEventListener('submit', e => { e.preventDefault(); if (!q.input.value.trim()) { toast('Nhập câu hỏi trước nhé.', 'warn'); q.input.focus(); return; } recordMistake({ q: q.input.value, wrong: w.input.value.trim(), right: r.input.value.trim(), subject: s.input.value.trim(), src: 'manual', cause: c.input.value }); save(); toast('Đã ghi vào Sổ lỗi sai.', 'ok'); mkAddOpen = false; mkFilter = 'open'; renderMistakes(); });
+      box.append(make('h3', '', 'Ghi lỗi từ bài kiểm tra trên giấy'), f);
+      setTimeout(() => q.input.focus(), 40);
+      return box;
+    }
+
+    /* ----- màn hình chính ----- */
+    function renderMistakes() {
+      MK.replaceChildren();
+      if (importExamResults()) save();
+      if (mkDrill) { MK.append(drillView()); return; }
+      const s = mkStats();
+      // Tổng quan
+      const hero = make('section', 'stn-hero mk-hero');
+      const left = make('div', 'stn-hero-l');
+      left.append(make('p', 'stn-eyebrow', 'Sổ lỗi sai'), make('h3', '', s.open.length ? s.open.length + ' lỗi đang chờ sửa' : s.all.length ? 'Không còn lỗi nào chờ sửa 🎉' : 'Chưa có lỗi nào'));
+      left.append(make('p', 'stn-lead', s.all.length ? 'Câu sai ở Luyện tập, thẻ chấm "Quên" và chủ đề yếu trong Kết quả thi được ghi tự động. Trả lời đúng ' + FIX_STREAK + ' lần liên tiếp là lỗi được khắc phục.' : 'Làm một bài Luyện tập hoặc ôn Thẻ nhớ – mọi câu sai sẽ tự vào đây để bạn sửa đúng chỗ hay sai nhất.'));
+      const kp = make('div', 'stn-kpis');
+      [[s.repeat.length, 'lỗi lặp lại', '🔁'], [s.newWeek, 'lỗi mới 7 ngày', '🆕'], [s.fixedWeek, 'đã sửa 7 ngày', '✅'], [s.fixedAll, 'đã sửa tất cả', '🏅']].forEach(([v, l, ic]) => { const k = make('div', 'stn-kpi'); k.append(make('span', 'stn-kpi-ic', ic), make('b', '', String(v)), make('small', '', l)); kp.append(k); });
+      left.append(kp);
+      const act = make('div', 'stpro-row stn-quick');
+      act.append(btn('▶ Luyện sửa lỗi' + (s.open.length ? ' (' + Math.min(15, s.open.filter(m => m.right && m.src !== 'exam').length) + ' câu)' : ''), () => startDrill(s.open), 'primary'), btn('+ Ghi lỗi từ bài trên giấy', () => { mkAddOpen = true; renderMistakes(); }));
+      left.append(act);
+      const fixedPct = s.all.length ? s.fixedAll / s.all.length : 0;
+      hero.append(left, ring(fixedPct, Math.round(fixedPct * 100) + '%', 'đã khắc phục'));
+      MK.append(hero);
+      if (mkAddOpen) MK.append(addForm());
+
+      if (s.open.length) {
+        const g = make('div', 'stn-grid2 rm-g2');
+        // Kiểu lỗi
+        const cc = make('section', 'stpro-card'); cc.append(make('h3', '', 'Bạn hay sai vì đâu?'));
+        const tot = Object.values(s.causes).reduce((a, b) => a + b, 0) || 1;
+        const rows = Object.entries(s.causes).sort((a, b) => b[1] - a[1]);
+        rows.forEach(([k, v]) => { const r = make('div', 'mk-bar'); const lab = k === 'unset' ? ['Chưa phân loại', '•'] : CAUSES[k] || [k, '•']; r.append(make('span', 'mk-bar-l', lab[1] + ' ' + lab[0])); const t = make('span', 'mk-bar-t'); const fl = make('i', 'mk-c-' + k); fl.style.width = Math.round(v / tot * 100) + '%'; t.append(fl); r.append(t, make('b', '', Math.round(v / tot * 100) + '%')); cc.append(r); });
+        const top = rows.find(([k]) => k !== 'unset');
+        const TIP = { rush: 'Gạch chân từ khoá trong đề và đọc lại câu hỏi trước khi chốt đáp án.', concept: 'Viết lại định nghĩa bằng lời của bạn và so sánh hai khái niệm hay nhầm cạnh nhau.', forget: 'Đưa các câu này vào Thẻ nhớ và ôn theo lịch lặp ngắt quãng.', calc: 'Kiểm tra lại từng bước tính và đơn vị; gõ chậm, soát chính tả trước khi nộp.', gap: 'Thêm chủ đề này vào Lộ trình ôn thi để học lại từ đầu.', other: 'Ghi chú cụ thể "lần sau mình sẽ…" ngay dưới mỗi lỗi.' };
+        if (top) { const tip = make('p', 'mk-tip'); tip.append(make('b', '', '💡 Gợi ý: '), document.createTextNode(TIP[top[0]] || '')); cc.append(tip); }
+        if (rows.some(([k]) => k === 'unset')) cc.append(make('p', 'stpro-muted', 'Chọn "Vì sao sai?" ở mỗi lỗi để gợi ý chính xác hơn.'));
+        g.append(cc);
+        // Theo môn
+        const sc = make('section', 'stpro-card'); sc.append(make('h3', '', 'Lỗi theo môn'));
+        const subs = Object.entries(s.subj).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = subs[0] ? subs[0][1] : 1;
+        subs.forEach(([k, v]) => { const r = make('button', 'mk-bar mk-bar-btn'); r.type = 'button'; r.append(make('span', 'mk-bar-l', k)); const t = make('span', 'mk-bar-t'); const fl = make('i'); fl.style.width = Math.round(v / mx * 100) + '%'; t.append(fl); r.append(t, make('b', '', String(v))); r.addEventListener('click', () => { mkSubject = k === 'Chưa rõ môn' ? '' : k; renderMistakes(); }); r.setAttribute('aria-label', 'Lọc lỗi môn ' + k); sc.append(r); });
+        const worst = subs[0] && subs[0][0] !== 'Chưa rõ môn' ? subs[0][0] : '';
+        if (worst) sc.append(btn('Thêm "' + worst + '" vào Lộ trình ôn thi', () => { rmEdit = 'new'; go('roadmap'); setTimeout(() => { const i = [...RM.querySelectorAll('.stpro-field')].find(x => /Môn/.test(x.textContent)); const inp = i && i.querySelector('input'); if (inp) { inp.value = worst; inp.dispatchEvent(new Event('input', { bubbles: true })); } const ta = RM.querySelector('textarea'); if (ta) { ta.value = [...new Set(s.open.filter(m => m.subject === worst).map(m => m.q.replace(/^\[[^\]]*\]\s*/, '').slice(0, 120)))].slice(0, 20).join('\n'); ta.dispatchEvent(new Event('input', { bubbles: true })); } }, 120); }));
+        g.append(sc);
+        MK.append(g);
+      }
+
+      // Danh sách
+      const lc = make('section', 'stpro-card mk-listcard');
+      const bar = make('div', 'mk-tools');
+      const seg = make('div', 'stn-seg'); seg.setAttribute('role', 'tablist');
+      const F = { open: ['Cần sửa', m => !m.fixedAt], repeat: ['Lặp lại', m => !m.fixedAt && (m.count || 1) >= 2], fixed: ['Đã khắc phục', m => !!m.fixedAt], all: ['Tất cả', () => true] };
+      const bySub = m => !mkSubject || m.subject === mkSubject;
+      const byQ = m => !mkQuery || norm(m.q + ' ' + m.right + ' ' + m.wrong + ' ' + m.note).includes(norm(mkQuery));
+      Object.entries(F).forEach(([k, [l, fn]]) => { const b = btn(l + ' · ' + s.all.filter(m => fn(m) && bySub(m)).length, () => { mkFilter = k; renderMistakes(); }, mkFilter === k ? 'on' : ''); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(mkFilter === k)); seg.append(b); });
+      const subs = [...new Set(s.all.map(m => m.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+      const ss = make('select', 'mk-sub'); ss.setAttribute('aria-label', 'Lọc theo môn'); ss.add(new Option('Tất cả môn', '')); subs.forEach(x => ss.add(new Option(x, x))); ss.value = mkSubject; ss.addEventListener('change', () => { mkSubject = ss.value; renderMistakes(); });
+      const qs = make('input', 'mk-search'); qs.type = 'search'; qs.placeholder = 'Tìm trong sổ…'; qs.value = mkQuery; qs.setAttribute('aria-label', 'Tìm lỗi');
+      let tmr; qs.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { mkQuery = qs.value; const pos = qs.selectionStart; renderMistakes(); const n = MK.querySelector('.mk-search'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); });
+      bar.append(seg, ss, qs); lc.append(bar);
+      const shown = s.all.filter(m => F[mkFilter][1](m) && bySub(m) && byQ(m)).sort((a, b) => (!!a.fixedAt - !!b.fixedAt) || ((b.count || 1) - (a.count || 1)) || String(b.lastAt).localeCompare(String(a.lastAt)));
+      const list = make('div', 'mk-list');
+      if (!shown.length) list.append(make('div', 'stpro-empty', mkFilter === 'fixed' ? 'Chưa khắc phục lỗi nào – bấm "Luyện sửa lỗi" để bắt đầu.' : s.all.length ? 'Không có lỗi nào ở mục này.' : 'Sổ còn trống. Lỗi sẽ tự xuất hiện khi bạn luyện tập.'));
+      shown.slice(0, 120).forEach(m => list.append(mistakeRow(m)));
+      if (shown.length > 120) list.append(make('p', 'stpro-muted', 'Đang hiện 120/' + shown.length + ' lỗi. Dùng bộ lọc hoặc ô tìm kiếm để thu hẹp.'));
+      lc.append(list);
+      if (mkFilter === 'fixed' && shown.length) lc.append(btn('Xoá các lỗi đã khắc phục', () => { if (!confirm('Xoá ' + shown.length + ' lỗi đã khắc phục khỏi sổ?')) return; const ids = new Set(shown.map(m => m.id)); D().mistakes = mistakes().filter(m => !ids.has(m.id)); save(); renderMistakes(); }));
+      MK.append(lc);
+    }
+    onShow.mistakes = renderMistakes;
+
     /* ---------- mở mặc định vào Hôm nay ---------- */
     const origOpen = P.open;
     P.open = (tab) => { origOpen(typeof tab === 'string' ? tab : 'today'); syncHead(); if (onShow[E.active()]) onShow[E.active()](); };
     E.switchTab('today');
     syncHead();
     checkBadges(true);
-    window.StudyTLearn = { stats, toast, go };
+    window.StudyTLearn = { stats, toast, go, addStudyCard, roadmapToday };
     return true;
   }
 

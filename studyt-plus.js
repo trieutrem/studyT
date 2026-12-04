@@ -242,10 +242,7 @@
   function init() {
     try { enhanceLogin(); } catch (e) { console.warn('[StudyT+] login', e); }
     try { watchRecovery(); } catch (e) { console.warn('[StudyT+] recovery', e); }
-    if (!/admin\.html/i.test(location.pathname)) {
-      let tries = 0;
-      const t = setInterval(() => { let done = false; try { done = addNavEntry(); } catch (_) {} if (done || ++tries > 60) clearInterval(t); }, 500);
-    }
+    // v67: lối vào riêng đã gộp vào mục "Không gian tự học" có sẵn (study-room.js), không thêm nút trùng.
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.StudyTPlus = { openForgot, openRecovery };

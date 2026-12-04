@@ -1,3 +1,68 @@
+# StudyT v70 — Phòng học nhóm
+
+Tab mới **Học nhóm** trong Không gian tự học (nhóm Học, ngay dưới Phòng học AI).
+
+- **Vào phòng:** tạo phòng (tên, môn, nhịp Pomodoro) → nhận mã 6 ký tự; bạn bè vào bằng mã hoặc link mời `?nhom=MÃ`. Tải lại trang thì tự vào lại phòng. Danh sách "Phòng gần đây" đồng bộ theo tài khoản (`groups`, tối đa 30).
+- **Pomodoro chung:** chủ phòng bấm giờ cho cả phòng (có thể cho mọi người cùng điều khiển); tự chuyển học ↔ nghỉ, có chuông báo. Ai ở trong phòng từ đầu phiên thì phiên tập trung được ghi vào Tiến độ của chính người đó (phút, chuỗi ngày, XP).
+- **Thành viên:** ai đang tập trung / nghỉ / rời màn hình, đang học môn gì, đã học bao nhiêu phút; chủ phòng rời đi thì người vào sớm nhất tự thành chủ phòng.
+- **Trò chuyện & thả cảm xúc**, **mục tiêu chung** (danh sách việc cả phòng cùng tick).
+- **Đố nhanh:** chủ phòng tạo 5 câu trắc nghiệm từ thẻ nhớ hoặc Sổ lỗi sai, 20 giây/câu, điểm theo độ đúng và nhanh, bảng xếp hạng; câu trả lời sai tự vào Sổ lỗi sai của từng người (nguồn "Học nhóm").
+- **Kỹ thuật:** dùng Supabase Realtime (kênh broadcast) — **không cần chạy SQL**, chỉ cần Realtime đang bật trong dự án Supabase. Nếu không kết nối được, phòng báo "Chỉ trên máy này" và có nút "Thử kết nối lại". Tin nhắn không lưu trên máy chủ, chỉ lưu 60 tin gần nhất trên máy mỗi người. Ai có mã đều vào được phòng.
+
+# StudyT v69 — Sổ lỗi sai tự động
+
+Tab mới **Sổ lỗi sai** trong Không gian tự học (nhóm Học).
+
+- **Tự ghi lỗi:** mỗi câu sai ở Luyện tập (trắc nghiệm, đúng/sai, tự gõ, "Không nhớ"), mỗi thẻ nhớ bấm "Lại" và các chủ đề sai trong kết quả thi thử đều được ghi vào sổ, kèm câu trả lời sai, đáp án đúng, môn và số lần lặp lại. Cùng một câu sai nhiều lần được gộp lại.
+- **Nguyên nhân:** tự đoán (vội/hấp tấp, chưa hiểu khái niệm, quên, tính toán, hổng kiến thức…) và cho đổi bằng một chạm; biểu đồ nguyên nhân kèm mẹo khắc phục.
+- **Luyện sửa lỗi:** phiên luyện riêng chỉ gồm các lỗi đang chờ sửa; đúng 2 lần liên tiếp là "đã khắc phục" (+5 XP, huy hiệu "Sửa sai" khi sửa 10 lỗi). Trả lời đúng ở Luyện tập/Thẻ nhớ cũng tính.
+- **Theo môn:** thanh lỗi theo môn, thêm môn yếu nhất vào Lộ trình ôn thi bằng một nút.
+- **Lọc & ghi chú:** Cần sửa / Lặp lại / Đã khắc phục / Tất cả, lọc môn, tìm kiếm, ghi chú riêng, tạo thẻ nhớ từ lỗi, ghi lỗi từ bài trên giấy.
+- Hôm nay gợi ý "Sửa N lỗi lặp lại"; chấm số trên thanh bên; đồng bộ Supabase (`mistakes`, tối đa 2000) và có trong sao lưu.
+
+# StudyT v68 — Lộ trình ôn thi
+
+Tab mới **Lộ trình ôn thi** trong Không gian tự học (nhóm Tổ chức).
+
+- **Tạo lộ trình:** chọn kỳ thi có sẵn ở Đếm ngược hoặc tạo kỳ thi mới; dán đề cương (mỗi dòng một chủ đề,
+  đầu dòng `!` = khó, `~` = dễ, hoặc lấy tên ghi chú trong Sổ tay của môn); chọn phút học mỗi ngày, ngày nghỉ trong tuần,
+  số ngày ôn tổng và buổi thi thử. Có xem trước số ngày học, cảnh báo khi quá tải.
+- **Xếp lịch tự động:** chia chủ đề theo độ khó vào các ngày học, chủ đề lớn trải nhiều ngày; chèn ôn nhắc sau 1 và 3 ngày;
+  các ngày cuối để ôn tổng; ngày trước kỳ thi để thi thử.
+- **Tự xếp lại khi trễ:** lịch luôn tính lại từ hôm nay với những chủ đề chưa xong; báo "Đúng tiến độ", "Vượt tiến độ"
+  hoặc "Chậm N chủ đề" so với kế hoạch ban đầu.
+- **Hôm nay theo lộ trình:** tích để đánh dấu đã làm; nút ▶ Học mở Tập trung điền sẵn chủ đề, Luyện mở Luyện tập đúng môn, Ôn tổng mở Thẻ nhớ.
+- **Đề cương sửa trực tiếp:** đổi tên, độ khó, thứ tự, thêm/xoá chủ đề – lịch xếp lại ngay.
+- **Lịch theo tuần** đến ngày thi, chấm màu theo loại việc, bấm vào ngày để xem chi tiết.
+- **Đưa việc hôm nay vào Kế hoạch** (không tạo trùng) và **tải lịch .ics** để thêm vào Google Calendar/điện thoại.
+- Liên kết: gợi ý ở tab Hôm nay, chấm số trên thanh bên, mục 📍 trên thẻ Trạng thái học ở Trang chủ;
+  +8 XP mỗi chủ đề học xong; huy hiệu mới "Về đích đề cương".
+- Đồng bộ Supabase (danh sách `roadmaps`, gộp theo từng lộ trình) và có trong bản sao lưu/khôi phục.
+  Không cần migration mới.
+
+# StudyT v67 — Một Không gian tự học, màu đồng bộ toàn web
+
+## Không gian tự học (phát triển từ phòng học có sẵn)
+- Gộp về **một** mục "Không gian tự học" (trong nhóm Học tập). Đã bỏ nút trùng ở cuối thanh bên.
+- Phòng học gốc (gia sư FromtremAI, tải PDF/ảnh/video, ghi chú theo trang) nay là tab **Phòng học AI** trong không gian,
+  cạnh Hôm nay, Thẻ nhớ, Luyện tập, Sổ tay, Tập trung, Kế hoạch, Nhật ký, Tiến độ, Thành tích.
+- Nút **"Tạo thẻ nhớ"** trong Phòng học AI đưa câu hỏi–trả lời vào bộ Thẻ nhớ (lặp lại ngắt quãng, đồng bộ Supabase).
+- Mục "Không gian tự học" trên thanh bên có **chấm số** việc đang chờ (thẻ đến hạn + việc hôm nay/quá hạn).
+
+## Đồng bộ trạng thái học
+- Thẻ **"Trạng thái học hôm nay"** trên Trang chủ: % mục tiêu phút học, chuỗi ngày, thẻ đến hạn, việc hôm nay, cấp/XP, ngày đến kỳ thi;
+  bấm vào từng mục để mở đúng tab. Tự cập nhật khi lưu, khi đồng bộ xong, khi tab khác thay đổi, khi quay lại trang và khi sang ngày mới.
+
+## Màu sắc
+- Tối: **đen thuần / đen than** (#000, #191919, viền #343434) — cùng bộ màu với trang Đăng ký học phần.
+- Sáng: trắng – xám trung tính (#f6f7f9, #fff, viền #e4e7ec).
+- **Đăng ký học phần** (cổng, đăng ký chính thức, mô phỏng/xếp lịch) theo đúng sáng/tối của trang chính, tự đổi khi trang chính đổi.
+- **Phòng học AI** cũng theo sáng/tối của trang chính.
+
+## Thanh điều hướng
+- Trang chủ, Thông tin chung, Học tập, Đăng ký học phần, Khác, Cài đặt và các mục con: cùng cỡ chữ, khoảng cách, bo góc,
+  **cùng hiệu ứng rê chuột** (đổi màu nền + chữ, dịch nhẹ, icon phóng nhẹ) và cùng kiểu mục đang chọn.
+
 # StudyT v66 — Giao diện Nova & Không gian tự học toàn diện
 
 ## Giao diện mới (`studyt-nova.css`, `studyt-nova.js`)

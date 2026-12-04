@@ -386,6 +386,7 @@ function drawTurn(turn){
     const flash=make('details');flash.append(make('summary',turn.question),make('p',turn.reply));row.append(flash);
     const items=state(chatFile).cards||[];
     if(!items.some(item=>item.id===turn.id))patch(chatFile,{cards:[...items,turn]});
+    try{frameElement.addStudyCard?.({q:turn.question,a:turn.reply,tags:t('Gia sư AI','AI tutor')})}catch{}
   });
   if(turn.mode==='exercise'){
     const work=make('textarea');work.placeholder=t('Bài làm của mình','My attempt');
