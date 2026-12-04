@@ -151,9 +151,9 @@ html body #stux-guest .stux-guest-feature-icon.st3d-icon{width:clamp(88px,10vw,1
 #stux-guest .stux-guest-visual .stpig-host{position:absolute;inset:0;z-index:3;opacity:0;transition:opacity .8s ease}
 #stux-guest .stux-guest-visual.stpig-on .stpig-host{opacity:1}
 #stux-guest .stux-guest-visual.stpig-on :is(.stux-guest-pig,.stux-pig-energy,.stux-guest-orb){opacity:0!important;visibility:hidden!important;animation:none!important;pointer-events:none}
-#stux-guest .stux-guest-visual .stpig-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}
-#stux-guest .stux-guest-visual .stpig-canvas.grab{cursor:grabbing}
-#stux-guest .stux-guest-visual .stpig-canvas:focus-visible{box-shadow:inset 0 0 0 3px #ffffffaa;border-radius:20px}
+#stux-guest .stux-guest-visual .stfarm-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}
+#stux-guest .stux-guest-visual .stfarm-canvas.grab{cursor:grabbing}
+#stux-guest .stux-guest-visual .stfarm-canvas:focus-visible{box-shadow:inset 0 0 0 3px #ffffffaa;border-radius:20px}
 #stux-guest .stux-guest-visual.stpig-on .stux-guest-float{z-index:4;pointer-events:none}
 @media(max-width:700px){#stux-guest .stux-guest-visual.stpig-on{min-height:340px}}
 
@@ -164,3 +164,40 @@ html[data-theme="dark"] #stux-guest .stux-guest-feature h3{color:#f1f4fb!importa
 html[data-theme="dark"] #stux-guest .stux-guest-feature p{color:#9aa4b8!important}
 html[data-theme="dark"] #stux-guest .stux-guest-feature-intro h2{color:#eef2fb!important}
 html[data-theme="dark"] #stux-guest .stux-guest-feature-intro p{color:#9aa4b8!important}
+
+/* v78 — Khu vườn 3D phủ kín ô chào mừng và thẻ StudyT Pro, chữ nằm trên nền kính mờ */
+.stfarm-any .stfarm-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}
+.stfarm-any .stfarm-canvas.grab{cursor:grabbing}
+.stfarm-any .stfarm-canvas:focus-visible{box-shadow:inset 0 0 0 3px #ffffffaa;border-radius:inherit}
+html body #stux-dashboard :is(.stux-hero,.stux-banner)>.stfarm-host{position:absolute!important;inset:0!important;z-index:1!important;opacity:0;transition:opacity .9s ease;border-radius:inherit;overflow:hidden;max-width:none!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;display:block!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #stux-dashboard :is(.stux-hero,.stux-banner).stfarm-on .stfarm-host{opacity:1}
+html body #stux-dashboard .stux-hero.stfarm-on .stfarm-host.stfarm-night{background:radial-gradient(120% 90% at 70% 0%,#24305e 0%,#111833 55%,#090c18 100%)}
+html body #stux-dashboard .stux-hero.stfarm-on .stfarm-host.stfarm-day{background:radial-gradient(120% 90% at 70% 0%,#d9f0ff 0%,#a9d8ff 55%,#8cc6f5 100%)}
+html body #stux-dashboard .stux-banner.stfarm-on .stfarm-host.stfarm-night{background:radial-gradient(120% 100% at 30% 0%,#2b2a63 0%,#151436 60%,#0b0a1d 100%)}
+html body #stux-dashboard .stux-banner.stfarm-on .stfarm-host.stfarm-day{background:radial-gradient(120% 100% at 30% 0%,#fff6df 0%,#cdeafe 55%,#a8d6fb 100%)}
+html body #stux-dashboard :is(.stux-hero,.stux-banner).stfarm-on::before,html body #stux-dashboard :is(.stux-hero,.stux-banner).stfarm-on::after{display:none!important}
+html body #stux-dashboard .stux-hero.stfarm-on>.stux-hero-pig,html body #stux-dashboard .stux-banner.stfarm-on>img{opacity:0!important;visibility:hidden!important;animation:none!important;pointer-events:none!important}
+html body #stux-dashboard .stux-hero.stfarm-on{min-height:300px!important;padding:22px!important;display:flex!important;align-items:center!important}
+html body #stux-dashboard .stux-hero.stfarm-on>.stux-hero-copy{position:relative!important;z-index:3!important;width:auto!important;max-width:min(480px,56%)!important;padding:20px 22px!important;border-radius:22px!important;pointer-events:auto}
+html body #stux-dashboard .stux-banner.stfarm-on{min-height:220px!important;padding:16px!important;justify-content:flex-end!important}
+html body #stux-dashboard .stux-banner.stfarm-on>div:not(.stfarm-host){position:relative!important;z-index:3!important;max-width:min(250px,48%)!important;padding:16px 14px!important;border-radius:20px!important}
+html body #stux-dashboard :is(.stux-hero.stfarm-on>.stux-hero-copy,.stux-banner.stfarm-on>div:not(.stfarm-host)){-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+html[data-theme="dark"] body #stux-dashboard :is(.stux-hero.stfarm-on>.stux-hero-copy,.stux-banner.stfarm-on>div:not(.stfarm-host)){background:rgba(10,12,22,.48)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+html:not([data-theme="dark"]) body #stux-dashboard :is(.stux-hero.stfarm-on>.stux-hero-copy,.stux-banner.stfarm-on>div:not(.stfarm-host)){background:rgba(255,255,255,.58)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 10px 30px rgba(40,70,120,.14)}
+html[data-theme="dark"] body #stux-dashboard .stux-hero.stfarm-on :is(h1,p){color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] body #stux-dashboard .stux-hero.stfarm-on .stux-quote{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.16)!important;color:#eef0ff!important}
+html:not([data-theme="dark"]) body #stux-dashboard .stux-banner.stfarm-on :is(strong,p){color:#1d2d55!important}
+html:not([data-theme="dark"]) body #stux-dashboard .stux-banner.stfarm-on strong>span{color:#e08a00!important}
+html body #stux-dashboard .stux-banner.stfarm-on>div:not(.stfarm-host) *{pointer-events:auto}
+html body #stux-dashboard :is(.stux-hero,.stux-banner).stfarm-on{container-type:inline-size}
+html body #stux-dashboard .stux-hero.stfarm-on>.stux-hero-copy{width:clamp(260px,52%,480px)!important}
+@container (max-width:639px){
+ html body #stux-dashboard .stux-hero.stfarm-on>.stux-hero-copy{width:100%!important;max-width:100%!important;padding:14px 16px!important;align-self:flex-start}
+}
+@container (max-width:379px){
+ html body #stux-dashboard .stux-banner.stfarm-on>div:not(.stfarm-host){width:100%!important;max-width:100%!important;align-self:flex-end}
+}
+@media(max-width:900px){
+ html body #stux-dashboard .stux-hero.stfarm-on{min-height:420px!important;align-items:flex-start!important;padding:14px!important}
+ html body #stux-dashboard .stux-banner.stfarm-on{min-height:300px!important;align-items:flex-end!important;justify-content:center!important}
+}

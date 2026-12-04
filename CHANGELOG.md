@@ -9,6 +9,14 @@
 - **Báo rõ khi mạng chặn:** khi không nối được 2 lần, ô của người đó ghi "Mạng chặn kết nối trực tiếp" kèm hướng dẫn.
 - **Máy chủ chuyển tiếp TURN (cần cho 4G, wifi trường/công ty):** Edge Function mới `supabase/functions/studyt-turn`. Chỉ người đã đăng nhập mới được cấp; khoá bí mật nằm trên máy chủ.
 
+## v78 — Vườn heo / vườn cừu 3D ở trang chủ, ảnh đại diện trong hồ sơ năng lực
+
+- **Ô "Chào bạn!":** khu vườn 3D phủ kín cả ô, xoay 360° (kéo để xoay, tự quay chậm). Có 6 chú heo: heo tóc hồng xoăn đeo kính xanh, cầm sách, mặc yếm xanh áo vàng (giống ảnh cũ), heo đội mũ tốt nghiệp, heo đốm, heo nâu, heo thắt nơ, heo con. Heo tự đi dạo, ăn táo và cà rốt, nhảy cẫng lên. Bấm vào heo thì heo nhảy và kêu "ủn ỉn" (âm thanh tự tạo trong trình duyệt, không tải tệp). Chữ nằm trên nền kính mờ trong suốt.
+- **Khu vườn:** ao sen, lối đá, chuồng gỗ đỏ, rơm, cây táo, cây hoa anh đào rơi cánh, luống tulip, nấm, hàng rào trắng. Giao diện tối là ban đêm có đèn lồng, dây đèn và đom đóm. Giao diện sáng là ban ngày có mây trôi.
+- **Thẻ StudyT Pro:** giao diện tối là vườn heo ban đêm; giao diện sáng là vườn cừu (cừu đội mũ tốt nghiệp, cừu kem đeo chuông, cừu đen, cừu xám, cừu con). Bấm vào cừu thì cừu nhảy và kêu "be be". Đổi giao diện thì khu vườn tự đổi theo.
+- **Hồ sơ năng lực:** vòng tròn chữ cái đầu dùng ảnh đại diện của bạn (nếu đã đặt).
+- `studyt-pig3d.js` thành bộ dựng chung `StudyTFarm`; trang đăng nhập vẫn dùng như cũ. Máy không có WebGL thì giữ ảnh heo cũ.
+
 ## v77 — Heo 3D trong vườn, nút ≡ đứng yên
 
 - Trang đăng nhập: heo StudyT thành **mô hình 3D xoay 360°** trong một khu vườn nhỏ (cỏ, hàng rào, cây táo, bụi hoa, luống cà rốt). Heo tự đi dạo, tìm táo/cà rốt để ăn, nhảy cẫng lên, vẫy tai, ngoáy đuôi, chớp mắt; bấm vào heo để heo nhảy, kéo để xoay. Không có WebGL thì giữ ảnh heo cũ.
