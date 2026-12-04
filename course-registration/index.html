@@ -4,13 +4,14 @@
     if (preferences.get('mode')==='simulation' && parent!==window) document.documentElement.classList.add('planner-embedded-simulation');
     if (preferences.get('mode')==='live') document.documentElement.classList.add('planner-live');
     const portalMode = ['simulation','live'].includes(preferences.get('mode'));
-    const chosenTheme = portalMode ? 'dark' : preferences.get('theme');
+    const chosenTheme = preferences.get('theme');
     const language = preferences.get('lang');
     if(language==='en')document.documentElement.lang='en';
     if (chosenTheme === 'dark' || chosenTheme === 'light') localStorage.setItem('huit.theme', JSON.stringify(chosenTheme));
     if (language === 'vi' || language === 'en') localStorage.setItem('huit.language', JSON.stringify(language));
-    const theme = portalMode ? 'dark' : parent !== window ? parent.document.documentElement.dataset.theme : JSON.parse(localStorage.getItem('huit.theme'));
+    const theme = parent !== window ? (parent.document.documentElement.dataset.theme || chosenTheme) : (chosenTheme || JSON.parse(localStorage.getItem('huit.theme')));
     if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+    if (parent !== window) new MutationObserver(() => { const t = parent.document.documentElement.dataset.theme; if (t === 'dark' || t === 'light') { document.documentElement.dataset.theme = t; try { localStorage.setItem('huit.theme', JSON.stringify(t)); } catch {} } }).observe(parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   } catch {}
 </script><style>
   :root[data-theme="dark"] { color-scheme: dark; background: #000; }

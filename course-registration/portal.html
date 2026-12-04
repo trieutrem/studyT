@@ -8,13 +8,25 @@
   <script>
     const language=new URLSearchParams(location.search).get('lang');
     if(language==='en')document.documentElement.lang='en';
+    /* Sáng/tối giống trang chính: ?theme=… hoặc lựa chọn đã lưu (qm_theme_preference), tự đổi khi trang chính đổi */
+    (()=>{
+      const root=document.documentElement,meta=()=>document.querySelector('meta[name=theme-color]');
+      const resolve=()=>{let m='light';try{m=localStorage.getItem('qm_theme_preference')||'light'}catch(e){}
+        if(m==='system')m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';return m==='dark'?'dark':'light'};
+      const apply=t=>{root.dataset.theme=t;const c=meta();if(c)c.content=t==='dark'?'#000000':'#f6f7f9';
+        const f=document.getElementById('portal-planner');try{if(f&&f.contentDocument)f.contentDocument.documentElement.dataset.theme=t}catch(e){}};
+      const q=new URLSearchParams(location.search).get('theme');
+      apply(q==='dark'||q==='light'?q:resolve());
+      addEventListener('storage',e=>{if(e.key==='qm_theme_preference')apply(resolve())});
+      matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>apply(resolve()));
+    })();
   </script>
-  <link rel="stylesheet" href="../studyt-course-portal.css?v=63">
+  <link rel="stylesheet" href="../studyt-course-portal.css?v=67">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script defer src="../studyt-enrollment-config.js"></script>
   <script defer src="../studyt-language.js?v=1"></script>
   <script defer src="../studyt-ui-icons.js?v=4"></script>
-  <script defer src="../studyt-course-portal.js?v=62"></script>
+  <script defer src="../studyt-course-portal.js?v=67"></script>
 </head>
 <body>
 <main class="course-portal">
