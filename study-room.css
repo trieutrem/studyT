@@ -171,3 +171,25 @@ button[aria-pressed=true],.conversation-row [aria-current=true]{background:#3232
 .tutor-send,.tutor-send:hover{background:#353535}
 
 button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline-color:#bdbdbd}
+#drawer[hidden]{display:none}
+#drawer{width:min(var(--study-sidebar-width,288px),85vw);border-radius:0;z-index:20;padding:16px 12px;background:#000}
+#drawer .drawer-bar{margin-bottom:14px}
+#sidebar-grip{position:fixed;left:min(calc(var(--study-sidebar-width,288px) - 5px),calc(85vw - 5px));top:0;bottom:0;width:10px;cursor:ew-resize;touch-action:none}
+.sidebar-open header,.sidebar-open main{margin-left:min(var(--study-sidebar-width,288px),85vw);width:calc(100% - min(var(--study-sidebar-width,288px),85vw))}
+.sidebar-group{padding:8px 0;margin:8px 0;background:transparent;border:0;border-radius:0}
+.sidebar-group h3{font-size:13px;margin:6px 8px;color:#b6b6b6}
+.sidebar-group small{padding-left:8px;color:#9b9b9b}
+.conversation-row{display:block}
+.conversation-row>button{width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:38px;background:#000;border:0;border-radius:0}
+.conversation-row>details{position:absolute;right:0;top:1px}
+.conversation-row summary{opacity:0;background:transparent;border:0;border-radius:0}
+.conversation-row:hover summary,.conversation-row:focus-within summary,.conversation-row details[open] summary{opacity:1}
+.conversation-actions,.composer-popup,.composer-popup button,.conversation-actions button{border-radius:0;background:#202020}
+.composer-popup button:hover,.conversation-actions button:hover{background:#333}
+.tutor-composer{width:min(100%,var(--composer-width,620px));align-self:center}
+.tutor-composer textarea{min-height:48px;resize:none;max-height:160px}
+.study-popup{width:min(440px,92vw);background:#202020;color:#fff;border:1px solid #444;padding:20px}
+.study-popup::backdrop{background:#000a}
+.study-popup input{width:100%;margin:0 0 9px}
+.study-popup button{display:inline-flex;margin-right:6px}
+@media(max-width:700px){.sidebar-open header,.sidebar-open main{margin-left:0;width:100%}.conversation-row summary{opacity:1}}

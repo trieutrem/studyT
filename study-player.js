@@ -24,19 +24,28 @@ toggle.innerHTML=parent.StudyTUI.icon('menu');
 toggle.setAttribute('aria-label',t('Mở thanh bên','Open sidebar'));
 $('#drawer-title').textContent=t('Không gian tự học','Study space');
 $('#dismiss').setAttribute('aria-label',t('Đóng thanh bên','Close sidebar'));
-toggle.onclick=()=>{
-  drawer.showModal();
-  toggle.setAttribute('aria-expanded','true');
-};
-drawer.onclose=()=>{
-  toggle.setAttribute('aria-expanded','false');
-  toggle.focus();
-};
-$('#dismiss').onclick=()=>drawer.close();
-drawer.onclick=event=>{
-  if(event.target===drawer && event.clientX>=drawer.getBoundingClientRect().right)drawer.close();
-};
+function setSidebar(open){
+  drawer.hidden=!open;
+  document.body.classList.toggle('sidebar-open',open);
+  toggle.setAttribute('aria-expanded',String(open));
+}
+toggle.removeAttribute('aria-haspopup');
+toggle.onclick=()=>setSidebar(drawer.hidden);
+$('#dismiss').onclick=()=>{setSidebar(false);toggle.focus()};
 $('#drawer-title').textContent=t('Cuộc hội thoại','Conversations');
+const grip=$('#sidebar-grip');
+function resizeSidebar(width){
+  const next=Math.max(190,Math.min(430,width));
+  document.body.style.setProperty('--study-sidebar-width',next+'px');
+  localStorage.setItem(prefix+'sidebarWidth',String(next));
+}
+resizeSidebar(Number(localStorage.getItem(prefix+'sidebarWidth'))||288);
+grip.onpointerdown=event=>grip.setPointerCapture(event.pointerId);
+grip.onpointermove=event=>{if(grip.hasPointerCapture(event.pointerId))resizeSidebar(event.clientX)};
+grip.onkeydown=event=>{
+  if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+  event.preventDefault();resizeSidebar(drawer.offsetWidth+(event.key==='ArrowRight'?16:-16));
+};
 const fileMenu=$('#uploaded-menu');
 $('#uploaded-toggle').innerHTML=parent.StudyTUI.icon('sheet');
 $('#uploaded-toggle').setAttribute('aria-label',t('Danh sách tệp đã tải lên','Uploaded files'));
@@ -73,6 +82,11 @@ function saveChats(){localStorage.setItem(chatKey,JSON.stringify(conversations))
 function renderChats(){
   const list=$('#conversation-list');
   list.replaceChildren();
+  function group(label){const block=make('section');block.className='sidebar-group';block.append(make('h3',label));list.append(block);return block}
+  const pinned=group(t('Đã ghim','Pinned'));
+  const projects=group(t('Dự án','Projects'));
+  projects.append(make('small',t('Không có dự án','No projects')));
+  const recent=group(t('Gần đây','Recent'));
   const archived=make('details');
   archived.append(make('summary',t('Đã lưu trữ','Archived')));
   const sorted=conversations.slice().sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned))||b.updated-a.updated);
@@ -93,9 +107,14 @@ function renderChats(){
       const name=prompt(t('Tên hội thoại','Conversation name'),label)?.trim();
       if(name){item.title=name.slice(0,65);item.named=true;saveChats();renderChats()}
     },item.locked);
-    action('lock',item.locked?t('Mở khóa','Unlock'):t('Khóa','Lock'),()=>{
-      item.locked=!item.locked;saveChats();renderChats();if(current===item)panel();
-    });
+    action('lock',item.locked?t('Mở khóa','Unlock'):t('Khóa','Lock'),async()=>{
+      const locking=!item.locked||!item.pinDigest;
+      if(!await askPin(item,locking))return;
+      item.locked=locking;
+      if(!locking)delete item.pinDigest;
+      saveChats();renderChats();if(current===item){if(locking){current=null;open(undefined)}else panel();}
+    },pendingChats.has(item.id));
+    action('link',t('Chia sẻ','Share'),()=>shareChat(item),item.locked);
     action('backup',item.archived?t('Khôi phục','Restore'):t('Lưu trữ','Archive'),()=>{
       item.archived=!item.archived;saveChats();renderChats();
     });
@@ -109,12 +128,55 @@ function renderChats(){
       if(current===item){const next=conversations.find(chat=>!chat.archived);if(next)selectChat(next);else newChat()}
       renderChats();
     },item.locked||pendingChats.has(item.id));
-    options.append(dots,actions);row.append(entry,options);(item.archived?archived:list).append(row);
+    options.append(dots,actions);row.append(entry,options);(item.archived?archived:item.pinned?pinned:recent).append(row);
   }
   if(archived.children.length>1)list.append(archived);
 }
 function lineButton(icon,label,fn){
   const button=btn('',fn);button.innerHTML=parent.StudyTUI.icon(icon);button.append(make('span',label));return button;
+}
+function popup(title){
+  const dialog=make('dialog');dialog.className='study-popup';
+  dialog.append(make('h2',title));
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);dialog.showModal();return dialog;
+}
+function askPin(item,setting){
+  const dialog=popup(setting?t('Đặt PIN 4 số','Set a four-digit PIN'):t('Nhập PIN 4 số','Enter your four-digit PIN'));
+  const form=make('form'),field=make('input'),feedback=make('p');
+  field.type='password';field.inputMode='numeric';field.pattern='[0-9]{4}';field.maxLength=4;field.required=true;
+  field.setAttribute('aria-label','PIN');feedback.setAttribute('role','status');
+  const submit=make('button',t('Xác nhận','Confirm'));submit.type='submit';
+  const cancel=btn(t('Hủy','Cancel'),()=>dialog.close());cancel.type='button';
+  let accepted=false;
+  form.append(field,feedback,submit,cancel);dialog.append(form);field.focus();
+  return new Promise(resolve=>{
+    dialog.addEventListener('close',()=>resolve(accepted),{once:true});
+    form.onsubmit=async event=>{
+      event.preventDefault();submit.disabled=true;
+      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(item.id+':'+field.value));
+      const digest=Array.from(new Uint8Array(bytes),value=>value.toString(16).padStart(2,'0')).join('');
+      if(!dialog.open)return;
+      if(!setting&&item.pinDigest!==digest){feedback.textContent=t('PIN chưa đúng.','Incorrect PIN.');submit.disabled=false;field.select();return}
+      if(setting)item.pinDigest=digest;
+      accepted=true;dialog.close();
+    };
+  });
+}
+async function shareChat(item){
+  if(item.locked)return;
+  const dialog=popup(t('Chia sẻ hội thoại','Share conversation'));
+  dialog.append(make('p',t('Ai có liên kết đều có thể đọc bản sao tin nhắn.','Anyone with the link can read a copy of the messages.')));
+  const history=await chatHistory(item.id);
+  if(!dialog.open||item.locked)return;
+  const snapshot={title:item.title||t('Cuộc hội thoại','Conversation'),turns:history.map(({question,reply})=>({question,reply}))};
+  const stream=new Blob([JSON.stringify(snapshot)]).stream().pipeThrough(new CompressionStream('gzip'));
+  const compressed=new Uint8Array(await new Response(stream).arrayBuffer());
+  if(compressed.length>45000){dialog.append(make('p',t('Hội thoại quá dài để tạo liên kết.','This conversation is too long to share as a link.')),btn(t('Đóng','Close'),()=>dialog.close()));return}
+  const link=new URL('study-share.html',location.href);
+  link.hash=btoa(Array.from(compressed,byte=>String.fromCharCode(byte)).join(''));
+  const field=make('input');field.readOnly=true;field.value=link.href;field.setAttribute('aria-label',t('Liên kết chia sẻ','Share link'));
+  dialog.append(field,btn(t('Sao chép','Copy'),async()=>{field.select();try{await navigator.clipboard.writeText(field.value)}catch{document.execCommand('copy')}}),btn(t('Đóng','Close'),()=>dialog.close()));
 }
 function chatTitle(question){
   const cleaned=question.replace(/^[\s#>*-]+/,'').replace(/^(?:bạn (?:ơi|hãy)|cho mình hỏi|giúp mình|xin hỏi)[,:!\s]+/iu,'');
@@ -123,12 +185,13 @@ function chatTitle(question){
   return words.slice(0,8).join(' ').slice(0,55).trim()||t('Cuộc hội thoại mới','New conversation');
 }
 
-function selectChat(item){
+async function selectChat(item){
+  if(item.locked&&item.pinDigest&&!await askPin(item,false))return;
   current=item;tab=1;
   localStorage.setItem(prefix+'lastChat',item.id);
   open(item.fileIds.find(id=>id===item.source&&files.has(id))||item.fileIds.find(id=>files.has(id)));
   if(preview.open)preview.close();
-  if(drawer.open)drawer.close();
+
   renderChats();
 }
 function newChat(){
@@ -146,6 +209,7 @@ cursor.onsuccess=()=>{
     saveChats();localStorage.setItem(prefix+'chatsMigrated','1');
   }
   const last=localStorage.getItem(prefix+'lastChat')||localStorage.getItem(prefix+'last');
+  renderChats();
   if(conversations.length)selectChat(conversations.find(item=>item.id===last)||conversations.at(-1));else newChat();
 };
 $('#upload').onchange=async e=>{
@@ -226,7 +290,7 @@ function nearbySubtitles(text,pos){
     return match&&Math.abs(seconds(match[1])-pos)<=35;
   }).join('\n').slice(0,900);
 }
-function panel(){const p=$('#panel');p.replaceChildren();if(!current)return;
+function panel(){const p=$('#panel');p.replaceChildren();if(!current){$('#uploaded-files').replaceChildren();return;}
 if(!tab&&reader?.shot){const clear=btn(mark(reader.region.page,false)+' · '+t('Bỏ vùng chọn','Clear selection'),()=>{reader.clear();clear.remove()});p.append(clear)}
 const input=make('textarea');if(!tab){p.append(btn(t('Về hội thoại','Back to conversation'),()=>{tab=1;panel()}));input.placeholder=t('Ghi chú tại vị trí đang học…','Note at this position…');p.append(input,btn(t('Lưu ghi chú','Save note'),()=>{if(!input.value.trim())return;patch(active,{notes:[...state(active).notes,{pos:reader?.region?.page||at(),region:reader?.region,text:input.value.trim()}]});panel()}));const fileId=active;
 const notes=state(fileId).notes;
@@ -334,7 +398,7 @@ async function ask(mode,work,from){
  if(chat.locked||!question||pendingChats.has(chatFile))return;
  pendingChats.set(chatFile,question);
  buttons.forEach(b=>b.disabled=true);
- input.value='';
+ input.value='';fitComposer();
  refreshChat();
  let errorText='';
 try{const previewUrl=url,previewMedia=media;
@@ -391,7 +455,7 @@ menu.ontoggle=()=>{
 menu.onkeydown=event=>{if(event.key==='Escape'&&menu.open){event.stopPropagation();menu.open=false;plus.focus()}};
 
 const uploadButton=lineButton('upload',t('Tải file lên','Upload file'),()=>{menu.open=false;$('#upload').click()});uploadButton.disabled=Boolean(chat.locked);
-menuPopup.append(uploadButton,lineButton('plus',t('Cuộc hội thoại mới','New conversation'),newChat),practice);
+menuPopup.append(uploadButton,practice);
 
 for(const [mode,vi,en] of [['hint','Gợi ý','Hint'],['exercise','Luyện tập','Practice'],['rubric','Chấm bài','Grade'],['review','Tìm lỗi','Find error'],['explain','Từng dòng','Line by line'],['diagram','Sơ đồ','Diagram'],['quiz','Kiểm tra','Quiz']]){
   const icons={hint:'idea',exercise:'book',rubric:'clipboard',review:'bug',explain:'sheet',diagram:'layers',quiz:'checked'};
@@ -426,6 +490,13 @@ for(const id of chat.fileIds){
 }
 if(!fileChips.childNodes.length)fileChips.append(make('p',t('Chưa có tệp tải lên.','No uploaded files.')));
 composer.prepend(sources);
+function fitComposer(){
+  const longest=Math.max(0,...input.value.split('\n').map(line=>line.length));
+  composer.style.setProperty('--composer-width',Math.min(1050,620+longest*3)+'px');
+  input.style.height='auto';input.style.height=Math.min(160,input.scrollHeight)+'px';
+}
+input.addEventListener('input',fitComposer);
+requestAnimationFrame(fitComposer);
 input.readOnly=Boolean(chat.locked);
 if(chat.locked)input.placeholder=t('Hội thoại đã khóa','Conversation locked');
 if(!chat.locked&&!thread.childNodes.length && !chat.title)input.placeholder=t('Hỏi FromtremAI hoặc đính kèm tài liệu…','Ask FromtremAI or attach a file…');

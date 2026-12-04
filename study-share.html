@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FromtremAI · Hội thoại chia sẻ</title>
+<link rel="stylesheet" href="study-room.css?v=52">
+<main><section><h1 id="share-title">Hội thoại chia sẻ</h1><div id="shared-items"></div></section></main>
+<script type="module">
+import {formatReply} from './tutor-format.js?v=52';
+const host=document.querySelector('#shared-items');
+const title=document.querySelector('#share-title');
+try{
+  const bytes=Uint8Array.from(atob(location.hash.slice(1)),character=>character.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const chat=JSON.parse(await new Response(stream).text());
+  title.textContent=chat.title;
+  for(const turn of chat.turns){
+    const question=document.createElement('p'),reply=document.createElement('div');
+    question.className='chat-question';question.textContent=turn.question;
+    reply.className='chat-reply';formatReply(reply,turn.reply,vi=>vi);
+    host.append(question,reply);
+  }
+  if(!chat.turns.length)host.textContent='Hội thoại chưa có tin nhắn.';
+}catch{host.textContent='Liên kết chia sẻ không hợp lệ.'}
+</script>
