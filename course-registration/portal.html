@@ -9,12 +9,12 @@
     const language=new URLSearchParams(location.search).get('lang');
     if(language==='en')document.documentElement.lang='en';
   </script>
-  <link rel="stylesheet" href="../studyt-course-portal.css?v=4">
+  <link rel="stylesheet" href="../studyt-course-portal.css?v=61">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script defer src="../studyt-enrollment-config.js"></script>
   <script defer src="../studyt-language.js?v=1"></script>
   <script defer src="../studyt-ui-icons.js?v=4"></script>
-  <script defer src="../studyt-course-portal.js?v=4"></script>
+  <script defer src="../studyt-course-portal.js?v=61"></script>
 </head>
 <body>
 <main class="course-portal">
@@ -24,8 +24,9 @@
   </header>
   <form id="portal-login" autocomplete="off">
     <h2>Đăng nhập học viên</h2>
+    <p>Nhập MSSV đã kê khai và mật khẩu tài khoản StudyT.</p>
     <label><span data-icon="badge">MSSV</span><input name="studentCode" inputmode="numeric" pattern="[0-9]{4,20}" maxlength="20" autocomplete="off" spellcheck="false" required></label>
-    <label><span data-icon="lock">Mật khẩu</span><input name="password" type="password" autocomplete="new-password" required></label>
+    <label><span data-icon="lock">Mật khẩu</span><input name="password" type="password" autocomplete="current-password" required></label>
     <div class="portal-challenge">
       <label><span data-icon="shield">Mã bảo vệ</span><input name="protection" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" required></label>
       <canvas id="portal-code" width="240" height="72" aria-label="Ảnh mã bảo vệ"></canvas>
@@ -47,6 +48,7 @@
     <h2 data-icon="book">Thông tin học viên</h2>
     <dl id="portal-details"></dl>
   </section>
+  <div id="portal-registration" hidden></div>
   <div id="portal-workspace" hidden>
     <iframe id="portal-planner" title="Công cụ xếp lịch học phần"></iframe>
   </div>
