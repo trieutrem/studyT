@@ -108,9 +108,27 @@
     const oldBrand = E.head.firstElementChild;
     if (oldBrand) oldBrand.replaceWith(headTitle);
     const closeBtn = E.head.querySelector('#stpro-close');
-    if (closeBtn) { closeBtn.textContent = ''; closeBtn.innerHTML = icon('close') || '×'; closeBtn.setAttribute('aria-label', 'Đóng không gian tự học'); closeBtn.title = 'Đóng (Esc)'; }
-    const menuBtn = make('button', 'stn-menu'); menuBtn.type = 'button'; menuBtn.innerHTML = icon('menu') || '☰'; menuBtn.setAttribute('aria-label', 'Mở danh mục');
-    menuBtn.addEventListener('click', () => E.app.classList.toggle('stn-side-open'));
+    if (closeBtn) { closeBtn.textContent = ''; closeBtn.innerHTML = icon('home') || '⌂'; closeBtn.setAttribute('aria-label', 'Về Trang chủ'); closeBtn.title = 'Về Trang chủ (Esc)'; closeBtn.classList.add('stn-home'); }
+    // v71: một nút thu/mở thanh mục bên trái (máy tính: thu gọn để nội dung chiếm toàn màn; điện thoại: trượt danh mục ra)
+    const mobile = () => matchMedia('(max-width:900px)').matches;
+    const menuBtn = make('button', 'stn-menu'); menuBtn.type = 'button';
+    const syncMenuBtn = () => {
+      const collapsed = !mobile() && E.app.classList.contains('stn-collapsed');
+      const openM = mobile() && E.app.classList.contains('stn-side-open');
+      menuBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="' + (collapsed ? 'M14 10l2 2-2 2' : 'M16 10l-2 2 2 2') + '"/></svg>';
+      const label = mobile() ? (openM ? 'Đóng danh mục' : 'Mở danh mục') : (collapsed ? 'Hiện thanh mục bên trái' : 'Thu gọn thanh mục – xem toàn màn');
+      menuBtn.setAttribute('aria-label', label); menuBtn.title = label;
+      menuBtn.setAttribute('aria-expanded', String(mobile() ? openM : !collapsed));
+    };
+    try { if (localStorage.getItem('studyt_side_collapsed') === '1') E.app.classList.add('stn-collapsed'); } catch (_) {}
+    menuBtn.addEventListener('click', () => {
+      if (mobile()) E.app.classList.toggle('stn-side-open');
+      else { const c = E.app.classList.toggle('stn-collapsed'); try { localStorage.setItem('studyt_side_collapsed', c ? '1' : '0'); } catch (_) {} }
+      syncMenuBtn();
+    });
+    new MutationObserver(syncMenuBtn).observe(E.app, { attributes: true, attributeFilter: ['class'] });
+    matchMedia('(max-width:900px)').addEventListener?.('change', syncMenuBtn);
+    syncMenuBtn();
     E.head.prepend(menuBtn);
     E.head.insertBefore(headChips, closeBtn || null);
 
@@ -437,19 +455,83 @@
 
     /* ================= THÀNH TÍCH ================= */
     const B = panes.badges;
+    /* v71: Thành tích = "bạn đồng hành" 3D lớn lên theo XP (cây nảy mầm hoặc bướm nở từ kén) */
+    let gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false };
+    const growthOf = s => clamp01((s.level - 1 + s.lvPct) / 11);
+    const clamp01 = x => Math.max(0, Math.min(1, x));
+    const xpForGrowth = g => { const u = clamp01(g) * 11, L = Math.floor(u), f = u - L; return Math.round(40 * L * L + f * (40 * (L + 1) * (L + 1) - 40 * L * L)); };
+    const seenKey = () => 'studyt_grow_seen_' + (P.key ? P.key() : '');
+    const userSeed = () => { let h = 7; for (const c of String(P.key ? P.key() : 'x')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+    function companionKind() { const d = D(); return d.companion === 'butterfly' || d.companion === 'tree' ? d.companion : (localStorage.getItem('studyt_companion') || 'tree'); }
+    function ensureStage(kind, g, extras) {
+      const key = P.key ? P.key() : '';
+      if (gw.ctrl && gw.key !== key) { try { gw.ctrl.dispose(); } catch (_) {} gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false }; }
+      if (!gw.stage) {
+        gw.stage = make('div', 'gw-stage'); gw.host = make('div', 'gw-3d'); gw.stage.append(gw.host);
+        gw.host.append(make('div', 'gw-loading', kind === 'butterfly' ? 'Đang chuẩn bị kén…' : 'Đang gieo hạt…'));
+      }
+      if (gw.ctrl) { gw.ctrl.setKind(kind); gw.ctrl.setGrowth(g); gw.ctrl.setExtras(extras); return; }
+      if (gw.loading || gw.failed || !window.StudyTGrow) return;
+      gw.loading = true; gw.key = key;
+      const seen = parseFloat(localStorage.getItem(seenKey()));
+      const from = Number.isFinite(seen) ? Math.min(seen, g) : Math.max(0, g - .12);
+      window.StudyTGrow.mount(gw.host, { kind, growth: g, from, extras, seed: userSeed() }).then(c => {
+        gw.ctrl = c; gw.loading = false; gw.host.querySelector('.gw-loading')?.remove();
+        const canvas = gw.host.querySelector('canvas'); if (canvas) canvas.setAttribute('aria-label', (kind === 'butterfly' ? 'Bướm' : 'Cây') + ' 3D của bạn. Kéo hoặc dùng phím mũi tên để xoay, cuộn để phóng to.');
+        if (from < g - .004) toast((companionKind() === 'butterfly' ? '🦋 Bướm' : '🌱 Cây') + ' của bạn đã lớn thêm từ lần trước!', 'ok');
+        try { localStorage.setItem(seenKey(), String(g)); } catch (_) {}
+      }).catch(e => {
+        console.warn('[StudyT Grow]', e); gw.loading = false; gw.failed = true;
+        gw.host.replaceChildren(make('div', 'gw-loading gw-fail', 'Không tải được cảnh 3D (cần mạng và trình duyệt hỗ trợ WebGL). Tiến độ của bạn vẫn được tính bình thường.'));
+      });
+    }
     function renderBadges() {
       B.replaceChildren(); checkBadges(true); const s = stats(), d = D();
-      const hero = make('section', 'stn-hero stn-lvhero');
-      const l = make('div', 'stn-hero-l'); l.append(make('p', 'stn-eyebrow', 'Cấp độ hiện tại'), make('h3', '', 'Cấp ' + s.level), make('p', 'stn-lead', s.xp + ' XP · còn ' + s.lvLeft + ' XP để lên cấp ' + (s.level + 1)));
-      const bar = make('div', 'stpro-meter big'); const f = make('i'); bar.append(f); l.append(bar); requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = Math.round(s.lvPct * 100) + '%'; }));
-      const how = make('p', 'stpro-muted', 'XP: 1 phút học = 1 · 1 lượt ôn thẻ = 2 · 1 câu luyện đúng = 1 · 1 việc xong = 5 · 1 ghi chú = 3 · 1 trang nhật ký = 10');
-      l.append(how);
-      const kp = make('div', 'stn-kpis'); [[fmtMin(s.totalMin), 'Tổng thời gian'], [s.best + ' ngày', 'Chuỗi dài nhất'], [s.reviews, 'Lượt ôn thẻ'], [s.tasksDone, 'Việc hoàn thành']].forEach(([v, t]) => { const k = make('div', 'stn-kpi'); k.append(make('b', '', String(v)), make('small', '', t)); kp.append(k); });
-      hero.append(l, kp); B.append(hero);
-      const grid = make('div', 'stn-badges');
-      BADGES.forEach(([id, ic, name, desc, fn]) => { const [v, max] = fn(s); const got = d.badges && d.badges[id]; const c = make('div', 'stn-badge-card' + (got ? ' got' : '')); c.append(make('span', 'stn-bic', ic), make('b', '', name), make('small', '', desc)); if (got) c.append(make('em', '', 'Đạt ' + new Date(got).toLocaleDateString('vi-VN'))); else { const m = make('div', 'stpro-meter'); const i = make('i'); i.style.width = Math.min(100, v / max * 100) + '%'; m.append(i); c.append(m, make('em', '', Math.min(v, max) + '/' + max)); } grid.append(c); });
-      B.append(grid);
+      const kind = companionKind(), g = growthOf(s);
+      const gotN = BADGES.filter(b => d.badges && d.badges[b[0]]).length;
+      const st = window.StudyTGrow ? window.StudyTGrow.stageOf(kind, g) : { name: '', desc: '', next: null };
+      ensureStage(kind, g, gotN);
+      const hero = make('section', 'gw-hero');
+      const ov = make('div', 'gw-over');
+      ov.append(make('p', 'stn-eyebrow', 'Bạn đồng hành · Cấp ' + s.level), make('h3', '', st.name), make('p', 'gw-desc', st.desc));
+      if (st.next != null) {
+        const need = Math.max(0, xpForGrowth(st.next) - s.xp), from = xpForGrowth(STAGE_FROM(kind, g)), to = xpForGrowth(st.next);
+        const bar = make('div', 'gw-bar'); const f = make('i'); f.style.width = Math.round(clamp01((s.xp - from) / Math.max(1, to - from)) * 100) + '%'; bar.append(f);
+        ov.append(bar, make('small', 'gw-next', 'Còn ' + need + ' XP nữa đến giai đoạn "' + st.nextName + '"'));
+      } else ov.append(make('small', 'gw-next', 'Đã trưởng thành hoàn toàn 🎉 Mỗi cột mốc mới thêm ' + (kind === 'butterfly' ? 'một bướm nhỏ.' : 'một chùm hoa.')));
+      const pick = make('div', 'gw-pick'); pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Chọn bạn đồng hành');
+      [['tree', '🌱', 'Cây'], ['butterfly', '🦋', 'Bướm']].forEach(([k, ic, lb]) => {
+        const b = make('button', kind === k ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(kind === k));
+        b.append(make('span', '', ic), document.createTextNode(' ' + lb));
+        b.addEventListener('click', () => { if (companionKind() === k) return; D().companion = k; try { localStorage.setItem('studyt_companion', k); } catch (_) {} save(); renderBadges(); });
+        pick.append(b);
+      });
+      const hint = make('p', 'gw-hint', 'Kéo để xoay 360° · cuộn hoặc chụm để phóng to · nhấp đúp để về góc nhìn ban đầu');
+      gw.stage.querySelectorAll('.gw-over,.gw-pick,.gw-hint').forEach(x => x.remove());
+      gw.stage.append(ov, pick, hint);
+      hero.append(gw.stage);
+      B.append(hero);
+      const kp = make('div', 'gw-kpis');
+      [['⭐', 'Cấp ' + s.level, s.xp + ' XP'], ['⏱️', fmtMin(s.totalMin), 'Tổng thời gian'], ['🔥', s.best + ' ngày', 'Chuỗi dài nhất'], ['🃏', s.reviews, 'Lượt ôn thẻ'], ['✅', s.tasksDone, 'Việc hoàn thành'], ['🏅', gotN + '/' + BADGES.length, 'Cột mốc']].forEach(([ic, v, t]) => { const k = make('div', 'gw-kpi'); k.append(make('span', 'gw-kic', ic), make('b', '', String(v)), make('small', '', t)); kp.append(k); });
+      B.append(kp);
+      const how = make('section', 'stpro-card gw-how');
+      how.append(make('h3', '', kind === 'butterfly' ? 'Bướm lớn lên nhờ điểm kinh nghiệm (XP)' : 'Cây lớn lên nhờ điểm kinh nghiệm (XP)'),
+        make('p', 'stpro-muted', '1 phút học = 1 XP · 1 lượt ôn thẻ = 2 · 1 câu luyện đúng = 1 · 1 việc xong = 5 · 1 chủ đề lộ trình = 8 · 1 lỗi đã sửa = 5 · 1 ghi chú = 3 · 1 trang nhật ký = 10. Đạt cấp 12 (' + xpForGrowth(1) + ' XP) là ' + (kind === 'butterfly' ? 'bướm bay lượn tự do.' : 'cây thành cổ thụ.')));
+      const list = make('div', 'gw-miles');
+      BADGES.forEach(([id, ic, name, desc, fn]) => {
+        const [v, max] = fn(s), got = d.badges && d.badges[id];
+        const row = make('div', 'gw-mile' + (got ? ' got' : ''));
+        const info = make('div', 'gw-minfo'); info.append(make('b', '', name), make('small', '', desc));
+        const right = make('div', 'gw-mright');
+        if (got) right.append(make('em', '', '✓ ' + new Date(got).toLocaleDateString('vi-VN')));
+        else { const m = make('div', 'gw-mbar'); const f = make('i'); f.style.width = Math.min(100, Math.round(v / max * 100)) + '%'; m.append(f); right.append(m, make('small', '', Math.min(v, max) + '/' + max)); }
+        row.append(make('span', 'gw-mic', ic), info, right);
+        list.append(row);
+      });
+      how.append(make('h3', 'gw-mtitle', 'Cột mốc · ' + gotN + '/' + BADGES.length + (kind === 'butterfly' ? ' (mỗi cột mốc = một bướm nhỏ bay cùng)' : ' (mỗi cột mốc = một chùm hoa trên cây)')), list);
+      B.append(how);
     }
+    const STAGE_FROM = (kind, g) => { let f = 0; ((window.StudyTGrow && window.StudyTGrow.STAGES[kind]) || []).forEach(s => { if (g >= s[0]) f = s[0]; }); return f; };
     onShow.badges = renderBadges;
 
     /* ================= TẬP TRUNG: âm thanh nền + Zen ================= */
@@ -1119,9 +1201,76 @@
     }
     onShow.mistakes = renderMistakes;
 
-    /* ---------- mở mặc định vào Hôm nay ---------- */
-    const origOpen = P.open;
-    P.open = (tab) => { origOpen(typeof tab === 'string' ? tab : 'today'); syncHead(); if (onShow[E.active()]) onShow[E.active()](); };
+    /* ---------- v71: tự động sao lưu (thay cho các nút Đồng bộ / Xuất / Nhập) ----------
+       Dữ liệu đã tự đồng bộ lên Supabase khi có thay đổi (studyt-sync.js). Thêm một bản chụp mỗi ngày trên máy này
+       (giữ 3 ngày gần nhất) để khôi phục nếu lỡ xoá nhầm. */
+    const BAK = () => 'studyt_autobackup_' + (P.key ? P.key() : 'local');
+    const readBak = () => { try { const a = JSON.parse(localStorage.getItem(BAK()) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+    let bakTimer = 0;
+    function snapshot() {
+      if (!document.body.classList.contains('authed') || !P.key || !/_u_/.test(String(P.key()))) return;
+      const today = dk(Date.now()); let list = readBak().filter(b => b && b.date !== today);
+      const d = D(); if (!d || !Object.keys(d).length) return;
+      list.unshift({ date: today, at: new Date().toISOString(), data: d });
+      list = list.slice(0, 3);
+      while (list.length) { try { localStorage.setItem(BAK(), JSON.stringify(list)); break; } catch (_) { list.pop(); } }
+      stamp();
+    }
+    addEventListener('studyt:data', () => { clearTimeout(bakTimer); bakTimer = setTimeout(snapshot, 4000); });
+    const statusBar = E.app.querySelector('.stpro-status');
+    const bakLine = make('div', 'stn-autobak');
+    const bakText = make('span', '', '');
+    const restoreBtn = make('button', 'stn-linkbtn', 'Khôi phục'); restoreBtn.type = 'button';
+    restoreBtn.title = 'Khôi phục từ bản sao lưu tự động trên máy này';
+    restoreBtn.addEventListener('click', () => {
+      const list = readBak(); if (!list.length) { toast('Chưa có bản sao lưu tự động nào.', 'warn'); return; }
+      const opts = list.map((b, i) => (i + 1) + '. ' + new Date(b.at).toLocaleString('vi-VN')).join('\n');
+      const pick = prompt('Chọn bản sao lưu để khôi phục (nhập số):\n' + opts, '1');
+      const b = list[(+pick || 0) - 1]; if (!b) return;
+      if (!confirm('Khôi phục dữ liệu về lúc ' + new Date(b.at).toLocaleString('vi-VN') + '? Dữ liệu hiện tại sẽ được thay thế.')) return;
+      P.load(b.data, P.key()); save(); toast('Đã khôi phục bản sao lưu', 'ok');
+    });
+    function stamp() { const l = readBak()[0]; bakText.textContent = '☁ Tự động đồng bộ & sao lưu' + (l ? ' · bản gần nhất ' + new Date(l.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date(l.at).toLocaleDateString('vi-VN') : ''); }
+    bakLine.append(bakText, restoreBtn); stamp();
+    side.append(bakLine);
+    setTimeout(snapshot, 6000);
+
+    /* ---------- v71: Không gian tự học là một trang riêng (cùng tab trình duyệt, có địa chỉ #tu-hoc/…) ---------- */
+    const origOpen = P.open, origClose = P.close;
+    const HASH = '#tu-hoc';
+    const shell = E.shell;
+    shell.classList.add('stn-page'); shell.setAttribute('role', 'main'); shell.removeAttribute('aria-modal'); shell.setAttribute('aria-label', 'Không gian tự học');
+    const isOpen = () => shell.classList.contains('stpro-open');
+    const hashTab = () => { const m = location.hash.match(/^#tu-hoc(?:\/([a-z]+))?/); return m ? (m[1] || 'today') : null; };
+    let pageY = 0;
+    function enterPage() { if (!document.documentElement.classList.contains('stn-paged')) { pageY = scrollY; document.documentElement.classList.add('stn-paged'); } }
+    function leavePage() { document.documentElement.classList.remove('stn-paged'); requestAnimationFrame(() => scrollTo(0, pageY)); }
+    P.open = (tab) => {
+      const id = typeof tab === 'string' ? tab : (hashTab() || 'today');
+      const was = isOpen();
+      origOpen(id); enterPage(); syncHead(); if (onShow[E.active()]) onShow[E.active()]();
+      const url = HASH + '/' + E.active();
+      if (!was && !hashTab()) history.pushState({ stn: 1 }, '', url); else if (location.hash !== url) history.replaceState(history.state, '', url);
+      E.body.focus?.({ preventScroll: true });
+    };
+    // Đổi mục → cập nhật địa chỉ (không tạo thêm bước Back cho mỗi mục)
+    new MutationObserver(() => { if (isOpen() && hashTab() && hashTab() !== E.active()) history.replaceState(history.state, '', HASH + '/' + E.active()); })
+      .observe(E.tabs, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
+    // Nút Trang chủ / Esc / đóng: quay lại trang trước trong cùng tab
+    const closePage = () => { if (!isOpen()) return; if (hashTab() && history.state && history.state.stn) history.back(); else { origClose(); leavePage(); if (hashTab()) history.replaceState(null, '', location.pathname + location.search); } };
+    P.close = closePage;
+    if (closeBtn) { const nb = closeBtn.cloneNode(true); closeBtn.replaceWith(nb); nb.addEventListener('click', closePage); }
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !e.defaultPrevented && !document.querySelector('dialog[open]')) { e.stopImmediatePropagation(); closePage(); } }, true);
+    addEventListener('popstate', () => {
+      const t = hashTab();
+      if (t && document.body.classList.contains('authed')) { if (!isOpen() || E.active() !== t) P.open(t); }
+      else if (isOpen()) { origClose(); leavePage(); }
+    });
+    // Thoát khi đăng xuất
+    new MutationObserver(() => { if (!document.body.classList.contains('authed') && isOpen()) { origClose(); leavePage(); if (hashTab()) history.replaceState(null, '', location.pathname + location.search); } })
+      .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    // Mở thẳng địa chỉ #tu-hoc/… (tải lại trang, dán link)
+    if (hashTab()) { let n = 0; const w = setInterval(() => { if (document.body.classList.contains('authed') && P.key && /_u_/.test(String(P.key()))) { clearInterval(w); history.replaceState({ stn: 0 }, '', location.href); P.open(hashTab()); } else if (++n > 120) clearInterval(w); }, 250); }
     E.switchTab('today');
     syncHead();
     checkBadges(true);

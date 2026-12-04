@@ -1,4 +1,4 @@
-/* StudyT Group — Phòng học nhóm (v70).
+/* StudyT Group — Phòng học nhóm (v71: gọi thoại/video WebRTC, đang nhập…, phòng không giới hạn thời gian, chủ phòng kết thúc cho mọi người).
    Học cùng bạn bè theo thời gian thực: vào phòng bằng mã 6 ký tự hoặc đường liên kết mời.
    · Pomodoro chung: chủ phòng điều khiển (hoặc cho mọi người cùng điều khiển), ai ở trong phòng đủ phiên tập trung
      thì phiên được ghi vào "Tiến độ" của chính người đó (tính phút, chuỗi ngày, XP).
@@ -24,6 +24,7 @@
   const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').slice(0, n);
   const newCode = () => { const a = new Uint32Array(6); crypto.getRandomValues(a); return [...a].map(x => ABC[x % ABC.length]).join(''); };
   const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').split('').filter(c => ABC.includes(c)).join('').slice(0, 6);
+  const hms = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s % 60).padStart(2, '0'); };
   const mmss = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
@@ -139,11 +140,12 @@
         me: { k: myKey(), name: myName() }, joinedAt: t0, members: new Map(), hostKey: opts.create ? myKey() : '', settled: !!opts.create,
         shared: false, subject: (groups().find(g => g.code === code) || {}).subject || '', mins: 0, status: 'connecting',
         timer: { id: '', phase: 'idle', running: false, endsAt: 0, remain: 0, focusMin: opts.focusMin || 25, breakMin: opts.breakMin || 5, round: 0, startedAt: 0, ver: 0, by: '' },
-        quietUntil: 0, goals: [], goalsVer: 0, goalsBy: '', chat: loadChat(code), quiz: null, credited: new Set(), react: []
+        quietUntil: 0, goals: [], goalsVer: 0, goalsBy: '', chat: loadChat(code), quiz: null, credited: new Set(), react: [],
+        openedAt: t0 // phòng không có giờ kết thúc cố định: mở đến khi mọi người rời hoặc chủ phòng kết thúc
       };
       try { sessionStorage.setItem(CUR_KEY, code); } catch (_) {}
       R.tr = openTransport(code, onMsg, st => { if (!R || R.code !== code) return; R.status = st; renderHead(); });
-      remember(opts.create ? { host: true } : {});
+      remember(opts.create ? { host: true, endedAt: null } : {});
       sysMsg(opts.create ? 'Bạn đã tạo phòng. Gửi mã ' + code + ' cho bạn bè để cùng học.' : 'Bạn đã vào phòng.');
       send('hello', { joinedAt: t0 });
       heartbeat();
@@ -154,8 +156,10 @@
     }
     function leave(silent) {
       if (!R) return;
+      endCall(true);
       send('bye');
-      try { R.tr.close(); } catch (_) {}
+      // để tin "bye"/"end" kịp đi trước khi đóng kênh
+      const tr = R.tr; setTimeout(() => { try { tr.close(); } catch (_) {} }, 700);
       clearInterval(hbTimer); clearInterval(ticker);
       remember();
       R = null; ui = null; document.title = baseTitle;
@@ -166,15 +170,16 @@
 
     function heartbeat() {
       if (!R) return;
-      send('hb', { joinedAt: R.joinedAt, status: myStatus(), subject: clip(R.subject, 60), mins: R.mins, host: isHost() });
+      send('hb', { joinedAt: R.joinedAt, status: myStatus(), subject: clip(R.subject, 60), mins: R.mins, host: isHost(), call: C.on, mic: C.mic, cam: C.cam });
       // dọn thành viên đã rời
       let changed = false;
       R.members.forEach((m, k) => { if (now() - m.seen > GONE_MS * 3) { R.members.delete(k); changed = true; } else if (!fresh(m) && !m.goneSaid) { m.goneSaid = true; sysMsg(m.name + ' đã mất kết nối.'); changed = true; } });
       const h = hostKey();
       if (R.settled && !quiet() && h === R.me.k && R.hostKey !== R.me.k) { R.hostKey = R.me.k; sysMsg('Bạn là chủ phòng mới.'); sendState(); changed = true; }
       const hostNow = isHost();
-      if (hostNow !== R.wasHost) { R.wasHost = hostNow; renderTimer(); renderQuiz(); changed = true; }
+      if (hostNow !== R.wasHost) { R.wasHost = hostNow; renderHead(); renderTimer(); renderQuiz(); changed = true; }
       if (changed) renderMembers();
+      syncPeers();
       setBadge();
     }
 
@@ -182,7 +187,7 @@
       return {
         roomName: R.name, hostKey: R.hostKey || hostKey(), shared: R.shared,
         timer: timerWire(), goals: R.goals, goalsVer: R.goalsVer, goalsBy: R.goalsBy,
-        chat: R.chat.filter(m => !m.sys).slice(-30), quiz: quizWire()
+        chat: R.chat.filter(m => !m.sys).slice(-30), quiz: quizWire(), openedAgo: now() - R.openedAt
       };
     }
     const sendState = () => send('state', stateBody());
@@ -195,9 +200,26 @@
       const isNew = !m || !fresh(m);
       if (!m) { m = { k: p.from, name, joinedAt: +p.joinedAt || now(), seen: now(), status: 'idle', subject: '', mins: 0 }; R.members.set(p.from, m); }
       m.seen = now(); m.name = name; m.goneSaid = false;
-      if (p.t === 'bye') { R.members.delete(p.from); sysMsg(name + ' đã rời phòng.'); if (R.hostKey === p.from) { R.hostKey = ''; R.quietUntil = 0; } renderMembers(); heartbeat(); return; }
+      if (p.t === 'bye') { R.members.delete(p.from); closePeer(p.from); sysMsg(name + ' đã rời phòng.'); if (R.hostKey === p.from) { R.hostKey = ''; R.quietUntil = 0; } renderMembers(); heartbeat(); renderCall(); return; }
+      if (p.t === 'end') {
+        if (p.from !== R.hostKey && p.from !== hostKey()) return;
+        const n = R.name;
+        remember({ endedAt: new Date().toISOString() });
+        leave(true); render();
+        toast('Chủ phòng đã kết thúc phòng "' + n + '"', 'warn');
+        return;
+      }
+      if (p.t === 'rtc') { onRtc(p); return; }
+      if (p.t === 'typing') { m.typingUntil = now() + 4000; renderTyping(); return; }
       if (isNew && now() - R.joinedAt > 3000) sysMsg(name + ' đã vào phòng.');
       switch (p.t) {
+        case 'call': {
+          const on = !!p.on;
+          if (on !== !!m.call) sysMsg(name + (on ? ' đã vào cuộc gọi.' : ' đã rời cuộc gọi.'));
+          m.call = on; m.mic = on && !!p.mic; m.cam = on && !!p.cam;
+          syncPeers(); renderCall();
+          break;
+        }
         case 'hello':
           m.joinedAt = +p.joinedAt || m.joinedAt;
           heartbeat();
@@ -207,12 +229,14 @@
           m.joinedAt = +p.joinedAt || m.joinedAt; m.status = ['focus', 'break', 'away', 'idle'].includes(p.status) ? p.status : 'idle';
           m.subject = clip(p.subject, 60); m.mins = Math.max(0, Math.min(1440, +p.mins || 0));
           if (p.host && !R.hostKey) R.hostKey = p.from;
+          if (!!p.call !== !!m.call || !!p.mic !== !!m.mic || !!p.cam !== !!m.cam) { m.call = !!p.call; m.mic = m.call && !!p.mic; m.cam = m.call && !!p.cam; syncPeers(); renderCall(); }
           break;
         case 'state': {
           if (p.hostKey && typeof p.hostKey === 'string') R.hostKey = p.hostKey;
           R.settled = true;
           if (p.roomName) { R.name = clip(p.roomName, 60); remember(); }
           R.shared = !!p.shared;
+          if (+p.openedAgo > 0) R.openedAt = Math.min(R.openedAt, now() - Math.min(+p.openedAgo, 30 * 864e5));
           applyTimer(p.timer, true);
           applyGoals(p.goals, p.goalsVer, p.goalsBy);
           mergeChat(p.chat);
@@ -223,7 +247,7 @@
         case 'timer': applyTimer(p.timer); break;
         case 'cfg': if (p.from === hostKey()) { R.shared = !!p.shared; if (p.roomName) R.name = clip(p.roomName, 60); renderAll(); } break;
         case 'goals': applyGoals(p.goals, p.goalsVer, p.goalsBy); break;
-        case 'chat': mergeChat([{ id: p.id, k: p.from, name, text: p.text, at: p.at }]); break;
+        case 'chat': m.typingUntil = 0; renderTyping(); mergeChat([{ id: p.id, k: p.from, name, text: p.text, at: p.at }]); break;
         case 'react': if (REACTS.includes(p.e)) floatReact(p.e, name); break;
         case 'quiz': applyQuiz(p.quiz); break;
         case 'ans': quizAnswer(p.from, name, p.qid, p.idx, p.ms); break;
@@ -283,7 +307,11 @@
         }
       }
       if (R.quiz && isHost()) quizTick();
-      if (ui) { renderClock(); if (R.quiz && R.quiz.phase === 'ask') renderQuizClock(); }
+      if (ui) {
+        renderClock(); if (R.quiz && R.quiz.phase === 'ask') renderQuizClock();
+        if (ui.elapsed) { const s = 'Đã mở ' + hms(now() - R.openedAt); if (ui.elapsed.textContent !== s) ui.elapsed.textContent = s; }
+        renderTyping(); if (C.on) speaking();
+      }
     }
     const hostOnline = () => { const h = hostKey(); return h === R.me.k || fresh(R.members.get(h)); };
     function creditFocus(t) {
@@ -343,6 +371,272 @@
       f.style.left = (15 + Math.random() * 70) + '%';
       const lab = make('small', '', who.split(' ').slice(-1)[0]); f.append(lab);
       ui.timerCard.append(f); setTimeout(() => f.remove(), reduced() ? 1200 : 2600);
+    }
+
+    /* ================= đang nhập… ================= */
+    let typingSent = 0;
+    function renderTyping() {
+      if (!ui || !ui.typing || !R) return;
+      const who = present().filter(m => m.typingUntil > now()).map(m => m.name.split(' ').slice(-1)[0]);
+      const s = !who.length ? '' : who.length > 3 ? 'Nhiều người đang nhập…' : who.join(', ') + ' đang nhập…';
+      if (ui.typing.textContent !== s) ui.typing.textContent = s;
+    }
+
+    /* ================= gọi thoại & video (WebRTC: âm thanh, hình ảnh đi thẳng giữa các máy) =================
+       Mỗi cặp người trong cuộc gọi có một kết nối riêng; người có mã nhỏ hơn gửi lời mời (offer), người kia trả lời.
+       Tín hiệu kết nối đi qua kênh của phòng (tin "rtc" có người nhận "to"). Luôn mở sẵn 1 kênh âm thanh + 1 kênh hình,
+       bật/tắt micro, camera chỉ thay track (replaceTrack) nên không phải thương lượng lại. */
+    const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }].concat(Array.isArray(window.STUDYT_TURN) ? window.STUDYT_TURN : []);
+    const canRtc = () => !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    const C = { on: false, mic: false, cam: false, audio: null, video: null, peers: new Map(), tiles: new Map(), ac: null, busy: false, needTap: false };
+    const MAX_CALL = 8;
+
+    function mediaErr(e, what) {
+      const n = e && e.name;
+      toast(n === 'NotAllowedError' || n === 'SecurityError' ? 'Trình duyệt đang chặn ' + what + '. Bấm biểu tượng ổ khoá cạnh thanh địa chỉ để cho phép.'
+        : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'Không tìm thấy ' + what + ' trên máy này.'
+        : n === 'NotReadableError' ? 'Ứng dụng khác đang dùng ' + what + '.' : 'Không mở được ' + what + '.', 'warn');
+    }
+    async function getTrack(kind) {
+      const s = await navigator.mediaDevices.getUserMedia(kind === 'audio'
+        ? { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }
+        : { video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' } });
+      return kind === 'audio' ? s.getAudioTracks()[0] : s.getVideoTracks()[0];
+    }
+    const senderOf = (pc, kind) => { const t = pc.getTransceivers().find(x => x.receiver && x.receiver.track && x.receiver.track.kind === kind); return t && t.sender; };
+    function pushOne(p) {
+      ['audio', 'video'].forEach(kd => {
+        const s = senderOf(p.pc, kd);
+        if (s) s.replaceTrack(kd === 'audio' ? (C.mic ? C.audio : null) : (C.cam ? C.video : null)).catch(() => {});
+      });
+    }
+    const pushTracks = () => C.peers.forEach(pushOne);
+    const callState = () => send('call', { on: C.on, mic: C.mic, cam: C.cam });
+    function ensureAC() {
+      if (C.ac) { if (C.ac.state === 'suspended') C.ac.resume().catch(() => {}); return; }
+      try { C.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { C.ac = null; }
+    }
+
+    async function joinCall(withMic) {
+      if (!R || C.on || C.busy) return;
+      if (!canRtc()) { toast('Trình duyệt này chưa hỗ trợ gọi thoại/video.', 'warn'); return; }
+      if (!window.isSecureContext) { toast('Cần mở trang bằng https để dùng micro và camera.', 'warn'); return; }
+      if (present().filter(m => m.call).length >= MAX_CALL - 1) { toast('Cuộc gọi đã đủ ' + MAX_CALL + ' người.', 'warn'); return; }
+      const code = R.code;
+      C.busy = true; ensureAC();
+      if (withMic) { try { C.audio = await getTrack('audio'); C.mic = true; } catch (e) { mediaErr(e, 'micro'); } }
+      C.busy = false;
+      if (!R || R.code !== code) { [C.audio].forEach(t => t && t.stop()); C.audio = null; C.mic = false; return; }
+      C.on = true;
+      callState();
+      sysMsg('Bạn đã vào cuộc gọi' + (C.mic ? '' : ' (micro đang tắt)') + '.');
+      syncPeers(); renderCall(); renderMembers();
+    }
+    function endCall(quietly) {
+      const was = C.on;
+      [...C.peers.keys()].forEach(closePeer);
+      [C.audio, C.video].forEach(t => { try { t && t.stop(); } catch (_) {} });
+      Object.assign(C, { on: false, mic: false, cam: false, audio: null, video: null, needTap: false });
+      C.tiles.forEach(t => { dropAn(t); t.el.remove(); }); C.tiles.clear();
+      if (C.ac) { try { C.ac.close(); } catch (_) {} C.ac = null; }
+      if (was && R && !quietly) { callState(); sysMsg('Bạn đã rời cuộc gọi.'); }
+      renderCall(); if (!quietly) renderMembers();
+    }
+    async function toggleMic() {
+      if (!C.on) return joinCall(true);
+      if (!C.audio) { try { C.audio = await getTrack('audio'); } catch (e) { mediaErr(e, 'micro'); return; } }
+      if (!C.on) { C.audio.stop(); C.audio = null; return; }
+      C.mic = !C.mic; pushTracks(); callState(); renderCall(); renderMembers();
+    }
+    async function toggleCam() {
+      if (!C.on) { await joinCall(false); if (!C.on) return; }
+      if (C.cam) { C.cam = false; try { C.video && C.video.stop(); } catch (_) {} C.video = null; }
+      else {
+        try { C.video = await getTrack('video'); } catch (e) { mediaErr(e, 'camera'); return; }
+        if (!C.on) { C.video.stop(); C.video = null; return; }
+        C.cam = true;
+        const v = C.video;
+        v.addEventListener('ended', () => { if (C.video === v) { C.cam = false; C.video = null; pushTracks(); callState(); renderCall(); } });
+      }
+      pushTracks(); callState(); renderCall(); renderMembers();
+    }
+
+    function newPeer(k, offerer) {
+      const pc = new RTCPeerConnection({ iceServers: ICE });
+      const p = { k, pc, offerer, stream: new MediaStream(), at: now() };
+      pc.ontrack = e => {
+        if (!p.stream.getTracks().includes(e.track)) p.stream.addTrack(e.track);
+        e.track.onunmute = () => renderCall();
+        renderCall();
+      };
+      pc.onconnectionstatechange = () => {
+        if (C.peers.get(k) !== p) return;
+        if (pc.connectionState === 'failed') { closePeer(k); setTimeout(syncPeers, 1500); }
+        renderCall();
+      };
+      C.peers.set(k, p);
+      return p;
+    }
+    function closePeer(k) {
+      const p = C.peers.get(k); if (!p) return;
+      C.peers.delete(k);
+      try { p.pc.ontrack = null; p.pc.onconnectionstatechange = null; p.pc.close(); } catch (_) {}
+    }
+    const waitIce = pc => new Promise(res => {
+      if (pc.iceGatheringState === 'complete') return res();
+      const t = setTimeout(res, 2500);
+      pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
+    });
+    async function callPeer(k) {
+      const p = newPeer(k, true), pc = p.pc;
+      try {
+        pc.addTransceiver('audio', { direction: 'sendrecv' });
+        pc.addTransceiver('video', { direction: 'sendrecv' });
+        pushOne(p);
+        await pc.setLocalDescription(await pc.createOffer());
+        await waitIce(pc);
+        if (C.peers.get(k) !== p || !R) return;
+        send('rtc', { to: k, kind: 'offer', sdp: pc.localDescription.sdp });
+      } catch (e) { console.warn('[StudyT Group] rtc offer', e); if (C.peers.get(k) === p) closePeer(k); }
+    }
+    async function onRtc(p) {
+      if (p.to !== R.me.k || !C.on || typeof p.sdp !== 'string' || p.sdp.length > 40000) return;
+      if (p.kind === 'offer') {
+        closePeer(p.from);
+        const peer = newPeer(p.from, false), pc = peer.pc;
+        try {
+          await pc.setRemoteDescription({ type: 'offer', sdp: p.sdp });
+          pc.getTransceivers().forEach(t => { try { t.direction = 'sendrecv'; } catch (_) {} });
+          pushOne(peer);
+          await pc.setLocalDescription(await pc.createAnswer());
+          await waitIce(pc);
+          if (C.peers.get(p.from) !== peer || !R) return;
+          send('rtc', { to: p.from, kind: 'answer', sdp: pc.localDescription.sdp });
+        } catch (e) { console.warn('[StudyT Group] rtc answer', e); if (C.peers.get(p.from) === peer) closePeer(p.from); }
+        renderCall();
+      } else if (p.kind === 'answer') {
+        const peer = C.peers.get(p.from);
+        if (!peer || !peer.offerer || peer.pc.signalingState !== 'have-local-offer') return;
+        try { await peer.pc.setRemoteDescription({ type: 'answer', sdp: p.sdp }); }
+        catch (e) { console.warn('[StudyT Group] rtc', e); closePeer(p.from); }
+      }
+    }
+    function syncPeers() {
+      if (!R) return;
+      const want = new Set(C.on ? present().filter(m => m.call).map(m => m.k) : []);
+      [...C.peers.keys()].forEach(k => { if (!want.has(k)) closePeer(k); });
+      want.forEach(k => {
+        if (!(R.me.k < k)) return; // bên kia gửi lời mời
+        const p = C.peers.get(k);
+        if (!p) callPeer(k);
+        else if (!['connected', 'connecting'].includes(p.pc.connectionState) && now() - p.at > 20000) { closePeer(k); callPeer(k); }
+        else if (p.pc.connectionState === 'connecting' && now() - p.at > 45000) { closePeer(k); callPeer(k); }
+      });
+    }
+
+    function dropAn(t) { if (t.an) { try { t.an.src.disconnect(); } catch (_) {} t.an = null; } }
+    function makeTile(p) {
+      const el = make('div', 'gr-tile' + (p.me ? ' me' : ''));
+      const v = make('video'); v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', ''); if (p.me) v.muted = true;
+      const av = make('span', 'gr-tav', initials(p.name)); av.style.setProperty('--h', hue(p.k.split(':')[0]));
+      const lab = make('span', 'gr-tname');
+      const st = make('span', 'gr-tst');
+      el.append(v, av, lab, st);
+      return { k: p.k, el, v, av, lab, st, me: !!p.me, lvl: 0, an: null };
+    }
+    function updateTile(t, p) {
+      const peer = C.peers.get(p.k);
+      if (t.me) { if (t.track !== C.video) { t.track = C.video; t.v.srcObject = C.video ? new MediaStream([C.video]) : null; } }
+      else { const s = peer ? peer.stream : null; if (t.v.srcObject !== s) t.v.srcObject = s; }
+      if (t.v.srcObject && t.v.paused) t.v.play().catch(() => { if (!t.me && !C.needTap) { C.needTap = true; renderCallBar(); } });
+      t.el.classList.toggle('cam', !!p.cam);
+      t.el.classList.toggle('muted', !p.mic);
+      const state = t.me ? 'connected' : peer ? peer.pc.connectionState : 'new';
+      t.el.dataset.conn = state;
+      const lab = (p.me ? 'Bạn' : p.name) + (p.mic ? '' : ' 🔇');
+      if (t.lab.textContent !== lab) t.lab.textContent = lab;
+      const st = t.me || state === 'connected' ? '' : state === 'failed' ? 'Không kết nối được' : 'Đang kết nối…';
+      if (t.st.textContent !== st) t.st.textContent = st;
+      // phân tích âm lượng để sáng viền người đang nói
+      const at = t.me ? (C.mic ? C.audio : null) : (peer && p.mic ? peer.stream.getAudioTracks()[0] : null) || null;
+      if ((t.an ? t.an.track : null) !== at) {
+        dropAn(t);
+        if (at && C.ac) {
+          try {
+            const src = C.ac.createMediaStreamSource(new MediaStream([at])), an = C.ac.createAnalyser();
+            an.fftSize = 512; src.connect(an);
+            t.an = { src, an, track: at, buf: new Uint8Array(an.fftSize) };
+          } catch (_) { t.an = null; }
+        }
+      }
+    }
+    function speaking() {
+      C.tiles.forEach(t => {
+        let on = false;
+        if (t.an) {
+          t.an.an.getByteTimeDomainData(t.an.buf);
+          let s = 0; for (let i = 0; i < t.an.buf.length; i++) { const d = (t.an.buf[i] - 128) / 128; s += d * d; }
+          t.lvl = t.lvl * .6 + Math.sqrt(s / t.an.buf.length) * .4;
+          on = t.lvl > .035;
+        } else t.lvl = 0;
+        if (t.el.classList.contains('talk') !== on) t.el.classList.toggle('talk', on);
+      });
+    }
+    function callPeople() {
+      const out = [];
+      if (C.on) out.push({ k: R.me.k, name: R.me.name, me: true, mic: C.mic, cam: C.cam });
+      present().filter(m => m.call).forEach(m => out.push({ k: m.k, name: m.name, mic: !!m.mic, cam: !!m.cam }));
+      return out;
+    }
+    function renderCallBar() {
+      if (!ui || !ui.callBar || !R) return;
+      const bar = ui.callBar; bar.replaceChildren();
+      const others = present().filter(m => m.call).length;
+      if (!C.on) {
+        bar.append(btn('🎙 ' + (others ? 'Tham gia gọi thoại' : 'Bắt đầu gọi thoại'), () => joinCall(true), 'primary'),
+          btn('📷 Gọi video', async () => { await joinCall(true); if (C.on && !C.cam) toggleCam(); }));
+        if (others) bar.append(btn('Chỉ nghe', () => joinCall(false), 'ghost'));
+        return;
+      }
+      const mic = btn(C.mic ? '🎙 Tắt micro' : '🔇 Bật micro', toggleMic, C.mic ? '' : 'primary');
+      mic.setAttribute('aria-pressed', String(C.mic)); mic.classList.add('gr-cbtn');
+      const cam = btn(C.cam ? '📷 Tắt camera' : '📷 Bật camera', toggleCam, '');
+      cam.setAttribute('aria-pressed', String(C.cam)); cam.classList.add('gr-cbtn');
+      bar.append(mic, cam);
+      if (C.needTap) bar.append(btn('🔊 Bấm để nghe mọi người', () => { C.needTap = false; ensureAC(); C.tiles.forEach(t => t.v.play().catch(() => {})); renderCallBar(); }, 'primary'));
+      bar.append(btn('Rời cuộc gọi', () => endCall(), 'danger'));
+    }
+    function renderCall() {
+      if (!ui || !ui.call || !R) return;
+      const people = callPeople();
+      const n = people.length;
+      ui.callInfo.textContent = n ? n + ' người trong cuộc gọi' : 'Chưa ai bật micro hay camera';
+      ui.call.classList.toggle('live', C.on);
+      ui.call.dataset.n = String(Math.min(n, 9));
+      const keep = new Set(people.map(p => p.k));
+      C.tiles.forEach((t, k) => { if (!keep.has(k)) { dropAn(t); t.el.remove(); C.tiles.delete(k); } });
+      people.forEach(p => {
+        let t = C.tiles.get(p.k);
+        if (!t) { t = makeTile(p); C.tiles.set(p.k, t); }
+        if (t.el.parentNode !== ui.callGrid) ui.callGrid.append(t.el);
+        updateTile(t, p);
+      });
+      ui.callGrid.hidden = !n;
+      ui.callNote.hidden = C.on && n > 1;
+      ui.callNote.textContent = C.on ? 'Đang chờ bạn học khác tham gia cuộc gọi…'
+        : n ? 'Mọi người đang nói chuyện. Tham gia để nghe và nói cùng.' : 'Bật micro để nói chuyện, bật camera để nhìn thấy nhau. Âm thanh và hình ảnh đi thẳng giữa các máy, không lưu lại ở đâu.';
+      renderCallBar();
+    }
+
+    /* ================= kết thúc phòng ================= */
+    function endRoom() {
+      if (!R || !isHost()) return;
+      if (!confirm('Kết thúc phòng "' + R.name + '" cho tất cả mọi người?\nMọi người sẽ được đưa ra khỏi phòng và cuộc gọi.')) return;
+      const n = R.name;
+      send('end', { roomName: R.name });
+      remember({ endedAt: new Date().toISOString() });
+      leave(true); render();
+      toast('Đã kết thúc phòng "' + n + '"', 'ok');
     }
 
     /* ================= Đố nhanh ================= */
@@ -438,7 +732,7 @@
       if (b) b.title = R ? 'Đang ở phòng ' + R.name + ' · ' + n + ' người' : '';
     }
     function render() { if (R) renderRoom(); else renderLobby(); setBadge(); }
-    function renderAll() { if (!ui) return render(); renderHead(); renderTimer(); renderMembers(); renderGoals(); renderQuiz(); renderChat(); setBadge(); }
+    function renderAll() { if (!ui) return render(); renderHead(); renderCall(); renderTimer(); renderMembers(); renderGoals(); renderQuiz(); renderChat(); setBadge(); }
 
     function renderLobby() {
       ui = null;
@@ -446,13 +740,13 @@
       const hero = make('section', 'gr-hero');
       const hl = make('div', 'gr-hero-l');
       hl.append(make('p', 'stn-eyebrow', 'Học cùng nhau, theo thời gian thực'), make('h3', '', 'Phòng học nhóm'),
-        make('p', 'stn-lead', 'Tạo phòng, gửi mã cho bạn bè rồi cùng bấm giờ tập trung. Phút học trong phòng được cộng vào tiến độ của từng người.'));
+        make('p', 'stn-lead', 'Tạo phòng, gửi mã cho bạn bè rồi cùng trò chuyện, gọi thoại, bật camera và bấm giờ tập trung. Phòng không giới hạn thời gian: mở đến khi mọi người rời đi hoặc chủ phòng kết thúc.'));
       const feats = make('ul', 'gr-feats');
-      [['⏱', 'Pomodoro chung'], ['👥', 'Ai đang tập trung'], ['💬', 'Trò chuyện & cổ vũ'], ['🎯', 'Mục tiêu chung'], ['⚡', 'Đố nhanh từ thẻ nhớ']].forEach(([i, t]) => { const li = make('li'); li.append(make('span', '', i), document.createTextNode(' ' + t)); feats.append(li); });
+      [['🎙', 'Gọi thoại'], ['📷', 'Gọi video'], ['💬', 'Trò chuyện realtime'], ['⏱', 'Pomodoro chung'], ['🎯', 'Mục tiêu chung'], ['⚡', 'Đố nhanh từ thẻ nhớ']].forEach(([i, t]) => { const li = make('li'); li.append(make('span', '', i), document.createTextNode(' ' + t)); feats.append(li); });
       hl.append(feats);
       const art = make('div', 'gr-hero-art'); art.setAttribute('aria-hidden', 'true');
       ['MA', 'TL', 'HN', 'QP'].forEach((n, i) => { const a = make('span', 'gr-av gr-av-' + i, n); art.append(a); });
-      art.append(make('b', 'gr-hero-clock', '25:00'));
+      art.append(make('b', 'gr-hero-clock', '● LIVE'));
       hero.append(hl, art);
       pane.append(hero);
 
@@ -462,16 +756,13 @@
       cf.append(make('h3', '', 'Tạo phòng mới'));
       const nm = E.field('Tên phòng', 'input', 'Ví dụ: Ôn Giải tích – nhóm 3'); nm.input.maxLength = 60;
       const subj = E.field('Mình sẽ học', 'input', 'Môn hoặc chủ đề (không bắt buộc)'); subj.input.maxLength = 60;
-      const pr = E.field('Nhịp Pomodoro', 'select');
-      PRESETS.forEach(([f, b]) => pr.input.add(new Option(f + ' phút học · ' + b + ' phút nghỉ', f + '/' + b)));
-      cf.append(nm.wrap, subj.wrap, pr.wrap);
+      cf.append(nm.wrap, subj.wrap, make('p', 'stpro-muted gr-nolimit', '♾ Không giới hạn thời gian — phòng mở đến khi mọi người rời đi hoặc bạn (chủ phòng) bấm “Kết thúc phòng”.'));
       const go = btn('Tạo phòng', null, 'primary'); go.type = 'submit'; cf.append(go);
       cf.addEventListener('submit', e => {
         e.preventDefault();
-        const [f, b] = pr.input.value.split('/').map(Number);
         const code = newCode();
         const name = nm.input.value.trim() || 'Phòng của ' + myName().split(' ').slice(-1)[0];
-        join(code, { create: true, name, focusMin: f, breakMin: b });
+        join(code, { create: true, name });
         if (R) { R.subject = subj.input.value.trim(); remember({ subject: R.subject }); renderMembers(); }
       });
       // vào phòng
@@ -497,8 +788,8 @@
         list.slice(0, 8).forEach(g => {
           const row = make('div', 'gr-rrow');
           const info = make('div', 'gr-rinfo');
-          info.append(make('b', '', g.name || 'Phòng ' + g.code), make('small', '', 'Mã ' + g.code + ' · ' + (g.minutes || 0) + ' phút đã học · ' + new Date(g.lastAt || g.createdAt).toLocaleDateString('vi-VN')));
-          row.append(make('span', 'gr-rcode', g.code), info, btn('Vào lại', () => join(g.code, { name: g.name })),
+          info.append(make('b', '', g.name || 'Phòng ' + g.code), make('small', '', 'Mã ' + g.code + ' · ' + (g.minutes || 0) + ' phút đã học · ' + new Date(g.lastAt || g.createdAt).toLocaleDateString('vi-VN') + (g.endedAt ? ' · đã kết thúc' : '')));
+          row.append(make('span', 'gr-rcode', g.code), info, g.endedAt ? btn('Mở lại', () => join(g.code, { name: g.name, create: true })) : btn('Vào lại', () => join(g.code, { name: g.name })),
             btn('Xoá', () => { D().groups = groups().filter(x => x.code !== g.code); try { localStorage.removeItem(chatKey(g.code)); } catch (_) {} save(); renderLobby(); }, 'ghost'));
           ul.append(row);
         });
@@ -518,6 +809,14 @@
       const chat = make('section', 'stpro-card gr-chat');
       const goals = ui.goals = make('section', 'stpro-card gr-goals');
       const quiz = ui.quiz = make('section', 'stpro-card gr-quiz');
+      const call = ui.call = make('section', 'stpro-card gr-call');
+      const ch = make('div', 'gr-mhead');
+      ui.callInfo = make('span', 'stpro-muted');
+      ch.append(make('h3', '', 'Gọi thoại & video'), ui.callInfo);
+      ui.callGrid = make('div', 'gr-tiles');
+      ui.callNote = make('p', 'stpro-muted gr-cnote');
+      ui.callBar = make('div', 'stpro-row gr-cbar');
+      call.append(ch, ui.callGrid, ui.callNote, ui.callBar);
       // chat có ô nhập cố định để không mất chữ khi vẽ lại
       chat.append(make('h3', '', 'Trò chuyện'));
       ui.chatList = make('div', 'gr-msgs'); ui.chatList.setAttribute('role', 'log'); ui.chatList.setAttribute('aria-live', 'polite');
@@ -527,14 +826,16 @@
       const ci = make('input'); ci.placeholder = 'Nhắn cho cả phòng…'; ci.maxLength = 400; ci.setAttribute('aria-label', 'Tin nhắn');
       const cs = btn('Gửi', null, 'primary'); cs.type = 'submit';
       cf.append(ci, cs);
-      cf.addEventListener('submit', e => { e.preventDefault(); sendChat(ci.value); ci.value = ''; ci.focus(); });
-      chat.append(ui.chatList, reacts, cf);
+      cf.addEventListener('submit', e => { e.preventDefault(); sendChat(ci.value); ci.value = ''; typingSent = 0; ci.focus(); });
+      ci.addEventListener('input', () => { if (ci.value.trim() && now() - typingSent > 2500) { typingSent = now(); send('typing'); } });
+      ui.typing = make('p', 'gr-typing'); ui.typing.setAttribute('aria-live', 'polite');
+      chat.append(ui.chatList, ui.typing, reacts, cf);
       const main = make('div', 'gr-main'), side = make('div', 'gr-side');
-      main.append(timerCard, members, quiz);
+      main.append(call, timerCard, members, quiz);
       side.append(chat, goals);
       const grid = make('div', 'gr-grid'); grid.append(main, side);
       pane.append(head, grid);
-      renderHead(); renderTimer(); renderMembers(); renderQuiz(); renderGoals(); renderChat(true);
+      renderHead(); renderCall(); renderTimer(); renderMembers(); renderQuiz(); renderGoals(); renderChat(true);
     }
 
     function renderHead() {
@@ -544,16 +845,19 @@
       const st = { online: ['on', 'Trực tuyến'], local: ['local', 'Chỉ trên máy này'], connecting: ['wait', 'Đang kết nối…'], reconnecting: ['wait', 'Đang kết nối lại…'] }[R.status] || ['wait', '…'];
       const pill = make('span', 'gr-conn gr-conn-' + st[0]); pill.append(make('i'), document.createTextNode(st[1]));
       if (st[0] === 'local') pill.title = 'Chưa kết nối được máy chủ thời gian thực (Supabase Realtime). Phòng chỉ hoạt động giữa các tab trên máy này.';
-      l.append(make('p', 'stn-eyebrow', 'Phòng học nhóm'), make('h3', '', R.name), pill);
+      ui.elapsed = make('span', 'gr-elapsed', 'Đã mở ' + hms(now() - R.openedAt));
+      ui.elapsed.title = 'Phòng không giới hạn thời gian';
+      l.append(make('p', 'stn-eyebrow', 'Phòng học nhóm'), make('h3', '', R.name), pill, ui.elapsed);
       const r = make('div', 'gr-head-r');
       const code = make('button', 'gr-code'); code.type = 'button'; code.title = 'Chép mã phòng';
       code.append(make('small', '', 'Mã phòng'), make('b', '', R.code));
       code.addEventListener('click', () => copy(R.code, 'Đã chép mã phòng'));
       const link = btn('Chép link mời', () => copy(location.origin + location.pathname + '?nhom=' + R.code, 'Đã chép đường liên kết mời'));
-      const out = btn('Rời phòng', () => leave(), 'danger');
+      const out = btn('Rời phòng', () => leave(), isHost() ? '' : 'danger');
       r.append(code, link);
       if (st[0] === 'local' && sbClient() && localStorage.getItem('studyt_group_local') !== '1') r.append(btn('Thử kết nối lại', () => { const c = R.code, n = R.name; leave(true); join(c, { name: n }); }));
       r.append(out);
+      if (isHost()) { const end = btn('Kết thúc phòng', endRoom, 'danger'); end.title = 'Kết thúc phòng cho tất cả mọi người'; r.append(end); }
       h.append(l, r);
     }
     async function copy(text, ok) {
@@ -632,7 +936,8 @@
         const info = make('div', 'gr-minfo');
         const nm = make('b', '', p.name + (p.me ? ' (bạn)' : '')); if (p.k === hk) { const cr = make('span', 'gr-crown', '👑'); cr.title = 'Chủ phòng'; nm.append(cr); }
         const s = ST[p.status] || ST.idle;
-        info.append(nm, make('small', 'gr-mst', s[0] + ' ' + s[1] + (p.subject ? ' · ' + p.subject : '')));
+        const live = p.me ? (C.on ? { mic: C.mic, cam: C.cam } : null) : (p.call ? p : null);
+        info.append(nm, make('small', 'gr-mst', s[0] + ' ' + s[1] + (p.subject ? ' · ' + p.subject : '') + (live ? ' · ' + (live.mic ? '🎙' : '🔇') + (live.cam ? '📷' : '') : '')));
         card.append(av, info, make('span', 'gr-mmin', (p.mins || 0) + '′'));
         card.title = (p.mins || 0) + ' phút đã học trong phòng lần này';
         grid.append(card);
@@ -757,12 +1062,13 @@
     /* ================= gắn vào ứng dụng ================= */
     window.StudyTGroup = {
       render, join: c => join(c), leave: () => leave(),
+      get call() { return { on: C.on, mic: C.mic, cam: C.cam, peers: [...C.peers.values()].map(p => ({ k: p.k, offerer: p.offerer, state: p.pc.connectionState, signal: p.pc.signalingState, ice: p.pc.iceConnectionState })) }; },
       get room() { return R ? { code: R.code, name: R.name, members: everyone().length, host: isHost(), timer: Object.assign({}, R.timer), status: R.status } : null; }
     };
     // Học viên khác (cùng tài khoản) không được thấy phòng của người trước khi đăng xuất
     new MutationObserver(() => { if (!authed() && R) leave(true); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('visibilitychange', () => { if (R) { if (!document.hidden) R.quietUntil = now() + HB_MS * 2; heartbeat(); if (!document.hidden) { renderAll(); } } });
-    addEventListener('pagehide', () => { if (R) send('bye'); });
+    addEventListener('pagehide', () => { if (R) { endCall(true); send('bye'); } });
     // Link mời ?nhom=CODE hoặc tải lại trang khi đang ở phòng
     const params = new URLSearchParams(location.search);
     const invite = cleanCode(params.get('nhom'));

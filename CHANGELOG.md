@@ -1,3 +1,16 @@
+# StudyT v71 — Không gian tự học thành trang riêng, Thành tích 3D, gọi thoại/video trong Học nhóm
+
+- **Trang riêng thay cho cửa sổ nổi:** bấm "Không gian tự học" là chuyển sang trang riêng ngay trong tab (địa chỉ `#tu-hoc/<mục>`), nút Quay lại/Tiến của trình duyệt hoạt động, Esc hoặc nút 🏠 để về Trang chủ. Nút bảng điều khiển (cạnh tiêu đề) thu gọn thanh tab bên trái để mục đang xem hiện toàn màn hình, bấm lại để mở thanh tab (nhớ lựa chọn trên máy).
+- **Thành tích 3D:** thay lưới huy hiệu bằng bạn đồng hành 3D xoay 360° (kéo để xoay, cuộn/chụm để phóng to, nhấp đúp để đặt lại, tự xoay khi để yên): chọn **🌱 Cây** (hạt → nảy mầm → cây con → cây non → cây trưởng thành → cổ thụ nở hoa, lá đung đưa theo gió, lá rơi) hoặc **🦋 Bướm** (kén xanh ngọc → kén sắp nở → phá kén → dang cánh → bay lượn). Lớn dần theo XP/cấp độ; mỗi huy hiệu thêm một bông hoa / một chú bướm. Dùng three.js tải từ CDN jsDelivr (cần Internet; không có mạng thì hiện thông báo).
+- **Tự động sao lưu:** bỏ 3 nút Đồng bộ ngay / Xuất dữ liệu / Nhập bản sao lưu; dữ liệu tự đồng bộ và tự lưu bản sao trên máy mỗi ngày (giữ 3 bản), có nút "Khôi phục" khi cần.
+- **Icon không khung:** bỏ khung vuông/tròn quanh icon trong Không gian tự học.
+- **Phòng AI:** menu dấu + ở chế độ tối là đen thuần.
+- **Học nhóm:**
+  - **Gọi thoại & video** (WebRTC, nối thẳng giữa các máy, tối đa 8 người): bật/tắt micro, camera, viền xanh khi ai đó đang nói, "Chỉ nghe". Tín hiệu kết nối đi qua kênh Supabase Realtime của phòng; không lưu âm thanh/hình ảnh. Có thể thêm máy chủ TURN qua `window.STUDYT_TURN = [{ urls, username, credential }]` cho mạng chặn kết nối trực tiếp.
+  - **"… đang nhập"** trong trò chuyện realtime.
+  - **Phòng không giới hạn thời gian:** bỏ chọn nhịp Pomodoro khi tạo phòng (đồng hồ chung vẫn dùng được trong phòng, tuỳ chọn); đầu phòng hiện "Đã mở h:mm:ss". Phòng mở đến khi mọi người rời đi hoặc **chủ phòng bấm "Kết thúc phòng"** — mọi người được đưa ra khỏi phòng; phòng gần đây ghi "đã kết thúc" và có nút "Mở lại".
+- Không cần chạy thêm SQL trên Supabase.
+
 # StudyT v70 — Phòng học nhóm
 
 Tab mới **Học nhóm** trong Không gian tự học (nhóm Học, ngay dưới Phòng học AI).

@@ -302,3 +302,16 @@ html[data-theme=light] #study-chat .tutor-composer{box-shadow:0 10px 0 5px #f6f7
 html[data-theme=light] :is(.tutor-actions summary,.tutor-mic):hover{background:#eef2f7}
 html[data-theme=light] .chat-reply{background:transparent}
 html[data-theme=light] #study-chat{box-shadow:0 -6px 24px #0f172a14!important}
+
+/* v71: menu "+" và các bảng nổi màu đen thuần (giao diện tối); icon không còn khung vuông */
+html:not([data-theme=light]) .tutor-actions .composer-popup,
+html:not([data-theme=light]) .conversation-actions{background:#000!important;border-color:#2a2a2a!important;box-shadow:0 14px 40px rgba(0,0,0,.7)}
+html:not([data-theme=light]) .tutor-actions .composer-popup button,
+html:not([data-theme=light]) .conversation-actions button{background:#000!important;color:#ededed}
+html:not([data-theme=light]) .tutor-actions .composer-popup button:hover,
+html:not([data-theme=light]) .conversation-actions button:hover{background:#1a1a1a!important}
+html[data-theme=light] .tutor-actions .composer-popup button{background:#fff!important}
+html[data-theme=light] .tutor-actions .composer-popup button:hover{background:#eef2f7!important}
+header details>summary[aria-label]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+header details>summary[aria-label]:hover{background:#1f1f1f!important}
+html[data-theme=light] header details>summary[aria-label]:hover{background:#eef2f7!important}
