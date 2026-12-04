@@ -1,3 +1,22 @@
+# StudyT v75 — TURN dễ cài hơn
+
+- Hàm `studyt-turn` nhận được **nguyên đoạn "RTCConfiguration snippet" của Metered** dán vào secret `TURN_URLS`; hàm tự lọc ra địa chỉ `turn:`/`turns:`, username và credential. Vẫn nhận kiểu cũ (danh sách địa chỉ cách nhau dấu phẩy + `TURN_USERNAME` + `TURN_CREDENTIAL`).
+
+# StudyT v74 — Sửa gọi thoại/video trong Học nhóm (không nghe được tiếng)
+
+- **Kết nối nhanh và chắc hơn:** gửi địa chỉ kết nối ngay khi tìm thấy (trickle ICE) thay vì chờ 2,5 giây rồi gửi một lần, nên không còn bỏ sót địa chỉ qua STUN trên điện thoại. Thêm STUN của Cloudflare. Mạng chập chờn (đổi wifi ↔ 4G) thì tự khởi động lại đường kết nối. Kết nối treo quá 25 giây thì tự gọi lại.
+- **Phát tiếng ổn định hơn:** tiếng của mỗi người phát qua thẻ `<audio>` riêng, còn hình qua `<video>` luôn tắt tiếng; ổn định hơn trên iPhone và Android. Nếu trình duyệt chặn tự phát âm thanh thì hiện nút "🔊 Bấm để nghe mọi người".
+- **Báo rõ khi mạng chặn:** khi không nối được 2 lần, ô của người đó ghi "Mạng chặn kết nối trực tiếp" kèm hướng dẫn.
+- **Máy chủ chuyển tiếp TURN (cần cho 4G, wifi trường/công ty):** Edge Function mới `supabase/functions/studyt-turn`. Chỉ người đã đăng nhập mới được cấp; khoá bí mật nằm trên máy chủ.
+
+## Cách bật TURN (một lần)
+1. Chọn một nhà cung cấp và đặt bí mật trong Supabase → Edge Functions → Secrets:
+   - **Cloudflare Realtime TURN** (dash.cloudflare.com → Realtime → TURN Server → tạo khoá): `CF_TURN_KEY_ID`, `CF_TURN_KEY_API_TOKEN`
+   - hoặc **Metered.ca** (metered.ca → TURN Server): `METERED_APP` (tên app trong `<tên>.metered.live`), `METERED_API_KEY`
+   - hoặc TURN tự dựng (coturn): `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL`
+2. Deploy: `supabase functions deploy studyt-turn`
+3. Không cần chạy SQL. Chưa bật TURN thì cuộc gọi vẫn chạy được khi hai máy ở mạng cho phép kết nối trực tiếp.
+
 # StudyT v73 — Tài khoản bị xoá thì đăng xuất ngay
 
 - Khi quản trị viên xoá một tài khoản, máy đang đăng nhập tài khoản đó bị đăng xuất ngay, hiện thông báo "Tài khoản đã bị xoá" và xoá dữ liệu cục bộ của tài khoản trên máy.

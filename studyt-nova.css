@@ -944,3 +944,5 @@ html[data-theme=dark] .gw-stage{background:radial-gradient(55% 50% at 50% 45%,#0
 html:not([data-theme=dark]) .gw-stage{background:radial-gradient(55% 50% at 50% 45%,#eef4fb 0%,var(--nv-bg) 72%)}
 /* Nút ngay dưới ô trống không dính sát vào ô */
 html body #stpro-app.stn-app .stpro-empty+button,html body #stpro-app.stn-app .stpro-empty+.stpro-row{margin-top:16px}
+.gr-tile audio{display:none}
+.gr-cnote.warn{color:#f59e0b;font-weight:600}

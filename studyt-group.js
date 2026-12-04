@@ -386,9 +386,29 @@
        Mỗi cặp người trong cuộc gọi có một kết nối riêng; người có mã nhỏ hơn gửi lời mời (offer), người kia trả lời.
        Tín hiệu kết nối đi qua kênh của phòng (tin "rtc" có người nhận "to"). Luôn mở sẵn 1 kênh âm thanh + 1 kênh hình,
        bật/tắt micro, camera chỉ thay track (replaceTrack) nên không phải thương lượng lại. */
-    const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }].concat(Array.isArray(window.STUDYT_TURN) ? window.STUDYT_TURN : []);
+    const STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
     const canRtc = () => !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-    const C = { on: false, mic: false, cam: false, audio: null, video: null, peers: new Map(), tiles: new Map(), ac: null, busy: false, needTap: false };
+    const C = { on: false, mic: false, cam: false, audio: null, video: null, peers: new Map(), tiles: new Map(), ac: null, busy: false, needTap: false, ice: null, pendIce: new Map(), fails: new Map() };
+    // Máy chủ chuyển tiếp TURN: cần cho mạng 4G / wifi trường, công ty (chặn kết nối trực tiếp giữa hai máy).
+    // Lấy thông tin đăng nhập TURN tạm thời từ Supabase Edge Function "studyt-turn" (khoá bí mật nằm trên máy chủ).
+    let iceCache = null, iceAt = 0, iceTried = 0, hasTurn = false;
+    async function iceServers() {
+      const extra = Array.isArray(window.STUDYT_TURN) ? window.STUDYT_TURN.filter(s => s && s.urls) : [];
+      if (iceCache && now() - iceAt < 6 * 3600e3) return iceCache;
+      let list = [];
+      const c = sbClient();
+      if (c && c.functions && now() - iceTried > 60000) {
+        iceTried = now();
+        try {
+          const r = await Promise.race([c.functions.invoke('studyt-turn', { body: {} }), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 6000))]);
+          if (r && !r.error && r.data && Array.isArray(r.data.iceServers)) list = r.data.iceServers.filter(s => s && s.urls).slice(0, 12);
+        } catch (_) {}
+      }
+      const all = STUN.concat(list, extra);
+      hasTurn = all.some(s => [].concat(s.urls).some(u => /^turns?:/i.test(String(u))));
+      if (list.length) { iceCache = all; iceAt = now(); }
+      return all;
+    }
     const MAX_CALL = 8;
 
     function mediaErr(e, what) {
@@ -425,6 +445,7 @@
       const code = R.code;
       C.busy = true; ensureAC();
       if (withMic) { try { C.audio = await getTrack('audio'); C.mic = true; } catch (e) { mediaErr(e, 'micro'); } }
+      try { C.ice = await iceServers(); } catch (_) { C.ice = STUN; }
       C.busy = false;
       if (!R || R.code !== code) { [C.audio].forEach(t => t && t.stop()); C.audio = null; C.mic = false; return; }
       C.on = true;
@@ -437,6 +458,7 @@
       [...C.peers.keys()].forEach(closePeer);
       [C.audio, C.video].forEach(t => { try { t && t.stop(); } catch (_) {} });
       Object.assign(C, { on: false, mic: false, cam: false, audio: null, video: null, needTap: false });
+      C.pendIce.clear(); C.fails.clear();
       C.tiles.forEach(t => { dropAn(t); t.el.remove(); }); C.tiles.clear();
       if (C.ac) { try { C.ac.close(); } catch (_) {} C.ac = null; }
       if (was && R && !quietly) { callState(); sysMsg('Bạn đã rời cuộc gọi.'); }
@@ -461,17 +483,27 @@
       pushTracks(); callState(); renderCall(); renderMembers();
     }
 
-    function newPeer(k, offerer) {
-      const pc = new RTCPeerConnection({ iceServers: ICE });
-      const p = { k, pc, offerer, stream: new MediaStream(), at: now() };
+    function newPeer(k, offerer, sid) {
+      const pc = new RTCPeerConnection({ iceServers: C.ice || STUN });
+      const p = { k, pc, offerer, sid, at: now(), audio: null, video: null, out: [], outT: 0, ok: false };
+      // Trickle ICE: gửi từng địa chỉ kết nối ngay khi tìm được (nhanh hơn, không bỏ sót địa chỉ qua STUN/TURN)
+      const flush = () => { p.outT = 0; if (C.peers.get(k) !== p) return; while (p.out.length) send('rtc', { to: k, kind: 'ice', sid: p.sid, cands: p.out.splice(0, 20) }); };
+      pc.onicecandidate = e => {
+        if (!e.candidate || !e.candidate.candidate) return;
+        p.out.push({ c: e.candidate.candidate, m: e.candidate.sdpMid, i: e.candidate.sdpMLineIndex });
+        if (!p.outT) p.outT = setTimeout(flush, 150);
+      };
       pc.ontrack = e => {
-        if (!p.stream.getTracks().includes(e.track)) p.stream.addTrack(e.track);
+        if (e.track.kind === 'audio') p.audio = e.track; else if (e.track.kind === 'video') p.video = e.track;
         e.track.onunmute = () => renderCall();
         renderCall();
       };
       pc.onconnectionstatechange = () => {
         if (C.peers.get(k) !== p) return;
-        if (pc.connectionState === 'failed') { closePeer(k); setTimeout(syncPeers, 1500); }
+        const s = pc.connectionState;
+        if (s === 'connected') { p.ok = true; C.fails.delete(k); }
+        else if (s === 'failed') { C.fails.set(k, (C.fails.get(k) || 0) + 1); closePeer(k); if (R && R.me.k < k) setTimeout(syncPeers, 1200); }
+        else if (s === 'disconnected') setTimeout(() => { if (C.peers.get(k) === p && pc.connectionState === 'disconnected') restartPeer(p); }, 5000);
         renderCall();
       };
       C.peers.set(k, p);
@@ -480,44 +512,68 @@
     function closePeer(k) {
       const p = C.peers.get(k); if (!p) return;
       C.peers.delete(k);
-      try { p.pc.ontrack = null; p.pc.onconnectionstatechange = null; p.pc.close(); } catch (_) {}
+      clearTimeout(p.outT);
+      try { p.pc.onicecandidate = null; p.pc.ontrack = null; p.pc.onconnectionstatechange = null; p.pc.close(); } catch (_) {}
     }
-    const waitIce = pc => new Promise(res => {
-      if (pc.iceGatheringState === 'complete') return res();
-      const t = setTimeout(res, 2500);
-      pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
-    });
+    function addCands(peer, list) { list.forEach(x => { peer.pc.addIceCandidate({ candidate: x.c, sdpMid: x.m, sdpMLineIndex: x.i }).catch(() => {}); }); }
+    function drainIce(peer) { const key = peer.k + '|' + peer.sid, q = C.pendIce.get(key); if (q) { C.pendIce.delete(key); addCands(peer, q); } }
     async function callPeer(k) {
-      const p = newPeer(k, true), pc = p.pc;
+      const p = newPeer(k, true, uid()), pc = p.pc;
       try {
         pc.addTransceiver('audio', { direction: 'sendrecv' });
         pc.addTransceiver('video', { direction: 'sendrecv' });
         pushOne(p);
         await pc.setLocalDescription(await pc.createOffer());
-        await waitIce(pc);
         if (C.peers.get(k) !== p || !R) return;
-        send('rtc', { to: k, kind: 'offer', sdp: pc.localDescription.sdp });
+        send('rtc', { to: k, kind: 'offer', sid: p.sid, sdp: pc.localDescription.sdp });
       } catch (e) { console.warn('[StudyT Group] rtc offer', e); if (C.peers.get(k) === p) closePeer(k); }
     }
+    // Mạng chập chờn (đổi wifi ↔ 4G…): khởi động lại đường kết nối mà không phải gọi lại từ đầu
+    async function restartPeer(p) {
+      if (C.peers.get(p.k) !== p || !R) return;
+      if (!p.offerer) return; // bên mời sẽ khởi động lại
+      try {
+        if (p.pc.restartIce) p.pc.restartIce();
+        await p.pc.setLocalDescription(await p.pc.createOffer({ iceRestart: true }));
+        if (C.peers.get(p.k) !== p) return;
+        send('rtc', { to: p.k, kind: 'offer', sid: p.sid, sdp: p.pc.localDescription.sdp });
+      } catch (e) { closePeer(p.k); setTimeout(syncPeers, 800); }
+    }
     async function onRtc(p) {
-      if (p.to !== R.me.k || !C.on || typeof p.sdp !== 'string' || p.sdp.length > 40000) return;
+      if (p.to !== R.me.k || !C.on) return;
+      const sid = clip(p.sid, 40); if (!sid) return;
+      if (p.kind === 'ice') {
+        if (!Array.isArray(p.cands)) return;
+        const list = p.cands.slice(0, 30).filter(x => x && typeof x.c === 'string' && x.c.length < 800).map(x => ({ c: x.c, m: x.m == null ? null : clip(x.m, 20), i: x.i == null ? null : +x.i }));
+        const peer = C.peers.get(p.from);
+        if (!peer || peer.sid !== sid || !peer.pc.remoteDescription) {
+          const key = p.from + '|' + sid, q = C.pendIce.get(key) || [];
+          q.push(...list); C.pendIce.set(key, q.slice(-120));
+          if (C.pendIce.size > 40) C.pendIce.delete(C.pendIce.keys().next().value);
+          return;
+        }
+        addCands(peer, list);
+        return;
+      }
+      if (typeof p.sdp !== 'string' || p.sdp.length > 40000) return;
       if (p.kind === 'offer') {
-        closePeer(p.from);
-        const peer = newPeer(p.from, false), pc = peer.pc;
+        let peer = C.peers.get(p.from);
+        const renego = !!(peer && peer.sid === sid && !peer.offerer);
+        if (!renego) { closePeer(p.from); peer = newPeer(p.from, false, sid); }
+        const pc = peer.pc;
         try {
           await pc.setRemoteDescription({ type: 'offer', sdp: p.sdp });
-          pc.getTransceivers().forEach(t => { try { t.direction = 'sendrecv'; } catch (_) {} });
-          pushOne(peer);
+          if (!renego) { pc.getTransceivers().forEach(t => { try { t.direction = 'sendrecv'; } catch (_) {} }); pushOne(peer); }
+          drainIce(peer);
           await pc.setLocalDescription(await pc.createAnswer());
-          await waitIce(pc);
           if (C.peers.get(p.from) !== peer || !R) return;
-          send('rtc', { to: p.from, kind: 'answer', sdp: pc.localDescription.sdp });
+          send('rtc', { to: p.from, kind: 'answer', sid, sdp: pc.localDescription.sdp });
         } catch (e) { console.warn('[StudyT Group] rtc answer', e); if (C.peers.get(p.from) === peer) closePeer(p.from); }
         renderCall();
       } else if (p.kind === 'answer') {
         const peer = C.peers.get(p.from);
-        if (!peer || !peer.offerer || peer.pc.signalingState !== 'have-local-offer') return;
-        try { await peer.pc.setRemoteDescription({ type: 'answer', sdp: p.sdp }); }
+        if (!peer || !peer.offerer || peer.sid !== sid || peer.pc.signalingState !== 'have-local-offer') return;
+        try { await peer.pc.setRemoteDescription({ type: 'answer', sdp: p.sdp }); drainIce(peer); }
         catch (e) { console.warn('[StudyT Group] rtc', e); closePeer(p.from); }
       }
     }
@@ -526,39 +582,55 @@
       const want = new Set(C.on ? present().filter(m => m.call).map(m => m.k) : []);
       [...C.peers.keys()].forEach(k => { if (!want.has(k)) closePeer(k); });
       want.forEach(k => {
-        if (!(R.me.k < k)) return; // bên kia gửi lời mời
         const p = C.peers.get(k);
+        if (!(R.me.k < k)) { // bên kia gửi lời mời; kết nối treo quá lâu thì bỏ để nhận lời mời mới
+          if (p && !p.ok && now() - p.at > 40000) closePeer(k);
+          return;
+        }
         if (!p) callPeer(k);
-        else if (!['connected', 'connecting'].includes(p.pc.connectionState) && now() - p.at > 20000) { closePeer(k); callPeer(k); }
-        else if (p.pc.connectionState === 'connecting' && now() - p.at > 45000) { closePeer(k); callPeer(k); }
+        else if (!p.ok && now() - p.at > 25000) { C.fails.set(k, (C.fails.get(k) || 0) + 1); closePeer(k); callPeer(k); }
       });
+      renderCall();
     }
 
     function dropAn(t) { if (t.an) { try { t.an.src.disconnect(); } catch (_) {} t.an = null; } }
     function makeTile(p) {
       const el = make('div', 'gr-tile' + (p.me ? ' me' : ''));
-      const v = make('video'); v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', ''); if (p.me) v.muted = true;
+      // Hình và tiếng tách riêng: <video> luôn tắt tiếng, tiếng phát qua <audio> (ổn định hơn trên iPhone/Android)
+      const v = make('video'); v.autoplay = true; v.playsInline = true; v.muted = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      const a = p.me ? null : make('audio');
+      if (a) { a.autoplay = true; a.setAttribute('playsinline', ''); a.volume = 1; }
       const av = make('span', 'gr-tav', initials(p.name)); av.style.setProperty('--h', hue(p.k.split(':')[0]));
       const lab = make('span', 'gr-tname');
       const st = make('span', 'gr-tst');
-      el.append(v, av, lab, st);
-      return { k: p.k, el, v, av, lab, st, me: !!p.me, lvl: 0, an: null };
+      el.append(v, av, lab, st); if (a) el.append(a);
+      return { k: p.k, el, v, a, av, lab, st, me: !!p.me, lvl: 0, an: null, vt: null, at: null };
+    }
+    function playEl(el, isAudio) {
+      if (!el || !el.srcObject || !el.paused) return;
+      el.play().catch(() => { if (isAudio && !C.needTap) { C.needTap = true; renderCallBar(); } });
     }
     function updateTile(t, p) {
       const peer = C.peers.get(p.k);
-      if (t.me) { if (t.track !== C.video) { t.track = C.video; t.v.srcObject = C.video ? new MediaStream([C.video]) : null; } }
-      else { const s = peer ? peer.stream : null; if (t.v.srcObject !== s) t.v.srcObject = s; }
-      if (t.v.srcObject && t.v.paused) t.v.play().catch(() => { if (!t.me && !C.needTap) { C.needTap = true; renderCallBar(); } });
+      const vt = t.me ? C.video : (peer ? peer.video : null);
+      if (t.vt !== vt) { t.vt = vt; t.v.srcObject = vt ? new MediaStream([vt]) : null; }
+      if (t.a) {
+        const at = peer ? peer.audio : null;
+        if (t.at !== at) { t.at = at; t.a.srcObject = at ? new MediaStream([at]) : null; }
+        playEl(t.a, true);
+      }
+      playEl(t.v, false);
       t.el.classList.toggle('cam', !!p.cam);
       t.el.classList.toggle('muted', !p.mic);
       const state = t.me ? 'connected' : peer ? peer.pc.connectionState : 'new';
       t.el.dataset.conn = state;
       const lab = (p.me ? 'Bạn' : p.name) + (p.mic ? '' : ' 🔇');
       if (t.lab.textContent !== lab) t.lab.textContent = lab;
-      const st = t.me || state === 'connected' ? '' : state === 'failed' ? 'Không kết nối được' : 'Đang kết nối…';
+      const blocked = !t.me && (C.fails.get(p.k) || 0) >= 2 && !hasTurn;
+      const st = t.me || state === 'connected' ? '' : blocked ? 'Mạng chặn kết nối trực tiếp' : state === 'disconnected' ? 'Mất kết nối, đang nối lại…' : 'Đang kết nối…';
       if (t.st.textContent !== st) t.st.textContent = st;
       // phân tích âm lượng để sáng viền người đang nói
-      const at = t.me ? (C.mic ? C.audio : null) : (peer && p.mic ? peer.stream.getAudioTracks()[0] : null) || null;
+      const at = t.me ? (C.mic ? C.audio : null) : (peer && p.mic ? peer.audio : null) || null;
       if ((t.an ? t.an.track : null) !== at) {
         dropAn(t);
         if (at && C.ac) {
@@ -603,7 +675,7 @@
       const cam = btn(C.cam ? '📷 Tắt camera' : '📷 Bật camera', toggleCam, '');
       cam.setAttribute('aria-pressed', String(C.cam)); cam.classList.add('gr-cbtn');
       bar.append(mic, cam);
-      if (C.needTap) bar.append(btn('🔊 Bấm để nghe mọi người', () => { C.needTap = false; ensureAC(); C.tiles.forEach(t => t.v.play().catch(() => {})); renderCallBar(); }, 'primary'));
+      if (C.needTap) bar.append(btn('🔊 Bấm để nghe mọi người', () => { C.needTap = false; ensureAC(); C.tiles.forEach(t => { if (t.a) t.a.play().catch(() => {}); t.v.play().catch(() => {}); }); renderCallBar(); }, 'primary'));
       bar.append(btn('Rời cuộc gọi', () => endCall(), 'danger'));
     }
     function renderCall() {
@@ -622,8 +694,11 @@
         updateTile(t, p);
       });
       ui.callGrid.hidden = !n;
-      ui.callNote.hidden = C.on && n > 1;
-      ui.callNote.textContent = C.on ? 'Đang chờ bạn học khác tham gia cuộc gọi…'
+      const blocked = C.on && !hasTurn && [...C.fails.values()].some(x => x >= 2);
+      ui.callNote.hidden = C.on && n > 1 && !blocked;
+      ui.callNote.classList.toggle('warn', blocked);
+      ui.callNote.textContent = blocked ? 'Không nối được âm thanh: mạng của bạn hoặc người kia (4G, wifi trường/công ty) chặn kết nối trực tiếp. Hãy thử cùng một wifi khác, hoặc nhờ quản trị viên bật máy chủ chuyển tiếp TURN (hướng dẫn trong CHANGELOG v74).'
+        : C.on ? 'Đang chờ bạn học khác tham gia cuộc gọi…'
         : n ? 'Mọi người đang nói chuyện. Tham gia để nghe và nói cùng.' : 'Bật micro để nói chuyện, bật camera để nhìn thấy nhau. Âm thanh và hình ảnh đi thẳng giữa các máy, không lưu lại ở đâu.';
       renderCallBar();
     }
