@@ -74,6 +74,8 @@ function renderProfileMessage(user){
 async function check(manual=false){
  if(checking)return checking;
  if(!document.body.classList.contains('authed')){display(false);return false}
+ /* v84: ứng dụng học viên không còn bắt xác nhận Gmail (chỉ trang quản trị giữ cổng này) */
+ if(!IS_ADMIN){display(false);return true}
  checking=(async()=>{
   try{
    const s=client();if(!s)throw new Error('Không kết nối được dịch vụ xác thực.');

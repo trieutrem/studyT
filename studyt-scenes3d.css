@@ -265,3 +265,7 @@ html body .gr-dx{width:34px;height:34px;border:0!important;border-radius:0!impor
 .gr-recbadge[hidden]{display:none}
 html body .gr-stage .gr-dx svg{width:20px!important;height:20px!important;min-width:20px}
 html body .gr-stage .gr-ibtn svg{width:22px!important;height:22px!important}
+
+/* ===== v82 ===== */
+.gw-mtitle{text-align:center!important}
+html body #stpro-app.stn-app .stpro-status{background:#000!important;border-top-color:#1f1f1f!important;color:#b5b5b5}

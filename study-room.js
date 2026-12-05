@@ -29,13 +29,13 @@ function mount(){
  const button=document.createElement('button');
  button.className='room-entry';
  button.innerHTML=`<span class="ic" aria-hidden="true">${window.I3('openbook')}</span><span></span><b class="room-dot" hidden></b>`;
- const label=()=>{button.children[1].textContent=document.documentElement.lang==='en'?'Study space':'Không gian tự học'};
+ const label=()=>{button.children[1].textContent=document.documentElement.lang==='en'?'Spaces':'Không gian'};
  label();new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  button.onclick=e=>{
  e.stopPropagation();
  if(typeof me==='undefined'||!me?.id)return;
  // Không gian tự học: phòng học AI gốc + công cụ tự học (Hôm nay, Thẻ nhớ, Luyện tập, Tập trung, Kế hoạch…)
- if(window.StudyTPro?.ext&&!window.StudyTPro.admin&&window.StudyTLearn){window.StudyTPro.open('today');return}
+ if(window.StudyTPro?.ext&&!window.StudyTPro.admin&&window.StudyTLearn){if(window.StudySpaces){window.StudySpaces.choose()}else window.StudyTPro.open('today');return}
  const dialog=document.createElement('dialog'),frame=makeFrame();
  dialog.style='padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000';
  dialog.append(frame);document.body.append(dialog);

@@ -92,7 +92,7 @@
     const brand = make('div', 'stn-brand');
     // v76: ảnh đại diện của người dùng thay cho biểu tượng quyển sách
     const logo = make('span', 'stn-logo stn-avatar'); logo.setAttribute('aria-hidden', 'true'); brand.append(logo);
-    const bt = make('div'); bt.append(make('strong', '', 'Không gian tự học'), make('small', '', 'StudyT'));
+    const bt = make('div'); bt.append(make('strong', '', 'Không gian học tập'), make('small', '', 'StudyT'));
     brand.append(bt);
     let logoSig = '';
     function paintLogo() {
@@ -163,11 +163,12 @@
       examlog: ['Kết quả thi', 'clipboard', 'Điểm và chủ đề cần ôn lại'],
       badges: ['Thành tích', 'badge', 'Cấp độ, điểm kinh nghiệm và huy hiệu']
     };
-    const GROUPS = [['Học', ['today', 'room', 'group', 'review', 'quiz', 'mistakes', 'notebook', 'study']], ['Tổ chức', ['roadmap', 'plan', 'journal']], ['Theo dõi', ['progress', 'examlog', 'badges']]];
+    const GROUPS = [['Học', ['today', 'room', 'group', 'review', 'quiz', 'mistakes', 'notebook', 'study']], ['Tổ chức', ['roadmap', 'plan', 'journal']], ['Theo dõi', ['progress', 'badges']]];
     const panes = {};
     ['today', 'room', 'group', 'quiz', 'mistakes', 'roadmap', 'plan', 'journal', 'badges'].forEach(id => { panes[id] = E.addTab(id, META[id][0]); });
     E.tabs.querySelectorAll('button[data-tab]').forEach(b => { const m = META[b.dataset.tab]; if (!m) return; b.innerHTML = '<span class="stn-ic" aria-hidden="true">' + icon(m[1]) + '</span><span class="stn-lb"></span><span class="stn-badge" hidden></span>'; b.querySelector('.stn-lb').textContent = m[0]; b.setAttribute('aria-label', m[0]); });
     const byId = id => E.tabs.querySelector('button[data-tab="' + id + '"]');
+    { const ex = byId('examlog'); if (ex) ex.remove(); }
     GROUPS.forEach(([label, ids]) => { E.tabs.append(make('div', 'stn-group', label)); ids.forEach(id => { const b = byId(id); if (b) E.tabs.append(b); }); });
     E.tabs.setAttribute('aria-label', 'Các mục của không gian tự học');
     const paneOf = id => E.body.querySelector('.stpro-pane[data-pane="' + id + '"]');
@@ -247,7 +248,7 @@
       if (overdue.length) sug.push(['⚠️', overdue.length + ' việc đã quá hạn', overdue.slice(0, 2).map(t => t.title).join(' · '), () => go('plan')]);
       if (exams[0] && exams[0].left <= 21) sug.push(['🎯', 'Còn ' + exams[0].left + ' ngày đến ' + exams[0].name, 'Luyện đề với thẻ ' + (exams[0].subject || 'của môn này'), () => { quizTag = exams[0].subject || ''; go('quiz'); }]);
       const weak = (d.examResults || []).find(r => r.wrongTopics && r.score < 8);
-      if (weak) sug.push(['📌', 'Ôn lại chủ đề yếu', weak.subject + ': ' + weak.wrongTopics.slice(0, 60), () => go('examlog')]);
+      if (weak) sug.push(['📌', 'Ôn lại chủ đề yếu', weak.subject + ': ' + weak.wrongTopics.slice(0, 60), () => go('mistakes')]);
       if (s.todayMin && !(d.journal || []).some(j => j.date === dk(t0))) sug.push(['📔', 'Viết nhật ký cuối ngày', '3 câu hỏi, 2 phút', () => go('journal')]);
       if (sug.length < 4 && window.StudyTRoom) sug.push(['💡', 'Hỏi gia sư AI về bài đang học', 'Tải PDF, ảnh hoặc video rồi hỏi theo từng trang', () => go('room')]);
       if (!sug.length) sug.push(['🌿', 'Mọi thứ đã xong', 'Nghỉ ngơi hoặc thêm thẻ mới cho ngày mai', () => go('review')]);
@@ -549,7 +550,7 @@
         row.append(make('span', 'gw-mic', ic), info, right);
         list.append(row);
       });
-      how.append(make('h3', 'gw-mtitle', 'Cột mốc · ' + gotN + '/' + BADGES.length + ' (mỗi cột mốc = ' + KINDS[kind][3] + ')'), list);
+      how.append(make('h3', 'gw-mtitle', 'Các cột mốc'), list);
       B.append(how);
     }
     const STAGE_FROM = (kind, g) => { let f = 0; ((window.StudyTGrow && window.StudyTGrow.STAGES[kind]) || []).forEach(s => { if (g >= s[0]) f = s[0]; }); return f; };

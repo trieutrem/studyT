@@ -332,7 +332,7 @@ img,video{max-width:100%}
   <div class="panel">
     <div class="tabs2"><button class="secondary" id="tabLogin">Đăng nhập</button><button class="ghost" id="tabReg">Đăng ký</button></div>
     <label class="field" id="fName" style="display:none"><span>Họ và tên</span><input id="auName" autocomplete="name"></label>
-    <label class="field"><span id="auUserLabel">Gmail hoặc tên đăng nhập cũ</span><input id="auUser" autocomplete="username" autocapitalize="none" placeholder="Gmail hoặc tên đăng nhập cũ"></label>
+    <label class="field"><span id="auUserLabel">Email</span><input id="auUser" autocomplete="username" autocapitalize="none" inputmode="email" placeholder="tenban@gmail.com"></label>
     <label class="field" id="fGmail" style="display:none"><span>Gmail <b aria-hidden="true">*</b></span><input id="auEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="tenban@gmail.com" required><small>Dùng Gmail thật để xác nhận và bảo vệ tài khoản. Mỗi địa chỉ Gmail chỉ đăng ký một lần.</small></label>
     <label class="field"><span>Mật khẩu</span><input id="auPass" type="password" autocomplete="current-password" placeholder="ít nhất 6 ký tự"></label>
     <div class="notice" id="auMsg"></div>
@@ -815,8 +815,8 @@ function auMsg(m,t){const n=$('auMsg');n.textContent=m;n.className=m?'notice sho
 function setAuthMode(m){
   authMode=m;const reg=m==='reg';
   $('fName').style.display=reg?'block':'none';$('fGmail').style.display=reg?'block':'none';
-  $('auEmail').required=reg;$('auUser').placeholder=reg?'Tên tài khoản (3–30 ký tự)':'Gmail hoặc tên đăng nhập cũ';
-  $('auUserLabel').textContent=reg?'Tên tài khoản':'Gmail hoặc tên đăng nhập cũ';
+  $('auEmail').required=reg;$('auUser').placeholder=reg?'Tên tài khoản (3–30 ký tự)':'tenban@gmail.com';
+  $('auUserLabel').textContent=reg?'Tên tài khoản':'Email';
   $('auPass').autocomplete=reg?'new-password':'current-password';
   $('auGo').textContent=reg?'Tạo tài khoản':'Đăng nhập';$('tabLogin').className=reg?'ghost':'secondary';$('tabReg').className=reg?'secondary':'ghost';auMsg('')
 } 
@@ -828,7 +828,8 @@ $('auGo').onclick=async()=>{
  if(!sb){auMsg('Chưa cấu hình Supabase.');return}
  const u=$('auUser').value.trim().toLowerCase(),pw=$('auPass').value,nm=$('auName').value.trim();
  if(authMode==='reg'&&!/^[a-z0-9._-]{3,30}$/.test(u)){auMsg('Tên tài khoản cần 3–30 ký tự, chỉ dùng chữ không dấu, số, . _ -');return}
- if(!u){auMsg('Hãy nhập Gmail hoặc tên tài khoản.');return}
+ if(!u){auMsg(authMode==='reg'?'Hãy nhập tên tài khoản.':'Hãy nhập email của bạn.');return}
+ if(authMode!=='reg'&&!u.includes('@')){auMsg('Hãy nhập địa chỉ email, ví dụ tenban@gmail.com.');return}
  if(pw.length<6){auMsg('Mật khẩu cần ít nhất 6 ký tự.');return}
  $('auGo').disabled=true;
  try{
@@ -6874,7 +6875,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <link rel="stylesheet" href="./studyt-refine.css?v=4">
 
 <link rel="stylesheet" href="./studyt-v5.css?v=5.2">
-<script src="./studyt-v5.js?v=5.3" defer></script>
+<script src="./studyt-v5.js?v=5.4" defer></script>
 
 <link rel="stylesheet" href="./studyt-unified-v8.css?v=8.1">
 <script src="./studyt-unified-v8.js?v=8.4" defer></script>
@@ -6897,12 +6898,26 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <script src="./studyt-grow.js?v=2" defer></script>
 <script src="./studyt-learn.js?v=9" defer></script>
 <script src="./studyt-group.js?v=9" defer></script>
+<script src="./studyt-english-data.js?v=2" defer></script>
+<script src="./studyt-english.js?v=2" defer></script>
+<script src="./studyt-english-skills.js?v=7" defer></script>
+<script src="./studyt-english-v83.js?v=3" defer></script>
+<script src="./studyt-english-life.js?v=3" defer></script>
+<script src="./studyt-english-vocab-extra.js?v=1" defer></script>
+<script src="./studyt-english-content.js?v=1" defer></script>
+<script src="./studyt-english-galaxy.js?v=1" defer></script>
+<script src="./studyt-english-hub.js?v=4" defer></script>
+<script src="./studyt-english-garden.js?v=4" defer></script>
+<script src="./studyt-english-v88.js?v=1" defer></script>
 <script src="./studyt-life3d.js?v=1" defer></script>
 <script src="./studyt-scenes3d.js?v=3" defer></script>
 <script src="./studyt-status.js?v=2" defer></script>
 <script src="./studyt-guard.js?v=1" defer></script>
 <link rel="stylesheet" href="./studyt-nova.css?v=9">
-<link rel="stylesheet" href="./studyt-scenes3d.css?v=5">
+<link rel="stylesheet" href="./studyt-scenes3d.css?v=6">
+<link rel="stylesheet" href="./studyt-english.css?v=3">
+<link rel="stylesheet" href="./studyt-english-v83.css?v=3">
+<link rel="stylesheet" href="./studyt-english-v84.css?v=12">
 <script src="./studyt-nova.js?v=1" defer></script>
 </body>
 </html>

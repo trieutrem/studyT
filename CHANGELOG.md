@@ -1,3 +1,52 @@
+# StudyT v88 — Sửa vòng Trung tâm trên trang thật, AI thật khắp nơi, bảng xếp hạng xác thực
+
+- Sửa lỗi màn hình Trung tâm bị bóp thành sợi: quy tắc chung button{max-width:100%} của trang làm nút trong vòng (rộng 0) co lại; đã chặn riêng cho Trung tâm.
+- Tổng quan bỏ hàng ô lối tắt; Cài đặt bỏ bảng “Trạng thái tính năng”; Gia sư AI bỏ hướng dẫn bật AI; Xưởng viết bỏ nhãn DEMO.
+- Xưởng viết: mô hình AI chấm 4 tiêu chí, liệt kê lỗi, viết lại bản tốt hơn.
+- Nói (kịch bản và phòng 3D): AI nhận xét cả buổi sau khi kết thúc.
+- Khóa học/Ngữ pháp: “Luyện nâng cao với AI” — A2, B1, B2, C1, C2, IELTS, TOEIC, 5 kỹ năng, mỗi lần một bộ đề mới.
+- Nhiệm vụ: bảng xếp hạng XP trên Supabase (bảng ev_leaderboard, hàm ev_submit_xp giới hạn 40 XP/phút thực, khách chưa đăng nhập không ghi được). Migration: supabase/migrations/20261206010000_ev_leaderboard.sql (đã chạy trên dự án).
+
+# StudyT v87 — Vòng Trung tâm kính mờ, kho bài lớn, khu vườn học tập
+
+- Trung tâm trở lại dạng vòng 360°, người xem đứng gần tâm nên mọi màn hình quay mặt về phía mình (hết lỗi màn hình mỏng). Màn hình to hơn, phủ kín hai bên, kính mờ, có số bài và thanh tiến độ. Nút mũi tên không còn khung.
+- Kho tài liệu thêm: 100 bài nghe (lọc theo cấp, chia trang), 24 bài đọc (lọc theo cấp), 51 đề viết, 16 tình huống nói, 12 cặp âm và 12 từ trọng âm.
+- Tổng quan có Khu vườn học tập: cây 9 giai đoạn lớn theo XP, phút học, bài học, thành tích, cảnh Thực Anh; mỗi ngày học thêm một bông hoa, thành tích thành bụi cây, nhiệm vụ hôm nay thành bướm, 5 bài học có hồ nước; hôm nào chưa học cây hơi héo.
+
+# StudyT v86 — Trung tâm hiện ngay, rõ ràng
+
+- Trung tâm không còn vòng 3D (lỗi các màn hình bị lật mỏng trên màn rộng): toàn bộ 14 mục hiện cùng lúc thành hai tường module hai bên nhân vật, chữ rõ, có thanh tiến độ cho Thực Anh và Vũ trụ từ vựng.
+- Hiện ngay khi mở Không gian tiếng Anh. Bỏ thanh mũi tên có khung bo; dùng bấm trực tiếp, phím mũi tên và Enter.
+- Điện thoại: tường cuộn dọc, nhân vật ở trên.
+
+# StudyT v85 — Trung tâm 360°, vũ trụ từ vựng 668 từ, nhân vật giống người hơn
+- Đăng nhập chỉ bằng email (bỏ chữ "tên đăng nhập cũ"). Không gian tiếng Anh: thanh cuộn tối, bỏ chữ "360°" ở thương hiệu, bỏ nút đổi sáng/tối, đổi tên mục thành "Thực Anh".
+- Bỏ thanh điều hướng: màn hình chính là Trung tâm 360° (`studyt-english-hub.js`): 14 màn hình bao quanh một nhân vật, kéo/vuốt/phím mũi tên/cuộn để xoay, bấm để phóng vào mục. Nút "Trung tâm" ở góc trái để quay lại.
+- Các sân khấu 3D (phòng, bản đồ thành phố, vũ trụ, thiên hà) tràn ngang, không viền. Phòng 3D có chi tiết mọi hướng (cột, đèn tường, cửa sổ nhìn thành phố, tranh, cây, ghế). Thêm phòng "Nhà" và phòng trung tâm; thành phố thêm đường chân trời, cây, đèn đường, biển hiệu.
+- Nhân vật dựng lại: thân có vai, cổ, đầu có mắt (tròng, mi, chớp mắt), mày, mũi, tai, miệng mấp máy, tóc nhiều kiểu, tay hai khúc cử động khi nói, chân và giày.
+- Vũ trụ từ vựng (`studyt-english-vocab-extra.js`, `studyt-english-galaxy.js`): 15 vũ trụ, 668 từ có IPA, nghĩa, ví dụ, đồng/trái nghĩa. Bản đồ vũ trụ 3D, thiên hà từng vũ trụ, vật thể 3D xoay cho mỗi từ, lưu từ, kiểm tra trí nhớ, từ trong ngày, sổ từ vựng ôn ngắt quãng, tìm kiếm. Không gian "Hình → Từ" tràn màn hình trong 15 căn phòng 3D khác nhau.
+
+# StudyT v84 — Sống bằng tiếng Anh (English Life Simulation), gỡ hộp thoại xác nhận Gmail
+- Gỡ hộp thoại "Xác nhận Gmail để tiếp tục" khỏi ứng dụng học viên (`studyt-v5.js`): không còn chặn người dùng, không còn lỗi "Auth session missing". Trang quản trị (`admin.html`) vẫn giữ cổng cũ.
+- Mục mới "Sống bằng tiếng Anh" (`studyt-english-life.js`): bản đồ thành phố 3D (kéo xoay, bấm tòa nhà để vào) và lịch một ngày: 07:45 quán cà phê (gọi cappuccino), 12:30 đại học (trò chuyện với bạn), 16:00 siêu thị (hỏi giá, thanh toán), 19:30 phỏng vấn xin việc. Thêm khu khác: sân bay, khách sạn, nhà hàng, hỏi đường, trường học, người nước ngoài.
+- Mỗi cảnh có danh sách nhiệm vụ, nhân vật trong phòng 3D 360°, 3 câu lựa chọn kèm dịch, gõ/nói tự do. Đăng nhập thì bật được "AI nhập vai" (qua `studyt-tutor`, nhận xét tiếng Việt từng lượt); lỗi AI thì tự về kịch bản và ghi nhãn rõ. Hoàn thành cả 4 hoạt động trong ngày nhận thêm 60 XP.
+- Phòng 3D (`studyt-english-room.js`): thêm siêu thị (kệ hàng, tủ lạnh, quầy thu ngân, xe đẩy) và sân trường đại học (băng ghế, bảng tin, sinh viên đeo balô); thêm đám đông nền ở đường phố, sân bay, công viên.
+
+# StudyT v83 — Không gian tiếng Anh đen thuần, thế giới đảo bay, gia sư AI thật, phòng nói 360°
+- Không gian tiếng Anh: nền đen thuần/đen than toàn bộ (biến màu ghi đè trong `studyt-english-v83.css`).
+- Thế giới 3D: các đảo bay trên mây, cầu neon có xung sáng, mặt trời lặn, đồng xu và tàu bay.
+- Gia sư AI: nhận cấp độ người học, gọi AI thật qua hàm Supabase `studyt-tutor` (cần đăng nhập, `GEMINI_API_KEY` trong Secrets); lỗi thì tự về DEMO và gắn nhãn AI/DEMO; có hướng dẫn từng bước trong giao diện.
+- Mô phỏng nói 360°: phòng 3D cho 9 tình huống (thêm phỏng vấn, trường học, người nước ngoài), kéo để nhìn quanh, chọn câu / gõ / micro.
+- Thiên hà từ vựng: quả cầu thẻ 3D xoay được, hình minh họa cho từ, đồng/trái nghĩa.
+- Ngữ pháp: sơ đồ trực quan (khối công thức, cây quyết định) cho 6 bài.
+
+# StudyT v82 — Không gian tiếng Anh (Englishverse 360°), chọn không gian, dọn Kết quả thi
+
+- Mục "Không gian tự học" ở thanh bên đổi thành **Không gian**. Bấm vào sẽ hiện lựa chọn: **Không gian học tập** (chức năng cũ) và **Không gian tiếng Anh** (mới).
+- Không gian học tập: bỏ mục "Kết quả thi"; tiêu đề "Các cột mốc" căn giữa; thanh trạng thái đồng bộ ở cuối đổi sang đen thuần.
+- **Không gian tiếng Anh** (theo đặc tả Englishverse 360°, bản chạy hoàn toàn trên trình duyệt): làm quen + kiểm tra trình độ nội bộ + lộ trình cá nhân; khóa học Pre-A1 → A1 (giải thích tiếng Việt, ví dụ nghe đọc, bài tập, tóm tắt); ngữ pháp 6 chủ điểm có giải thích lỗi sai; từ vựng 92 từ (thẻ lật 3D, SM-2, trắc nghiệm, điền từ, nối từ, nghe, chính tả, bộ sưu tập); nghe, nói (6 kịch bản), phát âm, đọc, viết; gia sư AI ở chế độ DEMO; XP/cấp/streak/nhiệm vụ/thành tích; thống kê; thế giới 3D 6 vùng có bản 2D thay thế.
+- Chưa có: A2–C2, thư viện tệp, cộng đồng, bảng xếp hạng, quản trị nội dung, xác thực XP phía máy chủ, AI thật (xem Cài đặt → Trạng thái tính năng).
+
 # StudyT v81 — Nông trại 3D toàn màn hình ở trang đăng nhập, Zen toàn màn hình, ghi lại cuộc trò chuyện
 - Chế độ Zen: cảnh 3D tập trung phủ kín toàn màn hình, không còn khung; ẩn ô "Chọn tab đang học" khi đang Zen.
 - Phòng học nhóm: giao diện tối đổi sang đen thuần/đen than; ô nhập chat tối màu.
