@@ -196,3 +196,27 @@ html body #stpro-app .st3d-card.st3d-hide>.gr-plus{opacity:1!important;visibilit
 .gr-top .gr-tname{position:static!important;inset:auto!important;left:auto!important;bottom:auto!important;background:none!important;padding:0!important;width:auto!important;max-width:none!important;color:inherit!important;border-radius:0!important;box-shadow:none!important}
 .gr-top .gr-tname{font-size:14px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important}
 @media(max-width:820px){.gr-tool-r{position:sticky;right:0;padding-left:8px;background:#0b0d12;box-shadow:-14px 0 14px #0b0d12}.gr-tool-r .stpro-btn{font-size:12px!important;padding:8px 10px!important}.gr-tool .gr-cbar .stpro-btn{max-width:150px;overflow:hidden;text-overflow:ellipsis}}
+
+/* ===== v80 ===== */
+.st3d-eye{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body #stpro-app.stn-app .st3d-card.st3d-on,html body #stpro-app .st3d-card.st3d-on{border:0!important;outline:0!important}
+html body #stpro-app .stn-hero.mk-hero.st3d-card{margin-bottom:22px!important}
+/* Vòng đời: gần toàn màn hình, đen than ở cả 2 giao diện */
+.st3d-life{background:rgba(0,0,0,.72)!important}
+html .st3d-life-box,html[data-theme="light"] .st3d-life-box{width:min(1560px,97vw);height:min(960px,95vh);grid-template-columns:minmax(0,1fr) 370px;background:#0b0b0c;color:#f2f2f2;border:1px solid #232325;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+html .st3d-life-stage,html[data-theme="light"] .st3d-life-stage{background:#101011}
+.st3d-life-stage .stl-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:0}.st3d-life-stage .stl-canvas.grab{cursor:grabbing}
+.st3d-life-side{background:#141415;border-left:1px solid #232325}
+.st3d-life-eyebrow{letter-spacing:.12em;opacity:.55}
+.st3d-life-title{font-size:24px}
+.st3d-life-x{border:0!important;background:transparent!important;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#d7d7d9;padding:0}
+.st3d-life-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.st3d-life-x:hover{color:#fff;background:#232325!important}
+.st3d-life-kinds button{border-color:#2a2a2d;background:#1a1a1c}
+.st3d-life-kinds button:hover{background:#222225}
+.st3d-life-kinds button.on{background:#2f6bff;border-color:#2f6bff}
+.st3d-life-now{background:#1c1c1f}
+.st3d-life-steps button{border-color:#2a2a2d;background:#161618}
+.st3d-life-steps li.on button{border-color:#2f6bff;background:#18233f}
+.st3d-life-bar input{accent-color:#2f6bff}.st3d-life-play{background:#2f6bff}
+@media(max-width:760px){html .st3d-life-box,html[data-theme="light"] .st3d-life-box{width:100vw;height:100dvh;border-radius:0;grid-template-columns:1fr;grid-template-rows:52dvh 1fr}.st3d-life-side{border-left:0;border-top:1px solid #232325}}

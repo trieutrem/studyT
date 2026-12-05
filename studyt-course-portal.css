@@ -142,3 +142,39 @@ html[data-theme="light"] canvas{box-shadow:0 0 0 1px var(--line)}
 .portal-actions-head h2{margin:0;min-width:0;overflow-wrap:anywhere}
 #portal-logout{flex:none;margin:0;min-height:38px;padding:7px 14px}
 @media (max-width:420px){#portal-logout{padding:7px 11px;font-size:14px}}
+
+/* v80: màn đăng nhập là vũ trụ 3D toàn màn hình (studyt-space3d.js) */
+.sp-host{display:none}
+body.portal-space{background:#02030a;color:#eef2ff;min-height:100dvh}
+body.portal-space .sp-host{display:block}
+.sp-canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;z-index:0;cursor:grab;touch-action:none;border-radius:0;max-width:none}
+.sp-canvas.grab{cursor:grabbing}
+body.portal-space .course-portal{position:relative;z-index:1;min-height:100dvh;align-content:center;pointer-events:none}
+body.portal-space .course-portal>*{pointer-events:auto}
+body.portal-space .portal-heading{pointer-events:none;justify-content:center;position:fixed;top:clamp(14px,3vw,28px);left:clamp(14px,3vw,32px);right:clamp(14px,3vw,32px);justify-content:flex-start}
+body.portal-space .portal-heading>*{pointer-events:auto}
+body.portal-space .portal-heading h1{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+body.portal-space .portal-heading a{color:#b9d2ff;background:rgba(8,12,28,.45);padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body.portal-space #portal-login{--line:rgba(255,255,255,.16);--field:rgba(255,255,255,.07);--muted:#b8c0d8;--accent:#9cc0ff;color:#f2f5ff;background:rgba(8,12,28,.5);border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+body.portal-space #portal-login input{color:#fff;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}
+body.portal-space #portal-login input:focus{border-color:#9cc0ff;background:rgba(255,255,255,.1)}
+body.portal-space #portal-login canvas{box-shadow:none}
+body.portal-space #portal-refresh-code{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#cfe0ff}
+body.portal-space .portal-primary{background:#2f6bff;border-color:#2f6bff}
+body.portal-space #portal-message{position:relative;z-index:1;width:min(100%,460px);margin:0 auto;color:#fff;background:rgba(8,12,28,.6);border-color:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.sp-tip{position:fixed;left:0;top:0;z-index:6;pointer-events:none;padding:5px 10px;border-radius:8px;background:rgba(8,12,28,.78);color:#fff;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.16);white-space:nowrap}
+.sp-info{position:fixed;z-index:6;left:clamp(12px,2.5vw,28px);bottom:clamp(12px,2.5vw,28px);width:min(360px,calc(100vw - 24px));padding:18px 18px 16px;border-radius:18px;color:#eef2ff;background:rgba(8,12,28,.62);border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.sp-info.in{animation:spIn .28s ease}
+@keyframes spIn{from{opacity:0;transform:translateY(10px)}}
+.sp-info h3{margin:2px 0 8px;font-size:21px;line-height:1.2}
+.sp-type{display:block;color:#9cc0ff;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding-right:36px}
+.sp-info dl{display:grid;grid-template-columns:1fr;gap:6px;margin:0}
+.sp-info dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06)}
+.sp-info dt{color:#b8c0d8;font-size:12.5px;display:block}
+.sp-info dd{margin:0;font-size:13px;font-weight:600;text-align:right}
+.sp-info p{margin:10px 0 0;font-size:13.5px;line-height:1.55;color:#d9def0}
+.sp-x{position:absolute;top:10px;right:10px;width:34px;height:34px;min-height:0;padding:0;border:0;background:transparent;color:#cfd6ea;border-radius:9px}
+.sp-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sp-x:hover{background:rgba(255,255,255,.1)!important;color:#fff}
+@media(max-width:640px){body.portal-space .course-portal{align-content:start;padding-top:86px}.sp-info{left:10px;right:10px;width:auto;bottom:10px}}
+@media(prefers-reduced-motion:reduce){.sp-info.in{animation:none}}

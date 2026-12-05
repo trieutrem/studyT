@@ -23,7 +23,7 @@
   const client=window.supabase?.createClient(url,key,{auth:{
     storage:sessionStorage,storageKey:'studyt-course-session',detectSessionInUrl:false
   }});
-  let code='', account=null, mode='', revision=0;
+  let code='', account=null, mode='', revision=0, currentProfile=null;
   const icon=window.StudyTUI.icon;
   const workspace=byId('portal-workspace');
   if(registrationPage){
@@ -98,7 +98,7 @@
     const fields=profile.fields||{};
     const identity=byId('portal-identity');
     identity.replaceChildren();
-    identity.hidden=false;
+    identity.hidden=true;
     for(const [label,value] of [['MSSV',fields.studentCode],['Giới tính',fields.gender],['Trạng thái',fields.status||profile.status]]){
       const field=document.createElement('div'),name=document.createElement('dt'),entry=document.createElement('dd');
       name.textContent=document.documentElement.lang==='en'&&label==='Giới tính'?'Gender':t(label);
@@ -133,15 +133,25 @@
     const request=++revision;
     closePlanner();
     byId('portal-profile').hidden=next!=='profile';
+    byId('portal-identity').hidden=next!=='live';
+    document.body.classList.toggle('portal-registration-page',registrationPage||next==='live');
+    if(next!=='live')byId('portal-registration').hidden=true;
     for(const button of document.querySelectorAll('[data-portal-mode]'))button.setAttribute('aria-pressed',String(button.dataset.portalMode===next));
     message.textContent='';
     if(!account||next==='profile')return;
     try{
       if(next==='live'){
-        const destination=new URL('portal.html',location.href);
-        destination.searchParams.set('mode','live');
-        destination.searchParams.set('lang',document.documentElement.lang);
-        location.assign(destination.href);
+        // Đã đăng nhập rồi: mở đăng ký học phần ngay tại đây, không hỏi lại mật khẩu
+        const root=byId('portal-registration');root.hidden=false;
+        if(root.dataset.loaded==='1')return;
+        const loading=document.documentElement.lang==='en'?'Loading registration…':'Đang tải đăng ký học phần…';
+        message.textContent=loading;
+        const {renderRegistration}=await import('./study-registration-page.js?v=80');
+        if(request!==revision||!account)return;
+        root.replaceChildren();
+        await renderRegistration({root,client,profile:currentProfile,message});
+        root.dataset.loaded='1';
+        if(message.textContent===loading)message.textContent='';
         return;
       }
       const planner=new URL('index.html',location.href);
@@ -176,17 +186,17 @@
     message.textContent=t('Đang đăng nhập…');
     try{
       const {user,profile}=await signIn(form.elements.studentCode.value.trim(),form.elements.password.value);
-      account=user.id;
+      account=user.id;currentProfile=profile;
       displayProfile(profile);
       form.reset();
       form.hidden=true;
       byId('portal-actions').hidden=false;
       if(registrationPage){
         for(const button of document.querySelectorAll('[data-portal-mode]'))button.hidden=true;
-        const root=byId('portal-registration');root.hidden=false;
+        const root=byId('portal-registration');root.hidden=false;byId('portal-identity').hidden=false;
         message.textContent=document.documentElement.lang==='en'?'Loading registration…':'Đang tải đăng ký học phần…';
         try{
-          const {renderRegistration}=await import('./study-registration-page.js?v=76');
+          const {renderRegistration}=await import('./study-registration-page.js?v=80');
           if(account===user.id)await renderRegistration({root,client,profile,message});
         }catch(error){if(account===user.id)message.textContent=error.message;}
       }else choose('profile');
@@ -206,6 +216,7 @@
     byId('portal-profile').hidden=true;
     byId('portal-registration').hidden=true;
     byId('portal-registration').replaceChildren();
+    delete byId('portal-registration').dataset.loaded;currentProfile=null;byId('portal-identity').hidden=true;
     byId('portal-details').replaceChildren();
     byId('portal-actions').hidden=true;
     await client.auth.signOut({scope:'local'});

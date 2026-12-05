@@ -334,3 +334,10 @@ html[data-theme=light] body > header{border-bottom:0!important}
  .in-workspace .chat-thread{max-height:none!important}
  .in-workspace #study-chat .tutor-composer{bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 26px 0 16px #000,0 6px 20px #0009}
 }
+
+/* v80 · giao diện sáng: bỏ viền/khung bao quanh vùng chat, khung gõ chữ nổi bật hơn */
+html[data-theme="light"] #study-chat{box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important}
+html[data-theme="light"] .tutor-composer{background:#fff!important;border:1.5px solid #c3ccda!important;box-shadow:0 4px 16px rgba(15,23,42,.08)!important}
+html[data-theme="light"] .tutor-composer:focus-within{border-color:#2563eb!important;box-shadow:0 0 0 4px rgba(37,99,235,.14),0 4px 16px rgba(15,23,42,.08)!important}
+html[data-theme="light"] .tutor-composer textarea{background:#fff!important}
+html[data-theme="light"] .tutor-composer textarea::placeholder{color:#6b7482}

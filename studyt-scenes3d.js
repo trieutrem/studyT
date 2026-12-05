@@ -421,23 +421,23 @@
   }
 
   /* ================= VÒNG ĐỜI (popup) ================= */
-  const LIFE = [['tree', '🌳', 'Cây'], ['butterfly', '🦋', 'Bướm'], ['frog', '🐸', 'Ếch'], ['ladybug', '🐞', 'Bọ rùa'], ['mosquito', '🦟', 'Muỗi']];
+  const XSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   async function openLifecycle(startKind) {
     if (document.querySelector('.st3d-life')) return;
-    const G = window.StudyTGrow; if (!G) return;
+    const G = window.StudyTLife; if (!G) return; const LIFE = G.LIST; if (!G.STAGES[startKind]) startKind = 'chicken';
     const prevFocus = document.activeElement;
-    const wrap = document.createElement('div'); wrap.className = 'st3d-life'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Vòng đời 3D');
-    wrap.innerHTML = '<div class="st3d-life-box"><div class="st3d-life-stage"><div class="st3d-life-loading">Đang dựng cảnh 3D…</div></div><div class="st3d-life-side"><div class="st3d-life-head"><div><p class="st3d-life-eyebrow">Vòng đời 3D · xoay 360°</p><h3 class="st3d-life-title"></h3></div><button type="button" class="st3d-life-x" aria-label="Đóng">✕</button></div><div class="st3d-life-kinds" role="radiogroup" aria-label="Chọn loài"></div><div class="st3d-life-now"><b></b><p></p></div><div class="st3d-life-bar"><button type="button" class="st3d-life-play" aria-label="Phát / tạm dừng">⏸</button><input type="range" min="0" max="1000" value="0" aria-label="Giai đoạn phát triển"></div><ol class="st3d-life-steps"></ol><p class="st3d-life-tip">Kéo để xoay · cuộn để phóng to · bấm một giai đoạn để xem kỹ</p></div></div>';
+    const wrap = document.createElement('div'); wrap.className = 'st3d-life'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Vòng đời');
+    wrap.innerHTML = '<div class="st3d-life-box"><div class="st3d-life-stage"><div class="st3d-life-loading">Đang dựng cảnh 3D…</div></div><div class="st3d-life-side"><div class="st3d-life-head"><div><p class="st3d-life-eyebrow">Vòng đời</p><h3 class="st3d-life-title"></h3></div><button type="button" class="st3d-life-x" aria-label="Đóng">' + XSVG + '</button></div><div class="st3d-life-kinds" role="radiogroup" aria-label="Chọn loài"></div><div class="st3d-life-now"><b></b><p></p></div><div class="st3d-life-bar"><button type="button" class="st3d-life-play" aria-label="Phát / tạm dừng">⏸</button><input type="range" min="0" max="1000" value="0" aria-label="Giai đoạn phát triển"></div><ol class="st3d-life-steps"></ol></div></div>';
     document.body.append(wrap); document.body.classList.add('st3d-modal-open');
     const $ = s => wrap.querySelector(s), stage = $('.st3d-life-stage'), range = $('input'), playB = $('.st3d-life-play');
-    let kind = startKind || 'tree', g = 0, playing = !reduced(), ctrl = null, raf = 0, last = performance.now();
+    let kind = startKind || 'chicken', g = 0, playing = !reduced(), ctrl = null, raf = 0, last = performance.now();
     const close = () => { cancelAnimationFrame(raf); if (ctrl) ctrl.dispose(); wrap.remove(); document.body.classList.remove('st3d-modal-open'); document.removeEventListener('keydown', onKey, true); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
     const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
     document.addEventListener('keydown', onKey, true);
     $('.st3d-life-x').addEventListener('click', close); wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
     function paint() {
       const st = G.stageOf(kind, g), info = LIFE.find(x => x[0] === kind);
-      $('.st3d-life-title').textContent = info[1] + ' Vòng đời của ' + info[2].toLowerCase();
+      $('.st3d-life-title').textContent = info[1] + ' ' + info[2];
       $('.st3d-life-now b').textContent = 'Giai đoạn ' + (st.i + 1) + ': ' + st.name; $('.st3d-life-now p').textContent = st.desc;
       range.value = String(Math.round(g * 1000));
       $('.st3d-life-steps').querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i === st.i));
@@ -449,17 +449,17 @@
     }
     const kinds = $('.st3d-life-kinds');
     LIFE.forEach(([k, ic, lb]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.k = k; b.innerHTML = '<span></span><small></small>'; b.querySelector('span').textContent = ic; b.querySelector('small').textContent = lb; b.addEventListener('click', () => setKind(k)); kinds.append(b); });
-    function setKind(k) { kind = k; g = 0; kinds.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-checked', String(b.dataset.k === k)); }); buildSteps(); if (ctrl) { ctrl.setKind(k); ctrl.setGrowth(0, false); } playing = !reduced(); paint(); }
+    function setKind(k) { kind = k; g = 0; kinds.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-checked', String(b.dataset.k === k)); }); buildSteps(); if (ctrl) { ctrl.setKind(k); ctrl.setGrowth(0); } playing = !reduced(); paint(); }
     range.addEventListener('input', () => { playing = false; g = +range.value / 1000; if (ctrl) ctrl.setGrowth(g); paint(); });
-    playB.addEventListener('click', () => { if (!playing && g >= .999) { g = 0; if (ctrl) ctrl.setGrowth(0, false); } playing = !playing; last = performance.now(); paint(); });
+    playB.addEventListener('click', () => { if (!playing && g >= .999) { g = 0; if (ctrl) ctrl.setGrowth(0); } playing = !playing; last = performance.now(); paint(); });
     setKind(kind);
     $('.st3d-life-x').focus();
     try {
-      ctrl = await G.mount(stage, { kind, growth: 0, from: 0, extras: 3, seed: 79 });
+      ctrl = await G.mount(stage, { kind, growth: g });
       stage.querySelector('.st3d-life-loading')?.remove();
       if (!wrap.isConnected) { ctrl.dispose(); return; }
     } catch (e) { stage.querySelector('.st3d-life-loading').textContent = 'Không dựng được cảnh 3D (cần mạng và WebGL).'; return; }
-    const step = () => { raf = requestAnimationFrame(step); const n = performance.now(), dt = Math.min(.1, (n - last) / 1000); last = n; if (!playing) return; g = Math.min(1, g + dt / 24); ctrl.setGrowth(g); if (g >= 1) playing = false; paint(); };
+    const step = () => { raf = requestAnimationFrame(step); const n = performance.now(), dt = Math.min(.1, (n - last) / 1000); last = n; if (!playing) return; g = Math.min(1, g + dt / 30); ctrl.setGrowth(g); if (g >= 1) playing = false; paint(); };
     raf = requestAnimationFrame(step);
   }
 
@@ -482,7 +482,7 @@
       rec.host.className = 'st3d-host'; rec.host.dataset.slot = slot.key;
       rec.tog.type = 'button'; rec.tog.className = 'st3d-tog';
       rec.tog.addEventListener('click', () => { const on = !rec.el.classList.contains('st3d-hide'); try { localStorage.setItem(hideKey(slot.key), on ? '1' : '0'); } catch (_) {} paintTog(slot, rec, on); });
-      if (slot.life) { rec.life = document.createElement('button'); rec.life.type = 'button'; rec.life.className = 'st3d-lifebtn'; rec.life.innerHTML = '<span aria-hidden="true">🌱</span><b>Vòng đời</b>'; rec.life.title = 'Xem sự phát triển của cây và các loài vật ở dạng 3D'; rec.life.addEventListener('click', () => openLifecycle('tree')); }
+      if (slot.life) { rec.life = document.createElement('button'); rec.life.type = 'button'; rec.life.className = 'st3d-lifebtn'; rec.life.innerHTML = '<span aria-hidden="true">🌱</span><b>Vòng đời</b>'; rec.life.title = 'Xem vòng đời của gà, hướng dương, rùa biển, ong mật, chim cánh cụt'; rec.life.addEventListener('click', () => openLifecycle('chicken')); }
     }
     if (rec.failed) return;
     if (rec.el !== el || rec.host.parentElement !== el) {
@@ -505,10 +505,12 @@
   function paintTog(slot, rec, hide) {
     rec.el.classList.toggle('st3d-hide', hide);
     rec.tog.setAttribute('aria-pressed', String(hide));
-    rec.tog.title = hide ? 'Hiện đầy đủ nội dung chữ' : 'Ẩn chữ để ngắm cảnh 3D';
+    rec.tog.title = hide ? 'Hiện nội dung' : 'Ẩn nội dung';
     rec.tog.setAttribute('aria-label', rec.tog.title);
-    rec.tog.innerHTML = hide ? '<span aria-hidden="true">👁</span><b>Hiện chữ</b>' : '<span aria-hidden="true">🙈</span><b>Ẩn chữ</b>';
+    rec.tog.innerHTML = (hide ? EYE_OFF : EYE) + '<b>' + (hide ? 'Hiện' : 'Ẩn') + '</b>';
   }
+  const EYE = '<svg class="st3d-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg class="st3d-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
   let queued = 0;
   function tick() { queued = 0; if (!document.body.classList.contains('authed')) { Object.values(live).forEach(r => r.ctrl && r.ctrl.pause()); return; } SLOTS.forEach(s => { try { ensure(s); } catch (e) { console.warn('[StudyT 3D]', e); } }); }
   const soon = () => { if (!queued) queued = requestAnimationFrame(tick); };

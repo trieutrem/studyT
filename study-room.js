@@ -19,13 +19,13 @@ function makeFrame(){
    if(error)throw Error(String(error.context?.status||503));
    return data;
  };
- frame.dataset.owner=me.id;frame.src='study-room.html?v=76';
+ frame.dataset.owner=me.id;frame.src='study-room.html?v=80';
  return frame;
 }
 window.StudyTRoom={makeFrame};
 function mount(){
  const menu=nav.querySelector('.nv-subs');
- if(!menu||menu.querySelector('.room-entry'))return;
+ const old=nav.querySelector('.room-entry');if(!menu||(old&&old.previousElementSibling===menu))return;if(old){menu.after(old);return}
  const button=document.createElement('button');
  button.className='room-entry';
  button.innerHTML=`<span class="ic" aria-hidden="true">${window.I3('openbook')}</span><span></span><b class="room-dot" hidden></b>`;
@@ -40,7 +40,7 @@ function mount(){
  dialog.style='padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000';
  dialog.append(frame);document.body.append(dialog);
  dialog.onclose=()=>dialog.remove();dialog.showModal();
- };menu.append(button);
+ };menu.after(button);
 }
 mount();new MutationObserver(mount).observe(nav,{childList:true,subtree:true});
 })();

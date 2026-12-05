@@ -1,3 +1,14 @@
+# StudyT v80 — Vũ trụ 3D ở trang đăng nhập Đăng ký học phần, vòng đời 5 loài mới
+
+- **Đăng ký học phần:** màn đăng nhập là vũ trụ 3D toàn màn hình, kéo để nhìn quanh 360° (cả trên lẫn dưới), cuộn/chụm để phóng to. Bấm vào bất kỳ thiên thể nào để xem thông tin: Mặt Trời, Trái Đất (mây, khí quyển, trạm ISS bay quanh), Mặt Trăng, Sao Hỏa, Sao Mộc, Sao Thổ, Sao Hải Vương, vành đai tiểu hành tinh (từng viên đá), Ceres, Vesta, sao chổi, thiên hà Tiên Nữ, tinh vân Lạp Hộ, hố đen, 10 ngôi sao có tên và hàng nghìn ngôi sao khác. Có sao băng bay qua.
+- Sau khi đăng nhập, nút **Đăng ký học phần** mở ngay trong cổng, không phải nhập lại mật khẩu. Dòng MSSV · Giới tính · Trạng thái chỉ hiện ở mục Đăng ký học phần (mục Xem thông tin đã có đủ).
+- **Vòng đời** (nút ở ô Hôm nay): 5 loài mới không trùng trang Thành tích: gà, hướng dương, rùa biển, ong mật, chim cánh cụt hoàng đế, mỗi loài 5–6 giai đoạn 3D biến hình liên tục. Popup gần toàn màn hình, màu đen than, tiêu đề chỉ "Vòng đời", nút ✕ không khung.
+- Nút ở góc trái các ô 3D chỉ còn **Ẩn / Hiện** với biểu tượng con mắt. Ô 3D không còn viền; ô "Sổ lỗi sai" tách khỏi khung bên dưới.
+- Bỏ dòng "Kéo để xoay 360° · cuộn hoặc chụm…" ở trang Thành tích.
+- Thanh bên: **Không gian tự học** đưa ra ngoài, nằm ngay dưới nhóm Học tập.
+- Phòng học AI (giao diện sáng): bỏ khung viền quanh vùng chat; khung gõ chữ có viền rõ, sáng xanh khi đang gõ.
+- File mới: `studyt-life3d.js`, `studyt-space3d.js`.
+
 # StudyT v79 — Phòng học nhóm toàn màn hình, cảnh 3D cho 4 ô, ràng buộc giờ tập trung
 
 - **Học nhóm kiểu Zoom:** nút **+ Phòng** nhỏ ở góc ô "Phòng học nhóm" mở popup Tạo phòng / Vào bằng mã. Vào phòng là sang màn hình phòng toàn trang (cùng tab): thanh trên có LIVE, tên phòng, mã mời, đồng hồ nhỏ và **số người ở góc phải** (bấm để xem chi tiết). Thanh dưới: gọi thoại/video, Trò chuyện (có số tin chưa đọc), Thành viên, Đồng hồ, Mục tiêu, Đố nhanh, Cảm xúc, Mời bạn, Kết thúc / Rời phòng. Các bảng mở ở cột phải như Zoom; trên điện thoại mở thành bảng trượt từ dưới lên. Rời phòng là thoát khỏi màn hình phòng.

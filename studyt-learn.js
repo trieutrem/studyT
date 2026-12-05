@@ -528,9 +528,8 @@
         b.addEventListener('click', () => { if (companionKind() === k) return; D().companion = k; try { localStorage.setItem('studyt_companion', k); } catch (_) {} save(); renderBadges(); });
         pick.append(b);
       });
-      const hint = make('p', 'gw-hint', 'Kéo để xoay 360° · cuộn hoặc chụm để phóng to · nhấp đúp để về góc nhìn ban đầu');
       gw.stage.querySelectorAll('.gw-over,.gw-pick,.gw-hint').forEach(x => x.remove());
-      gw.stage.append(ov, pick, hint);
+      gw.stage.append(ov, pick);
       hero.append(gw.stage);
       B.append(hero);
       const kp = make('div', 'gw-kpis');
