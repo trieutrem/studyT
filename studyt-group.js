@@ -78,7 +78,7 @@
     const pane = E.body.querySelector('.stpro-pane[data-pane="group"]');
     if (!pane) return true; // bản studyt-learn cũ chưa có tab
     const make = (t, c, x) => E.make(t, c, x), btn = (t, f, c) => E.btn(t, f, c);
-    const toast = (t, k) => { try { L.toast(t, k); } catch (_) {} };
+    const toast = (t, k) => { if (typeof ui !== 'undefined' && ui && ui.stage && ui.stage.isConnected) { const el = make('div', 'gr-stoast ' + (k || ''), t); ui.stage.append(el); setTimeout(() => el.remove(), 2800); return; } try { L.toast(t, k); } catch (_) {} };
     const tabBtn = () => E.tabs.querySelector('button[data-tab="group"]');
     // Dữ liệu đang mở đúng là của tài khoản đã đăng nhập (không phải kho chung trước khi đăng nhập)
     const userReady = () => { const m = meObj(); if (!authed() || !m || !m.id) return false; try { return !P.key || String(P.key()).includes('_u_' + m.id); } catch (_) { return true; } };
@@ -162,7 +162,7 @@
       const tr = R.tr; setTimeout(() => { try { tr.close(); } catch (_) {} }, 700);
       clearInterval(hbTimer); clearInterval(ticker);
       remember();
-      R = null; ui = null; document.title = baseTitle;
+      R = null; ui = null; dropStage(); document.querySelector('.gr-dlg')?.remove(); document.title = baseTitle;
       try { sessionStorage.removeItem(CUR_KEY); } catch (_) {}
       setBadge();
       if (!silent) { toast('Đã rời phòng'); render(); }
@@ -370,7 +370,7 @@
       const f = make('span', 'gr-float'); f.textContent = e; f.title = who;
       f.style.left = (15 + Math.random() * 70) + '%';
       const lab = make('small', '', who.split(' ').slice(-1)[0]); f.append(lab);
-      ui.timerCard.append(f); setTimeout(() => f.remove(), reduced() ? 1200 : 2600);
+      (ui.view || ui.timerCard).append(f); setTimeout(() => f.remove(), reduced() ? 1200 : 2600);
     }
 
     /* ================= đang nhập… ================= */
@@ -693,7 +693,7 @@
         if (t.el.parentNode !== ui.callGrid) ui.callGrid.append(t.el);
         updateTile(t, p);
       });
-      ui.callGrid.hidden = !n;
+      ui.callGrid.hidden = !n; drawGallery();
       const blocked = C.on && !hasTurn && [...C.fails.values()].some(x => x >= 2);
       ui.callNote.hidden = C.on && n > 1 && !blocked;
       ui.callNote.classList.toggle('warn', blocked);
@@ -809,53 +809,78 @@
     function render() { if (R) renderRoom(); else renderLobby(); setBadge(); }
     function renderAll() { if (!ui) return render(); renderHead(); renderCall(); renderTimer(); renderMembers(); renderGoals(); renderQuiz(); renderChat(); setBadge(); }
 
-    function renderLobby() {
-      ui = null;
-      pane.replaceChildren();
-      const hero = make('section', 'gr-hero');
-      const hl = make('div', 'gr-hero-l');
-      hl.append(make('p', 'stn-eyebrow', 'Học cùng nhau'), make('h3', '', 'Phòng học nhóm'),
-        make('p', 'stn-lead', 'Tạo phòng, gửi mã cho bạn bè là học cùng nhau ngay.'));
-      hl.append(make('p', 'gr-pitch', 'Nói chuyện, nhìn thấy nhau và cùng tập trung — như ngồi chung một bàn học.'));
-      const art = make('div', 'gr-hero-art'); art.setAttribute('aria-hidden', 'true');
-      ['MA', 'TL', 'HN', 'QP'].forEach((n, i) => { const a = make('span', 'gr-av gr-av-' + i, n); art.append(a); });
-      const live = make('b', 'gr-hero-clock gr-live-badge'); live.append(make('i'), document.createTextNode('LIVE')); art.append(live);
-      hero.append(hl, art);
-      pane.append(hero);
-
-      const grid = make('div', 'gr-lobby');
+    function roomForms(onDone) {
       // tạo phòng
-      const cf = make('form', 'stpro-card gr-create');
-      cf.append(make('h3', '', 'Tạo phòng mới'));
+      const cf = make('form', 'gr-create');
       const nm = E.field('Tên phòng', 'input', 'Ví dụ: Ôn Giải tích – nhóm 3'); nm.input.maxLength = 60;
       const subj = E.field('Mình sẽ học', 'input', 'Môn hoặc chủ đề (không bắt buộc)'); subj.input.maxLength = 60;
-      cf.append(nm.wrap, subj.wrap, make('p', 'stpro-muted gr-nolimit', '♾ Không giới hạn thời gian — phòng mở đến khi mọi người rời đi hoặc bạn (chủ phòng) bấm “Kết thúc phòng”.'));
+      cf.append(nm.wrap, subj.wrap, make('p', 'stpro-muted gr-nolimit', '♾ Không giới hạn thời gian. Phòng mở đến khi mọi người rời đi hoặc bạn (chủ phòng) bấm “Kết thúc phòng”.'));
       const go = btn('Tạo phòng', null, 'primary'); go.type = 'submit'; cf.append(go);
       cf.addEventListener('submit', e => {
-        e.preventDefault();
+        e.preventDefault(); onDone();
         const code = newCode();
         const name = nm.input.value.trim() || 'Phòng của ' + myName().split(' ').slice(-1)[0];
         join(code, { create: true, name });
         if (R) { R.subject = subj.input.value.trim(); remember({ subject: R.subject }); renderMembers(); }
       });
       // vào phòng
-      const jf = make('form', 'stpro-card gr-join');
-      jf.append(make('h3', '', 'Vào phòng bằng mã'));
+      const jf = make('form', 'gr-join');
       const code = E.field('Mã phòng (6 ký tự)', 'input', 'K7M2QX');
       code.input.maxLength = 8; code.input.autocomplete = 'off'; code.input.spellcheck = false; code.input.classList.add('gr-codein');
       code.input.addEventListener('input', () => { const p = code.input.selectionStart; code.input.value = cleanCode(code.input.value); code.input.setSelectionRange(p, p); });
       jf.append(code.wrap);
       const jb = btn('Vào phòng', null, 'primary'); jb.type = 'submit'; jf.append(jb);
-      jf.append(make('p', 'stpro-muted gr-note', 'Ai có mã đều vào được phòng. Nội dung trò chuyện chỉ gửi trực tiếp giữa các thành viên đang trong phòng và lưu trên máy của từng người.'));
-      jf.addEventListener('submit', e => { e.preventDefault(); join(code.input.value); });
-      grid.append(cf, jf);
-      pane.append(grid);
+      jf.append(make('p', 'stpro-muted gr-note', 'Ai có mã đều vào được phòng. Tin nhắn chỉ gửi thẳng giữa các thành viên đang trong phòng và lưu trên máy của từng người.'));
+      jf.addEventListener('submit', e => { e.preventDefault(); if (cleanCode(code.input.value).length !== 6) { toast('Mã phòng gồm 6 ký tự, ví dụ: K7M2QX', 'warn'); code.input.focus(); return; } onDone(); join(code.input.value); });
+      return { cf, jf, nm, code };
+    }
+    function openRoomDialog(mode = 'create') {
+      document.querySelector('.gr-dlg')?.remove();
+      const prev = document.activeElement;
+      const dlg = make('div', 'gr-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Tạo hoặc vào phòng học nhóm');
+      const box = make('div', 'gr-dlg-box');
+      const head = make('div', 'gr-dlg-head'); head.append(make('h3', '', 'Học nhóm'));
+      const x = make('button', 'gr-dlg-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Đóng'); head.append(x);
+      const tabs = make('div', 'gr-dlg-tabs'); tabs.setAttribute('role', 'tablist');
+      const close = () => { dlg.remove(); document.removeEventListener('keydown', onKey, true); if (prev && prev.focus && prev.isConnected) prev.focus(); };
+      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+      document.addEventListener('keydown', onKey, true);
+      const f = roomForms(close);
+      const tC = make('button', '', '＋ Tạo phòng mới'), tJ = make('button', '', '→ Vào phòng bằng mã');
+      [tC, tJ].forEach(b => { b.type = 'button'; b.setAttribute('role', 'tab'); tabs.append(b); });
+      const show = m => { const c = m === 'create'; tC.classList.toggle('on', c); tJ.classList.toggle('on', !c); tC.setAttribute('aria-selected', String(c)); tJ.setAttribute('aria-selected', String(!c)); f.cf.hidden = !c; f.jf.hidden = c; (c ? f.nm : f.code).input.focus(); };
+      tC.addEventListener('click', () => show('create')); tJ.addEventListener('click', () => show('join'));
+      x.addEventListener('click', close); dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+      box.append(head, tabs, f.cf, f.jf); dlg.append(box); document.body.append(dlg);
+      show(mode);
+    }
+    function dropStage() { document.querySelectorAll('.gr-stage').forEach(x => x.remove()); document.body.classList.remove('gr-in-room'); }
+
+    function renderLobby() {
+      ui = null; dropStage();
+      pane.replaceChildren();
+      const hero = make('section', 'gr-hero');
+      const hl = make('div', 'gr-hero-l');
+      hl.append(make('p', 'stn-eyebrow', 'Học cùng nhau'), make('h3', '', 'Phòng học nhóm'),
+        make('p', 'stn-lead', 'Bấm + để tạo phòng hoặc nhập mã. Gửi mã cho bạn bè là học cùng nhau ngay.'));
+      hl.append(make('p', 'gr-pitch', 'Nói chuyện, nhìn thấy nhau và cùng tập trung, như ngồi chung một bàn học.'));
+      const art = make('div', 'gr-hero-art'); art.setAttribute('aria-hidden', 'true');
+      ['MA', 'TL', 'HN', 'QP'].forEach((n, i) => { const a = make('span', 'gr-av gr-av-' + i, n); art.append(a); });
+      const live = make('b', 'gr-hero-clock gr-live-badge'); live.append(make('i'), document.createTextNode('LIVE')); art.append(live);
+      const plus = make('button', 'gr-plus'); plus.type = 'button'; plus.setAttribute('aria-label', 'Tạo phòng hoặc vào phòng bằng mã'); plus.title = 'Tạo phòng / vào phòng';
+      plus.append(make('span', 'gr-plus-i', '+'), make('b', '', 'Phòng'));
+      plus.addEventListener('click', () => openRoomDialog('create'));
+      hero.append(hl, art, plus);
+      pane.append(hero);
+      const quick = make('div', 'gr-quick');
+      quick.append(btn('＋ Tạo phòng mới', () => openRoomDialog('create'), 'primary'), btn('→ Vào phòng bằng mã', () => openRoomDialog('join')));
+      pane.append(quick);
 
       // phòng gần đây
       const list = groups();
       const rc = make('section', 'stpro-card');
       rc.append(make('h3', '', 'Phòng gần đây'));
-      if (!list.length) rc.append(make('div', 'stpro-empty', 'Chưa vào phòng nào. Tạo một phòng và rủ bạn cùng học nhé.'));
+      if (!list.length) rc.append(make('div', 'stpro-empty', 'Chưa vào phòng nào. Bấm + để tạo phòng và rủ bạn cùng học nhé.'));
       else {
         const ul = make('div', 'gr-recent');
         list.slice(0, 8).forEach(g => {
@@ -873,65 +898,119 @@
       pane.append(rc);
     }
 
+    /* ---------- phòng toàn màn hình (kiểu Zoom) ---------- */
+    const PANELS = { chat: ['💬', 'Trò chuyện'], members: ['👥', 'Thành viên'], timer: ['⏱', 'Đồng hồ'], goals: ['🎯', 'Mục tiêu'], quiz: ['🏆', 'Đố nhanh'] };
+    function panel(name) {
+      if (!ui) return;
+      if (name === ui.panelName) name = null;
+      ui.panelName = name;
+      Object.entries(ui.panels).forEach(([k, el]) => { el.hidden = k !== name; });
+      ui.drawer.hidden = !name; ui.stage.classList.toggle('gr-has-panel', !!name);
+      ui.drawerTitle.textContent = name ? PANELS[name][1] : '';
+      Object.entries(ui.toolBtns).forEach(([k, b]) => { b.classList.toggle('on', k === name); b.setAttribute('aria-pressed', String(k === name)); });
+      if (name === 'chat') { ui.seen = R ? R.chat.filter(m => !m.sys).length : 0; paintUnread(); setTimeout(() => ui && ui.chatInput && ui.chatInput.focus(), 30); }
+    }
+    function paintUnread() {
+      if (!ui || !ui.toolBtns || !R) return;
+      const n = R.chat.filter(m => !m.sys).length; if (ui.panelName === 'chat') ui.seen = n;
+      const u = Math.max(0, n - (ui.seen || 0)), b = ui.toolBtns.chat.querySelector('.gr-unread');
+      b.hidden = !u; b.textContent = u > 9 ? '9+' : String(u);
+    }
+    function drawGallery() {
+      if (!ui || !ui.gallery || !R) return;
+      const inCall = new Set(callPeople().map(p => p.k)), list = everyone().filter(p => !inCall.has(p.k));
+      ui.view.dataset.mode = inCall.size ? 'call' : 'gallery';
+      ui.gallery.replaceChildren();
+      const ST = { focus: '🎯 Đang tập trung', break: '☕ Đang nghỉ', away: '💤 Rời màn hình', idle: '• Đang chờ' }, hk = hostKey();
+      list.forEach(p => {
+        const tile = make('div', 'gr-gtile st-' + p.status);
+        const av = make('span', 'gr-gav', initials(p.name)); av.style.setProperty('--h', hue(p.k.split(':')[0]));
+        const nm = make('b', '', p.name + (p.me ? ' (bạn)' : '') + (p.k === hk ? ' 👑' : ''));
+        tile.append(av, nm, make('small', '', (ST[p.status] || ST.idle) + (p.subject ? ' · ' + p.subject : '')));
+        ui.gallery.append(tile);
+      });
+      ui.gallery.dataset.n = String(Math.min(list.length, 9));
+      if (ui.peopleBtn) { ui.peopleBtn.querySelector('b').textContent = String(everyone().length); ui.peopleBtn.title = everyone().length + ' người trong phòng · bấm để xem'; }
+    }
     function renderRoom() {
+      dropStage();
       pane.replaceChildren();
-      ui = {};
-      const head = ui.head = make('section', 'gr-head');
-      const timerCard = ui.timerCard = make('section', 'stpro-card gr-timer');
-      const members = ui.members = make('section', 'stpro-card gr-members');
-      const chat = make('section', 'stpro-card gr-chat');
-      const goals = ui.goals = make('section', 'stpro-card gr-goals');
-      const quiz = ui.quiz = make('section', 'stpro-card gr-quiz');
-      const call = ui.call = make('section', 'stpro-card gr-call');
-      const ch = make('div', 'gr-mhead');
-      ui.callInfo = make('span', 'stpro-muted');
-      ch.append(make('h3', '', 'Gọi thoại & video'), ui.callInfo);
-      ui.callGrid = make('div', 'gr-tiles');
-      ui.callNote = make('p', 'stpro-muted gr-cnote');
-      ui.callBar = make('div', 'stpro-row gr-cbar');
-      call.append(ch, ui.callGrid, ui.callNote, ui.callBar);
-      // chat có ô nhập cố định để không mất chữ khi vẽ lại
-      chat.append(make('h3', '', 'Trò chuyện'));
+      const note = make('section', 'stpro-card gr-inroom');
+      note.append(make('h3', '', 'Bạn đang ở phòng ' + R.name), make('p', 'stpro-muted', 'Phòng đang mở toàn màn hình. Bấm "Rời phòng" ở thanh dưới để quay lại đây.'));
+      pane.append(note);
+      ui = { panels: {}, toolBtns: {} };
+      const stage = ui.stage = make('div', 'gr-stage'); stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-label', 'Phòng học nhóm ' + R.name);
+      // thanh trên
+      const top = make('header', 'gr-top');
+      ui.head = make('div', 'gr-top-l');
+      ui.miniClock = make('button', 'gr-miniclock'); ui.miniClock.type = 'button'; ui.miniClock.title = 'Đồng hồ Pomodoro chung'; ui.miniClock.addEventListener('click', () => panel('timer'));
+      ui.peopleBtn = make('button', 'gr-people'); ui.peopleBtn.type = 'button'; ui.peopleBtn.append(make('span', '', '👥'), make('b', '', '1')); ui.peopleBtn.addEventListener('click', () => panel('members'));
+      const tr = make('div', 'gr-top-r'); tr.append(ui.miniClock, ui.peopleBtn);
+      top.append(ui.head, tr);
+      // vùng hình
+      const view = ui.view = make('main', 'gr-view');
+      const call = ui.call = make('section', 'gr-call');
+      const ch = make('div', 'gr-mhead'); ui.callInfo = make('span', 'stpro-muted'); ch.append(ui.callInfo);
+      ui.callGrid = make('div', 'gr-tiles'); ui.callNote = make('p', 'stpro-muted gr-cnote'); ui.callBar = make('div', 'gr-cbar');
+      call.append(ch, ui.callGrid, ui.callNote);
+      ui.gallery = make('div', 'gr-gallery');
+      view.append(call, ui.gallery);
+      // ngăn bên phải
+      const drawer = ui.drawer = make('aside', 'gr-drawer'); drawer.hidden = true;
+      const dh = make('div', 'gr-dhead'); ui.drawerTitle = make('h3', '', ''); const dx = make('button', 'gr-dx', '✕'); dx.type = 'button'; dx.setAttribute('aria-label', 'Đóng ngăn'); dx.addEventListener('click', () => panel(null)); dh.append(ui.drawerTitle, dx);
+      const chat = make('section', 'gr-chat');
       ui.chatList = make('div', 'gr-msgs'); ui.chatList.setAttribute('role', 'log'); ui.chatList.setAttribute('aria-live', 'polite');
-      const reacts = make('div', 'gr-reacts');
-      REACTS.forEach(e => { const b = make('button', 'gr-react', e); b.type = 'button'; b.title = 'Thả ' + e; b.addEventListener('click', () => { send('react', { e }); floatReact(e, R.me.name); }); reacts.append(b); });
       const cf = make('form', 'gr-chatform');
-      const ci = make('input'); ci.placeholder = 'Nhắn cho cả phòng…'; ci.maxLength = 400; ci.setAttribute('aria-label', 'Tin nhắn');
-      const cs = btn('Gửi', null, 'primary'); cs.type = 'submit';
-      cf.append(ci, cs);
+      const ci = ui.chatInput = make('input'); ci.placeholder = 'Nhắn cho cả phòng…'; ci.maxLength = 400; ci.setAttribute('aria-label', 'Tin nhắn');
+      const cs = btn('Gửi', null, 'primary'); cs.type = 'submit'; cf.append(ci, cs);
       cf.addEventListener('submit', e => { e.preventDefault(); sendChat(ci.value); ci.value = ''; typingSent = 0; ci.focus(); });
       ci.addEventListener('input', () => { if (ci.value.trim() && now() - typingSent > 2500) { typingSent = now(); send('typing'); } });
       ui.typing = make('p', 'gr-typing'); ui.typing.setAttribute('aria-live', 'polite');
-      chat.append(ui.chatList, ui.typing, reacts, cf);
-      const main = make('div', 'gr-main'), side = make('div', 'gr-side');
-      main.append(call, timerCard, members, quiz);
-      side.append(chat, goals);
-      const grid = make('div', 'gr-grid'); grid.append(main, side);
-      pane.append(head, grid);
+      chat.append(ui.chatList, ui.typing, cf);
+      ui.members = make('section', 'gr-members'); ui.timerCard = make('section', 'gr-timer'); ui.goals = make('section', 'gr-goals'); ui.quiz = make('section', 'gr-quiz');
+      ui.panels = { chat, members: ui.members, timer: ui.timerCard, goals: ui.goals, quiz: ui.quiz };
+      const dbody = make('div', 'gr-dbody'); Object.values(ui.panels).forEach(p => { p.hidden = true; dbody.append(p); });
+      drawer.append(dh, dbody);
+      const body = make('div', 'gr-sbody'); body.append(view, drawer);
+      // thanh công cụ
+      const tool = make('footer', 'gr-tool');
+      const mid = make('div', 'gr-tool-m');
+      Object.entries(PANELS).forEach(([k, [ic, lb]]) => {
+        const b = make('button', 'gr-tbtn'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.append(make('span', 'gr-ti', ic), make('small', '', lb)); if (k === 'chat') { const u = make('i', 'gr-unread'); u.hidden = true; b.append(u); }
+        b.addEventListener('click', () => panel(k)); ui.toolBtns[k] = b; mid.append(b);
+      });
+      const rb = make('div', 'gr-react-wrap'); const rbtn = make('button', 'gr-tbtn'); rbtn.type = 'button'; rbtn.append(make('span', 'gr-ti', '😊'), make('small', '', 'Cảm xúc'));
+      const rpop = make('div', 'gr-reacts'); rpop.hidden = true;
+      REACTS.forEach(e => { const b = make('button', 'gr-react', e); b.type = 'button'; b.title = 'Thả ' + e; b.addEventListener('click', () => { send('react', { e }); floatReact(e, R.me.name); rpop.hidden = true; }); rpop.append(b); });
+      rbtn.addEventListener('click', () => { rpop.hidden = !rpop.hidden; }); rb.append(rpop, rbtn); mid.append(rb);
+      const inv = make('button', 'gr-tbtn'); inv.type = 'button'; inv.append(make('span', 'gr-ti', '🔗'), make('small', '', 'Mời bạn')); inv.addEventListener('click', () => copy(location.origin + location.pathname + '?nhom=' + R.code, 'Đã chép link mời · mã ' + R.code)); mid.append(inv);
+      const right = make('div', 'gr-tool-r');
+      ui.endBtn = btn('Kết thúc phòng', endRoom, 'danger'); ui.endBtn.title = 'Kết thúc phòng cho tất cả mọi người';
+      const out = btn('Rời phòng', () => leave(), 'danger'); out.classList.add('gr-leave');
+      right.append(ui.endBtn, out);
+      tool.append(ui.callBar, mid, right);
+      stage.append(top, body, tool);
+      document.body.append(stage); document.body.classList.add('gr-in-room');
       renderHead(); renderCall(); renderTimer(); renderMembers(); renderQuiz(); renderGoals(); renderChat(true);
+      panel(innerWidth > 900 ? 'chat' : null);
+      stage.querySelector('.gr-leave').focus({ preventScroll: true });
     }
 
     function renderHead() {
       if (!ui || !R) return;
       const h = ui.head; h.replaceChildren();
-      const l = make('div', 'gr-head-l');
       const st = { online: ['on', 'Trực tuyến'], local: ['local', 'Chỉ trên máy này'], connecting: ['wait', 'Đang kết nối…'], reconnecting: ['wait', 'Đang kết nối lại…'] }[R.status] || ['wait', '…'];
       const pill = make('span', 'gr-conn gr-conn-' + st[0]); pill.append(make('i'), document.createTextNode(st[1]));
       if (st[0] === 'local') pill.title = 'Chưa kết nối được máy chủ thời gian thực (Supabase Realtime). Phòng chỉ hoạt động giữa các tab trên máy này.';
-      ui.elapsed = make('span', 'gr-elapsed', 'Đã mở ' + hms(now() - R.openedAt));
-      ui.elapsed.title = 'Phòng không giới hạn thời gian';
-      l.append(make('p', 'stn-eyebrow', 'Phòng học nhóm'), make('h3', '', R.name), pill, ui.elapsed);
-      const r = make('div', 'gr-head-r');
+      ui.elapsed = make('span', 'gr-elapsed', 'Đã mở ' + hms(now() - R.openedAt)); ui.elapsed.title = 'Phòng không giới hạn thời gian';
+      const name = make('div', 'gr-tname'); name.append(make('b', '', R.name), make('span', 'gr-tmeta')); name.lastChild.append(pill, ui.elapsed);
       const code = make('button', 'gr-code'); code.type = 'button'; code.title = 'Chép mã phòng';
-      code.append(make('small', '', 'Mã phòng'), make('b', '', R.code));
+      code.append(make('small', '', 'Mã'), make('b', '', R.code));
       code.addEventListener('click', () => copy(R.code, 'Đã chép mã phòng'));
-      const link = btn('Chép link mời', () => copy(location.origin + location.pathname + '?nhom=' + R.code, 'Đã chép đường liên kết mời'));
-      const out = btn('Rời phòng', () => leave(), isHost() ? '' : 'danger');
-      r.append(code, link);
-      if (st[0] === 'local' && sbClient() && localStorage.getItem('studyt_group_local') !== '1') r.append(btn('Thử kết nối lại', () => { const c = R.code, n = R.name; leave(true); join(c, { name: n }); }));
-      r.append(out);
-      if (isHost()) { const end = btn('Kết thúc phòng', endRoom, 'danger'); end.title = 'Kết thúc phòng cho tất cả mọi người'; r.append(end); }
-      h.append(l, r);
+      h.append(make('span', 'gr-live-dot', 'LIVE'), name, code);
+      if (st[0] === 'local' && sbClient() && localStorage.getItem('studyt_group_local') !== '1') h.append(btn('Thử kết nối lại', () => { const c = R.code, n = R.name; leave(true); join(c, { name: n }); }));
+      if (ui.endBtn) ui.endBtn.hidden = !isHost();
     }
     async function copy(text, ok) {
       try { await navigator.clipboard.writeText(text); toast(ok, 'ok'); }
@@ -988,6 +1067,7 @@
       if (ui.clock.textContent !== txt) ui.clock.textContent = txt;
       const fg = ui.ring.querySelector('.fg');
       if (fg) fg.style.strokeDashoffset = String(ui.ringLen * (t.phase === 'idle' ? 0 : Math.max(0, Math.min(1, 1 - left / total))));
+      if (ui.miniClock) { const m = (t.phase === 'break' ? '☕ ' : t.phase === 'focus' ? '🎯 ' : '⏱ ') + txt + (t.running || t.phase === 'idle' ? '' : ' ⏸'); if (ui.miniClock.textContent !== m) ui.miniClock.textContent = m; ui.miniClock.dataset.phase = t.phase; }
       if (!t.running) { if (document.title !== baseTitle) document.title = baseTitle; }
       else if (!document.hidden) document.title = txt + ' · ' + (t.phase === 'focus' ? 'Tập trung' : 'Nghỉ') + ' – ' + R.name;
     }
@@ -1031,7 +1111,7 @@
       if (!ui) return;
       const a = document.activeElement;
       if (a && ui.members.contains(a) && a.tagName === 'INPUT') { clearTimeout(memberQueued); memberQueued = setTimeout(renderMembers, 1500); return; }
-      drawMembers();
+      drawMembers(); drawGallery();
     }
 
     function renderGoals() {
@@ -1076,6 +1156,7 @@
         box.append(row); prev = m;
       });
       if (scroll || atEnd) box.scrollTop = box.scrollHeight;
+      paintUnread();
     }
 
     function renderQuiz() {

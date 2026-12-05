@@ -57,6 +57,24 @@
     boing(a, t0 + dur + .05, p * 1.2);
   }
 
+  function cluck(p = 1) {
+    const a = audio(); if (!a) return; const t = a.currentTime + .01;
+    for (let k = 0; k < 3; k++) { const t0 = t + k * .11; const o = a.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(620 * p, t0); o.frequency.exponentialRampToValueAtTime(380 * p, t0 + .07); const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 3; const g = a.createGain(); env(g, t0, .28, .09, .005); o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + .1); }
+    boing(a, t + .4, p * 1.3);
+  }
+  function moo(p = 1) {
+    const a = audio(); if (!a) return; const t0 = a.currentTime + .01, dur = 1.1;
+    const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(150 * p, t0); o.frequency.linearRampToValueAtTime(185 * p, t0 + .35); o.frequency.linearRampToValueAtTime(120 * p, t0 + dur);
+    const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(500, t0); f.frequency.linearRampToValueAtTime(900, t0 + .4); f.frequency.linearRampToValueAtTime(400, t0 + dur);
+    const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(.55, t0 + .12); g.gain.setValueAtTime(.5, t0 + dur * .7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .02); boing(a, t0 + dur, p);
+  }
+  function squeak(p = 1) {
+    const a = audio(); if (!a) return; const t = a.currentTime + .01;
+    for (let k = 0; k < 2; k++) { const t0 = t + k * .12, o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(1500 * p, t0); o.frequency.exponentialRampToValueAtTime(2300 * p, t0 + .06); env(g, t0, .2, .09, .005); o.connect(g).connect(master); o.start(t0); o.stop(t0 + .1); }
+    boing(a, t + .3, p * 1.4);
+  }
+
   /* ---------------- tiện ích hình học ---------------- */
   function canvasTex(T, w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
   // gộp nhiều hình (cùng vật liệu, màu theo đỉnh) thành một mesh
@@ -170,7 +188,7 @@
       const coverM = new T.MeshStandardMaterial({ color: 0x1fb5a8, roughness: .5 }), pageM = new T.MeshStandardMaterial({ color: 0xfdfaf0, roughness: .8 });
       [-1, 1].forEach(s => { const half = new T.Group(); half.rotation.y = s * -.28; book.add(half); const c = mesh(new T.BoxGeometry(.52, .04, .66), coverM, half); c.position.x = s * .27; const pg = mesh(new T.BoxGeometry(.48, .06, .6), pageM, half); pg.position.set(s * .26, .05, 0); });
     }
-    return { kind: 'pig', root, hop, body, ears, arms, legs, tail, eyes, hang, nostrils, book };
+    return { kind: 'pig', root, hop, body, ears, arms, legs, tail, eyes, hang, nostrils, book, earBase: .55 };
   }
 
   /* ---------------- CỪU ---------------- */
@@ -202,7 +220,65 @@
       hang = new T.Group(); hang.position.set(.9, .2, 0); hat.add(hang); const tf = new T.Mesh(new T.CylinderGeometry(.05, .085, .3, 12), gold); tf.position.y = -.35; hang.add(tf);
     }
     if (o.bell) { const bell = new T.Mesh(new T.SphereGeometry(.11, 14, 10), new T.MeshStandardMaterial({ color: 0xf2b822, metalness: .6, roughness: .25 })); bell.position.set(0, 1.0, 1.08); body.add(bell); }
-    return { kind: 'sheep', root, hop, body, ears, arms: [], legs, tail, eyes, hang, nostrils, head };
+    return { kind: 'sheep', root, hop, body, ears, arms: [], legs, tail, eyes, hang, nostrils, head, earBase: .25 };
+  }
+
+  /* ---------------- GÀ / BÒ / THỎ (v79) ---------------- */
+  function rig(T) { const root = new T.Group(), hop = new T.Group(), body = new T.Group(); root.add(hop); hop.add(body); return { root, hop, body }; }
+  function eyePair(T, body, x, y, z, ry, r = .07) {
+    const white = new T.MeshBasicMaterial({ color: 0xffffff }), eyeM = new T.MeshPhysicalMaterial({ color: 0x111111, roughness: .05, clearcoat: 1 });
+    return [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * x, y, z); g.rotation.y = s * ry; body.add(g); const e = new T.Mesh(new T.SphereGeometry(r, 16, 12), eyeM); e.scale.set(.85, 1.15, .6); g.add(e); const hl = new T.Mesh(new T.SphereGeometry(r * .3, 8, 6), white); hl.position.set(r * .3, r * .45, r * .5); g.add(hl); return g; });
+  }
+  function buildChicken(T, o = {}) {
+    const { root, hop, body } = rig(T);
+    const feather = new T.MeshPhysicalMaterial({ color: o.tone === 'brown' ? 0xc8783c : o.tone === 'gold' ? 0xf2c45a : 0xfbf8f1, roughness: .8, sheen: .8, sheenColor: new T.Color(0xffffff) });
+    const red = new T.MeshPhysicalMaterial({ color: 0xe8333a, roughness: .45, clearcoat: .3 }), orange = new T.MeshStandardMaterial({ color: 0xf5a524, roughness: .5 });
+    const m = (g, mat, p = body) => { const x = new T.Mesh(g, mat); x.castShadow = true; p.add(x); return x; };
+    const b = m(new T.SphereGeometry(.62, 28, 20), feather); b.scale.set(.9, .85, 1.1); b.position.y = 1.0;
+    const neck = m(new T.SphereGeometry(.36, 22, 16), feather); neck.position.set(0, 1.5, .45);
+    const head = m(new T.SphereGeometry(.3, 22, 16), feather); head.position.set(0, 1.82, .55);
+    [[0, 2.12, .55, .11], [0, 2.1, .4, .09], [0, 2.08, .68, .08]].forEach(([x, y, z, r]) => m(new T.SphereGeometry(r, 12, 10), red).position.set(x, y, z));
+    const beak = m(new T.ConeGeometry(.09, .22, 12), orange); beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.8, .9);
+    const wat = m(new T.SphereGeometry(.07, 10, 8), red); wat.scale.set(1, 1.5, .8); wat.position.set(0, 1.64, .82);
+    const eyes = eyePair(T, body, .18, 1.88, .78, .5, .06);
+    const tail = new T.Group(); tail.position.set(0, 1.25, -.6); body.add(tail);
+    for (let i = -1; i <= 1; i++) { const f = m(new T.ConeGeometry(.12, .55, 10), feather, tail); f.position.set(i * .12, .25, -.05); f.rotation.set(-.6, 0, i * .35); }
+    const arms = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .5, 1.12, 0); body.add(p); const w = m(new T.SphereGeometry(.34, 18, 12), feather, p); w.scale.set(.32, .75, 1.05); w.position.set(s * .06, -.1, -.05); return p; });
+    const legs = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .22, .5, .05); body.add(p); const l = m(new T.CylinderGeometry(.04, .04, .48, 8), orange, p); l.position.y = -.24; [-.35, 0, .35].forEach(a => { const t = m(new T.CylinderGeometry(.025, .02, .2, 6), orange, p); t.rotation.x = Math.PI / 2; t.rotation.y = a; t.position.set(Math.sin(a) * .08, -.48, Math.cos(a) * .08); }); return p; });
+    return { kind: 'chicken', root, hop, body, ears: [], arms, legs, tail, eyes, hang: null, nostrils: [], earBase: 0 };
+  }
+  function buildCow(T, o = {}) {
+    const { root, hop, body } = rig(T);
+    const tex = canvasTex(T, 256, 256, (c, w, h) => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, w, h); c.fillStyle = o.tone === 'brown' ? '#7a4a2a' : '#1d1b1c'; const r2 = rng(o.seed || 5); for (let i = 0; i < 9; i++) { c.beginPath(); const x = r2() * w, y = r2() * h, rr = 14 + r2() * 30; for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, q = rr * (.7 + r2() * .5); k ? c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : c.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); } });
+    const hide = new T.MeshStandardMaterial({ map: tex, roughness: .7 }), pink = new T.MeshStandardMaterial({ color: 0xf2a7b0, roughness: .5 }), dark = new T.MeshStandardMaterial({ color: 0x2a2526, roughness: .6 }), horn = new T.MeshStandardMaterial({ color: 0xf1e6cf, roughness: .4 });
+    const m = (g, mat, p = body) => { const x = new T.Mesh(g, mat); x.castShadow = true; x.receiveShadow = true; p.add(x); return x; };
+    const torso = m(new T.CapsuleGeometry(.62, 1.15, 10, 24), hide); torso.rotation.x = Math.PI / 2; torso.position.y = 1.35;
+    const head = m(new T.SphereGeometry(.45, 24, 18), hide); head.scale.set(.9, .95, 1.15); head.position.set(0, 1.85, 1.2);
+    const muz = m(new T.SphereGeometry(.34, 22, 16), pink); muz.scale.set(1.1, .78, .8); muz.position.set(0, 1.62, 1.58);
+    const nostrils = [-1, 1].map(s => { const n = m(new T.SphereGeometry(.05, 8, 6), dark); n.position.set(s * .12, 1.66, 1.84); return n; });
+    [-1, 1].forEach(s => { const h = m(new T.ConeGeometry(.06, .3, 10), horn); h.position.set(s * .27, 2.27, 1.1); h.rotation.z = -s * .6; });
+    const eyes = eyePair(T, body, .28, 1.98, 1.5, .45, .07);
+    const ears = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .4, 2.0, 1.05); body.add(p); const e = m(new T.SphereGeometry(.18, 14, 10), hide, p); e.scale.set(1.6, .5, .8); e.position.x = s * .2; return p; });
+    const udder = m(new T.SphereGeometry(.26, 16, 12), pink); udder.position.set(0, .82, -.35);
+    const bell = m(new T.CylinderGeometry(.08, .14, .2, 14), new T.MeshStandardMaterial({ color: 0xf2b822, metalness: .6, roughness: .25 })); bell.position.set(0, 1.42, 1.32);
+    const legs = [[-.38, .7], [.38, .7], [-.38, -.7], [.38, -.7]].map(([x, z]) => { const p = new T.Group(); p.position.set(x, .9, z); body.add(p); const l = m(new T.CylinderGeometry(.13, .11, .82, 12), hide, p); l.position.y = -.42; const hf = m(new T.CylinderGeometry(.12, .13, .12, 12), dark, p); hf.position.y = -.84; return p; });
+    const tail = new T.Group(); tail.position.set(0, 1.6, -1.2); body.add(tail); const tl = m(new T.CylinderGeometry(.03, .03, .8, 6), hide, tail); tl.position.y = -.4; const tuft = m(new T.SphereGeometry(.09, 10, 8), dark, tail); tuft.position.y = -.82;
+    return { kind: 'cow', root, hop, body, ears, arms: [], legs, tail, eyes, hang: null, nostrils, earBase: .9 };
+  }
+  function buildRabbit(T, o = {}) {
+    const { root, hop, body } = rig(T);
+    const fur = new T.MeshPhysicalMaterial({ color: o.tone === 'brown' ? 0xb88a64 : o.tone === 'grey' ? 0xb9b6b4 : 0xfdfbf8, roughness: .85, sheen: 1, sheenColor: new T.Color(0xffffff) });
+    const pink = new T.MeshStandardMaterial({ color: 0xf6a8b8, roughness: .5 });
+    const m = (g, mat, p = body) => { const x = new T.Mesh(g, mat); x.castShadow = true; p.add(x); return x; };
+    const b = m(new T.SphereGeometry(.6, 26, 20), fur); b.scale.set(.85, .85, 1.1); b.position.y = .75;
+    const head = m(new T.SphereGeometry(.42, 24, 18), fur); head.position.set(0, 1.35, .55);
+    [-1, 1].forEach(s => { const ch = m(new T.SphereGeometry(.2, 14, 10), fur); ch.position.set(s * .15, 1.22, .82); });
+    const nose = m(new T.SphereGeometry(.06, 10, 8), pink); nose.position.set(0, 1.32, .96);
+    const eyes = eyePair(T, body, .2, 1.45, .88, .5, .075);
+    const ears = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .17, 1.68, .45); body.add(p); const e = m(new T.CapsuleGeometry(.1, .62, 6, 12), fur, p); e.position.y = .4; e.scale.z = .5; const inn = m(new T.CapsuleGeometry(.055, .5, 6, 10), pink, p); inn.position.set(0, .4, .04); inn.scale.z = .3; return p; });
+    const legs = [[-.25, .4, .12], [.25, .4, .12], [-.32, -.35, .2], [.32, -.35, .2]].map(([x, z, r]) => { const p = new T.Group(); p.position.set(x, .35, z); body.add(p); const l = m(new T.SphereGeometry(r, 12, 10), fur, p); l.scale.set(.8, .9, 1.6); l.position.set(0, -.18, .08); return p; });
+    const tail = new T.Group(); tail.position.set(0, .8, -.65); body.add(tail); m(new T.IcosahedronGeometry(.16, 2), fur, tail);
+    return { kind: 'rabbit', root, hop, body, ears, arms: [], legs, tail, eyes, hang: null, nostrils: [nose], earBase: .1 };
   }
 
   /* ---------------- KHU VƯỜN ---------------- */
@@ -291,6 +367,31 @@
     [[1.3, 3.6], [2.7, .4], [-.9, 1.9], [-3.4, -.4], [.3, -2.4]].forEach(([x, z]) => { const p = new T.Mesh(new T.CylinderGeometry(.035, .05, 1.1, 8), postM); p.position.set(x, .55, z); p.castShadow = true; g.add(p); const b = new T.Mesh(new T.SphereGeometry(.11, 14, 10), bulbM); b.position.set(x, 1.15, z); g.add(b); const cp = new T.Mesh(new T.ConeGeometry(.14, .1, 12), postM); cp.position.set(x, 1.28, z); g.add(cp); halo(b.position, 1.1); });
     const strA = new T.Vector3(-3.6, 1.9, -1.6), strB = new T.Vector3(-1.2, 2.2, -3.8);
     for (let i = 1; i < 12; i++) { const t = i / 12; const p = strA.clone().lerp(strB, t); p.y -= Math.sin(t * Math.PI) * .45; const b = new T.Mesh(new T.SphereGeometry(.045, 8, 6), bulbM); b.position.copy(p); g.add(b); halo(p, .45); }
+    // v79: hướng dương + bướm bay (nông trại)
+    const flutter = [];
+    if (opt.crops) {
+      const sfL = [];
+      for (let i = 0; i < 14; i++) {
+        const a = -.75 + i * .14, r = R - .55 - (i % 2) * .3, x = Math.cos(a) * r, z = Math.sin(a) * r; if (!placeOK(x, z, .05)) continue;
+        const h = .9 + rand() * .45, face = Math.atan2(x, z);
+        sfL.push({ geo: new T.CylinderGeometry(.025, .035, h, 6), m: M4(T, x, h / 2, z), c: 0x4f9a35 });
+        sfL.push({ geo: new T.SphereGeometry(.09, 8, 6), m: M4(T, x + .08, h * .55, z, 0, face, .6, 1, .35, 1), c: 0x5fae3f });
+        const hm = M4(T, x, h, z, Math.PI / 2 - .35, face, 0);
+        sfL.push({ geo: new T.CylinderGeometry(.11, .11, .05, 16), m: hm, c: 0x5a3416 });
+        for (let k = 0; k < 12; k++) { const pa = k / 12 * Math.PI * 2; const pm = hm.clone().multiply(M4(T, Math.cos(pa) * .19, .01, Math.sin(pa) * .19, 0, -pa, 0, .09, .03, .2)); sfL.push({ geo: new T.SphereGeometry(1, 8, 6), m: pm, c: k % 2 ? 0xffc21a : 0xffd84a }); }
+      }
+      const sf = new T.Mesh(merge(T, sfL), new T.MeshStandardMaterial({ vertexColors: true, roughness: .6 })); sf.castShadow = true; g.add(sf);
+      // luống bắp cải
+      const cab = []; for (let i = 0; i < 12; i++) { const x = -1.2 + (i % 6) * .38, z = 3.3 + Math.floor(i / 6) * .42; if (!placeOK(x, z, 0)) continue; cab.push({ geo: new T.IcosahedronGeometry(.17, 1), m: M4(T, x, .14, z, rand(), rand(), 0, 1, .8, 1), c: new T.Color(0x7fc24f).offsetHSL(0, 0, (rand() - .5) * .1) }); }
+      if (cab.length) { const cm = new T.Mesh(merge(T, cab), new T.MeshStandardMaterial({ vertexColors: true, roughness: .7, flatShading: true })); cm.castShadow = true; g.add(cm); }
+      const wingG = new T.CircleGeometry(.09, 12); wingG.scale(1, 1.3, 1);
+      [0xffa53d, 0x7ab8ff, 0xff7fb0, 0xfff07a, 0xb48cff].forEach((c, i) => {
+        const b = new T.Group(); const wm = new T.MeshStandardMaterial({ color: c, side: T.DoubleSide, roughness: .4, emissive: c, emissiveIntensity: .15 });
+        const ws = [-1, 1].map(s => { const p = new T.Group(); b.add(p); const w = new T.Mesh(wingG, wm); w.position.x = s * .09; w.rotation.x = -Math.PI / 2; p.add(w); return p; });
+        const bd = new T.Mesh(new T.CapsuleGeometry(.015, .1, 4, 6), new T.MeshStandardMaterial({ color: 0x222222 })); bd.rotation.x = Math.PI / 2; b.add(bd);
+        g.add(b); flutter.push({ b, ws, ph: i * 1.3, r: 1.5 + i * .6, h: .7 + (i % 3) * .35 });
+      });
+    }
     // mây (ban ngày)
     const clouds = new T.Group(); g.add(clouds);
     const cloudM = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
@@ -310,6 +411,7 @@
         trees.forEach(tr => { tr.t.rotation.z = Math.sin(t * .8 + tr.ph) * .012; });
         const pp = petG.attributes.position; for (let i = 0; i < petN; i++) { let y = pp.getY(i) - dt * .25; if (y < .02) y = 2.6; pp.setY(i, y); pp.setX(i, pp.getX(i) + Math.sin(t + i) * dt * .15); } pp.needsUpdate = true;
         const f = fg.attributes.position; for (let i = 0; i < fn; i++) { f.setY(i, f.getY(i) + Math.sin(t * .8 + i) * .002); f.setX(i, f.getX(i) + Math.cos(t * .5 + i * 2) * .0015); } f.needsUpdate = true;
+        flutter.forEach(f => { const a = t * .35 + f.ph; f.b.position.set(Math.cos(a) * f.r, f.h + Math.sin(t * 1.7 + f.ph) * .25, Math.sin(a * 1.3) * f.r * .8); f.b.rotation.y = -a + Math.PI; const fl = Math.sin(t * 22 + f.ph) * .9; f.ws[0].rotation.z = fl; f.ws[1].rotation.z = -fl; });
         clouds.children.forEach(c => { c.userData.a += dt * .02; c.position.x = Math.cos(c.userData.a) * c.userData.r; c.position.z = Math.sin(c.userData.a) * c.userData.r; });
       }
     };
@@ -331,6 +433,7 @@
     login: [{ style: 'grad', scale: 1 }, { tone: 'spotted', scale: .55 }, { tone: 'light', bow: true, scale: .5 }],
     hero: [{ style: 'scholar', scale: 1.05 }, { style: 'grad', scale: .9 }, { tone: 'spotted', scale: .55 }, { tone: 'brown', scale: .6 }, { tone: 'light', bow: true, scale: .5 }, { tone: 'pink', scale: .45 }],
     pig: [{ style: 'grad', scale: 1 }, { style: 'scholar', scale: .9 }, { tone: 'spotted', scale: .55 }, { tone: 'brown', scale: .55 }, { tone: 'light', bow: true, scale: .5 }],
+    mix: [{ animal: 'pig', style: 'scholar', scale: 1 }, { animal: 'cow', scale: .95 }, { animal: 'sheep', tone: 'white', scale: .8 }, { animal: 'sheep', tone: 'black', scale: .55 }, { animal: 'chicken', scale: .5 }, { animal: 'chicken', tone: 'brown', scale: .45 }, { animal: 'chicken', tone: 'gold', scale: .4 }, { animal: 'rabbit', scale: .55 }, { animal: 'rabbit', tone: 'brown', scale: .5 }, { animal: 'pig', tone: 'spotted', scale: .55 }, { animal: 'pig', tone: 'light', bow: true, scale: .5 }],
     sheep: [{ tone: 'white', grad: true, scale: 1 }, { tone: 'cream', bell: true, scale: .9 }, { tone: 'black', scale: .85 }, { tone: 'white', scale: .55 }, { tone: 'grey', scale: .6 }, { tone: 'white', bell: true, scale: .5 }]
   };
   async function mount(host, opts = {}) {
@@ -338,7 +441,7 @@
     const animal = opts.animal || 'pig';
     const canvas = document.createElement('canvas'); canvas.className = 'stfarm-canvas'; canvas.tabIndex = 0;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', (animal === 'sheep' ? 'Khu vườn 3D có đàn cừu' : 'Khu vườn 3D có đàn heo StudyT') + '. Kéo để xoay 360°, bấm vào con vật để nó nhảy và kêu.');
+    canvas.setAttribute('aria-label', (opts.preset === 'mix' ? 'Nông trại 3D có heo, bò, cừu, gà và thỏ' : animal === 'sheep' ? 'Khu vườn 3D có đàn cừu' : 'Khu vườn 3D có đàn heo StudyT') + '. Kéo để xoay 360°, bấm vào con vật để nó nhảy và kêu.');
     host.append(canvas);
     let renderer;
     try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
@@ -370,14 +473,14 @@
     const herdDef = opts.herd || HERDS[opts.preset || animal] || HERDS.pig;
     const spot = (pad = .5) => { for (let k = 0; k < 60; k++) { const a = rand() * 6.28, d = .6 + rand() * (garden.R - 1.6); const x = Math.cos(a) * d, z = Math.sin(a) * d; if (garden.obstacles.every(o => Math.hypot(x - o.x, z - o.z) > o.r + pad)) return [x, z]; } return [0, 0]; };
     const herd = herdDef.map((d, i) => {
-      const model = animal === 'sheep' ? buildSheep(T, { ...d, seed: 11 + i * 7 }) : buildPig(T, d);
+      const kind = d.animal || animal, model = ({ sheep: buildSheep, chicken: buildChicken, cow: buildCow, rabbit: buildRabbit }[kind] || buildPig)(T, { ...d, seed: 11 + i * 7 });
       const size = (d.scale || 1) * .72; model.root.scale.setScalar(size);
       const [x, z] = i === 0 ? [0, .9] : spot(.6);
       scene.add(model.root);
       return { model, d, size, pos: new T.Vector3(x, 0, z), yaw: i === 0 ? .2 : rand() * 6.28, mode: 'idle', until: 1 + rand() * 3, target: null, food: null, jumps: 0, jt: 0, walkStart: 0, blink: 2 + rand() * 3, ph: rand() * 6 };
     });
     const foods = [];
-    if (animal === 'pig') for (let i = 0; i < 5; i++) { const f = makeFood(T, i % 2 ? 'carrot' : 'apple'); const [x, z] = spot(.4); f.position.set(x, 0, z); f.rotation.y = rand() * 6.28; scene.add(f); foods.push({ g: f, left: 1, back: 0, busy: false }); }
+    if (herdDef.some(d => (d.animal || animal) === 'pig')) for (let i = 0; i < 5; i++) { const f = makeFood(T, i % 2 ? 'carrot' : 'apple'); const [x, z] = spot(.4); f.position.set(x, 0, z); f.rotation.y = rand() * 6.28; scene.add(f); foods.push({ g: f, left: 1, back: 0, busy: false }); }
 
     // máy quay + thao tác
     let yaw = opts.yaw != null ? opts.yaw : .35, pitch = opts.pitch || .32, vy = 0, lastInput = -9, zoom = 1;
@@ -393,13 +496,13 @@
       let best = null, bd = 1e9; herd.forEach(a => { const h = ray.intersectObject(a.model.root, true); if (h.length && h[0].distance < bd) { bd = h[0].distance; best = a; } });
       if (best) cheer(best);
     }
-    function cheer(a) { if (a.food) a.food.busy = false; a.food = null; a.mode = 'jump'; a.jumps = 3; a.jt = 0; const p = 1.35 - a.size * .45; if (opts.sound !== false) (a.model.kind === 'sheep' ? baa : oink)(p); loop(); }
+    function cheer(a) { if (a.food) a.food.busy = false; a.food = null; a.mode = 'jump'; a.jumps = 3; a.jt = 0; const p = 1.35 - a.size * .45; if (opts.sound !== false) ({ sheep: baa, chicken: cluck, cow: moo, rabbit: squeak }[a.model.kind] || oink)(p); loop(); }
     function pickNext(a, t) {
       if (reduced()) { a.mode = 'idle'; a.until = t + 8; return; }
       const r = Math.random(), ready = foods.filter(f => f.left > .05 && !f.back && !f.busy);
-      if (animal === 'pig' && r < .4 && ready.length) { const f = ready[Math.floor(Math.random() * ready.length)]; f.busy = true; a.mode = 'walk'; a.food = f; a.target = f.g.position.clone(); a.walkStart = t; }
-      else if (animal === 'sheep' && r < .35) { a.mode = 'graze'; a.until = t + 3 + Math.random() * 3; }
-      else if (r < .62) { a.mode = 'jump'; a.jumps = 1 + Math.floor(Math.random() * 3); a.jt = 0; }
+      if (a.model.kind === 'pig' && r < .4 && ready.length) { const f = ready[Math.floor(Math.random() * ready.length)]; f.busy = true; a.mode = 'walk'; a.food = f; a.target = f.g.position.clone(); a.walkStart = t; }
+      else if (a.model.kind !== 'pig' && r < (a.model.kind === 'rabbit' ? .15 : .35)) { a.mode = 'graze'; a.until = t + 3 + Math.random() * 3; }
+      else if (r < (a.model.kind === 'rabbit' ? .75 : a.model.kind === 'cow' ? .45 : .62)) { a.mode = 'jump'; a.jumps = 1 + Math.floor(Math.random() * 3); a.jt = 0; }
       else { const [x, z] = spot(.5); a.mode = 'walk'; a.food = null; a.target = new T.Vector3(x, 0, z); a.walkStart = t; }
     }
     let prev = now(), raf = 0, visible = true, running = true;
@@ -448,8 +551,8 @@
       if (mdl.legs.length === 4) mdl.legs.forEach((p, i) => { p.rotation.x = ((i === 0 || i === 3) ? 1 : -1) * leg * .8; });
       else mdl.legs.forEach((p, i) => { p.rotation.x = (i ? 1 : -1) * leg; });
       const flick = Math.max(0, Math.sin(t * 1.7 + a.ph)) ** 18;
-      mdl.ears.forEach((e, i) => { const s = i ? 1 : -1; e.rotation.z = mdl.kind === 'sheep' ? -s * (.25 + flick * .4 + (a.mode === 'jump' ? .3 : 0)) : -s * (.55 + flick * .35 + (a.mode === 'jump' ? .25 : 0)); });
-      mdl.tail.rotation.z = mdl.kind === 'sheep' ? Math.sin(t * 14) * .25 : t * (a.mode === 'idle' ? 3 : 8);
+      mdl.ears.forEach((e, i) => { const s = i ? 1 : -1; e.rotation.z = -s * ((mdl.earBase || 0) + flick * .35 + (a.mode === 'jump' ? .25 : 0)); });
+      mdl.tail.rotation.z = mdl.kind === 'pig' ? t * (a.mode === 'idle' ? 3 : 8) : Math.sin(t * (mdl.kind === 'cow' ? 3 : 14)) * (mdl.kind === 'cow' ? .35 : .25);
       if (t > a.blink) a.blink = t + 2.2 + Math.random() * 3;
       const bl = a.blink - t < .14 ? .12 : 1; mdl.eyes.forEach(e => { e.scale.y = lerp(e.scale.y, bl, .6); });
       if (mdl.hang) { mdl.hang.rotation.z = Math.sin(t * 2.1) * .12 - (hopY > .1 ? .5 : 0) + sway * 2; mdl.hang.rotation.x = Math.cos(t * 1.7) * .08; }
@@ -514,7 +617,7 @@
     });
     live.forEach((rec, el) => { if (!el.isConnected) { if (rec.ctrl) rec.ctrl.dispose(); live.delete(el); } });
   }
-  window.StudyTFarm = { mount, oink, baa, tick };
+  window.StudyTFarm = { mount, oink, baa, moo, cluck, squeak, tick };
   window.StudyTPig3D = { attach: tick, ctrl: null };
   const start = () => { tick(); setInterval(tick, 1200); new MutationObserver(() => setTimeout(tick, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); };
   if (document.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', () => setTimeout(start, 300));

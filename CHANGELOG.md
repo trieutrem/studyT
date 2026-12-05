@@ -1,3 +1,14 @@
+# StudyT v79 — Phòng học nhóm toàn màn hình, cảnh 3D cho 4 ô, ràng buộc giờ tập trung
+
+- **Học nhóm kiểu Zoom:** nút **+ Phòng** nhỏ ở góc ô "Phòng học nhóm" mở popup Tạo phòng / Vào bằng mã. Vào phòng là sang màn hình phòng toàn trang (cùng tab): thanh trên có LIVE, tên phòng, mã mời, đồng hồ nhỏ và **số người ở góc phải** (bấm để xem chi tiết). Thanh dưới: gọi thoại/video, Trò chuyện (có số tin chưa đọc), Thành viên, Đồng hồ, Mục tiêu, Đố nhanh, Cảm xúc, Mời bạn, Kết thúc / Rời phòng. Các bảng mở ở cột phải như Zoom; trên điện thoại mở thành bảng trượt từ dưới lên. Rời phòng là thoát khỏi màn hình phòng.
+- **Ràng buộc giờ tập trung trên máy tính:** rời trang StudyT mà chưa **chọn tab đang học** thì đồng hồ và giờ học tạm dừng. Chọn tab (chia sẻ tab của trình duyệt) thì vẫn tính giờ; ảnh của tab chỉ được so sánh ngay trên máy để biết còn hoạt động, không lưu, không gửi đi. Khoảng 12 phút không thấy hoạt động (không thao tác trên trang, tab đã chọn không đổi) thì dừng và hỏi "Bạn vẫn đang học chứ?", thời gian ngồi im không được cộng.
+- **Cảnh 3D xoay 360°** (kéo để xoay) phủ kín 4 ô, có nút **Ẩn chữ / Hiện chữ** ở góc trái trên, chữ nằm trên nền kính mờ:
+  - Ô "Hôm nay": nông trại 3D với heo, bò, cừu, gà, thỏ, hoa hướng dương, luống bắp cải và bướm. Nút **Vòng đời** ở góc phải mở popup 3D về sự phát triển của cây, bướm, ếch, bọ rùa, muỗi.
+  - Ô "Phòng học nhóm": buổi học nhóm 3D quanh bàn tròn, mọi người giơ tay, trả lời, gật đầu, vỗ tay, vẫy chào.
+  - Ô "Phiên tập trung": bạn học đeo băng "Quyết tâm", đồng hồ 3D đếm ngược theo đồng hồ thật.
+  - Ô "Sổ lỗi sai": bạn học sửa từng câu sai trên bài kiểm tra (✗ → ✎ → ✓).
+- File mới: `studyt-scenes3d.js`, `studyt-scenes3d.css`.
+
 # StudyT v75 — TURN dễ cài hơn
 
 - Hàm `studyt-turn` nhận được **nguyên đoạn "RTCConfiguration snippet" của Metered** dán vào secret `TURN_URLS`; hàm tự lọc ra địa chỉ `turn:`/`turns:`, username và credential. Vẫn nhận kiểu cũ (danh sách địa chỉ cách nhau dấu phẩy + `TURN_USERNAME` + `TURN_CREDENTIAL`).

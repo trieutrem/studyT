@@ -599,7 +599,7 @@
         const timerBox = make('div', 'stn-fc-timer'), setBox = make('div', 'stn-fc-set'), wrapBox = make('div', 'stn-fc-wrap');
         const pill = [...clockCard.children].find(x => x.classList && x.classList.contains('stpro-pill'));
         const info = clockEl.nextElementSibling, ctlRow = [...clockCard.children].filter(x => x.classList && x.classList.contains('stpro-row')).pop();
-        [pill, clockEl, info, ctlRow].forEach(x => x && timerBox.append(x));
+        [pill, clockEl, info, clockCard.querySelector(':scope > .stfg'), ctlRow].forEach(x => x && timerBox.append(x));
         [...clockCard.querySelectorAll(':scope > .stpro-field, :scope > .stplus-check')].forEach(x => setBox.append(x));
         wrapBox.append(timerBox, setBox); clockCard.append(wrapBox);
         const h = clockCard.querySelector(':scope > h3'); if (h) h.textContent = 'Phiên tập trung';
