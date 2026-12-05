@@ -455,6 +455,7 @@
     }
     function endCall(quietly) {
       const was = C.on;
+      stopRec(true);
       [...C.peers.keys()].forEach(closePeer);
       [C.audio, C.video].forEach(t => { try { t && t.stop(); } catch (_) {} });
       Object.assign(C, { on: false, mic: false, cam: false, audio: null, video: null, needTap: false });
@@ -660,23 +661,69 @@
       present().filter(m => m.call).forEach(m => out.push({ k: m.k, name: m.name, mic: !!m.mic, cam: !!m.cam }));
       return out;
     }
+    const ICO = {
+      mic: '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+      micOff: '<path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V6a3 3 0 0 0-5.8-1"/><path d="M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 10.6 6M12 18v3M3 3l18 18"/>',
+      cam: '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10l5-3v10l-5-3z"/>',
+      camOff: '<path d="M16 16v.5a2.5 2.5 0 0 1-2.5 2.5H5.5A2.5 2.5 0 0 1 3 16.5v-8A2.5 2.5 0 0 1 5.5 6H6M10 6h3.5A2.5 2.5 0 0 1 16 8.5V10l5-3v10l-2-1.2"/><path d="M3 3l18 18"/>',
+      hang: '<path d="M3 15.5c5-4.7 13-4.7 18 0l-2.4 2.4-3.2-1.7v-2.6a12 12 0 0 0-6.8 0v2.6l-3.2 1.7z"/>',
+      ear: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+      rec: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/>',
+      copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+      x: '<path d="M6 6l12 12M18 6L6 18"/>'
+    };
+    const svg = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[k] + '</svg>';
+    function ibtn(icon, label, fn, cls) { const b = make('button', 'gr-ibtn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.innerHTML = svg(icon); b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; }
+    /* ---- ghi lại cuộc trò chuyện: trộn tiếng mọi người trong cuộc gọi thành 1 file âm thanh + biên bản chat ---- */
+    const REC = { mr: null };
+    function recTracks() { const out = []; if (C.mic && C.audio) out.push(C.audio); C.peers.forEach(p => { if (p.audio) out.push(p.audio); }); return out; }
+    function recMix() { if (!REC.mr || !REC.ac) return; recTracks().forEach(t => { if (REC.seen.has(t.id) || t.readyState !== 'live') return; try { REC.ac.createMediaStreamSource(new MediaStream([t])).connect(REC.dest); REC.seen.add(t.id); } catch (_) {} }); }
+    const recFmt = ms => { const t = Math.floor(ms / 1000); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+    function paintRec() { if (!ui || !ui.recBtn) return; const on = !!REC.mr; ui.recBtn.classList.toggle('on', on); ui.recBtn.classList.toggle('gr-rec-on', on); ui.recBtn.querySelector('small').textContent = on ? recFmt(Date.now() - REC.t0) : 'Ghi lại'; ui.recBtn.setAttribute('aria-pressed', String(on)); ui.recBtn.title = on ? 'Dừng ghi và tải file về' : 'Ghi lại cuộc trò chuyện'; if (ui.recBadge) ui.recBadge.hidden = !on; }
+    async function toggleRec() {
+      if (REC.mr) { stopRec(); return; }
+      if (!window.MediaRecorder) { toast('Trình duyệt này chưa hỗ trợ ghi lại.', 'warn'); return; }
+      if (!C.on) { await joinCall(true); if (!C.on) return; }
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) { toast('Trình duyệt này chưa hỗ trợ ghi lại.', 'warn'); return; }
+      const ac = new A(); const dest = ac.createMediaStreamDestination(); try { ac.resume(); const o = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0; o.connect(g).connect(dest); o.start(); } catch (_) {}
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+      let mr; try { mr = new MediaRecorder(dest.stream, mime ? { mimeType: mime } : undefined); } catch (e) { ac.close(); toast('Không bắt đầu ghi được: ' + e.message, 'warn'); return; }
+      Object.assign(REC, { mr, ac, dest, seen: new Set(), chunks: [], t0: Date.now(), room: R.name, code: R.code, chat0: R.chat.length, mime: mr.mimeType || mime || 'audio/webm' });
+      mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+      mr.onstop = () => {
+        const stamp = new Date(REC.t0), tag = stamp.getFullYear() + '-' + String(stamp.getMonth() + 1).padStart(2, '0') + '-' + String(stamp.getDate()).padStart(2, '0') + '_' + String(stamp.getHours()).padStart(2, '0') + 'h' + String(stamp.getMinutes()).padStart(2, '0');
+        const base = 'StudyT-' + (REC.room || 'phong').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40) + '-' + tag;
+        const ext = /mp4/.test(REC.mime) ? 'm4a' : /ogg/.test(REC.mime) ? 'ogg' : 'webm';
+        const dl = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+        if (REC.chunks.length) dl(new Blob(REC.chunks, { type: REC.mime }), base + '.' + ext); else toast('Không thu được âm thanh nào. Hãy cho phép micro rồi thử lại.', 'warn');
+        if (REC.lines && REC.lines.length) dl(new Blob(['Biên bản trò chuyện · ' + REC.room + ' (mã ' + REC.code + ')\n' + stamp.toLocaleString('vi-VN') + ' · thời lượng ' + recFmt(REC.dur) + '\n\n' + REC.lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }), base + '.txt');
+        try { REC.ac.close(); } catch (_) {}
+        Object.assign(REC, { mr: null, ac: null, dest: null, chunks: [] }); paintRec();
+      };
+      mr.start(1000); recMix(); paintRec();
+      sendChat('🔴 Mình bắt đầu ghi lại cuộc trò chuyện này.');
+      toast('Đang ghi lại. Bấm nút ghi lần nữa để dừng và tải file về.', 'ok');
+    }
+    function stopRec(quiet) {
+      if (!REC.mr) return; REC.dur = Date.now() - REC.t0;
+      REC.lines = R ? R.chat.slice(REC.chat0).map(m => { const d = new Date(m.at); return '[' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '] ' + (m.sys ? '· ' : (m.name || 'Bạn') + ': ') + m.text; }) : [];
+      if (!quiet && R) sendChat('⏹ Mình đã dừng ghi (' + recFmt(REC.dur) + ').');
+      try { REC.mr.state !== 'inactive' ? REC.mr.stop() : REC.mr.onstop(); } catch (_) {}
+    }
+    setInterval(() => { if (REC.mr) { recMix(); paintRec(); } }, 1000);
     function renderCallBar() {
       if (!ui || !ui.callBar || !R) return;
       const bar = ui.callBar; bar.replaceChildren();
       const others = present().filter(m => m.call).length;
-      if (!C.on) {
-        bar.append(btn('🎙 ' + (others ? 'Tham gia gọi thoại' : 'Bắt đầu gọi thoại'), () => joinCall(true), 'primary'),
-          btn('📷 Gọi video', async () => { await joinCall(true); if (C.on && !C.cam) toggleCam(); }));
-        if (others) bar.append(btn('Chỉ nghe', () => joinCall(false), 'ghost'));
-        return;
-      }
-      const mic = btn(C.mic ? '🎙 Tắt micro' : '🔇 Bật micro', toggleMic, C.mic ? '' : 'primary');
-      mic.setAttribute('aria-pressed', String(C.mic)); mic.classList.add('gr-cbtn');
-      const cam = btn(C.cam ? '📷 Tắt camera' : '📷 Bật camera', toggleCam, '');
-      cam.setAttribute('aria-pressed', String(C.cam)); cam.classList.add('gr-cbtn');
+      const micOn = C.on && C.mic, camOn = C.on && C.cam;
+      const mic = ibtn(micOn ? 'mic' : 'micOff', micOn ? 'Tắt micro' : (C.on ? 'Bật micro' : (others ? 'Vào cuộc gọi và bật micro' : 'Bật micro (bắt đầu gọi)')), () => C.on ? toggleMic() : joinCall(true), micOn ? 'is-on' : 'is-off');
+      mic.setAttribute('aria-pressed', String(micOn));
+      const cam = ibtn(camOn ? 'cam' : 'camOff', camOn ? 'Tắt camera' : 'Bật camera', async () => { if (!C.on) { await joinCall(true); if (C.on && !C.cam) toggleCam(); } else toggleCam(); }, camOn ? 'is-on' : 'is-off');
+      cam.setAttribute('aria-pressed', String(camOn));
       bar.append(mic, cam);
+      if (!C.on) { if (others) bar.append(ibtn('ear', 'Chỉ nghe (không bật micro)', () => joinCall(false), 'is-plain')); return; }
       if (C.needTap) bar.append(btn('🔊 Bấm để nghe mọi người', () => { C.needTap = false; ensureAC(); C.tiles.forEach(t => { if (t.a) t.a.play().catch(() => {}); t.v.play().catch(() => {}); }); renderCallBar(); }, 'primary'));
-      bar.append(btn('Rời cuộc gọi', () => endCall(), 'danger'));
+      bar.append(ibtn('hang', 'Rời cuộc gọi', () => endCall(), 'is-hang'));
     }
     function renderCall() {
       if (!ui || !ui.call || !R) return;
@@ -693,9 +740,9 @@
         if (t.el.parentNode !== ui.callGrid) ui.callGrid.append(t.el);
         updateTile(t, p);
       });
-      ui.callGrid.hidden = !n; drawGallery();
+      ui.callGrid.hidden = !n; drawGallery(); recMix();
       const blocked = C.on && !hasTurn && [...C.fails.values()].some(x => x >= 2);
-      ui.callNote.hidden = C.on && n > 1 && !blocked;
+      ui.callNote.hidden = !blocked;
       ui.callNote.classList.toggle('warn', blocked);
       ui.callNote.textContent = blocked ? 'Không nối được âm thanh: mạng của bạn hoặc người kia (4G, wifi trường/công ty) chặn kết nối trực tiếp. Hãy thử cùng một wifi khác, hoặc nhờ quản trị viên bật máy chủ chuyển tiếp TURN (hướng dẫn trong CHANGELOG v74).'
         : C.on ? 'Đang chờ bạn học khác tham gia cuộc gọi…'
@@ -957,7 +1004,7 @@
       view.append(call, ui.gallery);
       // ngăn bên phải
       const drawer = ui.drawer = make('aside', 'gr-drawer'); drawer.hidden = true;
-      const dh = make('div', 'gr-dhead'); ui.drawerTitle = make('h3', '', ''); const dx = make('button', 'gr-dx', '✕'); dx.type = 'button'; dx.setAttribute('aria-label', 'Đóng ngăn'); dx.addEventListener('click', () => panel(null)); dh.append(ui.drawerTitle, dx);
+      const dh = make('div', 'gr-dhead'); ui.drawerTitle = make('h3', '', ''); const dx = make('button', 'gr-dx'); dx.innerHTML = svg('x'); dx.type = 'button'; dx.setAttribute('aria-label', 'Đóng ngăn'); dx.addEventListener('click', () => panel(null)); dh.append(ui.drawerTitle, dx);
       const chat = make('section', 'gr-chat');
       ui.chatList = make('div', 'gr-msgs'); ui.chatList.setAttribute('role', 'log'); ui.chatList.setAttribute('aria-live', 'polite');
       const cf = make('form', 'gr-chatform');
@@ -984,6 +1031,7 @@
       const rpop = make('div', 'gr-reacts'); rpop.hidden = true;
       REACTS.forEach(e => { const b = make('button', 'gr-react', e); b.type = 'button'; b.title = 'Thả ' + e; b.addEventListener('click', () => { send('react', { e }); floatReact(e, R.me.name); rpop.hidden = true; }); rpop.append(b); });
       rbtn.addEventListener('click', () => { rpop.hidden = !rpop.hidden; }); rb.append(rpop, rbtn); mid.append(rb);
+      ui.recBtn = make('button', 'gr-tbtn gr-recbtn'); ui.recBtn.type = 'button'; ui.recBtn.innerHTML = '<span class="gr-ti">' + svg('rec') + '</span><small>Ghi lại</small>'; ui.recBtn.addEventListener('click', toggleRec); mid.append(ui.recBtn);
       const inv = make('button', 'gr-tbtn'); inv.type = 'button'; inv.append(make('span', 'gr-ti', '🔗'), make('small', '', 'Mời bạn')); inv.addEventListener('click', () => copy(location.origin + location.pathname + '?nhom=' + R.code, 'Đã chép link mời · mã ' + R.code)); mid.append(inv);
       const right = make('div', 'gr-tool-r');
       ui.endBtn = btn('Kết thúc phòng', endRoom, 'danger'); ui.endBtn.title = 'Kết thúc phòng cho tất cả mọi người';
@@ -1006,9 +1054,10 @@
       ui.elapsed = make('span', 'gr-elapsed', 'Đã mở ' + hms(now() - R.openedAt)); ui.elapsed.title = 'Phòng không giới hạn thời gian';
       const name = make('div', 'gr-tname'); name.append(make('b', '', R.name), make('span', 'gr-tmeta')); name.lastChild.append(pill, ui.elapsed);
       const code = make('button', 'gr-code'); code.type = 'button'; code.title = 'Chép mã phòng';
-      code.append(make('small', '', 'Mã'), make('b', '', R.code));
+      code.append(make('small', '', 'Mã phòng'), make('b', '', R.code)); const ci = make('span', 'gr-code-i'); ci.innerHTML = svg('copy'); code.append(ci);
       code.addEventListener('click', () => copy(R.code, 'Đã chép mã phòng'));
-      h.append(make('span', 'gr-live-dot', 'LIVE'), name, code);
+      ui.recBadge = make('span', 'gr-recbadge', 'REC'); ui.recBadge.hidden = !REC.mr;
+      h.append(make('span', 'gr-live-dot', 'LIVE'), name, code, ui.recBadge);
       if (st[0] === 'local' && sbClient() && localStorage.getItem('studyt_group_local') !== '1') h.append(btn('Thử kết nối lại', () => { const c = R.code, n = R.name; leave(true); join(c, { name: n }); }));
       if (ui.endBtn) ui.endBtn.hidden = !isHost();
     }

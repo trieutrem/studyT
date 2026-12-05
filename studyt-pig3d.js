@@ -428,6 +428,149 @@
     return f;
   }
 
+  /* ---------------- v81 THẾ GIỚI NÔNG TRẠI phủ kín màn hình: trời, đồng ruộng, rừng, chuồng trại, đồi núi ---------------- */
+  function buildWorld(T, scene, rand, builders) {
+    const W = new T.Group(); scene.add(W);
+    const ring = (r0, r1) => { const a = rand() * Math.PI * 2, d = r0 + rand() * (r1 - r0); return [Math.cos(a) * d, Math.sin(a) * d, a]; };
+    // bầu trời: vòm gradient + mặt trời/trăng + sao
+    const skyU = { top: { value: new T.Color(0x3d8bff) }, mid: { value: new T.Color(0xa9d6ff) }, bot: { value: new T.Color(0xeaf6ff) } };
+    const sky = new T.Mesh(new T.SphereGeometry(220, 40, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: skyU,
+      vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'uniform vec3 top;uniform vec3 mid;uniform vec3 bot;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.?mix(mid,top,pow(clamp(h*1.6,0.,1.),.7)):mix(mid,bot,clamp(-h*5.,0.,1.));gl_FragColor=vec4(c,1.);}' }));
+    sky.renderOrder = -10; W.add(sky);
+    const discTex = canvasTex(T, 128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.28, 'rgba(255,248,220,1)'); g.addColorStop(.42, 'rgba(255,230,160,.45)'); g.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+    const sunS = new T.Sprite(new T.SpriteMaterial({ map: discTex, fog: false, depthWrite: false, transparent: true })); sunS.scale.setScalar(46); sunS.position.set(70, 120, 90); W.add(sunS);
+    const sn = 900, sp = new Float32Array(sn * 3); for (let i = 0; i < sn; i++) { const u = rand() * 2 - 1, a = rand() * Math.PI * 2, y = Math.abs(u) * .95 + .05, r = Math.sqrt(1 - y * y); sp[i * 3] = Math.cos(a) * r * 200; sp[i * 3 + 1] = y * 200; sp[i * 3 + 2] = Math.sin(a) * r * 200; }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3));
+    const stars = new T.Points(sg, new T.PointsMaterial({ size: 1.6, color: 0xffffff, map: discTex, transparent: true, depthWrite: false, fog: false, sizeAttenuation: true })); W.add(stars);
+    // mặt đất lớn (đồng cỏ) — đảo vườn chính nằm giữa, bằng mặt đất
+    const fieldTex = canvasTex(T, 512, 512, (c, w, h) => { c.fillStyle = '#5fae45'; c.fillRect(0, 0, w, h); for (let i = 0; i < 14000; i++) { const v = 110 + Math.random() * 80; c.fillStyle = `rgba(${40 + Math.random() * 50},${v + 30},${30 + Math.random() * 30},.35)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 4); } });
+    fieldTex.wrapS = fieldTex.wrapT = T.RepeatWrapping; fieldTex.repeat.set(26, 26);
+    const ground = new T.Mesh(new T.CircleGeometry(200, 64), new T.MeshStandardMaterial({ map: fieldTex, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.012; ground.receiveShadow = true; W.add(ground);
+    // lối đất quanh vườn + đường mòn ra 4 hướng
+    const path = new T.Mesh(new T.RingGeometry(5.5, 6.6, 96), new T.MeshStandardMaterial({ color: 0xc9a46a, roughness: 1 })); path.rotation.x = -Math.PI / 2; path.position.y = -.004; W.add(path);
+    const pathL = []; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + .4; pathL.push({ geo: new T.PlaneGeometry(1.3, 34), m: M4(T, Math.cos(a) * 23, -.006, Math.sin(a) * 23, -Math.PI / 2, 0, -a + Math.PI / 2), c: 0xc9a46a }); }
+    W.add(new T.Mesh(merge(T, pathL), new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
+    // hàng rào gỗ quanh vườn
+    const fence = []; const fr = 6.9, fn = 72;
+    for (let i = 0; i < fn; i++) { const a = i / fn * Math.PI * 2; { const v = (((a - .4) % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2); if (Math.min(v, Math.PI / 2 - v) < .1) continue; } fence.push({ geo: new T.BoxGeometry(.09, .62, .09), m: M4(T, Math.cos(a) * fr, .31, Math.sin(a) * fr), c: 0xf2e6d0 }); const b = (i + .5) / fn * Math.PI * 2; [.24, .48].forEach(y => fence.push({ geo: new T.BoxGeometry(.05, .07, fr * Math.PI * 2 / fn), m: M4(T, Math.cos(b) * fr, y, Math.sin(b) * fr, 0, -b, 0), c: 0xf6ecdc })); }
+    const fenceM = new T.Mesh(merge(T, fence), new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 })); fenceM.castShadow = true; W.add(fenceM);
+    // ruộng: lúa mì, ngô, hướng dương, oải hương, bí ngô, dâu tây, cà chua, cải — chia theo cung tròn
+    const crops = [
+      { n: 'wheat', c: [0xe8c45a, 0xd9b04a], geo: () => new T.ConeGeometry(.09, .75, 4), y: .37, gap: .34 },
+      { n: 'lavender', c: [0x9b7be0, 0xb48cff], geo: () => new T.ConeGeometry(.16, .55, 6), y: .3, gap: .42 },
+      { n: 'corn', c: [0x58a83a, 0x6dbb45], geo: () => new T.ConeGeometry(.14, 1.5, 5), y: .75, gap: .5, cob: 0xf2c94c },
+      { n: 'sunflower', c: [0x4f9a3a], geo: () => new T.CylinderGeometry(.03, .04, 1.4, 5), y: .7, gap: .55, head: true },
+      { n: 'pumpkin', c: [0xf08a24, 0xe67518], geo: () => new T.SphereGeometry(.26, 10, 8), y: .2, gap: .8, squash: .7 },
+      { n: 'tulip', c: [0xff4f6d, 0xffd23f, 0xff8fb7, 0xffffff, 0xff7a2f], geo: () => new T.SphereGeometry(.11, 7, 6), y: .32, gap: .3, stem: true },
+      { n: 'cabbage', c: [0x8fcf5b, 0x7fc24f], geo: () => new T.IcosahedronGeometry(.22, 1), y: .16, gap: .55 },
+      { n: 'strawberry', c: [0x3f8f35], geo: () => new T.SphereGeometry(.16, 7, 5), y: .1, gap: .4, berry: 0xe8283a }
+    ];
+    const soilL = [], cropL = [];
+    const sectors = crops.length, r0 = 8.4, r1 = 19;
+    crops.forEach((cp, s) => {
+      const a0 = s / sectors * Math.PI * 2 + .08, a1 = (s + 1) / sectors * Math.PI * 2 - .08;
+      for (let r = r0; r < r1; r += cp.gap * 1.7) {
+        const steps = Math.floor((a1 - a0) * r / cp.gap);
+        soilL.push({ geo: new T.RingGeometry(r - cp.gap * .45, r + cp.gap * .45, Math.max(6, steps), 1, a0, a1 - a0), m: M4(T, 0, .002, 0, -Math.PI / 2), c: s % 2 ? 0x7a5236 : 0x6b4630 });
+        for (let i = 0; i < steps; i++) {
+          const a = a0 + (i + .5) / steps * (a1 - a0), x = Math.cos(a) * r, z = -Math.sin(a) * r, j = .9 + rand() * .25, col = cp.c[Math.floor(rand() * cp.c.length)];
+          cropL.push({ geo: cp.geo(), m: M4(T, x, cp.y * j, z, (rand() - .5) * .15, rand() * 6, (rand() - .5) * .15, j, cp.squash ? j * cp.squash : j, j), c: col });
+          if (cp.cob && rand() < .5) cropL.push({ geo: new T.CapsuleGeometry(.05, .16, 2, 5), m: M4(T, x + .08, .9, z, .4, 0, .3), c: cp.cob });
+          if (cp.head) { cropL.push({ geo: new T.CylinderGeometry(.2, .2, .06, 10), m: M4(T, x, 1.42, z, 1.1, 0, 0), c: 0xffc21a }); cropL.push({ geo: new T.CylinderGeometry(.1, .1, .08, 8), m: M4(T, x, 1.45, z + .02, 1.1, 0, 0), c: 0x5a3416 }); }
+          if (cp.stem) cropL.push({ geo: new T.CylinderGeometry(.015, .015, .3, 4), m: M4(T, x, .14, z), c: 0x3f8f35 });
+          if (cp.berry && rand() < .6) cropL.push({ geo: new T.SphereGeometry(.05, 6, 5), m: M4(T, x + .1, .06, z), c: cp.berry });
+          if (cp.n === 'pumpkin') cropL.push({ geo: new T.CylinderGeometry(.02, .03, .1, 4), m: M4(T, x, .38 * j, z), c: 0x4f7a2a });
+        }
+      }
+    });
+    W.add(new T.Mesh(merge(T, soilL), new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: T.DoubleSide })));
+    const cropMesh = new T.Mesh(merge(T, cropL), new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, flatShading: true })); W.add(cropMesh);
+    // chuồng trại đỏ + silo + cối xay gió + nhà kính + giếng
+    const bld = [];
+    const barnAt = (x, z, ry) => {
+      const base = M4(T, x, 0, z, 0, ry, 0);
+      const add = (geo, lx, ly, lz, c, rx = 0, rz = 0) => bld.push({ geo, m: base.clone().multiply(M4(T, lx, ly, lz, rx, 0, rz)), c });
+      add(new T.BoxGeometry(4.2, 2.6, 3.2), 0, 1.3, 0, 0xc0392b);
+      const roof = new T.CylinderGeometry(2.0, 2.0, 4.4, 3, 1); add(roof, 0, 3.05, 0, 0x5b2a20, 0, Math.PI / 2);
+      add(new T.BoxGeometry(1.4, 1.8, .06), 0, .9, 1.62, 0xf6ecdc); add(new T.BoxGeometry(1.2, 1.6, .07), 0, .9, 1.63, 0x8e2a1f);
+      add(new T.BoxGeometry(.8, .6, .06), 0, 2.15, 1.62, 0xf6ecdc); add(new T.BoxGeometry(.65, .45, .07), 0, 2.15, 1.63, 0xffd98a);
+      add(new T.CylinderGeometry(.9, .9, 4.6, 16), 2.9, 2.3, -.4, 0xd9dde3); add(new T.SphereGeometry(.92, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 2.9, 4.6, -.4, 0x9aa4b0);
+      for (let k = 0; k < 4; k++) add(new T.TorusGeometry(.91, .03, 4, 20), 2.9, .8 + k * 1.1, -.4, 0x9aa4b0, Math.PI / 2);
+      add(new T.BoxGeometry(1, .5, .7), -2.6, .25, 1.6, 0xe8c45a); add(new T.BoxGeometry(.9, .45, .6), -2.6, .72, 1.6, 0xf0d070);
+    };
+    barnAt(-34, -16, .9); barnAt(36, 22, -2.3);
+    const millBase = (x, z) => { bld.push({ geo: new T.CylinderGeometry(.7, 1.3, 6, 8), m: M4(T, x, 3, z), c: 0xf6ecdc }); bld.push({ geo: new T.ConeGeometry(1.05, 1.4, 8), m: M4(T, x, 6.7, z), c: 0x8e2a1f }); bld.push({ geo: new T.BoxGeometry(.5, .9, .05), m: M4(T, x, .45, z + 1.2), c: 0x6b4630 }); };
+    const mills = [[24, -34], [-38, 28]].map(([x, z]) => { millBase(x, z); const hub = new T.Group(); hub.position.set(x, 5.6, z + 1.05); const bl = []; for (let k = 0; k < 4; k++) bl.push({ geo: new T.BoxGeometry(.5, 3.6, .05), m: M4(T, 0, 1.9, 0).premultiply(new T.Matrix4().makeRotationZ(k * Math.PI / 2)), c: 0xfdf7ec }); hub.add(new T.Mesh(merge(T, bl), new T.MeshStandardMaterial({ vertexColors: true, roughness: .7 }))); W.add(hub); return hub; });
+    // nhà kính
+    bld.push({ geo: new T.BoxGeometry(4, .3, 2.4), m: M4(T, 20, .15, -6, 0, .3, 0), c: 0xd9dde3 });
+    const glass = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 4, 12, 1, false, 0, Math.PI), new T.MeshPhysicalMaterial({ color: 0xcfefff, roughness: .05, transmission: .6, transparent: true, opacity: .45, depthWrite: false })); glass.rotation.order = 'YXZ'; glass.rotation.set(0, .3 + Math.PI / 2, Math.PI / 2); glass.position.set(20, .3, -6); W.add(glass);
+    // giếng nước
+    bld.push({ geo: new T.CylinderGeometry(.6, .6, .7, 14), m: M4(T, -15.5, .35, 17), c: 0x9aa4b0 }); bld.push({ geo: new T.ConeGeometry(.95, .6, 4), m: M4(T, -15.5, 1.9, 17, 0, Math.PI / 4), c: 0x8e2a1f });
+    [-.55, .55].forEach(o => bld.push({ geo: new T.BoxGeometry(.08, 1.4, .08), m: M4(T, -15.5 + o, 1.05, 17), c: 0x6b4630 }));
+    const bldM = new T.Mesh(merge(T, bld), new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, flatShading: true })); W.add(bldM);
+    // hồ lớn có vịt
+    const lake = new T.Mesh(new T.CircleGeometry(4.2, 48), new T.MeshPhysicalMaterial({ color: 0x3fb4c8, roughness: .05, clearcoat: 1, transparent: true, opacity: .85 })); lake.scale.set(1.4, 1, 1); lake.rotation.x = -Math.PI / 2; lake.position.set(-14, .01, -22); W.add(lake);
+    const ducks = []; for (let i = 0; i < 4; i++) { const d = new T.Group(); const b = new T.Mesh(new T.SphereGeometry(.22, 10, 8), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .6 })); b.scale.set(1, .7, 1.3); const h = new T.Mesh(new T.SphereGeometry(.12, 10, 8), new T.MeshStandardMaterial({ color: i % 2 ? 0x2f7a3a : 0xffffff })); h.position.set(0, .2, .22); const k = new T.Mesh(new T.ConeGeometry(.05, .14, 6), new T.MeshStandardMaterial({ color: 0xffa020 })); k.rotation.x = Math.PI / 2; k.position.set(0, .19, .36); d.add(b, h, k); W.add(d); ducks.push({ d, ph: i * 1.6, r: 1.4 + i * .55 }); }
+    // rừng cây xung quanh: thông, cây tròn, cây ăn quả, bụi hoa
+    const trees = [];
+    const okTree = (x, z) => Math.hypot(x, z) > 33 && Math.hypot(x + 34, z + 16) > 6 && Math.hypot(x - 36, z - 22) > 6 && Math.hypot(x - 24, z + 34) > 3 && Math.hypot(x + 38, z - 28) > 3;
+    for (let i = 0; i < 420; i++) {
+      const [x, z] = ring(i < 60 ? 7.4 : 33, i < 60 ? 8.0 : 110); if (i >= 60 && !okTree(x, z)) continue;
+      const s = i < 60 ? .45 + rand() * .2 : .8 + rand() * 1.1, kind = rand();
+      if (i < 60) { trees.push({ geo: new T.IcosahedronGeometry(.4, 0), m: M4(T, x, .3, z, rand(), rand(), 0, s * 1.2, s, s * 1.2), c: new T.Color(0x4f9a3a).offsetHSL(0, 0, (rand() - .5) * .1) }); if (rand() < .6) trees.push({ geo: new T.SphereGeometry(.07, 6, 5), m: M4(T, x, .55 * s + .25, z), c: [0xff6b8a, 0xffd23f, 0xffffff, 0xb48cff][Math.floor(rand() * 4)] }); continue; }
+      trees.push({ geo: new T.CylinderGeometry(.12 * s, .18 * s, 1.2 * s, 6), m: M4(T, x, .6 * s, z), c: 0x7a5236 });
+      if (kind < .4) { for (let k = 0; k < 3; k++) trees.push({ geo: new T.ConeGeometry((1.1 - k * .28) * s, 1.3 * s, 7), m: M4(T, x, (1.3 + k * .75) * s, z, 0, rand()), c: new T.Color(0x2f7a3a).offsetHSL(0, 0, (rand() - .5) * .08) }); }
+      else { const cc = kind < .55 ? 0xf4a7c4 : kind < .65 ? 0xf2b134 : 0x4f9a3a; trees.push({ geo: new T.IcosahedronGeometry(1.05 * s, 1), m: M4(T, x, 1.9 * s, z, rand(), rand(), 0), c: new T.Color(cc).offsetHSL(0, 0, (rand() - .5) * .08) }); if (kind >= .65 && kind < .8) for (let k = 0; k < 5; k++) { const a = rand() * 6.28; trees.push({ geo: new T.SphereGeometry(.12 * s, 6, 5), m: M4(T, x + Math.cos(a) * .85 * s, (1.7 + rand() * .6) * s, z + Math.sin(a) * .85 * s), c: rand() < .5 ? 0xff7a2f : 0xe0313a }); } }
+    }
+    const treeM = new T.Mesh(merge(T, trees), new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, flatShading: true })); W.add(treeM);
+    // đồi núi xa
+    const hills = []; for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2 + rand() * .1, d = 105 + rand() * 50, s = 14 + rand() * 22; hills.push({ geo: new T.SphereGeometry(1, 14, 8), m: M4(T, Math.cos(a) * d, -s * .35, Math.sin(a) * d, 0, 0, 0, s * 1.7, s * (.55 + rand() * .45), s * 1.3), c: new T.Color(i % 3 ? 0x5f9e54 : 0x7cb06a).offsetHSL(0, 0, (rand() - .5) * .06) }); }
+    for (let i = 0; i < 7; i++) { const a = rand() * Math.PI * 2, d = 175; hills.push({ geo: new T.ConeGeometry(26 + rand() * 14, 40 + rand() * 30, 6), m: M4(T, Math.cos(a) * d, 12, Math.sin(a) * d, 0, rand()), c: 0x8aa0b8 }); hills.push({ geo: new T.ConeGeometry(9, 12, 6), m: M4(T, Math.cos(a) * d, 40, Math.sin(a) * d), c: 0xf4f7fb }); }
+    W.add(new T.Mesh(merge(T, hills), new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })));
+    // mây khắp bầu trời, khinh khí cầu, đàn chim, diều
+    const clouds = new T.Group(); W.add(clouds); const cloudM = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: .96 });
+    for (let k = 0; k < 34; k++) { const cl = []; const n = 5 + Math.floor(rand() * 5); for (let i = 0; i < n; i++) cl.push({ geo: new T.IcosahedronGeometry(1.4 + rand() * 1.4, 1), m: M4(T, (i - n / 2) * 1.5, (rand() - .3) * .8, (rand() - .5) * 1.6, 0, 0, 0, 1, .75, 1), c: 0xffffff }); const cm = new T.Mesh(merge(T, cl), cloudM); const a = rand() * 6.28, r = 26 + rand() * 80; cm.userData = { a, r, s: .004 + rand() * .01 }; cm.position.set(Math.cos(a) * r, 18 + rand() * 26, Math.sin(a) * r); cm.scale.setScalar(.8 + rand() * 1.4); clouds.add(cm); }
+    const balloons = [[0xff5a5f, 0xffd23f], [0x4f7cff, 0xffffff], [0x22c55e, 0xffd23f], [0xb48cff, 0xff8fb7], [0xff7a2f, 0x2f5bd3]].map((cs, i) => {
+      const g = new T.Group(); const pts = []; for (let k = 0; k <= 12; k++) { const t = k / 12, y = t * 3.2; pts.push(new T.Vector2(Math.sin(Math.min(1, t * 1.15) * Math.PI * .92) * 1.5 * (t < .15 ? .35 + t * 4 : 1), y)); }
+      const env = new T.Mesh(new T.LatheGeometry(pts, 16), new T.MeshStandardMaterial({ color: cs[0], roughness: .55, flatShading: true })); env.position.y = .6; g.add(env);
+      const band = new T.Mesh(new T.TorusGeometry(1.48, .12, 6, 24), new T.MeshStandardMaterial({ color: cs[1], roughness: .6 })); band.rotation.x = Math.PI / 2; band.position.y = 2.2; g.add(band);
+      const bk = new T.Mesh(new T.CylinderGeometry(.35, .3, .4, 8), new T.MeshStandardMaterial({ color: 0x8a5a2b })); bk.position.y = -.4; g.add(bk);
+      W.add(g); return { g, a: i * 1.25, r: 22 + i * 9, h: 16 + (i % 3) * 7, s: .02 + i * .004 };
+    });
+    const birdG = new T.BufferGeometry(); birdG.setAttribute('position', new T.BufferAttribute(new Float32Array([0, 0, 0, -.5, .12, -.2, 0, 0, .15, 0, 0, 0, .5, .12, -.2, 0, 0, .15]), 3)); birdG.computeVertexNormals();
+    const birdM = new T.MeshBasicMaterial({ color: 0x2b2b35, side: T.DoubleSide });
+    const flocks = [0, 1, 2].map(f => { const g = new T.Group(); const bs = []; for (let i = 0; i < 7; i++) { const b = new T.Mesh(birdG, birdM); b.position.set((i % 2 ? 1 : -1) * Math.ceil(i / 2) * .9, (rand() - .5) * .4, -Math.ceil(i / 2) * .8); b.scale.setScalar(1.2); g.add(b); bs.push(b); } W.add(g); return { g, bs, a: f * 2.1, r: 18 + f * 10, h: 11 + f * 5, s: .07 - f * .012 }; });
+    // đàn thú ở đồng cỏ ngoài: bò, cừu, gà, thỏ, heo
+    const roam = [];
+    const pasture = [['cow', 0xffffff, 1], ['cow', 0xffffff, .8], ['sheep', 'white', .9], ['sheep', 'cream', .8], ['sheep', 'black', .7], ['sheep', 'white', .6], ['chicken', 'white', .6], ['chicken', 'brown', .55], ['chicken', 'gold', .5], ['rabbit', 'white', .6], ['rabbit', 'brown', .55], ['pig', 'pink', .8], ['pig', 'spotted', .7], ['pig', 'brown', .65], ['cow', 0xffffff, .9], ['sheep', 'grey', .7]];
+    pasture.forEach(([kind, tone, sc], i) => {
+      const b = builders[kind]; if (!b) return; const m = b(T, { tone: typeof tone === 'string' ? tone : undefined, seed: 91 + i * 13 }); m.root.scale.setScalar(sc * .8);
+      let x = 22, z = 0; for (let k = 0; k < 40; k++) { [x, z] = ring(21, 31); if (Math.hypot(x + 14, z + 22) > 7) break; }
+      m.root.position.set(x, 0, z); m.root.rotation.y = rand() * 6.28; W.add(m.root); roam.push({ m, home: [x, z], ph: rand() * 6, a: rand() * 6.28 });
+    });
+    const fog = new T.Fog(0xcfe8ff, 60, 210); scene.fog = fog;
+    let isNight = false;
+    return {
+      setNight(night) {
+        isNight = night;
+        skyU.top.value.set(night ? 0x152466 : 0x2f7fff); skyU.mid.value.set(night ? 0x2c3d7e : 0xa9d6ff); skyU.bot.value.set(night ? 0x34457f : 0xeaf6ff);
+        fog.color.set(night ? 0x2c3d7e : 0xcfe8ff); stars.visible = night;
+        sunS.material.color.set(night ? 0xdfe6ff : 0xffffff); sunS.scale.setScalar(night ? 30 : 46); sunS.position.set(night ? -70 : 70, night ? 70 : 120, night ? -90 : 90);
+        cloudM.color.set(night ? 0xb4bcdc : 0xffffff); birdM.color.set(night ? 0x9aa3c8 : 0x2b2b35);
+        ground.material.color.set(night ? 0x8fa0c0 : 0xffffff);
+      },
+      update(t, dt) {
+        mills.forEach((h, i) => { h.rotation.z -= dt * (.6 + i * .2); });
+        clouds.children.forEach(c => { c.userData.a += dt * c.userData.s; c.position.x = Math.cos(c.userData.a) * c.userData.r; c.position.z = Math.sin(c.userData.a) * c.userData.r; });
+        balloons.forEach(b => { b.a += dt * b.s; b.g.position.set(Math.cos(b.a) * b.r, b.h + Math.sin(t * .4 + b.r) * 1.2, Math.sin(b.a) * b.r); b.g.rotation.y = -b.a; });
+        flocks.forEach(f => { f.a += dt * f.s; f.g.position.set(Math.cos(f.a) * f.r, f.h + Math.sin(t * .6 + f.r) * .8, Math.sin(f.a) * f.r); f.g.rotation.y = -f.a + Math.PI; f.bs.forEach((b, i) => { b.rotation.z = Math.sin(t * 9 + i) * .45; }); });
+        ducks.forEach(d => { const a = t * .25 + d.ph; d.d.position.set(-14 + Math.cos(a) * d.r * 1.3, .05 + Math.sin(t * 2 + d.ph) * .02, -22 + Math.sin(a) * d.r * .9); d.d.rotation.y = -a; });
+        roam.forEach(r => { const mdl = r.m; r.a += dt * .12; mdl.root.position.x = r.home[0] + Math.cos(r.a + r.ph) * .9; mdl.root.position.z = r.home[1] + Math.sin(r.a + r.ph) * .9; mdl.root.rotation.y = -(r.a + r.ph) + Math.PI; const ph = t * 7 + r.ph; if (mdl.hop) mdl.hop.position.y = Math.abs(Math.sin(ph)) * .04; if (mdl.body) mdl.body.rotation.x = Math.max(0, Math.sin(t * .5 + r.ph)) * .35; if (mdl.legs) mdl.legs.forEach((p, i) => { p.rotation.x = ((i === 0 || i === 3) ? 1 : -1) * Math.sin(ph) * .4; }); if (mdl.tail) mdl.tail.rotation.z = Math.sin(t * 4 + r.ph) * .3; });
+      }
+    };
+  }
+
   /* ---------------- DỰNG CẢNH ---------------- */
   const HERDS = {
     login: [{ style: 'grad', scale: 1 }, { tone: 'spotted', scale: .55 }, { tone: 'light', bow: true, scale: .5 }],
@@ -448,7 +591,7 @@
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, opts.lite ? 1.5 : 1.75));
     renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-    const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 120);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(opts.world ? 42 : 32, 1, .1, opts.world ? 480 : 120);
     const hemi = new T.HemisphereLight(0xe8f4ff, 0x5a7a3a, 1.1); scene.add(hemi);
     const sun = new T.DirectionalLight(0xfff0d8, 2.6); sun.position.set(6, 10, 7); sun.castShadow = true; sun.shadow.mapSize.set(opts.lite ? 1024 : 2048, opts.lite ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 35 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03; scene.add(sun);
@@ -456,9 +599,10 @@
     const glowL = new T.PointLight(0xffb45a, 0, 9, 1.6); glowL.position.set(0, 2.2, 0); scene.add(glowL);
     const rand = rng(opts.seed || 2078);
     const garden = buildGarden(T, scene, rand, opts);
+    const world = opts.world ? buildWorld(T, scene, rng((opts.seed || 2078) + 99), { pig: buildPig, sheep: buildSheep, chicken: buildChicken, cow: buildCow, rabbit: buildRabbit }) : null;
     function applyTheme() {
       const night = opts.night != null ? opts.night : isDark();
-      garden.setNight(night);
+      garden.setNight(night); if (world) world.setNight(night);
       hemi.color.set(night ? 0xdcdcff : 0xe8f4ff); hemi.groundColor.set(night ? 0x2c3a30 : 0x5a7a3a); hemi.intensity = night ? .95 : 1.15;
       sun.color.set(night ? 0xeef0ff : 0xfff0d8); sun.intensity = night ? 1.6 : 2.7;
       rim.color.set(night ? 0x9ab4ff : 0xbcd8ff); rim.intensity = night ? 1.2 : 1;
@@ -486,10 +630,11 @@
     let yaw = opts.yaw != null ? opts.yaw : .35, pitch = opts.pitch || .32, vy = 0, lastInput = -9, zoom = 1;
     const ptr = { id: null, x: 0, y: 0, moved: 0 };
     canvas.addEventListener('pointerdown', e => { ptr.id = e.pointerId; ptr.x = e.clientX; ptr.y = e.clientY; ptr.moved = 0; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} canvas.classList.add('grab'); lastInput = now(); audio(); });
-    canvas.addEventListener('pointermove', e => { if (ptr.id !== e.pointerId) return; const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y; ptr.x = e.clientX; ptr.y = e.clientY; ptr.moved += Math.abs(dx) + Math.abs(dy); vy = -dx * .009; yaw += vy; pitch = clamp(pitch + dy * .005, .08, .95); lastInput = now(); });
+    canvas.addEventListener('pointermove', e => { if (ptr.id !== e.pointerId) return; const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y; ptr.x = e.clientX; ptr.y = e.clientY; ptr.moved += Math.abs(dx) + Math.abs(dy); vy = -dx * .009; yaw += vy; pitch = clamp(pitch + dy * .005, opts.world ? -.75 : .08, opts.world ? 1.42 : .95); lastInput = now(); });
     const up = e => { if (ptr.id !== e.pointerId) return; ptr.id = null; canvas.classList.remove('grab'); if (ptr.moved < 7) poke(e); };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', () => { ptr.id = null; canvas.classList.remove('grab'); });
-    canvas.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { yaw -= .2; lastInput = now(); } else if (e.key === 'ArrowRight') { yaw += .2; lastInput = now(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cheer(herd[Math.floor(Math.random() * herd.length)]); } });
+    if (opts.world) canvas.addEventListener('wheel', e => { if (!e.ctrlKey && Math.abs(e.deltaY) < 4) return; e.preventDefault(); zoom = clamp(zoom * (1 + Math.sign(e.deltaY) * .08), .55, 1.35); lastInput = now(); }, { passive: false });
+    canvas.addEventListener('keydown', e => { if (opts.world && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); pitch = clamp(pitch + (e.key === 'ArrowUp' ? -.12 : .12), -.75, 1.42); lastInput = now(); return; } if (e.key === 'ArrowLeft') { yaw -= .2; lastInput = now(); } else if (e.key === 'ArrowRight') { yaw += .2; lastInput = now(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cheer(herd[Math.floor(Math.random() * herd.length)]); } });
     const ray = new T.Raycaster(), ndc = new T.Vector2();
     function poke(e) {
       const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam);
@@ -563,7 +708,7 @@
       const t = now(), dt = Math.min(.05, t - prev); prev = t;
       herd.forEach(a => stepAnimal(a, t, dt));
       foods.forEach(f => { if (f.back && t > f.back) { const [x, z] = spot(.4); f.g.position.set(x, 0, z); f.g.visible = true; f.back = 0; f.left = 1; f.g.scale.setScalar(.01); } if (!f.back && f.g.visible && !f.busy && f.g.scale.x < 1) f.g.scale.setScalar(Math.min(1, f.g.scale.x + dt * 2)); });
-      garden.update(t, dt);
+      garden.update(t, dt); if (world) world.update(t, dt);
       if (t - lastInput > 3 && !reduced()) yaw += dt * (opts.spin || .08);
       if (ptr.id === null) { yaw += vy; vy *= .9; }
       // khung hình: vườn phủ kín chiều ngang của ô
@@ -571,8 +716,15 @@
       const fw = curFW, fh = opts.frameH || 3.2;
       const dist = clamp(Math.min(fw / tanH, fh / tanV * 1.6), 5.5, 22) * zoom;
       const ty = curTY;
-      cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
-      cam.lookAt(0, ty, 0);
+      if (world) {
+        // nhìn lên trời: máy quay hạ sát mặt cỏ rồi ngửa lên; nhìn xuống: bay lên cao nhìn từ trên xuống
+        const pe = Math.max(pitch, .03), up = Math.max(0, .03 - pitch);
+        cam.position.set(Math.sin(yaw) * Math.cos(pe) * dist, Math.max(.35, ty + Math.sin(pe) * dist), Math.cos(yaw) * Math.cos(pe) * dist);
+        cam.lookAt(0, ty + Math.tan(up * .55) * dist, 0);
+      } else {
+        cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
+        cam.lookAt(0, ty, 0);
+      }
       renderer.render(scene, cam);
       loop();
     }
@@ -592,7 +744,7 @@
   /* ---------------- gắn vào trang ---------------- */
   const authed = () => document.body.classList.contains('authed');
   const slots = [
-    { sel: '#stux-guest .stux-guest-visual', when: () => !authed(), opts: () => ({ preset: 'login', frameW: 5.8, seed: 2077 }), cls: 'stpig-on', hostCls: 'stpig-host' },
+    { sel: '#stux-guest', when: () => !authed(), opts: () => ({ preset: 'mix', world: true, crops: true, seed: 2077, pitch: .3, spin: .05, frameW: w => w < 700 ? 8 : 12, frameH: 5, shift: w => w < 700 ? 0 : .2, targetY: w => w < 700 ? 1.4 : 1.1 }), cls: 'stworld-on', hostCls: 'stworld-host' },
     { sel: '#stux-dashboard .stux-hero', when: authed, opts: () => ({ preset: 'hero', pitch: .46, frameW: 5.0, shift: w => w < 640 ? 0 : .17, lite: true, targetY: w => w < 640 ? 2.2 : 1.0, seed: 3301 }), cls: 'stfarm-on', hostCls: 'stfarm-host' },
     { sel: '#stux-dashboard .stux-banner', when: authed, opts: () => ({ animal: isDark() ? 'pig' : 'sheep', pitch: .44, frameW: w => w < 380 ? 5.4 : 6.6, shift: w => w < 380 ? 0 : -.22, lite: true, targetY: w => w < 380 ? -.2 : .9, seed: 4402 }), cls: 'stfarm-on', hostCls: 'stfarm-host', retheme: true }
   ];
@@ -601,7 +753,7 @@
   async function attach(slot, el) {
     const rec = { ctrl: null, busy: true, animal: null, host: null }; live.set(el, rec);
     const host = document.createElement('div'); host.className = slot.hostCls + ' stfarm-any'; host.setAttribute('aria-hidden', 'false'); el.prepend(host); rec.host = host;
-    try { rec.ctrl = await mount(host, slot.opts()); rec.animal = rec.ctrl.animal; el.classList.add(slot.cls); if (slot.cls === 'stpig-on') window.StudyTPig3D.ctrl = rec.ctrl; }
+    try { rec.ctrl = await mount(host, slot.opts()); rec.animal = rec.ctrl.animal; el.classList.add(slot.cls); if (slot.cls === 'stworld-on') { window.StudyTPig3D.ctrl = rec.ctrl; const hint = document.createElement('div'); hint.className = 'stux-world-hint'; hint.textContent = 'Kéo để xoay 360° · kéo lên để ngắm bầu trời, kéo xuống để nhìn toàn nông trại · bấm vào con vật'; el.append(hint); const off = () => { hint.style.opacity = '0'; setTimeout(() => hint.remove(), 700); }; host.addEventListener('pointerdown', off, { once: true }); setTimeout(off, 9000); } }
     catch (e) { console.warn('[StudyT Farm]', e); host.remove(); rec.failed = true; }
     rec.busy = false;
   }

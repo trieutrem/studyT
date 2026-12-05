@@ -1,3 +1,11 @@
+# StudyT v81 — Nông trại 3D toàn màn hình ở trang đăng nhập, Zen toàn màn hình, ghi lại cuộc trò chuyện
+- Chế độ Zen: cảnh 3D tập trung phủ kín toàn màn hình, không còn khung; ẩn ô "Chọn tab đang học" khi đang Zen.
+- Phòng học nhóm: giao diện tối đổi sang đen thuần/đen than; ô nhập chat tối màu.
+- Nút gọi chỉ còn icon: micro bật/tắt, camera bật/tắt (tắt = đỏ), nút "chỉ nghe" và nút gác máy.
+- Chip mã phòng gọn 1 dòng (Mã phòng · mã · icon sao chép); dấu X ở khung bên không còn bo tròn; bỏ dòng ghi chú về micro/camera.
+- Mới: Ghi lại cuộc trò chuyện — trộn tiếng mọi người trong cuộc gọi thành 1 file âm thanh (.webm/.m4a) kèm biên bản chat (.txt); báo cho cả phòng khi bắt đầu/dừng ghi, hiện REC + đồng hồ, tự dừng khi rời cuộc gọi.
+- Màn hình đăng nhập: nông trại 3D phủ kín toàn màn hình — vườn chính, 8 loại ruộng (lúa mì, oải hương, ngô, hướng dương, bí ngô, tulip, bắp cải, dâu tây), rừng cây, chuồng trại đỏ + silo, cối xay gió, nhà kính, giếng, hồ có vịt, đồng cỏ có bò/cừu/gà/thỏ/heo, đồi núi xa, bầu trời có mây, khinh khí cầu, đàn chim (ban đêm có sao). Kéo lên để ngắm trời, kéo xuống để nhìn toàn cảnh từ trên cao; chữ nằm trên kính mờ.
+
 # StudyT v80 — Vũ trụ 3D ở trang đăng nhập Đăng ký học phần, vòng đời 5 loài mới
 
 - **Đăng ký học phần:** màn đăng nhập là vũ trụ 3D toàn màn hình, kéo để nhìn quanh 360° (cả trên lẫn dưới), cuộn/chụm để phóng to. Bấm vào bất kỳ thiên thể nào để xem thông tin: Mặt Trời, Trái Đất (mây, khí quyển, trạm ISS bay quanh), Mặt Trăng, Sao Hỏa, Sao Mộc, Sao Thổ, Sao Hải Vương, vành đai tiểu hành tinh (từng viên đá), Ceres, Vesta, sao chổi, thiên hà Tiên Nữ, tinh vân Lạp Hộ, hố đen, 10 ngôi sao có tên và hàng nghìn ngôi sao khác. Có sao băng bay qua.

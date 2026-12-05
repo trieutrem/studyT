@@ -201,3 +201,26 @@ html body #stux-dashboard .stux-hero.stfarm-on>.stux-hero-copy{width:clamp(260px
  html body #stux-dashboard .stux-hero.stfarm-on{min-height:420px!important;align-items:flex-start!important;padding:14px!important}
  html body #stux-dashboard .stux-banner.stfarm-on{min-height:300px!important;align-items:flex-end!important;justify-content:center!important}
 }
+
+/* ===== v81 Màn hình đăng nhập: nông trại 3D phủ kín toàn màn hình, chữ nằm trên kính mờ ===== */
+#stux-guest>.stworld-host{position:fixed!important;inset:0!important;z-index:0;opacity:0;transition:opacity 1s ease;background:linear-gradient(#5aa2ff,#cfe8ff 60%,#7cc95a 60%)}
+html[data-theme="dark"] #stux-guest>.stworld-host{background:linear-gradient(#050816,#16204a 60%,#1f3a2a 60%)}
+#stux-guest.stworld-on>.stworld-host{opacity:1}
+#stux-guest.stworld-on::before{display:none}
+#stux-guest.stworld-on>:not(.stworld-host){position:relative;z-index:1;pointer-events:none}
+#stux-guest.stworld-on>:not(.stworld-host) :is(a,button,input,nav,.stux-guest-copy,.stux-guest-feature,.stux-guest-feature-intro,.stux-guest-logo){pointer-events:auto}
+#stux-guest.stworld-on .stux-guest-hero{background:none!important;border:0!important;box-shadow:none!important;overflow:visible;min-height:calc(100svh - 132px)}
+#stux-guest.stworld-on .stux-guest-hero::before,#stux-guest.stworld-on .stux-guest-hero::after{display:none!important}
+#stux-guest.stworld-on .stux-guest-visual{visibility:hidden}
+#stux-guest.stworld-on .stux-guest-copy{margin-left:0;padding:38px 40px 40px;border-radius:28px;max-width:560px;background:rgba(14,20,40,.42);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 20px 50px rgba(10,20,50,.28)}
+#stux-guest.stworld-on .stux-guest-copy h1{margin-top:0;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+#stux-guest.stworld-on .stux-guest-nav{width:calc(100% - 48px);max-width:1320px;margin-top:14px;min-height:70px;padding:0 18px;border-radius:20px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-theme="dark"] #stux-guest.stworld-on .stux-guest-nav{background:rgba(12,16,30,.5);border-color:rgba(255,255,255,.14)}
+#stux-guest.stworld-on .stux-guest-features{padding:28px;border-radius:30px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html[data-theme="dark"] #stux-guest.stworld-on .stux-guest-features{background:rgba(10,14,26,.55);border-color:rgba(255,255,255,.12)}
+#stux-guest.stworld-on .stux-guest-footer{background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-theme="dark"] #stux-guest.stworld-on .stux-guest-footer{background:rgba(10,14,26,.6)}
+#stux-guest.stworld-on .stux-world-hint{pointer-events:none}
+.stux-world-hint{position:fixed;right:22px;bottom:20px;z-index:1;padding:8px 14px;border-radius:999px;background:rgba(10,16,32,.5);color:#fff;font:600 12px/1.3 'Be Vietnam Pro',system-ui,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .6s}
+@media(max-width:1000px){#stux-guest.stworld-on .stux-guest-hero{grid-template-columns:1fr;min-height:auto}#stux-guest.stworld-on .stux-guest-visual{min-height:42svh}}
+@media(max-width:700px){#stux-guest.stworld-on .stux-guest-copy{padding:24px 20px;border-radius:22px}#stux-guest.stworld-on .stux-guest-nav{width:calc(100% - 20px);padding:0 12px}#stux-guest.stworld-on .stux-guest-features{padding:18px}.stux-world-hint{display:none}}
