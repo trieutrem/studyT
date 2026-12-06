@@ -1,3 +1,16 @@
+# StudyT v89 — English City: thành phố 3D toàn tiếng Anh
+
+- Nút 🏙️ City cạnh chuỗi ngày học (và ô “English City” trong Trung tâm) mở thành phố 3D đi lại như game: WASD/mũi tên, Shift chạy, kéo chuột xoay, lăn chuột gần/xa, E để vào/trò chuyện; điện thoại có cần điều khiển ảo.
+- 21 địa điểm có biển tiếng Anh: Sunny Café, FreshMart, City University, Bright Tech (phỏng vấn), Grand Hotel, Bella Italia, City Airport, City Bank, City Clinic, Star Cinema, Public Library, Power Gym, Tech Store, Police… mỗi nơi mở đúng tình huống học có sẵn, nút quay lại đưa về thành phố.
+- Chạm đồ vật (ghế, đèn đường, trạm xe buýt, đài phun nước, taxi…) để nghe từ, xem nghĩa và lưu vào sổ từ.
+- 10 người đi đường + người bán hàng chợ đêm: trò chuyện tự do với AI (Gemini qua studyt-tutor, có mẹo sửa lỗi tiếng Việt); chưa đăng nhập thì dùng kịch bản mẫu.
+- Ví 💵 (½ XP + thưởng − đã tiêu), 4 nhiệm vụ thành phố mỗi ngày, điện thoại (tin nhắn cần trả lời đúng ngữ pháp, bản đồ bấm để tự đi, nhiệm vụ, từ đã nhặt, ví).
+- Ngày/đêm theo giờ thật (đèn đường, cửa sổ sáng, sao), chợ đêm 18:00–04:00, cây thông Noel tháng 12, bí ngô tháng 10; khu mở theo cấp (cấp 3: Bright Tech, City Bank, IELTS Centre; cấp 5: sân bay).
+- Style Shop (mũ, kính, áo, quần hiện trên nhân vật) và My Home (đồ nội thất đã mua hiện trong phòng); mua hàng là một đoạn hội thoại thanh toán.
+- Trò chơi: Săn từ (6 đồ vật trong 2:30), Mystery House (phòng thoát hiểm 9 câu đố), Grammar Gallery (bảo tàng ngữ pháp, nhận tem), Radio 98.5 FM (nhại giọng/đọc bản tin, ghi âm thật, so từng từ), IELTS Test Centre (Part 1–3, bấm giờ, AI chấm 4 tiêu chí), Debate Hall (tranh biện 3 hiệp với AI, trọng tài AI).
+- Nhiều người chơi: Supabase Realtime (presence + broadcast) hiện người chơi khác đã đăng nhập, bong bóng chat có giới hạn tốc độ.
+- Không làm tour ảnh 360° thật vì không có bộ ảnh 360° có giấy phép dùng tự do.
+
 # StudyT v88 — Sửa vòng Trung tâm trên trang thật, AI thật khắp nơi, bảng xếp hạng xác thực
 
 - Sửa lỗi màn hình Trung tâm bị bóp thành sợi: quy tắc chung button{max-width:100%} của trang làm nút trong vòng (rộng 0) co lại; đã chặn riêng cho Trung tâm.

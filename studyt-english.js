@@ -124,7 +124,7 @@
     const top = h('header', 'ev-top'); const chips = h('div', 'ev-chips'); EV.chips = chips;
     S.set.theme = 'dark'; root.classList.remove('ev-light');
     const x = h('button', 'ev-ibtn ev-x'); x.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.setAttribute('aria-label', 'Đóng'); x.onclick = close;
-    const hb = h('button', 'ev-hubbtn', '⬡ Trung tâm'); hb.type = 'button'; hb.onclick = () => go('hub'); hb.setAttribute('aria-label', 'Về trung tâm'); top.append(hb, html('div', 'ev-title', 'Không gian tiếng Anh'), chips, x);
+    const hb = h('button', 'ev-hubbtn', '⬡ Trung tâm'); hb.type = 'button'; hb.onclick = () => go('hub'); hb.setAttribute('aria-label', 'Về trung tâm'); const cb = h('button', 'ev-citybtn', '🏙️ City'); cb.type = 'button'; cb.title = 'English City — thành phố 3D toàn tiếng Anh'; cb.setAttribute('aria-label', 'Vào English City'); cb.onclick = () => go('city'); top.append(hb, html('div', 'ev-title', 'Không gian tiếng Anh'), cb, chips, x);
     const main = h('main', 'ev-main'); main.tabIndex = -1; EV.main = main;
     root.append(side, top, main);
     EV.paintBar = () => { const lv = levelOf(S.xp), a = xpAt(lv), b = xpAt(lv + 1); chips.innerHTML = '<span class="ev-chip" title="Chuỗi ngày học">🔥 ' + S.streak.cur + '</span><span class="ev-chip" title="Cấp độ">' + S.avatar + ' Cấp ' + lv + '</span><span class="ev-chip xp" title="' + (S.xp - a) + '/' + (b - a) + ' XP đến cấp tiếp theo">⭐ ' + S.xp + ' XP<i><u style="width:' + Math.round((S.xp - a) / (b - a) * 100) + '%"></u></i></span>'; };

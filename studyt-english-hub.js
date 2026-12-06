@@ -7,6 +7,7 @@
   const loadJs = (src, flag) => window[flag] ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Không tải được ' + src)); document.head.append(s); });
   const today = () => new Date().toISOString().slice(0, 10);
   const ITEMS = [
+    { id: 'city', ic: '🌆', t: 'English City', c: '#36d9ff', sub: () => 'Thành phố 3D đi lại như game · $' + (EV.cityCash ? EV.cityCash() : 0) },
     { id: 'life', ic: '🏙️', t: 'Thực Anh', c: '#ffb84d', sub: () => { const l = (S().life || { done: {} }).done; const k = ['life-cafe', 'life-campus', 'life-market', 'life-interview'].filter(i => l[i] === today()).length; return 'Một ngày bằng tiếng Anh · ' + k + '/4 hôm nay'; } },
     { id: 'world', ic: '🌍', t: 'Thế giới 3D', c: '#36d9ff', sub: () => 'Đảo bay, bản đồ các vùng học' },
     { id: 'vocab', ic: '🌌', t: 'Vũ trụ từ vựng', c: '#c58bff', sub: () => { const n = (EV.ALLWORDS || D.VOCAB).length; return n + ' từ · 15 vũ trụ · Hình → Từ'; } },
