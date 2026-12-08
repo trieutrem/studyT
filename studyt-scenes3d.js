@@ -154,7 +154,7 @@
     const kb = new T.Mesh(new T.PlaneGeometry(.36, .14), std(T, 0x30333a)); kb.rotation.x = -Math.PI / 2; kb.position.set(0, .011, .02); L.add(kb);
     const lid = new T.Group(); lid.position.set(0, .01, -.15); lid.rotation.x = -.25; L.add(lid);
     const back = new T.Mesh(new T.BoxGeometry(.42, .28, .012), body); back.position.y = .14; back.castShadow = true; lid.add(back);
-    const scr = new T.Mesh(new T.PlaneGeometry(.39, .25), new T.MeshBasicMaterial({ map: screenTex, toneMapped: false })); scr.position.set(0, .14, .007); lid.add(scr);
+    const scr = new T.Mesh(new T.PlaneGeometry(.39, .25), new T.MeshBasicMaterial({ map: screenTex, toneMapped: false })); scr.position.set(0, .14, .007); lid.add(scr); const logo = new T.Mesh(new T.CircleGeometry(.03, 20), new T.MeshBasicMaterial({ color: 0xf4f6fb, toneMapped: false })); logo.position.set(0, .15, -.0075); logo.rotation.y = Math.PI; lid.add(logo);
     return L;
   }
   function screenTex(T, hue, title) { return canvasTex(T, 256, 160, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, `hsl(${hue},70%,22%)`); gr.addColorStop(1, `hsl(${hue + 40},70%,40%)`); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.9)'; c.font = '700 16px system-ui,Arial'; c.fillText(title, 14, 26); for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(255,255,255,${.25 + Math.random() * .3})`; rrect(c, 14, 40 + i * 18, 60 + Math.random() * 160, 9, 4); c.fill(); } }); }
@@ -291,10 +291,10 @@
     const p = S.p;
     book(T, root, 0, .1, 0, 0x1fb5a8, true);
     const pen = new T.Mesh(new T.CylinderGeometry(.008, .008, .16, 8), std(T, 0x2b59ff)); pen.rotation.set(Math.PI / 2 - .4, 0, .4); pen.position.set(0, -.02, .04); p.arms[1].hand.add(pen);
-    laptop(T, root, -.35, .05, .35, screenTex(T, 220, 'Đề cương ôn'));
+    laptop(T, root, -.38, .02, Math.atan2(.38, -.62), screenTex(T, 220, 'Đề cương ôn'));
     // đồng hồ 3D đếm ngược (đọc từ đồng hồ thật trên trang)
     const clockTex = canvasTex(T, 512, 256, () => {});
-    const clock = new T.Group(); clock.position.set(0, 2.15, .1); root.add(clock);
+    const clock = new T.Group(); clock.position.set(0, 2.15, .1); clock.visible = false; root.add(clock); // đồng hồ chính là bảng kính trên trang, tránh hiện hai đồng hồ chồng nhau
     const face = new T.Mesh(new T.PlaneGeometry(1.3, .65), new T.MeshBasicMaterial({ map: clockTex, transparent: true, side: T.DoubleSide, toneMapped: false })); clock.add(face);
     const ringBg = new T.Mesh(new T.TorusGeometry(.55, .025, 8, 80), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .18 })); ringBg.scale.set(1.25, .62, 1); clock.add(ringBg);
     let ring = null, lastTxt = '', lastChange = -9, lastFrac = -1, cheerAt = 8;

@@ -510,18 +510,36 @@
     }
     function renderBadges() {
       B.replaceChildren(); checkBadges(true); const s = stats(), d = D();
-      const kind = companionKind(), g = growthOf(s);
+      const kind = companionKind();
+      // v90: mỗi lần trưởng thành hoàn toàn có thể gieo "thế hệ mới" → học mãi vẫn có thứ để nuôi
+      const gen = d.gen = d.gen && typeof d.gen.n === 'number' ? d.gen : { n: 1, start: 0, hist: [] }; if (gen.start > s.xp) gen.start = 0;
+      const xpRel = s.xp - gen.start, lvR = Math.floor(Math.sqrt(xpRel / 40)) + 1, g = growthOf({ level: lvR, lvPct: (xpRel - 40 * (lvR - 1) ** 2) / (40 * lvR ** 2 - 40 * (lvR - 1) ** 2) });
       const gotN = BADGES.filter(b => d.badges && d.badges[b[0]]).length;
       const st = window.StudyTGrow ? window.StudyTGrow.stageOf(kind, g) : { name: '', desc: '', next: null };
-      ensureStage(kind, g, gotN);
+      // sức sống: nghỉ học nhiều ngày thì bạn đồng hành héo/mệt dần (không bao giờ mất tiến độ), học lại là hồi phục ngay
+      const lastDay = Object.keys(s.byDay).filter(k => s.byDay[k] > 0).sort().pop();
+      const away = lastDay ? Math.round((today0() - new Date(lastDay + 'T00:00:00')) / DAY) : 0;
+      const vital = away <= 1 ? 1 : Math.max(.2, 1 - (away - 1) * .2);
+      ensureStage(kind, g, gotN + gen.hist.length * 2);
+      if (gw.host) gw.host.style.filter = vital < 1 ? 'saturate(' + (.3 + .7 * vital).toFixed(2) + ') brightness(' + (.78 + .22 * vital).toFixed(2) + ')' : '';
       const hero = make('section', 'gw-hero');
       const ov = make('div', 'gw-over');
-      ov.append(make('p', 'stn-eyebrow', 'Bạn đồng hành · Cấp ' + s.level), make('h3', '', st.name), make('p', 'gw-desc', st.desc));
+      ov.append(make('p', 'stn-eyebrow', 'Bạn đồng hành · Cấp ' + s.level + ' · Thế hệ ' + gen.n), make('h3', '', st.name), make('p', 'gw-desc', st.desc));
       if (st.next != null) {
-        const need = Math.max(0, xpForGrowth(st.next) - s.xp), from = xpForGrowth(STAGE_FROM(kind, g)), to = xpForGrowth(st.next);
-        const bar = make('div', 'gw-bar'); const f = make('i'); f.style.width = Math.round(clamp01((s.xp - from) / Math.max(1, to - from)) * 100) + '%'; bar.append(f);
+        const need = Math.max(0, xpForGrowth(st.next) - xpRel), from = xpForGrowth(STAGE_FROM(kind, g)), to = xpForGrowth(st.next);
+        const bar = make('div', 'gw-bar'); const f = make('i'); f.style.width = Math.round(clamp01((xpRel - from) / Math.max(1, to - from)) * 100) + '%'; bar.append(f);
         ov.append(bar, make('small', 'gw-next', 'Còn ' + need + ' XP nữa đến giai đoạn "' + st.nextName + '"'));
-      } else ov.append(make('small', 'gw-next', 'Đã trưởng thành hoàn toàn 🎉 Mỗi cột mốc mới thêm ' + KINDS[kind][3] + '.'));
+      } else {
+        ov.append(make('small', 'gw-next', 'Đã trưởng thành hoàn toàn 🎉 Hãy gieo thế hệ mới để tiếp tục nuôi lớn — bạn cũ được lưu vào Vườn kỷ niệm.'));
+        const nb = btn('🌰 Gieo thế hệ ' + (gen.n + 1), () => { gen.hist.push({ kind, n: gen.n, at: Date.now(), xp: s.xp }); gen.n++; gen.start = s.xp; try { localStorage.removeItem(seenKey()); } catch (_) {} save(); confetti(); toast(KINDS[kind][0] + ' ' + KINDS[kind][1] + ' thế hệ ' + (gen.n - 1) + ' đã vào Vườn kỷ niệm. Bắt đầu thế hệ ' + gen.n + '!', 'ok'); if (gw.ctrl) { try { gw.ctrl.dispose(); } catch (_) {} } gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false }; renderBadges(); }, 'primary');
+        nb.classList.add('gw-newgen'); ov.append(nb);
+      }
+      const vt = make('div', 'gw-vital' + (vital < .6 ? ' low' : vital < 1 ? ' mid' : '')); const vb = make('i'); const vf = make('u'); vf.style.width = Math.round(vital * 100) + '%'; vb.append(vf);
+      const goal = +(d.dailyGoal || d.goal || 60) || 60, fed = Math.min(goal, s.todayMin);
+      vt.append(make('span', '', '❤️ Sức sống ' + Math.round(vital * 100) + '%'), vb, make('small', '', vital < 1 ? 'Bạn đã nghỉ ' + away + ' ngày nên ' + KINDS[kind][1].toLowerCase() + ' đang mệt. Học vài phút hôm nay để hồi phục ngay.' : 'Hôm nay đã nuôi ' + fed + '/' + goal + ' phút · học đều mỗi ngày để luôn khỏe mạnh.'));
+      ov.append(vt);
+      const fsb = make('button', 'gw-fs'); fsb.type = 'button'; const paintFs = () => { const on = document.fullscreenElement === gw.stage; fsb.innerHTML = on ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fsb.title = on ? 'Thu nhỏ' : 'Xem toàn màn hình'; fsb.setAttribute('aria-label', fsb.title); };
+      fsb.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (gw.stage.requestFullscreen) gw.stage.requestFullscreen().catch(() => toast('Trình duyệt không cho phép toàn màn hình.', 'warn')); }); paintFs(); document.addEventListener('fullscreenchange', paintFs);
       const pick = make('div', 'gw-pick'); pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Chọn bạn đồng hành');
       Object.entries(KINDS).forEach(([k, [ic, lb]]) => {
         const b = make('button', kind === k ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(kind === k)); b.title = lb; b.setAttribute('aria-label', lb);
@@ -529,10 +547,11 @@
         b.addEventListener('click', () => { if (companionKind() === k) return; D().companion = k; try { localStorage.setItem('studyt_companion', k); } catch (_) {} save(); renderBadges(); });
         pick.append(b);
       });
-      gw.stage.querySelectorAll('.gw-over,.gw-pick,.gw-hint').forEach(x => x.remove());
-      gw.stage.append(ov, pick);
+      gw.stage.querySelectorAll('.gw-over,.gw-pick,.gw-hint,.gw-fs').forEach(x => x.remove());
+      gw.stage.append(ov, pick, fsb);
       hero.append(gw.stage);
       B.append(hero);
+      if (gen.hist.length) { const mem = make('section', 'stpro-card gw-memory'); mem.append(make('h3', '', '🌿 Vườn kỷ niệm'), make('p', 'stpro-muted', 'Những bạn đồng hành bạn đã nuôi lớn hoàn toàn. Mỗi thế hệ thêm 2 điều bất ngờ vào cảnh 3D.')); const row = make('div', 'gw-memrow'); gen.hist.slice().reverse().forEach(x => { const k = KINDS[x.kind] || KINDS.tree; const c = make('div', 'gw-mem'); c.append(make('span', 'gw-memic', k[0]), make('b', '', k[1] + ' · thế hệ ' + x.n), make('small', '', new Date(x.at).toLocaleDateString('vi-VN') + ' · ' + x.xp + ' XP')); row.append(c); }); mem.append(row); B.append(mem); }
       const kp = make('div', 'gw-kpis');
       [['⭐', 'Cấp ' + s.level, s.xp + ' XP'], ['⏱️', fmtMin(s.totalMin), 'Tổng thời gian'], ['🔥', s.best + ' ngày', 'Chuỗi dài nhất'], ['🃏', s.reviews, 'Lượt ôn thẻ'], ['✅', s.tasksDone, 'Việc hoàn thành'], ['🏅', gotN + '/' + BADGES.length, 'Cột mốc']].forEach(([ic, v, t]) => { const k = make('div', 'gw-kpi'); k.append(make('span', 'gw-kic', ic), make('b', '', String(v)), make('small', '', t)); kp.append(k); });
       B.append(kp);
@@ -608,6 +627,15 @@
         const ctl = clockCard.querySelector('.stplus-clock') && [...clockCard.querySelectorAll('.stpro-row')].pop();
         if (ctl) ctl.append(zen);
         function toggleZen(force) { const on = force !== undefined ? force : !E.app.classList.contains('stn-zen'); E.app.classList.toggle('stn-zen', on); zen.textContent = on ? '✕ Thoát Zen' : '⛶ Chế độ Zen'; if (on) { try { E.shell.requestFullscreen && E.shell.requestFullscreen().catch(() => {}); } catch (_) {} } else if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); } }
+        // v90: thanh trên Zen (toàn màn hình, sáng/tối) + thanh tiến độ phiên
+        const zbar = make('div', 'stn-zbar'); const zl = make('div', 'stn-zbar-l'); zl.append(make('span', 'stn-zdot'), make('b', '', 'Phiên tập trung'), make('small', 'stn-zsub', ''));
+        const zr = make('div', 'stn-zbar-r');
+        const fsb = make('button', 'stn-zicon'); fsb.type = 'button'; const paintFs = () => { const on = !!document.fullscreenElement; fsb.innerHTML = on ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fsb.title = on ? 'Thu nhỏ' : 'Toàn màn hình'; fsb.setAttribute('aria-label', fsb.title); };
+        fsb.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else (E.shell.requestFullscreen ? E.shell.requestFullscreen() : Promise.reject()).catch(() => {}); }); paintFs(); document.addEventListener('fullscreenchange', paintFs);
+        zr.append(fsb); if (window.StudyTTheme) zr.append(window.StudyTTheme.button('stn-zicon'));
+        zbar.append(zl, zr); clockCard.append(zbar);
+        const zprog = make('div', 'stn-zprog'); const zf = make('i'); zprog.append(zf); clockEl.after(zprog);
+        setInterval(() => { if (!E.app.classList.contains('stn-zen')) return; const t = clockEl.textContent.trim(), [m, sec] = t.split(':').map(Number), left = (m || 0) * 60 + (sec || 0); const pill2 = clockCard.querySelector('.stpro-pill'); const brk = pill2 && /NGHỈ/i.test(pill2.textContent); const full = Math.max(60, (+((clockCard.querySelector('input[type=number]') || {}).value) || 25) * 60); zf.style.width = (brk ? 100 : Math.max(0, Math.min(100, (1 - left / full) * 100))) + '%'; zprog.classList.toggle('brk', !!brk); const subj = clockCard.querySelector('input:not([type]), input[type=text]'); zbar.querySelector('.stn-zsub').textContent = subj && subj.value.trim() ? '· ' + subj.value.trim() : ''; }, 500);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && E.app.classList.contains('stn-zen')) { e.stopImmediatePropagation(); e.preventDefault(); toggleZen(false); } }, true);
         document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && E.app.classList.contains('stn-zen')) toggleZen(false); });
       }

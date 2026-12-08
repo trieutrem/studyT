@@ -101,7 +101,7 @@
     if (EV.world) { try { EV.world.dispose(); } catch (_) {} EV.world = null; }
     area.innerHTML = ''; const top = h('div', 'evx-bar'); top.append(btn(fromGalaxy ? '← Thiên hà ' + u.name : '← Tất cả vũ trụ', () => fromGalaxy ? galaxy(area, u, back) : back()), h('b', '', '🎯 Hình → Từ'), h('span', 'evx-sub', 'Chọn không gian học:')); const chips = h('div', 'evx-chips'); UNI.forEach(o => { const b = h('button', 'evx-chip' + (o.id === u.id ? ' on' : ''), o.icon + ' ' + o.spaceVi); b.type = 'button'; b.style.setProperty('--c', o.color); b.onclick = () => space(area, o, back, fromGalaxy); chips.append(b); }); area.append(top, chips);
     const st = h('div', 'evs evp'); area.append(st); const ui = h('div', 'evp-ui'); st.append(ui);
-    if (webgl()) loadJs('./studyt-english-room.js?v=7', 'EVRoom').then(() => window.EVRoom.mount(st, { theme: u.room, reduce: reduce(), lowQ: lowQ(), npc: false, autoSpin: true })).then(r => { if (!EV.root || !st.isConnected) { r.dispose(); return; } EV.world = r; }).catch(() => { st.classList.add('nogl'); });
+    if (webgl()) loadJs('./studyt-english-room.js?v=8', 'EVRoom').then(() => window.EVRoom.mount(st, { theme: u.room, reduce: reduce(), lowQ: lowQ(), npc: false, autoSpin: true })).then(r => { if (!EV.root || !st.isConnected) { r.dispose(); return; } EV.world = r; }).catch(() => { st.classList.add('nogl'); });
     else st.classList.add('nogl');
     const pool = u.words.filter(w => !isGeneric(w)); const rounds = shuffle(pool.slice()).slice(0, 10); let i = 0, okN = 0, locked = false; const wrong = [];
     const render = () => {

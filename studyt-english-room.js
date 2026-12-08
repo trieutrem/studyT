@@ -18,21 +18,21 @@
     campus: { wall: 0x14100e, floor: 0x1e1b19, acc: 0xff6a5a, lamp: 0xffe8d0, sign: 'CAMPUS' }
   };
   async function mount(host, o) {
-    const T = await loadThree(); const th = THEMES[o.theme] || THEMES.cafe; const own = [];
+    const T = await loadThree(); const LIGHT = document.documentElement.dataset.theme !== 'dark'; const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k).getHex(); let th = THEMES[o.theme] || THEMES.cafe; if (LIGHT) th = Object.assign({}, th, { wall: mix(th.wall, o.theme === 'hub' ? 0xe9eef6 : 0xf4efe6, .86), floor: mix(th.floor, o.theme === 'hub' ? 0xdfe6f0 : 0xcdb79a, .72) }); const own = [];
     const reg = x => { own.push(x); return x; };
     const canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Phòng hội thoại 3D, kéo để nhìn quanh 360 độ. Bạn vẫn trả lời bằng ô nhập hoặc nút chọn.'); host.prepend(canvas);
     let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: !o.lowQ }); } catch (e) { canvas.remove(); throw e; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, o.lowQ ? 1 : 1.6)); renderer.outputColorSpace = T.SRGBColorSpace;
-    const scene = new T.Scene(); scene.background = new T.Color(0x000000); scene.fog = new T.Fog(0x000000, 9, 22);
+    const scene = new T.Scene(); const BG = LIGHT ? 0xeef2f8 : 0x000000; scene.background = new T.Color(BG); scene.fog = new T.Fog(BG, 9, 22);
     const cam = new T.PerspectiveCamera(66, 1, .1, 60); cam.position.set(0, 1.6, 0);
-    scene.add(new T.HemisphereLight(th.lamp, 0x1a1a1a, 1.5));
+    scene.add(new T.HemisphereLight(LIGHT ? 0xffffff : th.lamp, LIGHT ? 0xb9b2a6 : 0x1a1a1a, LIGHT ? 2.1 : 1.5));
     const mat = (c, e, r) => reg(new T.MeshStandardMaterial({ color: c, roughness: r == null ? .75 : r, metalness: .05, emissive: e == null ? 0 : e, emissiveIntensity: e == null ? 0 : 1 }));
     const add = (geo, m, x, y, z, par) => { const me = new T.Mesh(reg(geo), m); me.position.set(x, y, z); (par || scene).add(me); return me; };
     const ring = (a, d) => [Math.sin(a) * d, Math.cos(a) * -d]; // a=0 là phía trước (-z)
     // sàn, tường, trần
     add(new T.CircleGeometry(9, 48), mat(th.floor), 0, 0, 0).rotation.x = -Math.PI / 2;
     const wall = add(new T.CylinderGeometry(9, 9, 4.2, 48, 1, true), reg(new T.MeshStandardMaterial({ color: th.wall, side: T.BackSide, roughness: .9 })), 0, 2.1, 0);
-    add(new T.CircleGeometry(9, 48), mat(0x070707), 0, 4.2, 0).rotation.x = Math.PI / 2;
+    add(new T.CircleGeometry(9, 48), mat(LIGHT ? 0xfbfbfc : 0x070707), 0, 4.2, 0).rotation.x = Math.PI / 2;
     const ln = reg(new T.MeshBasicMaterial({ color: th.acc })); add(new T.TorusGeometry(8.95, .03, 6, 80), ln, 0, 3.6, 0).rotation.x = Math.PI / 2; add(new T.TorusGeometry(8.95, .03, 6, 80), ln, 0, .1, 0).rotation.x = Math.PI / 2;
     const lights = []; const pl = (x, y, z, i) => { const l = new T.PointLight(th.lamp, i * 2.2, 14, 1.3); l.position.set(x, y, z); scene.add(l); lights.push(l); };
     const textPlane = (txt, w, hgt, x, y, z, ry, col, bg) => { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * hgt / w); const g = c.getContext('2d'); g.fillStyle = bg || 'rgba(0,0,0,.85)'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = col || '#fff'; g.lineWidth = 6; g.strokeRect(6, 6, c.width - 12, c.height - 12); g.fillStyle = col || '#fff'; g.font = '700 ' + Math.round(c.height * .42) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, c.width / 2, c.height / 2 + 4); const t = reg(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; const m = add(new T.PlaneGeometry(w, hgt), reg(new T.MeshBasicMaterial({ map: t })), x, y, z); m.rotation.y = ry; return m; };

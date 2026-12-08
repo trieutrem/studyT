@@ -1,3 +1,17 @@
+# StudyT v90 — Sáng/tối khắp nơi, Zen mới, bạn đồng hành nhiều thế hệ, English City siêu lớn
+
+- Giao diện sáng/tối: nút ☀️/🌙 trong Không gian tiếng Anh, trong Không gian học tập (StudyT Pro) và chế độ tập trung; Englishverse không còn bị ép nền tối, có bộ màu sáng riêng (kể cả phòng 3D ở Trung tâm).
+- Chế độ tập trung (Zen) làm lại: thanh kính trên cùng (môn đang học, nút toàn màn hình, nút sáng/tối), đồng hồ kính ở giữa dưới có thanh tiến độ, bỏ đồng hồ 3D bị trùng; laptop trong cảnh 3D quay đúng màn hình về phía người học.
+- Bạn đồng hành (cây/thú): khi lớn hết có thể “Gieo thế hệ mới” (thế hệ cũ vào Vườn kỷ niệm, khu vườn 3D thêm vật trang trí); sức sống giảm khi bỏ học nhiều ngày (màu nhạt dần, tối thiểu 20%) và hồi lại khi học tiếp — để luôn có lý do học tiếp.
+- Nút toàn màn hình ở Zen, ở khu vườn bạn đồng hành và trong English City.
+- English City v90:
+  - Tạo nhân vật lần đầu vào: Nam/Nữ (dáng người, mặt, tóc khác nhau), đặt tên (hiện trên đầu), màu da, 4 kiểu tóc mỗi giới, màu tóc, áo (phông/hoodie/sơ mi/khoác), quần/short/chân váy, màu, giày; sửa lại bất cứ lúc nào (Điện thoại → 👤 Nhân vật hoặc Style Shop).
+  - Thành phố 300 × 300 m, 9 khu (Downtown, Business District, Old Town, Stadium Quarter, University Quarter, West Market, Green Park, Maple Gardens, Harbour) + Sunset Beach; 46 địa điểm vào được (thêm Word Lab, Post Office, History Museum, Bakery, Barber, Bookshop, City Stadium, Sports World, School, Lost & Found, Tourist Info, Ferry, Ice Cream Bar, Pharmacy, City Zoo, Hospital, Bus Station, City Mall, Taxi Rank, Corner Café, Concert Hall, Job Centre, Conference Centre…); hàng trăm tòa nhà, nhà mái ngói, cây, đèn đường, bãi biển, hải đăng, cầu tàu, thuyền, sở thú (voi, hươu, chim cánh cụt), ao vịt, sân chơi.
+  - 22 người đi đường biết trò chuyện (10 nhân vật cũ + 12 người dân mới) và đám đông quanh đài phun nước, xe buýt/taxi/ô tô trên 18 làn; nhiều địa điểm mới có nhân vật AI đóng vai riêng.
+  - 🧪 Word Lab giao diện kính (sáng/tối): thẻ lật 3D, trắc nghiệm, nghe & chọn, đánh vần, ghép cặp; hộp nhớ 6 ngăn (ôn lại sau 1–16 ngày); từ nhặt trong thành phố tự vào Word Lab.
+  - 🚕 Taxi: nói đúng câu “To the …, please.” để đi nhanh ($5). Bản đồ lớn chia theo khu, minimap, tên đường thật.
+  - Toàn bộ HUD/bảng/phòng trò chơi chuyển sang kính sáng/tối; camera không còn chui vào tường.
+
 # StudyT v89 — English City: thành phố 3D toàn tiếng Anh
 
 - Nút 🏙️ City cạnh chuỗi ngày học (và ô “English City” trong Trung tâm) mở thành phố 3D đi lại như game: WASD/mũi tên, Shift chạy, kéo chuột xoay, lăn chuột gần/xa, E để vào/trò chuyện; điện thoại có cần điều khiển ảo.

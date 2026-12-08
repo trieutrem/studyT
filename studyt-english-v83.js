@@ -86,7 +86,7 @@
     const ch = h('div', 'evr-ch'); const fbl = h('div', 'evr-fb'); fbl.hidden = true; const bar = h('div', 'evr-bar'); const hint = h('div', 'evr-hint', 'Kéo để nhìn quanh · cuộn để thu phóng');
     wrap.append(npcB, ch, fbl, bar, hint);
     let r3 = null; const fall = () => { wrap.style.background = '#000'; const f = h('div', 'ev-nowebgl'); f.textContent = sc.icon; f.style.fontSize = '120px'; f.style.opacity = '.25'; wrap.prepend(f); };
-    if (webgl()) { loadJs('./studyt-english-room.js?v=7', 'EVRoom').then(() => window.EVRoom.mount(wrap, { theme: THEME[sc.id] || 'cafe', reduce: reduce(), lowQ: lowQ() })).then(r => { if (!EV.root || over) { r.dispose(); return; } r3 = r; EV.world = r; r3.speaking(1500); }).catch(() => fall()); } else fall();
+    if (webgl()) { loadJs('./studyt-english-room.js?v=8', 'EVRoom').then(() => window.EVRoom.mount(wrap, { theme: THEME[sc.id] || 'cafe', reduce: reduce(), lowQ: lowQ() })).then(r => { if (!EV.root || over) { r.dispose(); return; } r3 = r; EV.world = r; r3.speaking(1500); }).catch(() => fall()); } else fall();
     const cur = () => sc.steps[i]; const say = () => { const s = cur(); line.textContent = s.npc; vi.textContent = showVi ? s.vi : ''; speak(s.npc, { slow }); if (r3) r3.speaking(s.npc.length * (slow ? 110 : 70)); };
     rep.onclick = () => { if (cur()) say(); };
     bar.append(btn('⟲ Nhìn nhân vật', () => r3 && r3.lookFront()), btn('↻ Nhìn quanh', () => r3 && r3.lookAround()), btn('🐢 Chậm: tắt', function () { slow = !slow; this.textContent = '🐢 Chậm: ' + (slow ? 'bật' : 'tắt'); }), btn('Dịch: bật', function () { showVi = !showVi; this.textContent = 'Dịch: ' + (showVi ? 'bật' : 'tắt'); if (cur()) vi.textContent = showVi ? cur().vi : ''; }), btn('Kết thúc', () => finish()));

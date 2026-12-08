@@ -122,9 +122,9 @@
     side.append(html('div', 'ev-brand', '<b>ENGLISHVERSE</b><small>Learn Beyond Limits</small>'));
     NAV.forEach(([id, ic, lb]) => { const b = h('button', 'ev-nav'); b.type = 'button'; b.dataset.v = id; b.innerHTML = '<span>' + ic + '</span><em>' + lb + '</em>'; b.onclick = () => go(id); side.append(b); });
     const top = h('header', 'ev-top'); const chips = h('div', 'ev-chips'); EV.chips = chips;
-    S.set.theme = 'dark'; root.classList.remove('ev-light');
+    const syncTheme = () => { const light = document.documentElement.dataset.theme !== 'dark'; S.set.theme = light ? 'light' : 'dark'; const was = root.classList.contains('ev-light'); root.classList.toggle('ev-light', light); if (was !== light && EV.cur === 'hub' && EV.go) EV.go('hub'); }; syncTheme(); EV._themeObs = new MutationObserver(syncTheme); EV._themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     const x = h('button', 'ev-ibtn ev-x'); x.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.setAttribute('aria-label', 'Đóng'); x.onclick = close;
-    const hb = h('button', 'ev-hubbtn', '⬡ Trung tâm'); hb.type = 'button'; hb.onclick = () => go('hub'); hb.setAttribute('aria-label', 'Về trung tâm'); const cb = h('button', 'ev-citybtn', '🏙️ City'); cb.type = 'button'; cb.title = 'English City — thành phố 3D toàn tiếng Anh'; cb.setAttribute('aria-label', 'Vào English City'); cb.onclick = () => go('city'); top.append(hb, html('div', 'ev-title', 'Không gian tiếng Anh'), cb, chips, x);
+    const hb = h('button', 'ev-hubbtn', '⬡ Trung tâm'); hb.type = 'button'; hb.onclick = () => go('hub'); hb.setAttribute('aria-label', 'Về trung tâm'); const cb = h('button', 'ev-citybtn', '🏙️ City'); cb.type = 'button'; cb.title = 'English City — thành phố 3D toàn tiếng Anh'; cb.setAttribute('aria-label', 'Vào English City'); cb.onclick = () => go('city'); const tb = window.StudyTTheme ? window.StudyTTheme.button('ev-themebtn') : h('span'); top.append(hb, html('div', 'ev-title', 'Không gian tiếng Anh'), cb, chips, tb, x);
     const main = h('main', 'ev-main'); main.tabIndex = -1; EV.main = main;
     root.append(side, top, main);
     EV.paintBar = () => { const lv = levelOf(S.xp), a = xpAt(lv), b = xpAt(lv + 1); chips.innerHTML = '<span class="ev-chip" title="Chuỗi ngày học">🔥 ' + S.streak.cur + '</span><span class="ev-chip" title="Cấp độ">' + S.avatar + ' Cấp ' + lv + '</span><span class="ev-chip xp" title="' + (S.xp - a) + '/' + (b - a) + ' XP đến cấp tiếp theo">⭐ ' + S.xp + ' XP<i><u style="width:' + Math.round((S.xp - a) / (b - a) * 100) + '%"></u></i></span>'; };
@@ -133,7 +133,7 @@
     tickT = setInterval(() => { if (!document.hidden && EV.root) { track(cur, 15); save(); } }, 15000);
     go(S.onboarded ? (view || 'hub') : 'onboard');
   }
-  function close() { if (!EV.root) return; if (canSpeak) speechSynthesis.cancel(); clearInterval(tickT); if (EV.world) { try { EV.world.dispose(); } catch (_) {} EV.world = null; } flush(); EV.root.remove(); EV.root = null; document.documentElement.classList.remove('ev-open'); }
+  function close() { if (!EV.root) return; if (EV._themeObs) { EV._themeObs.disconnect(); EV._themeObs = null; } if (canSpeak) speechSynthesis.cancel(); clearInterval(tickT); if (EV.world) { try { EV.world.dispose(); } catch (_) {} EV.world = null; } flush(); EV.root.remove(); EV.root = null; document.documentElement.classList.remove('ev-open'); }
   function go(view) {
     if (!EV.views[view]) view = 'home'; if (EV.world) { try { EV.world.dispose(); } catch (_) {} EV.world = null; } cur = view; EV.cur = view; if (canSpeak) speechSynthesis.cancel();
     EV.root.querySelectorAll('.ev-nav').forEach(b => { b.classList.toggle('on', b.dataset.v === view); if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });

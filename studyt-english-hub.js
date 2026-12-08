@@ -29,7 +29,7 @@
   EV.reg('hub', { render(host) {
     const st = S(); const lv = EV.levelOf(st.xp);
     const wrap = h('div', 'evh v87'); host.append(wrap); const bg = h('div', 'evh-bg'); wrap.append(bg);
-    if (webgl()) loadJs('./studyt-english-room.js?v=7', 'EVRoom').then(() => window.EVRoom.mount(bg, { theme: 'hub', reduce: reduce(), lowQ: lowQ(), noDrag: true })).then(r => { if (!EV.root || !bg.isConnected) { r.dispose(); return; } EV.world = r; }).catch(() => bg.classList.add('nogl')); else bg.classList.add('nogl');
+    if (webgl()) loadJs('./studyt-english-room.js?v=8', 'EVRoom').then(() => window.EVRoom.mount(bg, { theme: 'hub', reduce: reduce(), lowQ: lowQ(), noDrag: true })).then(r => { if (!EV.root || !bg.isConnected) { r.dispose(); return; } EV.world = r; }).catch(() => bg.classList.add('nogl')); else bg.classList.add('nogl');
     const hud = h('div', 'evh-hud'); hud.innerHTML = '<small>CHÀO MỪNG TRỞ LẠI</small><b>' + st.avatar + ' Cấp ' + lv + '</b><span>' + st.xp + ' XP · chuỗi ' + st.streak.cur + ' ngày</span>'; wrap.append(hud);
     const quick = h('div', 'evh-quick'); [['home', '🌱 Tổng quan & vườn'], ['settings', '⚙️ Cài đặt']].forEach(([id, t]) => { const b = h('button', '', t); b.type = 'button'; b.onclick = () => EV.go(id); quick.append(b); }); wrap.append(quick);
     const stage = h('div', 'evh-stage'); const ring = h('div', 'evh-ring'); stage.append(ring); wrap.append(stage);
