@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="vi" data-site="csdl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn thi Cơ sở dữ liệu</title>
+<meta name="claude:search" content="Website ôn tập môn Cơ sở dữ liệu bằng tiếng Việt: 6 chương lý thuyết (ERD, mô hình quan hệ, đại số quan hệ, SQL, ràng buộc toàn vẹn, phụ thuộc hàm và dạng chuẩn), 6 đề kiểm tra 75 phút theo cấu trúc 5 câu kèm đáp án và đề trộn ngẫu nhiên. Có công cụ tính bao đóng, tìm khóa, phủ tối thiểu, xác định dạng chuẩn, và bài trắc nghiệm. Giao diện trắng, chữ có chân, điểm nhấn xanh lam như một giáo trình.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: calm, exact, a textbook with worked solutions
+   IDEA a printed course reader: chapters, exam papers with answer keys in the margin
+   PICTURE the exam's 10-point structure drawn as one ruled bar; ER diagrams drawn live in SVG
+   COLOUR white, ink #14110f, ultramarine #1d2bd8 leading, carmine for the CLO3 must-pass; night #0d0e18
+   TYPE "Be Vietnam Pro" 600 for titles, Inter for text, JetBrains Mono for SQL
+   LAYOUT top nav; content column up to 1100px; exam = sticky bar + questions with answer keys folded */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e8f1);--mut:light-dark(#585c6b,#a4a7ba);--blue:light-dark(#1d2bd8,#8d97ff);--soft:light-dark(#eef0fe,#161a36);--soft2:light-dark(#f6f6f8,#14162a);--line:light-dark(#d8dae3,#2b2e48);--red:light-dark(#c1121f,#ff7474);--green:light-dark(#0a7a45,#5fd496);--code:light-dark(#f4f5fa,#12152b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Be Vietnam Pro",Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(25px,3.2vw,32px);margin-top:1.6em}
+h3{font-size:21px;margin-top:1.4em}
+p{margin:.5em 0 .9em}
+a{color:var(--blue)}
+code,pre{font-family:"JetBrains Mono",Consolas,monospace;font-size:14px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0}
+.codebox{position:relative;margin:10px 0 14px}
+.copy{position:absolute;top:6px;right:6px;font:500 13px "Be Vietnam Pro",sans-serif;background:var(--bg);color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:4px 9px;cursor:pointer}
+.copy:hover{color:var(--blue);border-color:var(--blue)}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.topin{max-width:1140px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:0 max(3vw,16px);height:60px}
+.brand{flex:none;font:600 20px "Be Vietnam Pro",Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand b{color:var(--blue)}
+nav.main{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.main a{flex:none;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--mut);font-weight:500;font-size:15px}
+nav.main a:hover{color:var(--ink);background:var(--soft2)}
+nav.main a.on{color:var(--blue);background:var(--soft)}
+main{max-width:1140px;margin:0 auto;padding:clamp(24px,4vw,48px) max(3vw,16px) 80px}
+.lead{font-size:18px;color:var(--mut);max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font:600 15px "Be Vietnam Pro",sans-serif;text-decoration:none;cursor:pointer}
+:root[data-theme=dark] .btn,.btn{color:light-dark(#fff,#0d0e18)}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* exam structure bar */
+.struct{margin:28px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sbar{display:flex}
+.seg{padding:18px 14px 16px;border-right:1px solid color-mix(in srgb,#fff 35%,transparent);color:#fff;background:var(--blue);min-height:150px;display:flex;flex-direction:column;gap:4px}
+.seg:last-child{border-right:0}
+.seg .pt{font:600 clamp(30px,4vw,44px)/1 "Be Vietnam Pro",Georgia,serif}
+.seg .nm{font-weight:600}
+.seg .ds{font-size:14px;opacity:.92;line-height:1.4}
+.seg.c1{background:#1d2bd8}.seg.c2{background:#2f3ce6}.seg.c3{background:#4b57ea}.seg.c4{background:#6872ee}.seg.c5{background:#c1121f;min-width:128px}
+.sfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;padding:10px 14px;font-size:14px;color:var(--mut);background:var(--soft2)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;text-decoration:none;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;gap:6px}
+a.card:hover{border-color:var(--blue)}
+.card .k{font-size:14px;color:var(--mut)}
+.card h3{margin:0;font-size:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--blue);white-space:nowrap}
+.tag.red{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.tag.grn{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+/* chapter layout */
+.ch{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+.toc{position:sticky;top:80px;align-self:start;display:flex;flex-direction:column;gap:2px}
+.toc a{padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--mut);font-size:15px}
+.toc a.on{background:var(--soft);color:var(--blue);font-weight:600}
+.prose{max-width:780px}
+.prose ul,.prose ol{padding-left:1.3em}
+.prose li{margin:.3em 0}
+.box{border-left:3px solid var(--blue);background:var(--soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.box.tip{border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--bg))}
+.box.warn{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--bg))}
+.box>b:first-child{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--soft2)}
+td.c,th.c{text-align:center}
+.ra{font-family:"Cambria Math","STIX Two Math","Be Vietnam Pro",serif;font-size:18px;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0;overflow-x:auto;line-height:1.9}
+.ra sub{font-size:13px}
+.schema{font-family:"JetBrains Mono",Consolas,monospace;font-size:14.5px;line-height:1.9}
+.schema div{overflow-wrap:anywhere}
+.schema u{text-decoration-thickness:2px;text-underline-offset:3px}
+.schema i{font-style:normal;border-bottom:2px dotted var(--blue)}
+.fig-erd{border:1px solid var(--line);border-radius:10px;background:var(--soft2);margin:10px 0}
+.fig-erd svg{display:block;width:100%;min-width:700px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--mut);padding:8px 2px}
+/* exam */
+.exbar{position:sticky;top:60px;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 0;margin-bottom:10px}
+.timer{font:600 26px/1 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--red)}
+.sm{min-height:38px;padding:7px 13px;font-size:14px}
+.score{margin-left:auto;font-size:15px;white-space:nowrap}
+.score b{font:600 22px "Be Vietnam Pro",Georgia,serif}
+.q{border-top:2px solid var(--ink);padding-top:14px;margin-top:34px}
+.qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.qh h2{margin:0;font-size:26px}
+.sub{margin:16px 0 0;padding-left:16px;border-left:2px solid var(--line)}
+.sub .qt{font-weight:500}
+details.ans{margin:10px 0 4px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+details.ans>summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--blue);list-style:none;min-height:44px;display:flex;align-items:center}
+details.ans>summary::before{content:"▸";margin-right:8px;transition:transform .15s}
+details.ans[open]>summary::before{transform:rotate(90deg)}
+details.ans>.in{padding:2px 16px 14px;border-top:1px solid var(--line)}
+.self{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:8px}
+input,select,textarea{font:16px "Be Vietnam Pro",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+input.pts{width:5.2em;padding:6px 8px}
+textarea{width:100%;font-family:"JetBrains Mono",monospace;font-size:15px}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.clo{padding:10px 14px;border-radius:8px;font-size:15px;margin-top:14px}
+.inf td,.inf th{text-align:center}
+.inf td:first-child,.inf th:first-child{text-align:left}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding:4px 0 4px 2.2em;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:5px;width:1.6em;height:1.6em;border-radius:50%;background:var(--soft);color:var(--blue);font-size:13px;font-weight:600;display:grid;place-items:center}
+/* tool */
+.tool{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--soft2)}
+.out{border:1px solid var(--line);border-radius:10px;padding:6px 20px 16px;min-height:300px}
+.result{font:600 clamp(22px,3vw,30px)/1.2 "Be Vietnam Pro",Georgia,serif;color:var(--blue);margin:14px 0 6px;overflow-wrap:anywhere}
+.muted{color:var(--mut)}
+/* quiz */
+.qz{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{text-align:left;font:15px/1.45 "Be Vietnam Pro",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--bg))}
+.opt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.opt:disabled{cursor:default}
+.exp{font-size:15px;margin-top:10px;color:var(--mut)}
+.meter{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;flex:1;min-width:120px}
+.meter i{display:block;height:100%;background:var(--blue);transition:width .3s}
+footer{border-top:1px solid var(--line);padding:22px max(3vw,16px);text-align:center;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:860px){.ch{grid-template-columns:1fr;gap:12px}.toc{position:static;flex-direction:row;overflow-x:auto}.toc a{flex:none}.tool{grid-template-columns:1fr}}
+@media(max-width:640px){.sbar{flex-direction:column}.seg{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px;border-right:0;border-bottom:1px solid color-mix(in srgb,#fff 35%,transparent);width:100%!important}.seg .ds{flex-basis:100%}.seg .pt{font-size:30px}.topin{gap:10px}.brand{font-size:17px}table{font-size:13.5px}th,td{padding:6px 6px}.score{margin-left:0}.exbar{position:static}}
+</style>
+<link rel="stylesheet" href="../studyt-skin.css?v=1">
+<script src="../studyt-skin.js?v=1"></script>
+</head>
+<body>
+<header class="top"><div class="topin">
+<a class="brand" href="#home">Ôn thi <b>CSDL</b></a>
+<nav class="main" id="nav">
+<a href="#home" data-r="home">Trang chủ</a>
+<a href="#bai-hoc-1" data-r="bai-hoc">Bài học</a>
+<a href="#de-thi" data-r="de">Đề thi</a>
+<a href="#cong-cu" data-r="cong-cu">Công cụ PTH</a>
+<a href="#trac-nghiem" data-r="trac-nghiem">Trắc nghiệm</a>
+</nav></div></header>
+<main id="app"><h1>Ôn thi Cơ sở dữ liệu</h1><p class="lead">Đang tải nội dung…</p></main>
+<footer>Website ôn tập môn Cơ sở dữ liệu · Nội dung soạn theo bài giảng và cấu trúc đề kiểm tra cá nhân 75 phút · Dữ liệu trong đề là ví dụ minh họa.</footer>
+<script>
+{
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code=t=>`<div class="codebox"><button class="copy" type="button">Sao chép</button><pre><code>${esc(t.trim())}</code></pre></div>`;
+const store={get(k,d){try{const v=localStorage.getItem('csdl:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('csdl:'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ================= ERD renderer ================= */
+const EW=180;
+function erd(sp){
+  const ents={};let s='';
+  for(const e of sp.ents){const h=36+21*e.attrs.length;ents[e.id]={...e,h,cx:e.x+EW/2,cy:e.y+h/2}}
+  const edge=(e,px,py)=>{const dx=px-e.cx,dy=py-e.cy;const t=Math.min(dx?(EW/2)/Math.abs(dx):1e9,dy?(e.h/2)/Math.abs(dy):1e9);return[e.cx+dx*t,e.cy+dy*t]};
+  // lines + cardinality
+  for(const r of sp.rels){for(const[id,card]of r.a){const e=ents[id];s+=`<line x1="${r.x}" y1="${r.y}" x2="${e.cx}" y2="${e.cy}" stroke="var(--ink)" stroke-width="1.6" ${r.ident?'':''}/>`;
+    const[ex,ey]=edge(e,r.x,r.y);const L=Math.hypot(r.x-ex,r.y-ey)||1;const ux=(r.x-ex)/L,uy=(r.y-ey)/L;const lx=ex+ux*18-uy*11,ly=ey+uy*18+ux*11;
+    s+=`<text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)" class="lb">${card}</text>`}}
+  for(const id in ents){const e=ents[id];
+    s+=`<rect x="${e.x}" y="${e.y}" width="${EW}" height="${e.h}" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`;
+    if(e.weak)s+=`<rect x="${e.x+4}" y="${e.y+4}" width="${EW-8}" height="${e.h-8}" rx="2" fill="none" stroke="var(--ink)" stroke-width="1"/>`;
+    s+=`<rect x="${e.x}" y="${e.y}" width="${EW}" height="30" rx="4" fill="var(--soft)"/><line x1="${e.x}" y1="${e.y+30}" x2="${e.x+EW}" y2="${e.y+30}" stroke="var(--ink)"/>`;
+    s+=`<text x="${e.cx}" y="${e.y+20}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${e.name}</text>`;
+    e.attrs.forEach((a,i)=>{const[n,f]=a;const y=e.y+50+i*21,x=e.x+12;let t=n;if(f==='m')t='{'+n+'}';if(f==='d')t='/'+n;
+      s+=`<text x="${x}" y="${y}" font-size="13.5" fill="var(--ink)" ${f==='d'?'font-style="italic"':''}>${t}</text>`;
+      if(f==='k'||f==='p'){const w=n.length*7.4;s+=`<line x1="${x}" y1="${y+3}" x2="${x+w}" y2="${y+3}" stroke="var(--ink)" stroke-width="1.3" ${f==='p'?'stroke-dasharray="4 3"':''}/>`}})}
+  for(const r of sp.rels){const p=(dx,dy)=>`${r.x},${r.y-dy} ${r.x+dx},${r.y} ${r.x},${r.y+dy} ${r.x-dx},${r.y}`;
+    s+=`<polygon points="${p(62,30)}" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`;
+    if(r.ident)s+=`<polygon points="${p(54,25)}" fill="none" stroke="var(--ink)" stroke-width="1"/>`;
+    s+=`<text x="${r.x}" y="${r.y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${r.name}</text>`;
+    if(r.attrs){const w=r.attrs.length*7+24;s+=`<rect x="${r.x-w/2}" y="${r.y+36}" width="${w}" height="24" rx="12" fill="var(--soft)" stroke="var(--blue)"/><text x="${r.x}" y="${r.y+52}" text-anchor="middle" font-size="13" fill="var(--ink)">${r.attrs}</text>`}}
+  return `<div class="fig-erd scroll"><svg viewBox="0 0 ${sp.w} ${sp.h}" role="img" aria-label="Mô hình ERD">${s}</svg></div><div class="legend"><span><u>Khóa</u> gạch dưới</span><span>{SDT}: đa trị</span><span><i>/Tuoi</i>: suy diễn</span><span>HoTen: Ho, Ten: phức hợp</span><span>Hình chữ nhật đôi: thực thể yếu; <span style="text-decoration:underline dashed">khóa bộ phận</span> gạch đứt</span><span>Ô bo tròn dưới hình thoi: thuộc tính của mối kết hợp</span></div>`;
+}
+const E={
+ sv:{w:760,h:200,ents:[{id:'sv',name:'SINHVIEN',x:10,y:30,attrs:[['MaSV','k'],['HoTen: Ho, Ten'],['NgaySinh'],['Tuoi','d'],['SDT','m']]},{id:'mh',name:'MONHOC',x:570,y:30,attrs:[['MaMH','k'],['TenMH'],['SoTC']]}],rels:[{name:'DANGKY',x:380,y:85,a:[['sv','N'],['mh','N']],attrs:'HocKy, Diem'}]},
+ lib:{w:950,h:215,ents:[{id:'nxb',name:'NHAXUATBAN',x:10,y:40,attrs:[['MaNXB','k'],['TenNXB'],['DiaChi']]},{id:'sach',name:'SACH',x:380,y:40,attrs:[['MaSach','k'],['TenSach'],['TacGia'],['NamXB']]},{id:'dg',name:'DOCGIA',x:760,y:40,attrs:[['MaDG','k'],['HoTen'],['NgaySinh'],['SDT','m']]}],rels:[{name:'PHATHANH',x:285,y:95,a:[['nxb','1'],['sach','N']]},{name:'MUON',x:665,y:95,a:[['sach','N'],['dg','N']],attrs:'NgayMuon, NgayTra'}]},
+ dt:{w:950,h:280,ents:[{id:'k',name:'KHOA',x:10,y:40,attrs:[['MaKhoa','k'],['TenKhoa']]},{id:'gv',name:'GIANGVIEN',x:380,y:40,attrs:[['MaGV','k'],['HoTen'],['HocVi'],['SDT','m']]},{id:'dt',name:'DETAI',x:760,y:40,attrs:[['MaDT','k'],['TenDT'],['KinhPhi'],['NgayBD'],['NgayKT']]}],rels:[{name:'THUOC',x:285,y:90,a:[['k','1'],['gv','N']]},{name:'CHUNHIEM',x:665,y:72,a:[['gv','1'],['dt','N']]},{name:'THAMGIA',x:665,y:205,a:[['gv','N'],['dt','N']],attrs:'PhuCap'}]},
+ pk:{w:950,h:215,ents:[{id:'k',name:'KHOA',x:10,y:40,attrs:[['MaKhoa','k'],['TenKhoa']]},{id:'bs',name:'BACSI',x:380,y:40,attrs:[['MaBS','k'],['HoTen'],['ChuyenMon']]},{id:'bn',name:'BENHNHAN',x:760,y:30,attrs:[['MaBN','k'],['HoTen: Ho, Ten'],['NgaySinh'],['Tuoi','d'],['SDT','m']]}],rels:[{name:'THUOC',x:285,y:90,a:[['k','1'],['bs','N']]},{name:'KHAM',x:665,y:90,a:[['bs','N'],['bn','N']],attrs:'NgayKham, ChanDoan'}]},
+ kh:{w:950,h:380,ents:[{id:'hv',name:'HOCVIEN',x:10,y:30,attrs:[['MaHV','k'],['HoTen: Ho, Ten'],['Email'],['NgaySinh'],['Tuoi','d']]},{id:'kh',name:'KHOAHOC',x:380,y:30,attrs:[['MaKH','k'],['TenKH'],['NgayBD'],['SoBuoi']]},{id:'gv',name:'GIANGVIEN',x:760,y:30,attrs:[['MaGV','k'],['HoTen'],['ChuyenMon'],['SDT','m']]},{id:'bh',name:'BAIHOC',x:380,y:292,weak:1,attrs:[['STT','p'],['TenBai']]}],rels:[{name:'DANGKY',x:285,y:88,a:[['hv','N'],['kh','N']],attrs:'NgayDK, HocPhi'},{name:'DAY',x:665,y:88,a:[['kh','N'],['gv','1']]},{name:'GOM',x:470,y:222,ident:1,a:[['kh','1'],['bh','N']]}]}
+};
+
+/* ================= schema & RBTV render ================= */
+// rel: [name, attrs[], pk[], fk:[[attr,refTable]]]
+function schema(rels,showKeys=true){return `<div class="schema">${rels.map(([n,a,pk,fk])=>`<div><b>${n}</b>(${a.map(x=>{let t=x;if(showKeys&&pk.includes(x))t=`<u>${t}</u>`;if(showKeys&&fk&&fk.some(f=>f[0]===x))t=`<i>${t}</i>`;return t}).join(', ')})</div>`).join('')}</div>`}
+function fkList(rels){const r=[];for(const[n,,,fk]of rels)for(const[a,t,ta]of fk||[])r.push(`<li><code>${n}.${a}</code> → <code>${t}.${ta||a}</code></li>`);return r.length?`<ul>${r.join('')}</ul>`:''}
+function rb(o){return `<p><b>Loại:</b> ${o.type}</p><p><b>Bối cảnh:</b> ${o.ctx}</p><p><b>Nội dung:</b> ${o.nl}</p><div class="ra">${o.f}</div><p><b>Bảng tầm ảnh hưởng:</b></p><div class="scroll"><table class="inf"><thead><tr><th>Quan hệ</th><th>Thêm</th><th>Xóa</th><th>Sửa</th></tr></thead><tbody>${o.t.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${o.note?`<p class="muted">${o.note}</p>`:''}${o.sql?code(o.sql):''}`}
+
+/* ================= FD engine ================= */
+function parseSet(s,multi){s=s.trim();if(!s)return[];if(multi||/[,\s]/.test(s))return s.split(/[,\s]+/).filter(Boolean);return[...s]}
+function parseRel(Us,Fs){const multi=/[,\s]/.test(Us.trim());const U=parseSet(Us,multi);const F=Fs.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.split(/->|→/);if(m.length!==2)throw new Error('Không hiểu phụ thuộc hàm: '+x);return[parseSet(m[0],multi),parseSet(m[1],multi)]});
+  const bad=[...new Set(F.flat(2).filter(a=>!U.includes(a)))];if(bad.length)throw new Error('Thuộc tính không có trong U: '+bad.join(', '));return{U,F,multi}}
+const fmt=(X,R)=>{const o=R.U.filter(a=>X.includes(a));return R.multi?'{'+o.join(', ')+'}':(o.join('')||'∅')};
+const fmtFD=(f,R)=>`${fmt(f[0],R)} → ${fmt(f[1],R)}`;
+const sub=(A,B)=>A.every(x=>B.includes(x));
+function closure(X,F,trace){let C=[...new Set(X)],ch=true,steps=[];while(ch){ch=false;for(const f of F){if(sub(f[0],C)&&!sub(f[1],C)){const add=f[1].filter(a=>!C.includes(a));C.push(...add);steps.push([f,add,[...C]]);ch=true}}}return trace?{C,steps}:C}
+function findKeys(R){const{U,F}=R;const L=new Set(F.flatMap(f=>f[0])),Rt=new Set(F.flatMap(f=>f[1]));const TN=U.filter(a=>!Rt.has(a)),TG=U.filter(a=>L.has(a)&&Rt.has(a));
+  const rows=[];const keys=[];const n=TG.length;const subs=[];for(let m=0;m<(1<<n);m++){const s=TG.filter((_,i)=>m>>i&1);subs.push(s)}subs.sort((a,b)=>a.length-b.length);
+  let skipped=0;for(const s of subs){const X=[...TN,...s];if(keys.some(k=>sub(k,X))){skipped++;continue}const c=closure(X,F);const sk=sub(U,c);if(sk)keys.push(X);rows.push([s,X,c,sk])}
+  return{TN,TG,rows,keys,skipped}}
+function isSuper(X,R){return sub(R.U,closure(X,R.F))}
+function normalForm(R){const K=findKeys(R).keys;const prime=[...new Set(K.flat())];const non=R.U.filter(a=>!prime.includes(a));
+  const fds=[];for(const[l,r]of R.F)for(const a of r)if(!l.includes(a))fds.push([l,[a]]);
+  const bc=fds.filter(f=>!isSuper(f[0],R));const t3=bc.filter(f=>!prime.includes(f[1][0]));
+  const part=[];for(const k of K){if(k.length<2)continue;const n=k.length;for(let m=1;m<(1<<n)-1;m++){const S=k.filter((_,i)=>m>>i&1);const c=closure(S,R.F);const ex=non.filter(a=>c.includes(a)&&!S.includes(a));if(ex.length)part.push([S,ex,k])}}
+  let nf='BCNF';if(bc.length)nf='3NF';if(t3.length)nf='2NF';if(part.length)nf='1NF';return{K,prime,non,bc,t3,part,nf}}
+function minCover(R){let G=[];for(const[l,r]of R.F)for(const a of r)if(!l.includes(a))G.push([[...l],[a]]);const log=[];
+  for(const g of G){if(g[0].length<2)continue;for(const a of [...g[0]]){if(g[0].length<2)break;const L2=g[0].filter(x=>x!==a);if(sub(g[1],closure(L2,G))){log.push(`Trong ${fmtFD(g,R)}: ${fmt([a],R)} dư thừa vì ${fmt(g[1],R)} ∈ (${fmt(L2,R)})⁺`);g[0]=L2}}}
+  G=G.filter((g,i)=>G.findIndex(h=>fmtFD(h,R)===fmtFD(g,R))===i);
+  for(let i=0;i<G.length;i++){const rest=G.filter((_,j)=>j!==i);if(sub(G[i][1],closure(G[i][0],rest))){log.push(`Bỏ ${fmtFD(G[i],R)} vì suy ra được từ các PTH còn lại`);G=rest;i--}}
+  return{G,log}}
+/* HTML explanations */
+function htmlClosure(R,X){const{C,steps}=closure(X,R.F,true);return `<p>Khởi tạo: (${fmt(X,R)})⁺ = ${fmt(X,R)}</p><ol class="steps">${steps.map(([f,add,c])=>`<li>Dùng ${fmtFD(f,R)}: vế trái ⊆ tập hiện tại ⇒ thêm ${fmt(add,R)} → ${fmt(c,R)}</li>`).join('')}<li>Không còn PTH nào thêm được thuộc tính mới ⇒ dừng.</li></ol><p class="result">(${fmt(X,R)})⁺ = ${fmt(C,R)}</p><p>${sub(R.U,C)?`Bao đóng chứa đủ U nên ${fmt(X,R)} là <b>siêu khóa</b>.`:`Bao đóng chưa bằng U nên ${fmt(X,R)} <b>không</b> là siêu khóa.`}</p>`}
+function htmlKeys(R){const k=findKeys(R);const tn=fmt(k.TN,R),c0=closure(k.TN,R.F);let h=`<ol class="steps"><li>Tập nguồn TN (chỉ ở vế trái hoặc không xuất hiện) = ${tn}</li><li>Tập trung gian TG (ở cả hai vế) = ${fmt(k.TG,R)}</li><li>TN⁺ = ${fmt(c0,R)} ${sub(R.U,c0)?'= U ⇒ TN là khóa duy nhất.':'≠ U ⇒ xét TN ∪ Xᵢ với Xᵢ ⊆ TG (từ nhỏ đến lớn, bỏ qua tập chứa khóa đã tìm).'}</li></ol>`;
+  if(!sub(R.U,c0))h+=`<div class="scroll"><table><thead><tr><th>Xᵢ</th><th>TN ∪ Xᵢ</th><th>(TN ∪ Xᵢ)⁺</th><th class="c">Siêu khóa</th><th class="c">Khóa</th></tr></thead><tbody>${k.rows.map(([s,X,c,sk])=>`<tr><td>${fmt(s,R)}</td><td>${fmt(X,R)}</td><td>${fmt(c,R)}</td><td class="c">${sk?'✓':''}</td><td class="c">${sk?'<b>'+fmt(X,R)+'</b>':''}</td></tr>`).join('')}</tbody></table></div>${k.skipped?`<p class="muted">Còn ${k.skipped} tập khác đều chứa một khóa đã tìm nên là siêu khóa không tối thiểu, không cần xét.</p>`:''}`;
+  return h+`<p class="result">Khóa: ${k.keys.map(x=>fmt(x,R)).join(' ; ')}</p>`}
+function htmlNF(R){const n=normalForm(R);const pr=fmt(n.prime,R),np=n.non.length?fmt(n.non,R):'∅';let h=`<p>Khóa: ${n.K.map(x=>fmt(x,R)).join(' ; ')}. Thuộc tính khóa: ${pr}. Thuộc tính không khóa: ${np}.</p><ul>`;
+  h+=`<li>Đạt <b>1NF</b> (giả thiết mọi thuộc tính đều nguyên tố).</li>`;
+  if(n.part.length){const[S,ex,k]=n.part[0];h+=`<li><b>Không đạt 2NF</b>: ${fmt(S,R)} ⊂ khóa ${fmt(k,R)} mà ${fmt(S,R)} → ${fmt(ex,R)} (thuộc tính không khóa phụ thuộc bộ phận vào khóa).</li>`}
+  else{h+=`<li>Đạt <b>2NF</b>: không có thuộc tính không khóa nào phụ thuộc vào một phần thực sự của khóa${n.K.every(k=>k.length<2)?' (mọi khóa chỉ có 1 thuộc tính)':''}.</li>`;
+    if(n.t3.length)h+=`<li><b>Không đạt 3NF</b>: ${fmtFD(n.t3[0],R)} có vế trái không phải siêu khóa và ${fmt(n.t3[0][1],R)} là thuộc tính không khóa (phụ thuộc bắc cầu).</li>`;
+    else{h+=`<li>Đạt <b>3NF</b>: mọi PTH X → A đều có X là siêu khóa hoặc A là thuộc tính khóa.</li>`;
+      h+=n.bc.length?`<li><b>Không đạt BCNF</b>: ${fmtFD(n.bc[0],R)} có vế trái không phải siêu khóa.</li>`:`<li>Đạt <b>BCNF</b>: vế trái mọi PTH đều là siêu khóa.</li>`}}
+  return h+`</ul><p class="result">Dạng chuẩn cao nhất: ${n.nf}</p>`}
+
+/* ================= CONTENT: chapters ================= */
+const CH=[
+{t:'Tổng quan về CSDL',h:`
+<h1>Chương 1. Tổng quan về cơ sở dữ liệu</h1>
+<p class="lead">Ba khái niệm gốc, lý do không dùng file riêng lẻ, kiến trúc 3 mức và ba nhóm lệnh làm việc với DBMS.</p>
+<h2>1.1. Các khái niệm cơ bản</h2>
+<ul><li><b>Dữ liệu (Data):</b> thông tin được biểu diễn ở dạng máy tính lưu trữ và xử lý được: số, văn bản, hình ảnh, âm thanh…</li>
+<li><b>Cơ sở dữ liệu (Database):</b> tập hợp <i>có tổ chức</i> các dữ liệu <i>có liên quan</i> với nhau, lưu trên thiết bị nhớ thứ cấp, phục vụ nhiều người dùng với nhiều mục đích.</li>
+<li><b>Hệ quản trị CSDL (DBMS):</b> phần mềm để tạo lập, lưu trữ, cập nhật và khai thác CSDL. Ví dụ: SQL Server, MySQL, Oracle, PostgreSQL.</li></ul>
+<div class="box"><b>Phân biệt nhanh</b>CSDL là <i>dữ liệu</i> (file .mdf chứa bảng SINHVIEN). DBMS là <i>phần mềm</i> quản lý nó (SQL Server). Hệ CSDL = CSDL + DBMS + ứng dụng + người dùng.</div>
+<h2>1.2. Nhược điểm của hệ thống tập tin truyền thống</h2>
+<div class="scroll"><table><thead><tr><th>Vấn đề</th><th>Ý nghĩa</th><th>Ví dụ</th></tr></thead><tbody>
+<tr><td>Dư thừa dữ liệu</td><td>Cùng thông tin lưu ở nhiều tập tin</td><td>Họ tên SV có ở file Đào tạo và file Học phí</td></tr>
+<tr><td>Không nhất quán</td><td>Sửa nơi này, quên sửa nơi khác</td><td>SV đổi số điện thoại, chỉ phòng Đào tạo cập nhật</td></tr>
+<tr><td>Khó truy xuất</td><td>Mỗi yêu cầu mới phải viết chương trình mới</td><td>“Liệt kê SV nợ học phí và có điểm TB &gt; 8”</td></tr>
+<tr><td>Cô lập dữ liệu</td><td>Dữ liệu rải rác, định dạng khác nhau</td><td>File .xlsx, .csv, .txt</td></tr>
+<tr><td>Toàn vẹn</td><td>Khó áp quy tắc lên dữ liệu</td><td>Điểm nhập 11 vẫn được chấp nhận</td></tr>
+<tr><td>Tính nguyên tử</td><td>Giao dịch dở dang khi có sự cố</td><td>Trừ tiền tài khoản A xong thì mất điện, B chưa được cộng</td></tr>
+<tr><td>Truy xuất đồng thời</td><td>Nhiều người cùng sửa gây sai lệch</td><td>Hai thu ngân cùng bán chiếc vé cuối cùng</td></tr>
+<tr><td>Bảo mật</td><td>Khó phân quyền chi tiết</td><td>Ai mở được file là xem được lương</td></tr></tbody></table></div>
+<h2>1.3. Kiến trúc 3 mức ANSI-SPARC</h2>
+<ol><li><b>Mức ngoài (View):</b> phần dữ liệu từng nhóm người dùng được thấy. Ví dụ: giảng viên chỉ thấy danh sách lớp mình dạy.</li>
+<li><b>Mức quan niệm (Logical):</b> toàn bộ cấu trúc logic: bảng, kiểu dữ liệu, mối quan hệ, ràng buộc; che giấu chi tiết lưu trữ.</li>
+<li><b>Mức trong (Physical):</b> cách dữ liệu nằm trên đĩa: tập tin, chỉ mục (index), đường dẫn truy xuất.</li></ol>
+<ul><li><b>Độc lập dữ liệu logic:</b> đổi lược đồ quan niệm (thêm cột, tách bảng) mà không ảnh hưởng lược đồ ngoài/ứng dụng.</li>
+<li><b>Độc lập dữ liệu vật lý:</b> đổi lược đồ trong (thêm index, đổi cách lưu) mà không ảnh hưởng lược đồ quan niệm.</li></ul>
+<div class="box tip"><b>Mẹo nhớ</b>Vật lý “thấp hơn” logic. Thay đổi ở mức thấp hơn không được làm ảnh hưởng mức cao hơn: trong → quan niệm (vật lý), quan niệm → ngoài (logic).</div>
+<h2>1.4. Ngôn ngữ giao tiếp với DBMS</h2>
+<div class="scroll"><table><thead><tr><th>Nhóm</th><th>Công dụng</th><th>Lệnh</th></tr></thead><tbody>
+<tr><td>DDL</td><td>Định nghĩa cấu trúc</td><td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></td></tr>
+<tr><td>DML</td><td>Thao tác dữ liệu</td><td><code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td></tr>
+<tr><td>DCL</td><td>Phân quyền</td><td><code>GRANT</code>, <code>REVOKE</code></td></tr></tbody></table></div>
+${code(`GRANT SELECT ON SINHVIEN TO GiangVien;   -- DCL
+REVOKE SELECT ON SINHVIEN FROM GiangVien;`)}`},
+{t:'Mô hình dữ liệu',h:`
+<h1>Chương 2. Mô hình dữ liệu</h1>
+<p class="lead">Từ mô tả nghiệp vụ vẽ ERD, rồi chuyển ERD thành các lược đồ quan hệ có khóa chính, khóa ngoại. Đây là nội dung Câu 1 (2 điểm).</p>
+<h2>2.1. Mô hình thực thể kết hợp (ERD)</h2>
+${erd(E.sv)}
+<ul><li><b>Tập thực thể</b> (hình chữ nhật): SINHVIEN, MONHOC.</li>
+<li><b>Thuộc tính</b>: khóa (gạch dưới) <u>MaSV</u>; đa trị {SDT}; phức hợp HoTen gồm Ho, Ten; suy diễn /Tuoi (tính từ NgaySinh).</li>
+<li><b>Mối kết hợp</b> (hình thoi): DANGKY, có thuộc tính riêng HocKy, Diem.</li>
+<li><b>Bản số</b>: 1–1, 1–N, N–N. Ở đây một SV đăng ký nhiều môn, một môn có nhiều SV ⇒ N–N.</li>
+<li><b>Thực thể yếu</b> (chữ nhật nét đôi): không có khóa riêng, phụ thuộc thực thể mạnh qua mối kết hợp xác định (hình thoi đôi). Ví dụ BAIHOC(STT, TenBai) thuộc KHOAHOC.</li></ul>
+<div class="box tip"><b>Cách đọc mô tả để vẽ ERD</b>Danh từ có mã riêng → thực thể. Tính chất của danh từ → thuộc tính. Động từ nối hai danh từ (mượn, thuộc, đăng ký) → mối kết hợp. “Mỗi… chỉ… một” → phía 1; “nhiều” → phía N. Thông tin ghi nhận <i>mỗi lần</i> xảy ra (ngày mượn, điểm) → thuộc tính của mối kết hợp.</div>
+<h2>2.2. Mô hình quan hệ</h2>
+<ul><li><b>Quan hệ</b> = bảng; <b>thuộc tính</b> = cột; <b>bộ</b> = dòng; <b>miền giá trị</b> = tập giá trị hợp lệ của cột.</li>
+<li><b>Lược đồ</b>: R(A₁, A₂, …, Aₙ), ví dụ SINHVIEN(MaSV, HoTen, NgaySinh).</li>
+<li><b>Siêu khóa</b>: tập thuộc tính xác định duy nhất một bộ. <b>Khóa (dự tuyển)</b>: siêu khóa tối thiểu. <b>Khóa chính</b>: khóa được chọn, không NULL. <b>Khóa ngoại</b>: thuộc tính tham chiếu khóa chính của quan hệ khác.</li></ul>
+<div class="box"><b>Ví dụ</b>Trong SINHVIEN(MaSV, HoTen, CCCD): {MaSV}, {CCCD} là khóa; {MaSV, HoTen} là siêu khóa nhưng không phải khóa vì bỏ HoTen vẫn xác định duy nhất.</div>
+<h2>2.3. Quy tắc chuyển ERD → quan hệ</h2>
+<div class="scroll"><table><thead><tr><th>Thành phần ERD</th><th>Cách chuyển</th></tr></thead><tbody>
+<tr><td>Thực thể mạnh</td><td>1 quan hệ, thuộc tính đơn; thuộc tính phức hợp tách thành các thành phần; bỏ thuộc tính suy diễn</td></tr>
+<tr><td>Thực thể yếu</td><td>1 quan hệ = thuộc tính của nó + khóa chính thực thể mạnh; khóa chính = khóa bộ phận + khóa thực thể mạnh</td></tr>
+<tr><td>Kết hợp 1–1</td><td>Khóa chính bên này làm khóa ngoại bên kia (ưu tiên bên tham gia toàn phần)</td></tr>
+<tr><td>Kết hợp 1–N</td><td>Khóa chính bên 1 làm khóa ngoại bên N (kèm thuộc tính của mối kết hợp)</td></tr>
+<tr><td>Kết hợp N–N</td><td>Quan hệ mới, khóa chính = tổ hợp khóa chính các bên + thuộc tính của mối kết hợp</td></tr>
+<tr><td>Thuộc tính đa trị</td><td>Quan hệ mới gồm thuộc tính đó + khóa chính thực thể chứa nó</td></tr></tbody></table></div>
+<p>Kết quả chuyển ERD ở trên (khóa chính gạch dưới, khóa ngoại gạch chấm):</p>
+${schema([['SINHVIEN',['MaSV','Ho','Ten','NgaySinh'],['MaSV']],['SV_SDT',['MaSV','SDT'],['MaSV','SDT'],[['MaSV']]],['MONHOC',['MaMH','TenMH','SoTC'],['MaMH']],['DANGKY',['MaSV','MaMH','HocKy','Diem'],['MaSV','MaMH'],[['MaSV'],['MaMH']]]])}
+<div class="box warn"><b>Lỗi hay gặp</b>Đưa thuộc tính suy diễn (Tuoi) vào bảng; quên bảng riêng cho thuộc tính đa trị; đặt thuộc tính của mối kết hợp N–N (Diem) vào SINHVIEN.</div>`},
+{t:'Đại số quan hệ',h:`
+<h1>Chương 3. Đại số quan hệ</h1>
+<p class="lead">Ngôn ngữ truy vấn hình thức: mỗi phép toán nhận quan hệ và trả về quan hệ. Câu 2 luôn có 1 câu đại số quan hệ (1 điểm).</p>
+<h2>3.1. Phép toán tập hợp</h2>
+<p>R và S phải <b>khả hợp</b>: cùng số thuộc tính, miền giá trị tương ứng giống nhau.</p>
+<div class="scroll"><table><thead><tr><th>Phép</th><th>Ký hiệu</th><th>Kết quả</th></tr></thead><tbody>
+<tr><td>Hội</td><td>R ∪ S</td><td>Bộ thuộc R hoặc S (bỏ trùng)</td></tr><tr><td>Giao</td><td>R ∩ S</td><td>Bộ thuộc cả R và S</td></tr>
+<tr><td>Trừ</td><td>R − S</td><td>Bộ thuộc R, không thuộc S</td></tr><tr><td>Tích Đề-các</td><td>R × S</td><td>Ghép mọi cặp; m × n bộ</td></tr></tbody></table></div>
+<h2>3.2. Phép toán quan hệ</h2>
+<ul><li><b>Chọn</b> σ<sub>P</sub>(R): lọc dòng. <b>Chiếu</b> π<sub>L</sub>(R): lọc cột, tự bỏ dòng trùng.</li>
+<li><b>Kết theta</b> R ⋈<sub>θ</sub> S; <b>kết bằng</b> khi θ là “=”; <b>kết tự nhiên</b> R ⋈ S: bằng trên mọi thuộc tính trùng tên, bỏ cột lặp.</li>
+<li><b>Kết ngoài</b> trái ⟕, phải ⟖, đầy đủ ⟗: giữ bộ không ghép được, điền NULL.</li>
+<li><b>Đổi tên</b> ρ<sub>S</sub>(R): cần khi kết một quan hệ với chính nó.</li>
+<li><b>Chia</b> R ÷ S: giá trị của R kết hợp với <b>tất cả</b> bộ của S.</li></ul>
+<h3>Ví dụ phép chia</h3>
+<div class="row" style="align-items:flex-start;gap:24px">
+<div><b>KQ(MaSV, MaMH)</b><table style="width:auto"><tr><th>MaSV</th><th>MaMH</th></tr><tr><td>SV1</td><td>CSDL</td></tr><tr><td>SV1</td><td>CTDL</td></tr><tr><td>SV2</td><td>CSDL</td></tr><tr><td>SV3</td><td>CSDL</td></tr><tr><td>SV3</td><td>CTDL</td></tr></table></div>
+<div><b>MH(MaMH)</b><table style="width:auto"><tr><th>MaMH</th></tr><tr><td>CSDL</td></tr><tr><td>CTDL</td></tr></table></div>
+<div><b>KQ ÷ MH</b><table style="width:auto"><tr><th>MaSV</th></tr><tr><td>SV1</td></tr><tr><td>SV3</td></tr></table></div></div>
+<p>SV2 bị loại vì chưa học CTDL. Dùng phép chia cho câu hỏi có chữ “tất cả”, “mọi”.</p>
+<h3>Quy trình viết một câu truy vấn</h3>
+<ol class="steps"><li>Xác định cột cần hiển thị → phép chiếu ngoài cùng.</li><li>Xác định các quan hệ chứa dữ liệu cần dùng → nối bằng ⋈.</li><li>Đưa điều kiện σ vào sát quan hệ có thuộc tính đó (lọc sớm).</li><li>“Không / chưa” → phép trừ; “cả A và B” → phép giao; “tất cả” → phép chia.</li></ol>
+<p>Ví dụ: <i>Họ tên SV đã đăng ký môn có 4 tín chỉ.</i></p>
+<div class="ra">π<sub>HoTen</sub>( SINHVIEN ⋈ DANGKY ⋈ σ<sub>SoTC = 4</sub>(MONHOC) )</div>
+<p>Ví dụ: <i>Mã SV chưa đăng ký môn nào.</i></p>
+<div class="ra">π<sub>MaSV</sub>(SINHVIEN) − π<sub>MaSV</sub>(DANGKY)</div>`},
+{t:'Ngôn ngữ SQL',h:`
+<h1>Chương 4. Ngôn ngữ truy vấn SQL</h1>
+<p class="lead">DDL tạo bảng, DML cập nhật, và trọng tâm là SELECT: 2 câu SQL trong Câu 2 (mỗi câu 1 điểm).</p>
+<h2>4.1. Định nghĩa dữ liệu</h2>
+${code(`CREATE TABLE SINHVIEN (
+    MaSV     CHAR(10)      NOT NULL,
+    HoTen    NVARCHAR(50)  NOT NULL,
+    NgaySinh DATE,
+    MaLop    CHAR(10),
+    CONSTRAINT PK_SINHVIEN PRIMARY KEY (MaSV),
+    CONSTRAINT FK_SV_LOP FOREIGN KEY (MaLop) REFERENCES LOP(MaLop)
+);
+ALTER TABLE SINHVIEN ADD Email VARCHAR(100);
+ALTER TABLE SINHVIEN ALTER COLUMN Email VARCHAR(150);
+ALTER TABLE SINHVIEN DROP COLUMN Email;
+DROP TABLE SINHVIEN;`)}
+<h2>4.2. Cập nhật dữ liệu</h2>
+${code(`INSERT INTO MONHOC (MaMH, TenMH, SoTC) VALUES ('CSDL', N'Cơ sở dữ liệu', 4);
+UPDATE MONHOC SET SoTC = 3 WHERE MaMH = 'CSDL';
+DELETE FROM DANGKY WHERE Diem IS NULL;`)}
+<h2>4.3. Truy vấn SELECT</h2>
+<p>Thứ tự thực thi logic: <b>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</b>. Vì vậy không dùng bí danh cột của SELECT trong WHERE, và điều kiện trên hàm kết hợp phải đặt ở HAVING.</p>
+<h3>Kết và gom nhóm</h3>
+${code(`-- Số môn và điểm TB của từng SV, chỉ lấy SV có điểm TB >= 8
+SELECT sv.MaSV, sv.HoTen, COUNT(*) AS SoMon, AVG(dk.Diem) AS DiemTB
+FROM SINHVIEN sv JOIN DANGKY dk ON dk.MaSV = sv.MaSV
+GROUP BY sv.MaSV, sv.HoTen
+HAVING AVG(dk.Diem) >= 8
+ORDER BY DiemTB DESC;`)}
+<div class="box tip"><b>Quy tắc GROUP BY</b>Mọi cột trong SELECT không nằm trong hàm kết hợp đều phải có mặt trong GROUP BY.</div>
+<h3>Kết ngoài: giữ cả nhóm rỗng</h3>
+${code(`-- Mỗi môn có bao nhiêu SV đăng ký (kể cả môn chưa ai đăng ký)
+SELECT mh.MaMH, mh.TenMH, COUNT(dk.MaSV) AS SoSV
+FROM MONHOC mh LEFT JOIN DANGKY dk ON dk.MaMH = mh.MaMH
+GROUP BY mh.MaMH, mh.TenMH;`)}
+<p>Dùng <code>COUNT(dk.MaSV)</code> chứ không phải <code>COUNT(*)</code>: dòng NULL của kết ngoài không được đếm.</p>
+<h3>Truy vấn lồng</h3>
+${code(`-- Không / chưa: NOT IN hoặc NOT EXISTS
+SELECT MaSV, HoTen FROM SINHVIEN
+WHERE MaSV NOT IN (SELECT MaSV FROM DANGKY);
+
+-- Lớn nhất: >= ALL
+SELECT MaMH, TenMH, SoTC FROM MONHOC
+WHERE SoTC >= ALL (SELECT SoTC FROM MONHOC);`)}
+<h3>Phép chia trong SQL (“tất cả”)</h3>
+${code(`-- SV đăng ký TẤT CẢ các môn: không tồn tại môn nào mà SV đó chưa đăng ký
+SELECT sv.MaSV, sv.HoTen FROM SINHVIEN sv
+WHERE NOT EXISTS (
+    SELECT * FROM MONHOC mh
+    WHERE NOT EXISTS (
+        SELECT * FROM DANGKY dk
+        WHERE dk.MaSV = sv.MaSV AND dk.MaMH = mh.MaMH));
+
+-- Cách 2: đếm
+SELECT MaSV FROM DANGKY
+GROUP BY MaSV
+HAVING COUNT(DISTINCT MaMH) = (SELECT COUNT(*) FROM MONHOC);`)}
+<h3>Phép toán tập hợp</h3>
+${code(`SELECT MaSV FROM DANGKY WHERE MaMH = 'CSDL'
+INTERSECT              -- UNION: hoặc; EXCEPT: trừ
+SELECT MaSV FROM DANGKY WHERE MaMH = 'CTDL';`)}`},
+{t:'Ràng buộc toàn vẹn',h:`
+<h1>Chương 5. Ràng buộc toàn vẹn</h1>
+<p class="lead">Câu 3 yêu cầu biểu diễn 2 ràng buộc khác loại, mỗi ràng buộc đủ 3 yếu tố: bối cảnh, nội dung, bảng tầm ảnh hưởng.</p>
+<h2>5.1. Ba yếu tố của một RBTV</h2>
+<ol><li><b>Bối cảnh:</b> các quan hệ liên quan.</li><li><b>Nội dung:</b> phát biểu bằng lời và bằng biểu thức logic (∀, ∃, ⇒, ∧).</li>
+<li><b>Bảng tầm ảnh hưởng:</b> với mỗi quan hệ, thao tác Thêm/Xóa/Sửa nào có thể gây vi phạm. <b>+</b> có thể vi phạm; <b>−</b> không vi phạm; <b>−(*)</b> sửa thuộc tính khóa, không cho phép.</li></ol>
+<h2>5.2. Phân loại</h2>
+<div class="scroll"><table><thead><tr><th>Phạm vi</th><th>Loại</th><th>Ví dụ</th></tr></thead><tbody>
+<tr><td rowspan="3">Một quan hệ</td><td>Miền giá trị</td><td>0 ≤ Diem ≤ 10</td></tr><tr><td>Liên thuộc tính</td><td>NgayKT ≥ NgayBD trên cùng một bộ</td></tr>
+<tr><td>Liên bộ</td><td>Khóa chính không trùng; lương NV ≤ lương người quản lý</td></tr>
+<tr><td rowspan="3">Nhiều quan hệ</td><td>Tham chiếu</td><td>DANGKY.MaSV phải có trong SINHVIEN</td></tr><tr><td>Liên thuộc tính – liên quan hệ</td><td>Ngày lập hóa đơn ≥ ngày đăng ký của khách hàng</td></tr>
+<tr><td>Liên bộ – liên quan hệ</td><td>Sĩ số lớp = số SV thuộc lớp</td></tr></tbody></table></div>
+<h2>5.3. Ví dụ đầy đủ</h2>
+<p><b>R1.</b> Điểm của sinh viên nằm trong đoạn [0, 10].</p>
+${rb({type:'Miền giá trị',ctx:'DANGKY',nl:'Mỗi bộ của DANGKY có Diem từ 0 đến 10.',f:'∀ dk ∈ DANGKY: 0 ≤ dk.Diem ≤ 10',t:[['DANGKY','+','−','+ (Diem)']],sql:`ALTER TABLE DANGKY ADD CONSTRAINT CK_Diem CHECK (Diem BETWEEN 0 AND 10);`})}
+<p><b>R2.</b> Sĩ số lớp bằng số sinh viên thuộc lớp đó.</p>
+${rb({type:'Liên bộ – liên quan hệ',ctx:'LOP, SINHVIEN',nl:'Với mọi lớp, SiSo bằng số sinh viên có MaLop là lớp đó.',f:'∀ l ∈ LOP: l.SiSo = Card({ sv ∈ SINHVIEN | sv.MaLop = l.MaLop })',t:[['LOP','+','−','+ (SiSo)'],['SINHVIEN','+','+','+ (MaLop)']],note:'Xóa LOP không gây vi phạm RBTV này (việc SV còn tham chiếu lớp đã bị xóa thuộc RB tham chiếu).',sql:`CREATE TRIGGER TRG_SiSo ON SINHVIEN FOR INSERT, UPDATE, DELETE AS
+BEGIN
+    UPDATE LOP SET SiSo = (SELECT COUNT(*) FROM SINHVIEN sv WHERE sv.MaLop = LOP.MaLop)
+    WHERE MaLop IN (SELECT MaLop FROM inserted UNION SELECT MaLop FROM deleted);
+END;`})}
+<div class="box tip"><b>Cách điền bảng tầm ảnh hưởng nhanh</b>Với mỗi quan hệ, tự hỏi: thêm một bộ mới có thể sai không? xóa một bộ có thể làm bộ khác sai không? sửa cột nào có thể làm sai? Ghi rõ cột trong ngoặc ở ô Sửa.</div>
+<h2>5.4. Cài đặt trong SQL</h2>
+<p>Mức cột/bảng: <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>UNIQUE</code>, <code>NOT NULL</code>, <code>CHECK</code>, <code>DEFAULT</code>. RBTV liên quan nhiều bảng hoặc dữ liệu tổng hợp: <code>TRIGGER</code>.</p>`},
+{t:'Thiết kế CSDL',h:`
+<h1>Chương 6. Lý thuyết thiết kế CSDL</h1>
+<p class="lead">Phụ thuộc hàm, bao đóng, tìm khóa và dạng chuẩn: Câu 4 (2 điểm). Mọi ví dụ ở đây đều mở được trong <a href="#cong-cu">công cụ PTH</a> để xem từng bước.</p>
+<h2>6.1. Dị thường thông tin</h2>
+<p>Bảng DK(MaSV, HoTen, MaMH, TenMH, Diem) gom quá nhiều thông tin:</p>
+<ul><li><b>Dư thừa:</b> HoTen lặp lại ở mỗi môn SV học.</li><li><b>Cập nhật:</b> đổi tên môn phải sửa nhiều dòng.</li>
+<li><b>Thêm:</b> không thêm được môn mới khi chưa có SV đăng ký (thiếu khóa MaSV).</li><li><b>Xóa:</b> xóa SV duy nhất học môn X làm mất luôn tên môn X.</li></ul>
+<h2>6.2. Phụ thuộc hàm và hệ tiên đề Armstrong</h2>
+<p>X → Y nếu hai bộ bất kỳ giống nhau trên X thì giống nhau trên Y.</p>
+<div class="scroll"><table><thead><tr><th>Luật</th><th>Phát biểu</th></tr></thead><tbody>
+<tr><td>Phản xạ</td><td>Y ⊆ X ⇒ X → Y</td></tr><tr><td>Tăng trưởng</td><td>X → Y ⇒ XZ → YZ</td></tr><tr><td>Bắc cầu</td><td>X → Y, Y → Z ⇒ X → Z</td></tr>
+<tr><td>Hợp</td><td>X → Y, X → Z ⇒ X → YZ</td></tr><tr><td>Tách</td><td>X → YZ ⇒ X → Y, X → Z</td></tr><tr><td>Tựa bắc cầu</td><td>X → Y, WY → Z ⇒ WX → Z</td></tr></tbody></table></div>
+<div class="box"><b>Ví dụ chứng minh</b>F = {A → B, B → C, CD → E}. Chứng minh AD → E.
+<ol class="steps"><li>A → B, B → C ⇒ A → C (bắc cầu)</li><li>A → C ⇒ AD → CD (tăng trưởng thêm D)</li><li>AD → CD, CD → E ⇒ AD → E (bắc cầu) ∎</li></ol>Kiểm tra lại bằng bao đóng: (AD)⁺ = ABCDE chứa E.</div>
+<h2>6.3. Bao đóng và tìm khóa</h2>
+<p><b>Bao đóng X⁺:</b> bắt đầu từ X, lặp qua F, hễ vế trái nằm trong tập hiện tại thì thêm vế phải, đến khi không thêm được nữa. X → Y đúng khi và chỉ khi Y ⊆ X⁺. X là siêu khóa khi X⁺ = U.</p>
+<p><b>Thuật toán tìm khóa:</b></p>
+<ol class="steps"><li>TN = thuộc tính chỉ ở vế trái hoặc không xuất hiện; TG = thuộc tính ở cả hai vế.</li><li>Nếu TN⁺ = U thì TN là khóa duy nhất.</li><li>Ngược lại xét TN ∪ Xᵢ với mọi Xᵢ ⊆ TG; các tập có bao đóng = U là siêu khóa; giữ các siêu khóa tối thiểu.</li></ol>
+<p><a class="btn ghost sm" href="#cong-cu" data-preset="3">Xem ví dụ R(ABCD), F = {AB→C, C→D, D→A} trong công cụ</a></p>
+<p><b>Phủ tối thiểu:</b> tách vế phải thành 1 thuộc tính → bỏ thuộc tính thừa vế trái → bỏ PTH thừa.</p>
+<h2>6.4. Các dạng chuẩn</h2>
+<div class="scroll"><table><thead><tr><th>Dạng</th><th>Điều kiện</th><th>Vi phạm điển hình</th></tr></thead><tbody>
+<tr><td>1NF</td><td>Mọi thuộc tính nguyên tố</td><td>Cột SDT chứa “0901…, 0912…”</td></tr>
+<tr><td>2NF</td><td>1NF + thuộc tính không khóa phụ thuộc <b>đầy đủ</b> vào khóa</td><td>Khóa (MaSV, MaMH), có MaMH → TenMH</td></tr>
+<tr><td>3NF</td><td>2NF + không phụ thuộc bắc cầu; tức mọi X → A: X siêu khóa <b>hoặc</b> A là thuộc tính khóa</td><td>MaNV → MaPB → TenPB</td></tr>
+<tr><td>BCNF</td><td>Mọi X → A không tầm thường: X là siêu khóa</td><td>(SV, MH) → GV, GV → MH</td></tr></tbody></table></div>
+<div class="box tip"><b>Quy trình xác định dạng chuẩn</b>Tìm tất cả khóa → chia thuộc tính khóa / không khóa → kiểm BCNF (vế trái mọi PTH là siêu khóa?) → nếu không, kiểm 3NF (vế phải là thuộc tính khóa?) → nếu không, kiểm 2NF (có thuộc tính không khóa phụ thuộc vào một phần của khóa?).</div>
+<h2>6.5. Phép tách</h2>
+<ul><li><b>Bảo toàn thông tin:</b> tách R thành R₁, R₂ không mất thông tin khi (R₁ ∩ R₂) → R₁ hoặc (R₁ ∩ R₂) → R₂.</li>
+<li><b>Bảo toàn phụ thuộc hàm:</b> hợp các PTH chiếu lên R₁, R₂… tương đương F.</li></ul>
+<div class="box"><b>Ví dụ</b>R(MaNV, HoTen, MaPB, TenPB), F = {MaNV → HoTen, MaPB; MaPB → TenPB}. Tách R₁(MaNV, HoTen, MaPB), R₂(MaPB, TenPB): R₁ ∩ R₂ = MaPB → TenPB = R₂ ⇒ bảo toàn thông tin, và cả hai đạt BCNF.</div>`}
+];
+
+/* ================= CONTENT: exam blocks (Câu 1–3) ================= */
+const BL=[
+{name:'Thư viện + Bán hàng',form:1,
+ c1:`<p>Thư viện trường cần quản lý thông tin như sau. Mỗi <b>nhà xuất bản</b> có mã NXB (duy nhất), tên và địa chỉ. Mỗi <b>sách</b> có mã sách (duy nhất), tên sách, tác giả, năm xuất bản; mỗi sách do đúng một nhà xuất bản phát hành, một nhà xuất bản phát hành nhiều sách. Mỗi <b>độc giả</b> có mã độc giả, họ tên, ngày sinh và có thể có nhiều số điện thoại. Một độc giả có thể mượn nhiều sách, một sách có thể được nhiều độc giả mượn; mỗi lần mượn ghi nhận ngày mượn và ngày trả.</p><p><b>Yêu cầu:</b> Vẽ mô hình thực thể kết hợp (ERD) với đầy đủ kiểu thực thể, thuộc tính, khóa và mối kết hợp kèm bản số.</p>`,
+ s1:()=>`${erd(E.lib)}<ul><li>3 thực thể: NHAXUATBAN, SACH, DOCGIA; khóa MaNXB, MaSach, MaDG.</li><li>SDT là thuộc tính <b>đa trị</b> của DOCGIA.</li><li>PHATHANH 1–N: một NXB phát hành nhiều sách, mỗi sách thuộc một NXB.</li><li>MUON N–N, có thuộc tính NgayMuon, NgayTra (ghi nhận theo từng lần mượn, nên không đặt trong SACH hay DOCGIA).</li></ul><p class="muted">Thang điểm gợi ý: thực thể và khóa 0,75; thuộc tính (đúng loại đa trị) 0,5; mối kết hợp, bản số, thuộc tính mối kết hợp 0,75.</p>`,
+ db:schema([['KHACHHANG',['MaKH','HoTen','DiaChi','SoDT','NgayDK','DoanhSo'],['MaKH']],['SANPHAM',['MaSP','TenSP','DVT','NuocSX','Gia'],['MaSP']],['HOADON',['SoHD','NgayHD','MaKH','TriGia'],['SoHD'],[['MaKH']]],['CTHD',['SoHD','MaSP','SL'],['SoHD','MaSP'],[['SoHD'],['MaSP']]]])+`<p class="muted">Khách hàng (ngày đăng ký thành viên NgayDK), sản phẩm (đơn vị tính DVT, nước sản xuất NuocSX, giá bán Gia), hóa đơn (ngày lập NgayHD, tổng trị giá TriGia) và chi tiết hóa đơn (số lượng SL).</p>`,
+ c2:[{q:`(Đại số quan hệ) Tìm số hóa đơn và ngày lập của các hóa đơn có mua sản phẩm do Trung Quốc sản xuất (NuocSX = 'Trung Quoc').`,s:`<div class="ra">π<sub>SoHD, NgayHD</sub>( HOADON ⋈ CTHD ⋈ σ<sub>NuocSX = 'Trung Quoc'</sub>(SANPHAM) )</div><p>Lọc sản phẩm Trung Quốc trước, kết với CTHD (qua MaSP) để biết hóa đơn, kết với HOADON (qua SoHD) để lấy NgayHD, cuối cùng chiếu. Chiếu tự loại dòng trùng khi một hóa đơn mua nhiều sản phẩm Trung Quốc.</p>`},
+  {q:`(SQL) Cho biết mã khách hàng, họ tên và tổng trị giá các hóa đơn trong năm 2025 của những khách hàng có tổng trị giá trên 10.000.000, sắp xếp giảm dần theo tổng trị giá.`,s:code(`SELECT kh.MaKH, kh.HoTen, SUM(hd.TriGia) AS TongTriGia
+FROM KHACHHANG kh JOIN HOADON hd ON hd.MaKH = kh.MaKH
+WHERE YEAR(hd.NgayHD) = 2025
+GROUP BY kh.MaKH, kh.HoTen
+HAVING SUM(hd.TriGia) > 10000000
+ORDER BY TongTriGia DESC;`)+`<p class="muted">Điều kiện năm lọc dòng ⇒ WHERE; điều kiện tổng lọc nhóm ⇒ HAVING.</p>`},
+  {q:`(SQL) Tìm các sản phẩm (MaSP, TenSP) chưa từng được bán.`,s:code(`SELECT MaSP, TenSP FROM SANPHAM
+WHERE MaSP NOT IN (SELECT MaSP FROM CTHD);
+
+-- hoặc
+SELECT sp.MaSP, sp.TenSP FROM SANPHAM sp
+WHERE NOT EXISTS (SELECT * FROM CTHD ct WHERE ct.MaSP = sp.MaSP);`)}],
+ c3:[{q:`Giá bán của sản phẩm phải lớn hơn 0.`,s:()=>rb({type:'Miền giá trị (một quan hệ)',ctx:'SANPHAM',nl:'Mọi sản phẩm có giá bán dương.',f:'∀ sp ∈ SANPHAM: sp.Gia &gt; 0',t:[['SANPHAM','+','−','+ (Gia)']],sql:`ALTER TABLE SANPHAM ADD CONSTRAINT CK_Gia CHECK (Gia > 0);`})},
+  {q:`Trị giá của một hóa đơn bằng tổng thành tiền (SL × Gia) của các chi tiết thuộc hóa đơn đó.`,s:()=>rb({type:'Liên bộ – liên quan hệ',ctx:'HOADON, CTHD, SANPHAM',nl:'TriGia của mỗi hóa đơn bằng tổng SL × Gia trên các dòng CTHD của hóa đơn đó.',f:'∀ hd ∈ HOADON: hd.TriGia = Σ<sub>ct ∈ CTHD, ct.SoHD = hd.SoHD</sub> ( ct.SL × sp.Gia ), với sp ∈ SANPHAM ∧ sp.MaSP = ct.MaSP',t:[['HOADON','+','−','+ (TriGia)'],['CTHD','+','+','+ (SL)'],['SANPHAM','−','−','+ (Gia)']],note:'Thêm hóa đơn mới thì TriGia phải bằng 0 khi chưa có chi tiết. Sửa SoHD, MaSP trong CTHD là sửa khóa: −(*).'})}]},
+{name:'Quản lý đề tài NCKH',form:2,
+ c1:()=>`<p>Cho mô hình ERD quản lý đề tài nghiên cứu khoa học của một trường (mỗi đề tài do một giảng viên chủ nhiệm, nhiều giảng viên tham gia và mỗi người tham gia nhận một khoản phụ cấp):</p>${erd(E.dt)}<p><b>Yêu cầu:</b> Chuyển mô hình trên sang các lược đồ quan hệ, chỉ rõ khóa chính và khóa ngoại.</p>`,
+ s1:()=>{const r=[['KHOA',['MaKhoa','TenKhoa'],['MaKhoa']],['GIANGVIEN',['MaGV','HoTen','HocVi','MaKhoa'],['MaGV'],[['MaKhoa','KHOA']]],['GV_SDT',['MaGV','SDT'],['MaGV','SDT'],[['MaGV','GIANGVIEN']]],['DETAI',['MaDT','TenDT','KinhPhi','NgayBD','NgayKT','MaGVCN'],['MaDT'],[['MaGVCN','GIANGVIEN','MaGV']]],['THAMGIA',['MaGV','MaDT','PhuCap'],['MaGV','MaDT'],[['MaGV','GIANGVIEN'],['MaDT','DETAI']]]];return schema(r)+`<p><b>Khóa ngoại:</b></p>${fkList(r)}<ul class="muted"><li>THUOC 1–N ⇒ MaKhoa sang GIANGVIEN. CHUNHIEM 1–N ⇒ MaGV sang DETAI (đặt tên MaGVCN).</li><li>THAMGIA N–N ⇒ quan hệ mới, khóa (MaGV, MaDT), kèm PhuCap. SDT đa trị ⇒ GV_SDT.</li><li>Thang điểm gợi ý: 3 thực thể 0,5; đa trị 0,25; hai mối 1–N 0,5; N–N 0,5; ghi đúng PK/FK 0,25.</li></ul>`},
+ db:null,
+ c2:[{q:`(Đại số quan hệ) Tìm mã và họ tên các giảng viên đã tham gia <b>tất cả</b> các đề tài.`,s:`<div class="ra">R ← π<sub>MaGV, MaDT</sub>(THAMGIA) ÷ π<sub>MaDT</sub>(DETAI)<br>KQ ← π<sub>MaGV, HoTen</sub>( R ⋈ GIANGVIEN )</div><p>“Tất cả” ⇒ phép chia. Số bị chia phải chiếu đúng (MaGV, MaDT), số chia chỉ có MaDT.</p>`},
+  {q:`(SQL) Với mỗi khoa, cho biết mã khoa, tên khoa và số giảng viên có học vị 'Tien si'. Khoa chưa có tiến sĩ vẫn hiện với số lượng 0.`,s:code(`SELECT k.MaKhoa, k.TenKhoa, COUNT(gv.MaGV) AS SoTienSi
+FROM KHOA k LEFT JOIN GIANGVIEN gv
+     ON gv.MaKhoa = k.MaKhoa AND gv.HocVi = 'Tien si'
+GROUP BY k.MaKhoa, k.TenKhoa;`)+`<p class="muted">Điều kiện HocVi đặt trong ON. Nếu đặt ở WHERE, các dòng NULL của kết ngoài bị loại và khoa không có tiến sĩ biến mất.</p>`},
+  {q:`(SQL) Cho biết đề tài (MaDT, TenDT, KinhPhi) có kinh phí cao nhất.`,s:code(`SELECT MaDT, TenDT, KinhPhi FROM DETAI
+WHERE KinhPhi >= ALL (SELECT KinhPhi FROM DETAI);
+-- hoặc: WHERE KinhPhi = (SELECT MAX(KinhPhi) FROM DETAI)`)}],
+ c3:[{q:`Ngày kết thúc của đề tài phải sau ngày bắt đầu.`,s:()=>rb({type:'Liên thuộc tính (một quan hệ)',ctx:'DETAI',nl:'Trên mỗi bộ của DETAI, NgayKT lớn hơn NgayBD.',f:'∀ dt ∈ DETAI: dt.NgayKT &gt; dt.NgayBD',t:[['DETAI','+','−','+ (NgayBD, NgayKT)']],sql:`ALTER TABLE DETAI ADD CONSTRAINT CK_Ngay CHECK (NgayKT > NgayBD);`})},
+  {q:`Giảng viên chủ nhiệm một đề tài thì cũng phải có tên trong danh sách tham gia đề tài đó.`,s:()=>rb({type:'Liên bộ – liên quan hệ',ctx:'DETAI, THAMGIA',nl:'Với mọi đề tài, tồn tại một bộ THAMGIA của chính đề tài đó với MaGV là chủ nhiệm.',f:'∀ dt ∈ DETAI, ∃ tg ∈ THAMGIA: tg.MaDT = dt.MaDT ∧ tg.MaGV = dt.MaGVCN',t:[['DETAI','+','−','+ (MaGVCN)'],['THAMGIA','−','+','−(*)']],note:'Thêm DETAI và bộ THAMGIA của chủ nhiệm nên thực hiện trong cùng một giao tác; cài đặt bằng trigger.'})}]},
+{name:'Quản lý kết quả học tập',form:3,
+ c1:`<p>Cho CSDL quản lý kết quả học tập gồm các lược đồ:</p>${schema([['GIAOVIEN',['MaGV','HoTen','HocVi'],[]],['LOP',['MaLop','TenLop','SiSo','MaGVCN'],[]],['SINHVIEN',['MaSV','HoTen','NgaySinh','GioiTinh','MaLop'],[]],['MONHOC',['MaMH','TenMH','SoTC'],[]],['KETQUA',['MaSV','MaMH','LanThi','NgayThi','Diem'],[]]],false)}<ul><li>Mỗi giáo viên, lớp, sinh viên, môn học có một mã riêng. MaGVCN là mã giáo viên chủ nhiệm lớp; mỗi sinh viên thuộc một lớp.</li><li>Một sinh viên có thể thi một môn nhiều lần; mỗi lần thi (LanThi = 1, 2, …) ghi nhận ngày thi và điểm.</li></ul><p><b>Yêu cầu:</b> Xác định khóa chính, khóa ngoại của từng lược đồ và chỉ rõ khóa ngoại tham chiếu đến đâu.</p>`,
+ s1:()=>{const r=[['GIAOVIEN',['MaGV','HoTen','HocVi'],['MaGV']],['LOP',['MaLop','TenLop','SiSo','MaGVCN'],['MaLop'],[['MaGVCN','GIAOVIEN','MaGV']]],['SINHVIEN',['MaSV','HoTen','NgaySinh','GioiTinh','MaLop'],['MaSV'],[['MaLop','LOP']]],['MONHOC',['MaMH','TenMH','SoTC'],['MaMH']],['KETQUA',['MaSV','MaMH','LanThi','NgayThi','Diem'],['MaSV','MaMH','LanThi'],[['MaSV','SINHVIEN'],['MaMH','MONHOC']]]];return schema(r)+`<p><b>Khóa ngoại:</b></p>${fkList(r)}<p class="muted">KETQUA cần LanThi trong khóa vì cùng (MaSV, MaMH) có thể có nhiều lần thi. Thang điểm gợi ý: 5 khóa chính 1,0 (KETQUA 0,4); 4 khóa ngoại và tham chiếu 1,0.</p>`},
+ db:null,
+ c2:[{q:`(Đại số quan hệ) Cho biết mã và họ tên sinh viên lớp 'K24CNTT1' có điểm thi lần 1 môn 'Co so du lieu' dưới 5.`,s:`<div class="ra">π<sub>MaSV, HoTen</sub>( σ<sub>MaLop = 'K24CNTT1'</sub>(SINHVIEN) ⋈ σ<sub>LanThi = 1 ∧ Diem &lt; 5</sub>(KETQUA) ⋈ σ<sub>TenMH = 'Co so du lieu'</sub>(MONHOC) )</div><p class="muted">SINHVIEN ⋈ KETQUA theo MaSV; KETQUA ⋈ MONHOC theo MaMH. Lưu ý MONHOC và SINHVIEN không có thuộc tính trùng tên ngoài các khóa ngoại nên kết tự nhiên an toàn.</p>`},
+  {q:`(SQL) Liệt kê sinh viên (MaSV, HoTen) chưa dự thi môn nào.`,s:code(`SELECT sv.MaSV, sv.HoTen FROM SINHVIEN sv
+WHERE NOT EXISTS (SELECT * FROM KETQUA kq WHERE kq.MaSV = sv.MaSV);`)},
+  {q:`(SQL) Với mỗi môn học, cho biết mã môn, tên môn, số sinh viên dự thi lần 1 và điểm trung bình lần 1; chỉ lấy các môn có từ 10 sinh viên dự thi lần 1 trở lên.`,s:code(`SELECT mh.MaMH, mh.TenMH, COUNT(*) AS SoSV, AVG(kq.Diem) AS DiemTB
+FROM MONHOC mh JOIN KETQUA kq ON kq.MaMH = mh.MaMH
+WHERE kq.LanThi = 1
+GROUP BY mh.MaMH, mh.TenMH
+HAVING COUNT(*) >= 10;`)}],
+ c3:[{q:`Điểm thi nằm trong đoạn từ 0 đến 10.`,s:()=>rb({type:'Miền giá trị (một quan hệ)',ctx:'KETQUA',nl:'Mọi kết quả thi có điểm trong [0, 10].',f:'∀ kq ∈ KETQUA: 0 ≤ kq.Diem ≤ 10',t:[['KETQUA','+','−','+ (Diem)']],sql:`ALTER TABLE KETQUA ADD CONSTRAINT CK_Diem CHECK (Diem BETWEEN 0 AND 10);`})},
+  {q:`Sĩ số của một lớp bằng số sinh viên thuộc lớp đó.`,s:()=>rb({type:'Liên bộ – liên quan hệ',ctx:'LOP, SINHVIEN',nl:'Với mọi lớp, SiSo bằng số sinh viên có MaLop là lớp đó.',f:'∀ l ∈ LOP: l.SiSo = Card({ sv ∈ SINHVIEN | sv.MaLop = l.MaLop })',t:[['LOP','+','−','+ (SiSo)'],['SINHVIEN','+','+','+ (MaLop)']]})}]},
+{name:'Phòng khám + Đề án công ty',form:1,
+ c1:`<p>Phòng khám đa khoa cần quản lý như sau. Mỗi <b>khoa</b> có mã khoa và tên khoa. Mỗi <b>bác sĩ</b> có mã, họ tên, chuyên môn và thuộc đúng một khoa; một khoa có nhiều bác sĩ. Mỗi <b>bệnh nhân</b> có mã, họ tên (gồm họ và tên), ngày sinh, tuổi (tính từ ngày sinh) và một hoặc nhiều số điện thoại. Một bác sĩ khám cho nhiều bệnh nhân, một bệnh nhân có thể được nhiều bác sĩ khám; mỗi lần khám lưu ngày khám và chẩn đoán.</p><p><b>Yêu cầu:</b> Vẽ mô hình ERD với đầy đủ kiểu thực thể, thuộc tính và mối kết hợp.</p>`,
+ s1:()=>`${erd(E.pk)}<ul><li>HoTen là thuộc tính <b>phức hợp</b> (Ho, Ten); Tuoi là <b>suy diễn</b>; SDT là <b>đa trị</b>.</li><li>THUOC 1–N giữa KHOA và BACSI. KHAM N–N, thuộc tính NgayKham, ChanDoan.</li><li>Khi chuyển sang quan hệ, KHAM có khóa (MaBS, MaBN, NgayKham) vì một bệnh nhân có thể được cùng bác sĩ khám nhiều lần.</li></ul><p class="muted">Thang điểm gợi ý: thực thể và khóa 0,5; ba loại thuộc tính đặc biệt 0,75; mối kết hợp và bản số 0,75.</p>`,
+ db:schema([['NHANVIEN',['MaNV','HoTen','NgaySinh','Luong','MaPB','MaNQL'],['MaNV'],[['MaPB'],['MaNQL']]],['PHONGBAN',['MaPB','TenPB','TruongPhong','NgayNhanChuc'],['MaPB'],[['TruongPhong']]],['DEAN',['MaDA','TenDA','DiaDiem','MaPB'],['MaDA'],[['MaPB']]],['PHANCONG',['MaNV','MaDA','SoGio'],['MaNV','MaDA'],[['MaNV'],['MaDA']]]])+`<p class="muted">MaNQL: mã người quản lý trực tiếp (tham chiếu NHANVIEN). TruongPhong: mã nhân viên làm trưởng phòng. DEAN.MaPB: phòng chủ trì đề án. SoGio: số giờ làm mỗi tuần.</p>`,
+ c2:[{q:`(Đại số quan hệ) Cho biết họ tên các nhân viên thuộc phòng 'Nghien cuu' không tham gia đề án nào.`,s:`<div class="ra">A ← π<sub>MaNV</sub>( NHANVIEN ⋈ σ<sub>TenPB = 'Nghien cuu'</sub>(PHONGBAN) )<br>B ← π<sub>MaNV</sub>(PHANCONG)<br>KQ ← π<sub>HoTen</sub>( (A − B) ⋈ NHANVIEN )</div><p class="muted">“Không tham gia” ⇒ phép trừ. Hai vế của phép trừ phải khả hợp nên cùng chiếu về MaNV trước khi trừ.</p>`},
+  {q:`(SQL) Với mỗi phòng ban, cho biết tên phòng, số nhân viên và lương trung bình; chỉ lấy các phòng có lương trung bình trên 15.000.000.`,s:code(`SELECT pb.MaPB, pb.TenPB, COUNT(*) AS SoNV, AVG(nv.Luong) AS LuongTB
+FROM PHONGBAN pb JOIN NHANVIEN nv ON nv.MaPB = pb.MaPB
+GROUP BY pb.MaPB, pb.TenPB
+HAVING AVG(nv.Luong) > 15000000;`)},
+  {q:`(SQL) Tìm mã và họ tên nhân viên tham gia <b>tất cả</b> các đề án do phòng có mã 5 chủ trì.`,s:code(`SELECT nv.MaNV, nv.HoTen FROM NHANVIEN nv
+WHERE NOT EXISTS (
+    SELECT * FROM DEAN da
+    WHERE da.MaPB = 5
+      AND NOT EXISTS (SELECT * FROM PHANCONG pc
+                      WHERE pc.MaNV = nv.MaNV AND pc.MaDA = da.MaDA));`)+`<p class="muted">Đọc: không tồn tại đề án nào của phòng 5 mà nhân viên này không được phân công.</p>`}],
+ c3:[{q:`Lương của một nhân viên không vượt quá lương của người quản lý trực tiếp.`,s:()=>rb({type:'Liên bộ (một quan hệ)',ctx:'NHANVIEN',nl:'Với hai nhân viên nv1, nv2 mà nv2 là người quản lý của nv1 thì lương nv1 ≤ lương nv2.',f:'∀ nv1, nv2 ∈ NHANVIEN: nv1.MaNQL = nv2.MaNV ⇒ nv1.Luong ≤ nv2.Luong',t:[['NHANVIEN','+','−','+ (Luong, MaNQL)']]})},
+  {q:`Mỗi phân công phải thuộc về một đề án đã tồn tại.`,s:()=>rb({type:'Tham chiếu (khóa ngoại)',ctx:'PHANCONG, DEAN',nl:'Mọi giá trị MaDA trong PHANCONG phải xuất hiện trong DEAN.',f:'∀ pc ∈ PHANCONG, ∃ da ∈ DEAN: da.MaDA = pc.MaDA',t:[['PHANCONG','+','−','−(*)'],['DEAN','−','+','−(*)']],sql:`ALTER TABLE PHANCONG ADD CONSTRAINT FK_PC_DA FOREIGN KEY (MaDA) REFERENCES DEAN(MaDA);`})}]},
+{name:'Khóa học trực tuyến',form:2,
+ c1:()=>`<p>Cho mô hình ERD quản lý một trung tâm đào tạo trực tuyến. Mỗi khóa học gồm nhiều bài học đánh số thứ tự trong khóa (BAIHOC là thực thể yếu):</p>${erd(E.kh)}<p><b>Yêu cầu:</b> Chuyển mô hình trên sang các lược đồ quan hệ, chỉ rõ khóa chính và khóa ngoại.</p>`,
+ s1:()=>{const r=[['HOCVIEN',['MaHV','Ho','Ten','Email','NgaySinh'],['MaHV']],['GIANGVIEN',['MaGV','HoTen','ChuyenMon'],['MaGV']],['GV_SDT',['MaGV','SDT'],['MaGV','SDT'],[['MaGV','GIANGVIEN']]],['KHOAHOC',['MaKH','TenKH','NgayBD','SoBuoi','MaGV'],['MaKH'],[['MaGV','GIANGVIEN']]],['BAIHOC',['MaKH','STT','TenBai'],['MaKH','STT'],[['MaKH','KHOAHOC']]],['DANGKY',['MaHV','MaKH','NgayDK','HocPhi'],['MaHV','MaKH'],[['MaHV','HOCVIEN'],['MaKH','KHOAHOC']]]];return schema(r)+`<p><b>Khóa ngoại:</b></p>${fkList(r)}<ul class="muted"><li>HoTen phức hợp ⇒ tách Ho, Ten; Tuoi suy diễn ⇒ không lưu.</li><li>BAIHOC yếu ⇒ khóa = MaKH + khóa bộ phận STT.</li><li>Thang điểm gợi ý: thực thể mạnh 0,5; thực thể yếu 0,5; đa trị 0,25; 1–N 0,25; N–N 0,5.</li></ul>`},
+ db:null,
+ c2:[{q:`(Đại số quan hệ) Cho biết mã học viên, họ và tên của các học viên đăng ký <b>cả hai</b> khóa 'KH01' và 'KH02'.`,s:`<div class="ra">R ← π<sub>MaHV</sub>(σ<sub>MaKH = 'KH01'</sub>(DANGKY)) ∩ π<sub>MaHV</sub>(σ<sub>MaKH = 'KH02'</sub>(DANGKY))<br>KQ ← π<sub>MaHV, Ho, Ten</sub>( R ⋈ HOCVIEN )</div><p class="muted">Sai thường gặp: σ<sub>MaKH='KH01' ∧ MaKH='KH02'</sub>(DANGKY) luôn rỗng vì một bộ không thể có hai giá trị MaKH.</p>`},
+  {q:`(SQL) Cho biết khóa học (MaKH, TenKH) có nhiều học viên đăng ký nhất cùng số học viên.`,s:code(`SELECT kh.MaKH, kh.TenKH, COUNT(*) AS SoHV
+FROM KHOAHOC kh JOIN DANGKY dk ON dk.MaKH = kh.MaKH
+GROUP BY kh.MaKH, kh.TenKH
+HAVING COUNT(*) >= ALL (SELECT COUNT(*) FROM DANGKY GROUP BY MaKH);`)},
+  {q:`(SQL) Với mỗi giảng viên, tính tổng học phí thu được từ các khóa học do giảng viên đó dạy; giảng viên chưa thu được học phí hiện tổng là 0.`,s:code(`SELECT gv.MaGV, gv.HoTen, COALESCE(SUM(dk.HocPhi), 0) AS TongHocPhi
+FROM GIANGVIEN gv
+LEFT JOIN KHOAHOC kh ON kh.MaGV = gv.MaGV
+LEFT JOIN DANGKY dk ON dk.MaKH = kh.MaKH
+GROUP BY gv.MaGV, gv.HoTen;`)+`<p class="muted">SUM của toàn NULL trả về NULL, nên dùng COALESCE (hoặc ISNULL) để đổi thành 0.</p>`}],
+ c3:[{q:`Ngày đăng ký khóa học của học viên không được sau ngày bắt đầu của khóa học đó.`,s:()=>rb({type:'Liên thuộc tính – liên quan hệ',ctx:'DANGKY, KHOAHOC',nl:'Với mọi đăng ký, NgayDK ≤ NgayBD của khóa học tương ứng.',f:'∀ dk ∈ DANGKY, ∀ kh ∈ KHOAHOC: dk.MaKH = kh.MaKH ⇒ dk.NgayDK ≤ kh.NgayBD',t:[['DANGKY','+','−','+ (NgayDK)'],['KHOAHOC','−','−','+ (NgayBD)']],note:'Sửa MaKH trong DANGKY là sửa khóa: −(*).'})},
+  {q:`Hai học viên khác nhau không được có cùng Email.`,s:()=>rb({type:'Liên bộ (một quan hệ)',ctx:'HOCVIEN',nl:'Email là duy nhất giữa các học viên.',f:'∀ hv1, hv2 ∈ HOCVIEN: hv1.MaHV ≠ hv2.MaHV ⇒ hv1.Email ≠ hv2.Email',t:[['HOCVIEN','+','−','+ (Email)']],sql:`ALTER TABLE HOCVIEN ADD CONSTRAINT UQ_Email UNIQUE (Email);`})}]},
+{name:'Quản lý chuyến bay',form:3,
+ c1:`<p>Cho CSDL quản lý bán vé máy bay gồm các lược đồ:</p>${schema([['MAYBAY',['SoHieu','LoaiMB','SoGhe'],[]],['SANBAY',['MaSB','TenSB','ThanhPho'],[]],['CHUYENBAY',['MaCB','SBDi','SBDen','GioDi','GioDen','SoHieuMB'],[]],['HANHKHACH',['MaHK','HoTen','CCCD','QuocTich'],[]],['VE',['MaCB','NgayBay','SoGhe','MaHK','GiaVe'],[]]],false)}<ul><li>Mỗi máy bay có số hiệu riêng và tổng số ghế SoGhe. Mỗi sân bay có mã riêng.</li><li>Mỗi chuyến bay có mã riêng, bay hằng ngày từ sân bay SBDi đến sân bay SBDen, do máy bay SoHieuMB thực hiện.</li><li>Mỗi hành khách có mã riêng; số CCCD của mỗi người cũng không trùng.</li><li>Mỗi vé là một ghế (VE.SoGhe là số ghế ngồi, ví dụ 12A) trên một chuyến bay vào một ngày; một hành khách có thể mua nhiều vé.</li></ul><p><b>Yêu cầu:</b> Xác định khóa chính, khóa ngoại của từng lược đồ và chỉ rõ tham chiếu.</p>`,
+ s1:()=>{const r=[['MAYBAY',['SoHieu','LoaiMB','SoGhe'],['SoHieu']],['SANBAY',['MaSB','TenSB','ThanhPho'],['MaSB']],['CHUYENBAY',['MaCB','SBDi','SBDen','GioDi','GioDen','SoHieuMB'],['MaCB'],[['SBDi','SANBAY','MaSB'],['SBDen','SANBAY','MaSB'],['SoHieuMB','MAYBAY','SoHieu']]],['HANHKHACH',['MaHK','HoTen','CCCD','QuocTich'],['MaHK']],['VE',['MaCB','NgayBay','SoGhe','MaHK','GiaVe'],['MaCB','NgayBay','SoGhe'],[['MaCB','CHUYENBAY'],['MaHK','HANHKHACH']]]];return schema(r)+`<p><b>Khóa ngoại:</b></p>${fkList(r)}<ul class="muted"><li>CHUYENBAY có <b>hai</b> khóa ngoại cùng tham chiếu SANBAY.</li><li>VE.SoGhe là số ghế ngồi, <b>không</b> phải khóa ngoại tới MAYBAY.SoGhe (tổng số ghế), dù trùng tên.</li><li>CCCD là khóa dự tuyển của HANHKHACH (cài UNIQUE), không phải khóa ngoại.</li></ul>`},
+ db:null,
+ c2:[{q:`(Đại số quan hệ) Cho biết mã các chuyến bay xuất phát từ sân bay thuộc thành phố 'Ha Noi' và đến sân bay thuộc thành phố 'Da Nang'.`,s:`<div class="ra">DI ← ρ<sub>DI</sub>( π<sub>MaSB</sub>(σ<sub>ThanhPho = 'Ha Noi'</sub>(SANBAY)) )<br>DEN ← ρ<sub>DEN</sub>( π<sub>MaSB</sub>(σ<sub>ThanhPho = 'Da Nang'</sub>(SANBAY)) )<br>KQ ← π<sub>MaCB</sub>( (CHUYENBAY ⋈<sub>SBDi = DI.MaSB</sub> DI) ⋈<sub>SBDen = DEN.MaSB</sub> DEN )</div><p class="muted">Cần hai bản sao của SANBAY (đổi tên ρ) vì SANBAY đóng hai vai trò. Không dùng kết tự nhiên vì tên thuộc tính khác nhau.</p>`},
+  {q:`(SQL) Cho biết các chuyến bay theo ngày (MaCB, NgayBay) đã bán hết ghế: số vé bán ra lớn hơn hoặc bằng số ghế của máy bay thực hiện.`,s:code(`SELECT v.MaCB, v.NgayBay
+FROM VE v
+JOIN CHUYENBAY cb ON cb.MaCB = v.MaCB
+JOIN MAYBAY mb    ON mb.SoHieu = cb.SoHieuMB
+GROUP BY v.MaCB, v.NgayBay, mb.SoGhe
+HAVING COUNT(*) >= mb.SoGhe;`)},
+  {q:`(SQL) Cho biết hành khách quốc tịch 'Viet Nam' (MaHK, HoTen) bay từ 3 lần trở lên trong năm 2026, sắp xếp giảm dần theo số lần bay.`,s:code(`SELECT hk.MaHK, hk.HoTen, COUNT(*) AS SoLanBay
+FROM HANHKHACH hk JOIN VE v ON v.MaHK = hk.MaHK
+WHERE hk.QuocTich = 'Viet Nam' AND YEAR(v.NgayBay) = 2026
+GROUP BY hk.MaHK, hk.HoTen
+HAVING COUNT(*) >= 3
+ORDER BY SoLanBay DESC;`)}],
+ c3:[{q:`Sân bay đi và sân bay đến của một chuyến bay phải khác nhau.`,s:()=>rb({type:'Liên thuộc tính (một quan hệ)',ctx:'CHUYENBAY',nl:'Trên mỗi chuyến bay, SBDi khác SBDen.',f:'∀ cb ∈ CHUYENBAY: cb.SBDi ≠ cb.SBDen',t:[['CHUYENBAY','+','−','+ (SBDi, SBDen)']],sql:`ALTER TABLE CHUYENBAY ADD CONSTRAINT CK_SB CHECK (SBDi <> SBDen);`})},
+  {q:`Số vé bán ra của một chuyến bay trong một ngày không vượt quá số ghế của máy bay thực hiện chuyến bay đó.`,s:()=>rb({type:'Liên bộ – liên quan hệ',ctx:'VE, CHUYENBAY, MAYBAY',nl:'Với mỗi chuyến bay cb do máy bay mb thực hiện và mỗi ngày bay d, số vé của cb trong ngày d không quá mb.SoGhe.',f:'∀ cb ∈ CHUYENBAY, ∀ mb ∈ MAYBAY, ∀ d: mb.SoHieu = cb.SoHieuMB ⇒ Card({ v ∈ VE | v.MaCB = cb.MaCB ∧ v.NgayBay = d }) ≤ mb.SoGhe',t:[['VE','+','−','−(*)'],['CHUYENBAY','−','−','+ (SoHieuMB)'],['MAYBAY','−','−','+ (SoGhe)']],note:'MaCB, NgayBay thuộc khóa của VE nên sửa là −(*). Cài đặt bằng trigger.'})}]}
+];
+
+/* ================= Câu 4 pool ================= */
+const C4=[
+{U:'ABCDE',F:'AB->C; C->D; D->E',parts:[{p:1,k:'proof',q:'Chứng minh AB → E bằng hệ tiên đề Armstrong.',L:'AB',Rr:'E',pf:['AB → C (gt), C → D (gt) ⇒ AB → D (bắc cầu)','AB → D, D → E (gt) ⇒ AB → E (bắc cầu) ∎']},{p:.5,k:'keys',q:'Tìm tất cả khóa của R.'},{p:.5,k:'nf',q:'Xác định dạng chuẩn cao nhất của R.'}]},
+{U:'MaSV,HoTen,MaLop,TenLop,MaMH,TenMH,Diem',F:'MaSV->HoTen,MaLop; MaLop->TenLop; MaMH->TenMH; MaSV,MaMH->Diem',parts:[{p:.5,k:'closure',q:'Tính bao đóng {MaSV}⁺.',X:'MaSV'},{p:.75,k:'keys',q:'Tìm khóa của R.'},{p:.75,k:'nf',q:'R đạt dạng chuẩn nào? Giải thích.'}]},
+{U:'ABCD',F:'AB->C; C->D; D->A',parts:[{p:1,k:'keys',q:'Tìm tất cả khóa của R.'},{p:1,k:'nf',q:'Xác định dạng chuẩn cao nhất của R.'}]},
+{U:'ABCD',F:'A->BCD; BC->A',parts:[{p:.5,k:'proof',q:'Chứng minh BC → D.',L:'BC',Rr:'D',pf:['BC → A (gt)','A → BCD (gt) ⇒ A → D (luật tách)','BC → A, A → D ⇒ BC → D (bắc cầu) ∎']},{p:.75,k:'keys',q:'Tìm tất cả khóa của R.'},{p:.75,k:'nf',q:'R có đạt BCNF không?'}]},
+{U:'ABCDEGH',F:'AB->C; B->D; CD->E; CE->GH; G->A',parts:[{p:.5,k:'closure',q:'Tính (BG)⁺. BG có phải siêu khóa không?',X:'BG'},{p:1,k:'keys',q:'Tìm tất cả khóa của R.'},{p:.5,k:'nf',q:'Xác định dạng chuẩn cao nhất của R.'}]},
+{U:'SinhVien,MonHoc,GiangVien',F:'SinhVien,MonHoc->GiangVien; GiangVien->MonHoc',parts:[{p:1,k:'keys',q:'Mỗi sinh viên học một môn với đúng một giảng viên; mỗi giảng viên chỉ dạy một môn. Tìm tất cả khóa của R.'},{p:1,k:'nf',q:'R đạt dạng chuẩn nào? Có đạt BCNF không?'}]},
+{U:'MaNV,HoTen,MaPB,TenPB,TruongPhong',F:'MaNV->HoTen,MaPB; MaPB->TenPB,TruongPhong',parts:[{p:.5,k:'proof',q:'Chứng minh MaNV → TruongPhong.',L:'MaNV',Rr:'TruongPhong',pf:['MaNV → HoTen, MaPB (gt) ⇒ MaNV → MaPB (tách)','MaPB → TenPB, TruongPhong (gt) ⇒ MaPB → TruongPhong (tách)','MaNV → MaPB, MaPB → TruongPhong ⇒ MaNV → TruongPhong (bắc cầu) ∎']},{p:.5,k:'keys',q:'Tìm khóa của R.'},{p:1,k:'nf',q:'Xác định dạng chuẩn cao nhất của R và giải thích.'}]},
+{U:'ABCDE',F:'A->B; B->C; C->A; AD->E',parts:[{p:.5,k:'proof',q:'Chứng minh BD → E.',L:'BD',Rr:'E',pf:['B → C, C → A (gt) ⇒ B → A (bắc cầu)','B → A ⇒ BD → AD (tăng trưởng thêm D)','BD → AD, AD → E (gt) ⇒ BD → E (bắc cầu) ∎']},{p:.75,k:'keys',q:'Tìm tất cả khóa của R.'},{p:.75,k:'nf',q:'Xác định dạng chuẩn cao nhất của R.'}]}
+];
+const relOf=c=>parseRel(c.U,c.F);
+function c4Prompt(c){const R=relOf(c);return `<p>Cho lược đồ quan hệ R(U, F) với U = ${fmt(R.U,R)} và</p><div class="ra">F = { ${R.F.map(f=>fmtFD(f,R)).join(' ; ')} }</div>`}
+function c4Sol(c,part){const R=relOf(c);if(part.k==='proof'){const L=parseSet(part.L,R.multi),Y=parseSet(part.Rr,R.multi);return `<ol class="steps">${part.pf.map(x=>`<li>${x}</li>`).join('')}</ol><p class="muted">Kiểm tra bằng bao đóng: (${fmt(L,R)})⁺ = ${fmt(closure(L,R.F),R)} ⊇ ${fmt(Y,R)}.</p>`}
+  if(part.k==='closure')return htmlClosure(R,parseSet(part.X,R.multi));if(part.k==='keys')return htmlKeys(R);return htmlNF(R)}
+
+/* ================= Câu 5 pool ================= */
+const C5=[
+{q:`Một cửa hàng đang quản lý bán hàng bằng nhiều file Excel riêng lẻ (file khách hàng, file hóa đơn, file kho). Hãy chỉ ra ít nhất 3 vấn đề cửa hàng có thể gặp và giải thích một hệ quản trị CSDL khắc phục các vấn đề đó như thế nào.`,
+ s:`<ul><li><b>Dư thừa và không nhất quán:</b> tên, địa chỉ khách nằm ở cả file khách hàng và file hóa đơn; đổi địa chỉ một nơi thì nơi kia sai. CSDL lưu mỗi thông tin một lần, nơi khác dùng khóa ngoại.</li><li><b>Toàn vẹn:</b> Excel cho nhập số lượng âm, mã khách không tồn tại. DBMS có CHECK, FOREIGN KEY, trigger.</li><li><b>Truy xuất đồng thời:</b> hai nhân viên cùng mở file kho, cùng bán món hàng cuối. DBMS có cơ chế khóa và giao tác.</li><li><b>Bảo mật:</b> ai mở file cũng thấy giá nhập. DBMS phân quyền bằng GRANT/REVOKE, view.</li><li><b>Truy xuất khó:</b> báo cáo “doanh thu theo khách” phải tự ghép tay; SQL làm trong một câu.</li></ul><p class="muted">Chấm: mỗi vấn đề nêu đúng có ví dụ 0,25 (tối đa 0,75); giải pháp gắn với tính năng DBMS 0,25.</p>`},
+{q:`Trong kiến trúc 3 mức, khi người quản trị tạo thêm một chỉ mục (index) trên cột NgayHD của bảng HOADON để tăng tốc truy vấn, thay đổi này thuộc mức nào? Chương trình ứng dụng có phải sửa không? Giải thích bằng khái niệm độc lập dữ liệu và cho thêm một ví dụ về độc lập dữ liệu logic.`,
+ s:`<ul><li>Index là cấu trúc lưu trữ ⇒ thuộc <b>mức trong (vật lý)</b>.</li><li>Lược đồ quan niệm (bảng HOADON và các cột) không đổi ⇒ ứng dụng không phải sửa. Đây là <b>độc lập dữ liệu vật lý</b>.</li><li>Ví dụ độc lập logic: thêm cột Email vào KHACHHANG; view và ứng dụng chỉ dùng MaKH, HoTen vẫn chạy bình thường.</li></ul><p class="muted">Chấm: đúng mức 0,25; kết luận và giải thích 0,5; ví dụ logic 0,25.</p>`},
+{q:`Cho bảng DK_HOCPHAN(MaSV, HoTen, MaLop, TenLop, MaMH, TenMH, Diem). Hãy nêu ví dụ cụ thể cho dị thường thêm, xóa và cập nhật trên bảng này, rồi đề xuất cách tách bảng để khắc phục.`,
+ s:`<ul><li><b>Thêm:</b> môn học mới chưa có SV đăng ký thì không thêm được (thiếu MaSV thuộc khóa).</li><li><b>Xóa:</b> xóa SV duy nhất học môn X làm mất luôn tên môn X.</li><li><b>Cập nhật:</b> đổi TenLop phải sửa mọi dòng của mọi SV trong lớp, sót một dòng là không nhất quán.</li><li><b>Tách:</b> SINHVIEN(<u>MaSV</u>, HoTen, MaLop), LOP(<u>MaLop</u>, TenLop), MONHOC(<u>MaMH</u>, TenMH), KETQUA(<u>MaSV, MaMH</u>, Diem). Các phép tách đều có phần giao là khóa của một bên nên bảo toàn thông tin.</li></ul><p class="muted">Chấm: 3 dị thường 0,5; lược đồ tách đúng 0,5.</p>`},
+{q:`Khi nào nên cài đặt ràng buộc toàn vẹn bằng CHECK, khi nào phải dùng TRIGGER? Cho mỗi trường hợp một ví dụ trên CSDL bán hàng (KHACHHANG, SANPHAM, HOADON, CTHD).`,
+ s:`<ul><li><b>CHECK</b>: điều kiện chỉ xét trên <i>một bộ của một bảng</i> (miền giá trị, liên thuộc tính). Ví dụ <code>CHECK (Gia &gt; 0)</code> trên SANPHAM, <code>CHECK (SL &gt; 0)</code> trên CTHD.</li><li><b>TRIGGER</b>: điều kiện cần xét <i>nhiều bộ hoặc nhiều bảng</i>. Ví dụ NgayHD ≥ NgayDK của khách hàng; TriGia = Σ SL × Gia; DoanhSo của khách = tổng TriGia.</li><li>Ưu tiên ràng buộc khai báo vì đơn giản, nhanh; trigger linh hoạt nhưng phải tự viết đủ trường hợp theo bảng tầm ảnh hưởng.</li></ul><p class="muted">Chấm: tiêu chí phân biệt 0,5; mỗi ví dụ đúng 0,25.</p>`},
+{q:`Phép chia trong đại số quan hệ dùng cho loại câu hỏi nào? SQL không có phép chia trực tiếp; hãy trình bày một cách viết tương đương trong SQL và giải thích ý tưởng.`,
+ s:`<p>Phép chia dùng cho câu hỏi “… <b>tất cả</b> / <b>mọi</b> …”, ví dụ “SV đăng ký tất cả các môn”.</p>${code(`SELECT sv.MaSV FROM SINHVIEN sv
+WHERE NOT EXISTS (SELECT * FROM MONHOC mh
+  WHERE NOT EXISTS (SELECT * FROM DANGKY dk
+    WHERE dk.MaSV = sv.MaSV AND dk.MaMH = mh.MaMH));`)}<p>Ý tưởng: “x làm tất cả” tương đương “không tồn tại việc nào mà x không làm” (phủ định kép). Cách khác: GROUP BY MaSV HAVING COUNT(DISTINCT MaMH) = (SELECT COUNT(*) FROM MONHOC).</p><p class="muted">Chấm: nhận dạng loại câu hỏi 0,25; câu SQL đúng 0,5; giải thích 0,25.</p>`},
+{q:`Tự tìm hiểu: giá trị NULL ảnh hưởng thế nào đến phép so sánh, đến COUNT(*) so với COUNT(cột), và đến điều kiện NOT IN trong SQL? Cho ví dụ minh họa.`,
+ s:`<ul><li>So sánh với NULL (=, &lt;&gt;, &gt;) cho kết quả UNKNOWN, dòng bị loại khỏi WHERE. Phải dùng <code>IS NULL</code> / <code>IS NOT NULL</code>.</li><li><code>COUNT(*)</code> đếm mọi dòng; <code>COUNT(Diem)</code> bỏ dòng Diem NULL. SUM/AVG cũng bỏ qua NULL.</li><li><code>x NOT IN (1, 2, NULL)</code> không bao giờ đúng ⇒ truy vấn trả về rỗng. Dùng NOT EXISTS hoặc lọc <code>WHERE MaSP IS NOT NULL</code> trong truy vấn con.</li></ul><p class="muted">Chấm: mỗi ý đúng có ví dụ khoảng 0,3; trình bày rõ ràng 0,1.</p>`},
+{q:`Một bạn cho rằng “chuẩn hóa càng cao càng tốt, mọi lược đồ đều phải đạt BCNF”. Bạn có đồng ý không? Lập luận dựa trên bảo toàn thông tin, bảo toàn phụ thuộc hàm và hiệu năng truy vấn.`,
+ s:`<ul><li>Không hoàn toàn. Luôn tách được về BCNF mà bảo toàn thông tin, nhưng <b>có thể mất phụ thuộc hàm</b>. Ví dụ R(SV, MH, GV) với SV,MH → GV; GV → MH: tách BCNF thành (GV, MH), (SV, GV) thì mất SV,MH → GV, không kiểm tra được bằng khóa.</li><li>3NF luôn tách được vừa bảo toàn thông tin vừa bảo toàn PTH ⇒ thường là mục tiêu thực tế.</li><li>Chuẩn hóa cao ⇒ nhiều bảng ⇒ nhiều phép kết, truy vấn chậm hơn; hệ thống báo cáo đôi khi chấp nhận phi chuẩn có kiểm soát.</li></ul><p class="muted">Chấm: quan điểm có lập luận 0,25; ví dụ mất PTH 0,5; ý hiệu năng 0,25.</p>`},
+{q:`Giao tác (transaction) là gì? Dùng ví dụ chuyển 1.000.000 đồng từ tài khoản A sang tài khoản B để giải thích vì sao cần tính nguyên tử, và liên hệ với nhược điểm của hệ thống tập tin truyền thống.`,
+ s:`<ul><li>Giao tác: một dãy thao tác được xem là một đơn vị công việc; hoặc thực hiện trọn vẹn, hoặc không thực hiện gì.</li><li>Chuyển tiền gồm (1) trừ A 1.000.000, (2) cộng B 1.000.000. Sự cố sau (1) trước (2) thì tiền biến mất ⇒ cần nguyên tử: DBMS hoàn tác (ROLLBACK) bước (1).</li>${'<li>Hệ thống tập tin không có cơ chế này, đúng nhược điểm “vấn đề tính nguyên tử” ở chương 1.</li>'}</ul>${code(`BEGIN TRANSACTION;
+UPDATE TAIKHOAN SET SoDu = SoDu - 1000000 WHERE MaTK = 'A';
+UPDATE TAIKHOAN SET SoDu = SoDu + 1000000 WHERE MaTK = 'B';
+COMMIT;`)}<p class="muted">Chấm: định nghĩa 0,25; phân tích ví dụ 0,5; liên hệ chương 1 0,25.</p>`}
+];
+const FORM=['','Vẽ ERD từ mô tả','Chuyển ERD sang lược đồ quan hệ','Xác định khóa chính, khóa ngoại'];
+const EXAMS=BL.map((b,i)=>({id:'de-'+(i+1),title:'Đề số '+(i+1),b:i,c4:i,c5:i}));
+
+/* ================= QUIZ ================= */
+const QZ=[
+[1,'Phần mềm nào sau đây là một hệ quản trị CSDL?',['Microsoft Excel','PostgreSQL','Windows Explorer','Visual Studio Code'],1,'PostgreSQL là DBMS; Excel là bảng tính, không phải DBMS.'],
+[1,'Thêm một chỉ mục mà không phải sửa lược đồ quan niệm thể hiện điều gì?',['Độc lập dữ liệu logic','Độc lập dữ liệu vật lý','Tính nguyên tử','Tính nhất quán'],1,'Chỉ mục thuộc mức trong; mức quan niệm không bị ảnh hưởng.'],
+[1,'Lệnh GRANT thuộc nhóm ngôn ngữ nào?',['DDL','DML','DCL','TCL'],2,'DCL gồm GRANT, REVOKE.'],
+[1,'Hai thu ngân cùng bán chiếc vé cuối cùng là ví dụ của nhược điểm nào?',['Cô lập dữ liệu','Dị thường truy xuất đồng thời','Dư thừa dữ liệu','Bảo mật'],1,'Nhiều người cập nhật cùng lúc gây sai lệch.'],
+[2,'Trong ERD, thuộc tính đa trị được ký hiệu bằng:',['Elip nét đứt','Elip nét đôi','Hình thoi','Chữ nhật nét đôi'],1,'Elip nét đôi = đa trị; nét đứt = suy diễn.'],
+[2,'Chuyển mối kết hợp N–N sang mô hình quan hệ:',['Đưa khóa bên N sang bên kia','Tạo quan hệ mới có khóa là tổ hợp khóa các bên','Gộp hai thực thể thành một bảng','Bỏ qua mối kết hợp'],1,'Quan hệ mới, khóa = tổ hợp khóa chính, kèm thuộc tính của mối kết hợp.'],
+[2,'Mối kết hợp 1–N giữa LOP (1) và SINHVIEN (N) được chuyển thành:',['MaSV làm khóa ngoại trong LOP','MaLop làm khóa ngoại trong SINHVIEN','Bảng LOP_SINHVIEN','MaLop thành khóa chính của SINHVIEN'],1,'Khóa bên 1 sang làm khóa ngoại bên N.'],
+[2,'Khóa dự tuyển là:',['Mọi tập thuộc tính không NULL','Siêu khóa tối thiểu','Khóa ngoại được chọn','Tập tất cả thuộc tính'],1,'Siêu khóa không chứa siêu khóa con thực sự.'],
+[3,'Phép chiếu π trong đại số quan hệ:',['Lọc dòng theo điều kiện','Lọc cột và loại dòng trùng','Ghép mọi cặp bộ','Đổi tên quan hệ'],1,'Chọn σ lọc dòng, chiếu π lọc cột.'],
+[3,'R có 4 bộ, S có 5 bộ. R × S có bao nhiêu bộ?',['9','20','5','4'],1,'Tích Đề-các m × n = 20.'],
+[3,'Câu hỏi “SV đã học tất cả các môn” dùng phép toán nào?',['Hội','Giao','Chia','Kết ngoài'],2,'“Tất cả” ⇒ phép chia.'],
+[3,'Phép hội R ∪ S đòi hỏi:',['R, S có cùng số bộ','R, S khả hợp','R, S có chung khóa','Không điều kiện'],1,'Cùng bậc và miền giá trị tương ứng.'],
+[4,'Điều kiện trên kết quả của hàm COUNT đặt ở mệnh đề nào?',['WHERE','HAVING','ORDER BY','FROM'],1,'HAVING lọc nhóm sau GROUP BY.'],
+[4,'Thứ tự thực thi logic đúng là:',['SELECT → FROM → WHERE','FROM → WHERE → GROUP BY → HAVING → SELECT','WHERE → FROM → SELECT','FROM → SELECT → WHERE'],1,'FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.'],
+[4,'MONHOC LEFT JOIN DANGKY, đếm số SV mỗi môn kể cả môn 0 SV, nên dùng:',['COUNT(*)','COUNT(dk.MaSV)','SUM(1)','COUNT(mh.MaMH)'],1,'COUNT(cột) bỏ NULL nên môn không ai đăng ký cho 0.'],
+[4,'x NOT IN (SELECT MaSP FROM CTHD) trả về rỗng bất thường khi:',['CTHD rỗng','Truy vấn con có giá trị NULL','x là chuỗi','Có ORDER BY'],1,'So sánh với NULL cho UNKNOWN nên NOT IN không bao giờ đúng.'],
+[5,'“0 ≤ Diem ≤ 10” là RBTV loại:',['Liên bộ','Miền giá trị','Tham chiếu','Liên quan hệ'],1,'Giới hạn giá trị của một thuộc tính.'],
+[5,'“Sĩ số lớp = số sinh viên thuộc lớp” là RBTV loại:',['Liên thuộc tính','Liên bộ – liên quan hệ','Miền giá trị','Khóa chính'],1,'Dữ liệu tổng hợp giữa hai bảng.'],
+[5,'Trong bảng tầm ảnh hưởng, ký hiệu −(*) nghĩa là:',['Có thể vi phạm','Không vi phạm vì không được sửa thuộc tính khóa','Bắt buộc kiểm tra','Không xác định'],1,'Sửa trên thuộc tính khóa thường không cho phép.'],
+[5,'RBTV nào cần TRIGGER thay vì CHECK?',['Gia > 0','NgayKT > NgayBD trong cùng bảng','TriGia hóa đơn = tổng SL × Gia của chi tiết','SL > 0'],2,'Liên quan nhiều bảng, nhiều bộ.'],
+[6,'Cho F = {A→B, B→C}. Luật nào suy ra A→C?',['Phản xạ','Tăng trưởng','Bắc cầu','Tách'],2,'X→Y, Y→Z ⇒ X→Z.'],
+[6,'R(ABC), F = {A→B, B→C}. Khóa của R là:',['A','B','AB','C'],0,'A⁺ = ABC.'],
+[6,'Khóa (MaSV, MaMH), có MaMH → TenMH. Lược đồ vi phạm:',['1NF','2NF','BCNF nhưng đạt 3NF','Không vi phạm'],1,'Phụ thuộc bộ phận vào khóa ⇒ không đạt 2NF.'],
+[6,'Tách R thành R₁, R₂ bảo toàn thông tin khi:',['R₁ ∩ R₂ = ∅','(R₁ ∩ R₂) → R₁ hoặc (R₁ ∩ R₂) → R₂','R₁ ∪ R₂ ≠ R','R₁, R₂ cùng BCNF'],1,'Phần giao là siêu khóa của một trong hai.']
+];
+
+/* ================= views ================= */
+let timer={left:75*60,run:false,id:null};
+let rnd=store.get('rnd',null);
+function view(){return(location.hash||'#home').slice(1)}
+function render(){const v=view();let html='',navKey='home';
+  if(v.startsWith('bai-hoc')){navKey='bai-hoc';const n=Math.min(6,Math.max(1,+v.split('-')[2]||1));html=`<div class="ch"><nav class="toc">${CH.map((c,i)=>`<a href="#bai-hoc-${i+1}" class="${i+1===n?'on':''}">${i+1}. ${c.t}</a>`).join('')}</nav><article class="prose">${CH[n-1].h}<div class="row" style="margin-top:34px">${n>1?`<a class="btn ghost" href="#bai-hoc-${n-1}">← Chương ${n-1}</a>`:''}${n<6?`<a class="btn" href="#bai-hoc-${n+1}">Chương ${n+1} →</a>`:`<a class="btn" href="#de-thi">Làm đề thi →</a>`}</div></article></div>`}
+  else if(v==='de-thi'){navKey='de';html=examList()}
+  else if(/^de-\d$/.test(v)){navKey='de';const e=EXAMS.find(x=>x.id===v);html=e?examView(e):examList()}
+  else if(v==='de-ngau-nhien'){navKey='de';if(!rnd)rnd=newRnd();html=examView(rnd)}
+  else if(v==='cong-cu'){navKey='cong-cu';html=toolView()}
+  else if(v==='trac-nghiem'){navKey='trac-nghiem';html=quizView()}
+  else html=homeView();
+  $('#app').innerHTML=html;document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===navKey));
+  if(v==='cong-cu')initTool();if(v.startsWith('de-')&&v!=='de-thi')initExam();if(v==='trac-nghiem')initQuiz();
+  window.scrollTo(0,0)}
+function homeView(){const seg=[[1,2,'CLO2','ERD · chuyển lược đồ · khóa'],[2,3,'CLO1','1 đại số quan hệ + 2 SQL'],[3,2,'CLO1','2 ràng buộc toàn vẹn khác loại'],[4,2,'CLO1','Bao đóng · khóa · dạng chuẩn'],[5,1,'CLO3','Câu hỏi mở, cần ≥ 0,4 điểm']];
+  return `<h1>Ôn thi Cơ sở dữ liệu</h1><p class="lead">Học lại 6 chương theo bài giảng, luyện 6 đề kiểm tra đúng cấu trúc 75 phút có đáp án chi tiết, và kiểm tra lời giải phụ thuộc hàm bằng công cụ tính từng bước.</p>
+  <div class="struct"><div class="sbar">${seg.map(([n,p,c,d])=>`<div class="seg c${n}" style="flex:${p} 1 0"><span class="pt">${p}đ</span><span class="nm">Câu ${n} · ${c}</span><span class="ds">${d}</span></div>`).join('')}</div><div class="sfoot"><span>Cấu trúc đề kiểm tra cá nhân · 10 điểm · 75 phút · đề đóng</span><span style="color:var(--red)">Câu 5 (CLO3) phải đạt từ 0,4 điểm để đạt chuẩn đầu ra</span></div></div>
+  <div class="row" style="margin:22px 0 8px"><a class="btn" href="#de-1">Làm Đề số 1</a><a class="btn ghost" href="#de-ngau-nhien" id="goRnd">Trộn đề ngẫu nhiên</a><a class="btn ghost" href="#bai-hoc-1">Bắt đầu từ Chương 1</a></div>
+  <h2>Bài học</h2><div class="grid">${CH.map((c,i)=>`<a class="card" href="#bai-hoc-${i+1}"><span class="k">Chương ${i+1}</span><h3>${c.t}</h3><span class="k">${['Khái niệm, kiến trúc 3 mức, DDL/DML/DCL','ERD, khóa, quy tắc chuyển đổi','σ, π, ⋈, ÷ và cách viết truy vấn','SELECT, GROUP BY, truy vấn lồng','Bối cảnh, nội dung, bảng tầm ảnh hưởng','Bao đóng, khóa, 1NF → BCNF'][i]}</span><span>${['','Câu 1','Câu 2','Câu 2','Câu 3','Câu 4'][i]?`<span class="tag">${['','Câu 1','Câu 2','Câu 2','Câu 3','Câu 4'][i]}</span>`:'<span class="tag">Câu 5</span>'}</span></a>`).join('')}</div>
+  <h2>Đề luyện tập</h2>${examCards()}`}
+function examCards(){const done=store.get('scores',{});return `<div class="grid">${EXAMS.map(e=>{const b=BL[e.b];const sc=done[e.id];return `<a class="card" href="#${e.id}"><span class="k">Câu 1 dạng ${b.form}: ${FORM[b.form]}</span><h3>${e.title}</h3><span class="k">${b.name}</span><span>${sc!=null?`<span class="tag grn">Tự chấm ${sc}/10</span>`:'<span class="tag">Chưa làm</span>'}</span></a>`}).join('')}<a class="card" href="#de-ngau-nhien" data-new="1" style="border-style:dashed"><span class="k">${BL.length} × ${C4.length} × ${C5.length} = ${BL.length*C4.length*C5.length} tổ hợp</span><h3>Đề trộn ngẫu nhiên</h3><span class="k">Ghép ngẫu nhiên khối Câu 1–3, một Câu 4 và một Câu 5 từ ngân hàng đề.</span><span><span class="tag">Tạo đề mới</span></span></a></div>`}
+function examList(){return `<h1>Đề kiểm tra luyện tập</h1><p class="lead">Mỗi đề gồm 5 câu, 10 điểm, làm trong 75 phút. Câu 1 xoay vòng 3 hình thức; khi Câu 1 là dạng 2 hoặc 3 thì Câu 2, 3 dùng luôn CSDL của Câu 1. Bấm “Đáp án” sau khi làm xong và tự chấm điểm từng câu.</p>${examCards()}`}
+function newRnd(){const r=n=>Math.floor(Math.random()*n);const x={id:'de-ngau-nhien',b:r(BL.length),c4:r(C4.length),c5:r(C5.length)};x.title=`Đề trộn B${x.b+1}-F${x.c4+1}-M${x.c5+1}`;store.set('rnd',x);return x}
+function ans(inner,label='Đáp án'){return `<details class="ans"><summary>${label}</summary><div class="in">${inner}</div></details>`}
+const call=x=>typeof x==='function'?x():x;
+function selfIn(id,max){return `<label class="self">Tự chấm <input class="pts" type="number" min="0" max="${max}" step="0.25" id="${id}" data-max="${max}"> / ${max} điểm</label>`}
+function examView(e){const b=BL[e.b],c4=C4[e.c4],c5=C5[e.c5];const k=e.id+(e.id==='de-ngau-nhien'?'-'+e.title:'');
+  const dbBlock=b.form===1?`<p><b>Cho CSDL sau để làm Câu 2 và Câu 3</b> (khóa chính gạch dưới, khóa ngoại gạch chấm):</p>${b.db}`:`<p><b>Sử dụng CSDL ở Câu 1</b> (kết quả ${b.form===2?'chuyển đổi':'xác định khóa'}) để làm Câu 2 và Câu 3.</p>${ans(call(b.s1).split('<p><b>Khóa ngoại')[0],'Xem lược đồ có khóa (mở sau khi làm Câu 1)')}`;
+  return `<div class="exbar" data-key="${esc(k)}"><div><b>${esc(e.title)}</b> <span class="muted">· ${b.name}</span></div><span class="timer" id="tm">75:00</span><button class="btn sm" id="tStart" type="button">Bắt đầu</button><button class="btn ghost sm" id="tReset" type="button">Đặt lại</button>${e.id==='de-ngau-nhien'?'<button class="btn ghost sm" id="reroll" type="button">Trộn đề khác</button>':''}<span class="score">Tổng tự chấm: <b id="tot">0</b>/10</span></div>
+  <p class="muted">Thời gian làm bài 75 phút, đề đóng. Hướng dẫn chấm là gợi ý, các cách viết tương đương vẫn được điểm.</p>
+  <section class="q"><div class="qh"><h2>Câu 1</h2><span class="tag">2 điểm · CLO2</span><span class="muted">Dạng ${b.form}: ${FORM[b.form]}</span></div>${call(b.c1)}${ans(call(b.s1))}${selfIn('p1',2)}</section>
+  <section class="q"><div class="qh"><h2>Câu 2</h2><span class="tag">3 điểm · CLO1</span></div>${dbBlock}${b.c2.map((x,i)=>`<div class="sub"><p class="qt">${String.fromCharCode(97+i)}) ${x.q} <span class="muted">(1 điểm)</span></p>${ans(call(x.s))}</div>`).join('')}${selfIn('p2',3)}</section>
+  <section class="q"><div class="qh"><h2>Câu 3</h2><span class="tag">2 điểm · CLO1</span></div><p>Biểu diễn các ràng buộc toàn vẹn sau (bối cảnh, nội dung bằng ngôn ngữ hình thức, bảng tầm ảnh hưởng):</p>${b.c3.map((x,i)=>`<div class="sub"><p class="qt">${String.fromCharCode(97+i)}) ${x.q} <span class="muted">(1 điểm)</span></p>${ans(call(x.s))}</div>`).join('')}${selfIn('p3',2)}</section>
+  <section class="q"><div class="qh"><h2>Câu 4</h2><span class="tag">2 điểm · CLO1</span></div>${c4Prompt(c4)}${c4.parts.map((p,i)=>`<div class="sub"><p class="qt">${String.fromCharCode(97+i)}) ${p.q} <span class="muted">(${String(p.p).replace('.',',')} điểm)</span></p>${ans(c4Sol(c4,p))}</div>`).join('')}<p><a href="#cong-cu" data-load="${e.c4}">Mở lược đồ này trong công cụ PTH</a></p>${selfIn('p4',2)}</section>
+  <section class="q"><div class="qh"><h2>Câu 5</h2><span class="tag red">1 điểm · CLO3 · bắt buộc ≥ 0,4</span></div><p>${c5.q}</p>${ans(c5.s,'Gợi ý đáp án và thang điểm')}${selfIn('p5',1)}<div class="clo" id="clo"></div></section>
+  <p style="margin-top:40px" class="muted">— HẾT —</p>`}
+function initExam(){const bar=$('.exbar');const key='sc:'+bar.dataset.key;const saved=store.get(key,{});
+  const ins=[...document.querySelectorAll('input.pts')];ins.forEach(i=>{if(saved[i.id]!=null)i.value=saved[i.id]});
+  const upd=()=>{let t=0;const o={};ins.forEach(i=>{let v=parseFloat(i.value);if(isNaN(v))return;v=Math.max(0,Math.min(+i.dataset.max,v));o[i.id]=v;t+=v});store.set(key,o);$('#tot').textContent=String(+t.toFixed(2)).replace('.',',');
+    const c5=o.p5;const el=$('#clo');if(c5==null){el.textContent='';el.style.background=''}else if(c5>=.4){el.textContent='Đạt chuẩn đầu ra CLO3 (Câu 5 ≥ 0,4 điểm).';el.style.background='color-mix(in srgb,var(--green) 14%,transparent)'}else{el.textContent='Chưa đạt CLO3: Câu 5 cần tối thiểu 0,4 điểm.';el.style.background='color-mix(in srgb,var(--red) 12%,transparent)'}
+    if(Object.keys(o).length===5&&/^de-\d$/.test(view())){const s=store.get('scores',{});s[view()]=+t.toFixed(2);store.set('scores',s)}};
+  ins.forEach(i=>i.addEventListener('input',upd));upd();drawTimer();
+  $('#tStart').onclick=()=>{timer.run=!timer.run;if(timer.run){timer.id=setInterval(()=>{if(timer.left>0)timer.left--;else{timer.run=false;clearInterval(timer.id)}drawTimer()},1000)}else clearInterval(timer.id);drawTimer()};
+  $('#tReset').onclick=()=>{clearInterval(timer.id);timer={left:75*60,run:false,id:null};drawTimer()};
+  const rr=$('#reroll');if(rr)rr.onclick=()=>{rnd=newRnd();render()}}
+function drawTimer(){const t=$('#tm');if(!t)return;const m=Math.floor(timer.left/60),s=timer.left%60;t.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;t.classList.toggle('low',timer.left<=600);const b=$('#tStart');if(b)b.textContent=timer.run?'Tạm dừng':(timer.left<75*60?'Tiếp tục':'Bắt đầu')}
+
+/* tool */
+let toolPreset=store.get('toolPreset',4);
+function toolView(){return `<h1>Công cụ phụ thuộc hàm</h1><p class="lead">Nhập lược đồ và tập phụ thuộc hàm, công cụ trình bày lời giải từng bước như khi làm Câu 4: bao đóng, tìm khóa, phủ tối thiểu, dạng chuẩn.</p>
+<div class="tool"><div class="panel"><label class="f" for="pre">Lấy ví dụ từ ngân hàng Câu 4</label><select id="pre" style="width:100%">${C4.map((c,i)=>`<option value="${i}">Ví dụ ${i+1}: U = ${esc(c.U.length>12?c.U.slice(0,24)+'…':c.U)}</option>`).join('')}</select>
+<label class="f" for="tU">Tập thuộc tính U</label><input id="tU" style="width:100%" autocomplete="off">
+<label class="f" for="tF">Tập phụ thuộc hàm F (mỗi dòng một PTH, dạng AB->C)</label><textarea id="tF" rows="6"></textarea>
+<p class="muted" style="font-size:14px">Thuộc tính 1 ký tự: viết liền (AB->C). Tên nhiều ký tự: cách nhau bằng dấu phẩy (MaSV,MaMH->Diem).</p>
+<label class="f" for="tX">Tập X (cho bao đóng) và Y (kiểm tra X → Y)</label><div class="row"><input id="tX" placeholder="X" style="flex:1"><input id="tY" placeholder="Y" style="flex:1"></div>
+<div class="row" style="margin-top:14px"><button class="btn sm" data-a="closure" type="button">Bao đóng X⁺</button><button class="btn sm" data-a="imp" type="button">X → Y?</button><button class="btn sm" data-a="keys" type="button">Tìm khóa</button><button class="btn sm" data-a="min" type="button">Phủ tối thiểu</button><button class="btn sm" data-a="nf" type="button">Dạng chuẩn</button></div></div>
+<div class="out" id="out"></div></div>`}
+function initTool(){const pre=$('#pre');const load=i=>{const c=C4[i];pre.value=i;$('#tU').value=c.U;$('#tF').value=c.F.split(/;\s*/).join('\n');const p=c.parts.find(p=>p.X||p.L);$('#tX').value=p?(p.X||p.L):'';$('#tY').value=p&&p.Rr?p.Rr:'';store.set('toolPreset',i);toolPreset=i};
+  load(toolPreset);pre.onchange=()=>{load(+pre.value);run('keys')};
+  const run=a=>{const out=$('#out');try{const R=parseRel($('#tU').value,$('#tF').value);const X=parseSet($('#tX').value,R.multi),Y=parseSet($('#tY').value,R.multi);
+    const bad=[...X,...Y].filter(x=>!R.U.includes(x));if(bad.length)throw new Error('X/Y có thuộc tính không thuộc U: '+bad.join(', '));
+    let h=`<h3>R(${fmt(R.U,R)})</h3><p class="muted">F = { ${R.F.map(f=>fmtFD(f,R)).join(' ; ')} }</p>`;
+    if(a==='closure'){if(!X.length)throw new Error('Hãy nhập tập X.');h+=htmlClosure(R,X)}
+    else if(a==='imp'){if(!X.length||!Y.length)throw new Error('Hãy nhập cả X và Y.');const c=closure(X,R.F);const ok=sub(Y,c);h+=htmlClosure(R,X)+`<p class="result" style="color:${ok?'var(--green)':'var(--red)'}">${fmt(X,R)} → ${fmt(Y,R)} ${ok?'đúng':'không suy ra được'}</p><p>${ok?`Vì ${fmt(Y,R)} ⊆ (${fmt(X,R)})⁺.`:`Vì ${fmt(Y.filter(y=>!c.includes(y)),R)} ∉ (${fmt(X,R)})⁺.`}</p>`}
+    else if(a==='keys')h+=htmlKeys(R);else if(a==='nf')h+=htmlNF(R);
+    else{const m=minCover(R);h+=`<ol class="steps"><li>Tách vế phải: ${R.F.flatMap(([l,r])=>r.map(x=>fmtFD([l,[x]],R))).join(' ; ')}</li>${m.log.map(x=>`<li>${x}</li>`).join('')}</ol><p class="result">F<sub>tt</sub> = { ${m.G.map(g=>fmtFD(g,R)).join(' ; ')} }</p>`}
+    out.innerHTML=h}catch(err){out.innerHTML=`<p class="result" style="color:var(--red)">Lỗi nhập liệu</p><p>${esc(err.message)}</p>`}};
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>run(b.dataset.a));run('keys')}
+
+/* quiz */
+let qf=0;
+function quizView(){const st=store.get('quiz',{});const list=QZ.map((q,i)=>[q,i]).filter(([q])=>!qf||q[0]===qf);const done=list.filter(([,i])=>st[i]!=null),ok=done.filter(([q,i])=>st[i]===q[3]);
+  return `<h1>Trắc nghiệm nhanh</h1><p class="lead">${QZ.length} câu bám sát 6 chương. Chọn đáp án để xem giải thích ngay; kết quả được nhớ trên trình duyệt này.</p>
+  <div class="row" style="margin-bottom:6px"><label for="qf" class="muted">Chương</label><select id="qf"><option value="0">Tất cả</option>${CH.map((c,i)=>`<option value="${i+1}" ${qf===i+1?'selected':''}>${i+1}. ${c.t}</option>`).join('')}</select><div class="meter"><i style="width:${list.length?done.length/list.length*100:0}%"></i></div><b style="white-space:nowrap">${ok.length} đúng / ${done.length} đã làm / ${list.length}</b><button class="btn ghost sm" id="qr" type="button">Làm lại</button></div>
+  ${list.map(([q,i],n)=>{const a=st[i];return `<div class="qz"><span class="tag">Chương ${q[0]}</span><p style="font-weight:500;margin:.6em 0 0">${n+1}. ${q[1]}</p><div class="opts">${q[2].map((o,j)=>`<button class="opt ${a!=null?(j===q[3]?'ok':(j===a?'no':'')):''}" data-q="${i}" data-o="${j}" ${a!=null?'disabled':''} type="button">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div>${a!=null?`<p class="exp">${a===q[3]?'<b style="color:var(--green)">Chính xác.</b>':'<b style="color:var(--red)">Chưa đúng.</b>'} ${q[4]}</p>`:''}</div>`}).join('')}`}
+function initQuiz(){$('#qf').onchange=e=>{qf=+e.target.value;rq()};$('#qr').onclick=()=>{const st=store.get('quiz',{});QZ.forEach((q,i)=>{if(!qf||q[0]===qf)delete st[i]});store.set('quiz',st);rq()};
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const st=store.get('quiz',{});st[b.dataset.q]=+b.dataset.o;store.set('quiz',st);const y=window.scrollY;rq();window.scrollTo(0,y)})}
+function rq(){const y=window.scrollY;$('#app').innerHTML=quizView();initQuiz();window.scrollTo(0,y)}
+
+/* global events */
+document.addEventListener('click',e=>{const c=e.target.closest('.copy');if(c){const t=c.nextElementSibling.textContent;Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{c.textContent='Đã chép'},()=>{c.textContent='Không chép được'}).finally(()=>setTimeout(()=>c.textContent='Sao chép',1500));return}
+  const l=e.target.closest('[data-load],[data-preset]');if(l){toolPreset=+(l.dataset.load??(+l.dataset.preset-1));store.set('toolPreset',toolPreset);if(view()==='cong-cu'){e.preventDefault();render()}}
+  const n=e.target.closest('[data-new],#goRnd');if(n&&n.dataset.new){rnd=newRnd();if(view()==='de-ngau-nhien'){e.preventDefault();render()}}});
+window.addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>

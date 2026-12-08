@@ -1,0 +1,41 @@
+/* StudyT · Trực quan — bảng màu và chữ của web chính (sáng: nền xanh nhạt, chữ mực; tối: đen thuần/đen than) */
+html.st-skin{-webkit-font-smoothing:antialiased}
+html.st-skin body{font-family:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif}
+
+/* ---------- NetLab · Thực hành Mạng máy tính ---------- */
+html.st-skin[data-site=mmt]{color-scheme:light;
+ --bg:#f4f7fb;--surface:#ffffff;--surface2:#eef2f8;--ink:#172033;--muted:#68748a;--line:#e3e9f2;
+ --navy:#0f1729;--navy2:#18233b;--pri:#315efb;--pri2:#2448cf;--pri-soft:#e8eefe;--pri-ink:#2448cf;
+ --ok:#16834a;--ok-soft:#e8f8ef;--warn:#9a5b00;--warn-soft:#fff3df;--bad:#c92c3b;--bad-soft:#fff0f1;
+ --ext:#0b7285;--ext-soft:#e0f4f6;--doc:#315efb;--doc-soft:#e8eefe;
+ --shadow:0 1px 2px rgba(30,48,90,.05),0 10px 30px rgba(30,48,90,.07)}
+html.st-skin[data-site=mmt][data-theme=dark]{color-scheme:dark;
+ --bg:#000000;--surface:#080808;--surface2:#0e0e0e;--ink:#f0f4fd;--muted:#a4afc3;--line:#252525;
+ --navy:#050505;--navy2:#111111;--pri:#347bff;--pri2:#5b93ff;--pri-soft:#0d1a33;--pri-ink:#9dbcff;
+ --ok:#3fcf8e;--ok-soft:#0a2419;--warn:#f2a948;--warn-soft:#2a1d08;--bad:#ff6b78;--bad-soft:#2b0d12;
+ --ext:#47c6d8;--ext-soft:#082228;--doc:#5b93ff;--doc-soft:#0d1a33;--shadow:none}
+html.st-skin[data-site=mmt][data-theme=dark] .side{border-right:1px solid #1c1c1c}
+
+/* ---------- Ôn thi Thực hành CSDL ---------- */
+html.st-skin[data-site=thcsdl]{color-scheme:light;
+ --bg:#ffffff;--ink:#172033;--mute:#68748a;--red:#315efb;--slate:#0b6e8a;--panel:#eaf0f8;--panel2:#f4f7fb;--rule:#e3e9f2;--str:#b3261e;--ok:#16834a}
+html.st-skin[data-site=thcsdl][data-theme=dark]{color-scheme:dark;
+ --bg:#050505;--ink:#f0f4fd;--mute:#a4afc3;--red:#347bff;--slate:#5fc9d8;--panel:#121212;--panel2:#0b0b0b;--rule:#252525;--str:#ff9d8f;--ok:#3fcf8e}
+html.st-skin[data-site=thcsdl] body{background:var(--bg)}
+html.st-skin[data-site=thcsdl] .tab{border-radius:8px;font-family:"Be Vietnam Pro",sans-serif;font-weight:800}
+html.st-skin[data-site=thcsdl] .card,html.st-skin[data-site=thcsdl] .figure,html.st-skin[data-site=thcsdl] .code,html.st-skin[data-site=thcsdl] details.sol{border-radius:12px;overflow:hidden}
+html.st-skin[data-site=thcsdl] .btn,html.st-skin[data-site=thcsdl] .chip{border-radius:10px}
+html.st-skin[data-site=thcsdl] h1,html.st-skin[data-site=thcsdl] h2{font-weight:800;letter-spacing:-.01em}
+
+/* ---------- Ôn thi Cơ sở dữ liệu ---------- */
+html.st-skin[data-site=csdl]{color-scheme:light;
+ --bg:#ffffff;--ink:#172033;--mut:#68748a;--blue:#315efb;--soft:#e8eefe;--soft2:#f4f7fb;--line:#e3e9f2;--red:#c92c3b;--green:#16834a;--code:#f4f7fb}
+html.st-skin[data-site=csdl][data-theme=dark]{color-scheme:dark;
+ --bg:#050505;--ink:#f0f4fd;--mut:#a4afc3;--blue:#347bff;--soft:#0d1a33;--soft2:#0e0e0e;--line:#252525;--red:#ff6b78;--green:#3fcf8e;--code:#0b0b0b}
+html.st-skin[data-site=csdl] h1,html.st-skin[data-site=csdl] h2{font-weight:800;letter-spacing:-.01em}
+html.st-skin[data-site=csdl][data-theme=dark] .btn{color:#fff}
+
+/* ---------- chung ---------- */
+html.st-skin[data-theme=dark] ::selection{background:#347bff55}
+html.st-skin.st-embed .top{position:sticky;top:0}
+html.st-skin .st-themefab{position:fixed;right:16px;bottom:16px;z-index:60;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line,var(--rule,#e3e9f2));background:var(--bg,#fff);color:var(--ink,#172033);box-shadow:0 8px 24px rgba(0,0,0,.12)}
