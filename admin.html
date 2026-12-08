@@ -1558,6 +1558,10 @@ Object.assign(window,{
  async yrDel(id){const y=yrs.find(x=>x.id===id);if(!y)return;const n=subjOf(id).length;if(!confirm(`Xóa ${yrName(y)}${n?` cùng ${n} môn học và toàn bộ nội dung bên trong`:''}? Không thể hoàn tác.`))return;const{error}=await sb.from('study_years').delete().eq('id',id);if(error){alert(error.message);return}if(yrCur===id)goHome();await loadPractices();renderHome()},
  async yrMoveSubj(id){if(!yrs.length){alert('Hãy tạo năm học trước rồi mới chuyển môn học vào.');return}const v=prompt('Chuyển môn học vào năm học nào? Nhập số:\n'+yrs.map((y,i)=>(i+1)+'. '+yrName(y)).join('\n'));if(v===null)return;const y=yrs[(+v)-1];if(!y){alert('Số không hợp lệ.');return}const{error}=await sb.from('study_folders').update({year_id:y.id}).eq('id',id);if(error){alert(error.message+(needSql(error.message)?SQLHINT:''));return}await loadFolders();renderHome()}
 });
+/* v91 · cầu nối cho tab Trực quan (studyt-visuals.js) */
+{const _r=pfRender;pfRender=function(){const v=pfTab==='visual';if(v)pfTab='quiz';try{_r.apply(this,arguments)}finally{if(v)pfTab='visual'}try{window.tqDecorate&&window.tqDecorate()}catch(e){console.warn('[truc-quan]',e)}};
+const _l=loadPractices;loadPractices=async function(){const r=await _l.apply(this,arguments);try{window.tqLoad&&await window.tqLoad()}catch(e){}return r};
+window.__pfBridge={get tab(){return pfTab},set tab(v){pfTab=v},get cur(){return pfCur},get pfs(){return pfs},render(){pfRender()}}}
 })();
 homeSetup();
 /* StudyT Aurora: read-only counters for the premium dashboard; no backend writes. */
@@ -4539,5 +4543,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <script src="./studyt-academic.js?v=77" defer></script>
 <script src="./studyt-course-admin.js?v=61" defer></script>
 <script src="./studyt-sidebar.js?v=77" defer></script>
+<link rel="stylesheet" href="./studyt-visuals.css?v=1">
+<script src="./studyt-visuals.js?v=2" defer></script>
 </body>
 </html>

@@ -1,0 +1,21 @@
+/* StudyT v91 — Bài ôn › Trực quan */
+.tq-tile{position:relative}
+.tq-tile .tq-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:rgba(49,94,251,.1);margin-bottom:8px}
+html[data-theme="dark"] .tq-tile .tq-ic{background:#0d1a33}
+.tq-note{margin:14px 2px 0;color:var(--muted,#68748a);font-size:13.5px}
+html body .tq-add{font-size:14px}
+html.tq-lock,html.tq-lock body{overflow:hidden!important}
+.tq-view{position:fixed;inset:0;z-index:2147483000;display:none;flex-direction:column;background:var(--bg,#f4f7fb)}
+.tq-view.on{display:flex;animation:tqIn .22s ease-out}
+@keyframes tqIn{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.tq-view.on{animation:none}}
+html[data-theme="dark"] .tq-view{background:#000}
+.tq-bar{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line,#e3e9f2);background:var(--panel,#fff);color:var(--ink,#172033)}
+html[data-theme="dark"] .tq-bar{background:#080808;border-color:#252525;color:#f0f4fd}
+.tq-t{flex:1;min-width:0;display:grid}.tq-t b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tq-t small{font-size:12px;color:var(--muted,#68748a)}
+.tq-acts{display:flex;gap:6px}
+html body .tq-view .tq-b{display:inline-grid;place-items:center;width:40px;height:40px;min-width:0!important;min-height:0!important;max-width:none!important;padding:0!important;border-radius:12px!important;border:1px solid var(--line,#e3e9f2)!important;background:transparent!important;color:inherit!important;font:600 17px/1 "Be Vietnam Pro",system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:none!important;transition:border-color .15s,transform .15s}
+html[data-theme="dark"] body .tq-view .tq-b{border-color:#252525!important}
+html body .tq-view .tq-b:hover{border-color:var(--primary,#315efb)!important;transform:translateY(-1px)}
+.tq-frame{flex:1;width:100%;border:0;display:block;background:inherit}
+.tq-view:fullscreen .tq-bar{display:none}

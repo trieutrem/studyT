@@ -1,3 +1,10 @@
+# StudyT v91 — Bài ôn có thêm “Trực quan”
+
+- Trong mỗi môn ở Bài ôn › Tài liệu đọc có thêm tab **Trực quan** ngay cạnh Trắc nghiệm và Tài liệu.
+- Ba trang ôn tập trực quan được đưa vào web (thư mục `truc-quan/`): Thực hành Mạng máy tính (NetLab), Thực hành Cơ sở dữ liệu, Cơ sở dữ liệu. Trang mở trong khung toàn trang (nút quay lại, mở tab mới, toàn màn hình), tự gắn vào môn có tên tương ứng.
+- Giao diện ba trang đồng bộ web chính: cùng phông Be Vietnam Pro, màu xanh chủ đạo, chế độ tối nền đen; đổi sáng/tối ở web chính thì trang trực quan đổi theo và ngược lại.
+- Mặc định **chưa công bố**: chỉ admin thấy. Admin bấm Công bố / Ẩn, Gỡ khỏi môn hoặc Gắn vào môn khác ngay trong tab. Cần chạy `supabase/migrations/20261208010000_study_visuals.sql` một lần để lưu trạng thái công bố.
+
 # StudyT v90 — Sáng/tối khắp nơi, Zen mới, bạn đồng hành nhiều thế hệ, English City siêu lớn
 
 - Giao diện sáng/tối: nút ☀️/🌙 trong Không gian tiếng Anh, trong Không gian học tập (StudyT Pro) và chế độ tập trung; Englishverse không còn bị ép nền tối, có bộ màu sáng riêng (kể cả phòng 3D ở Trung tâm).
