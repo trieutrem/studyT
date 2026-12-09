@@ -934,6 +934,8 @@
     sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 4.5, bottom: -2, near: .5, far: 20 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
     scene.add(sun);
     const rim = new T.DirectionalLight(0x9cc8ff, .9); rim.position.set(-5, 3, -4); scene.add(rim);
+    // v92: phản chiếu môi trường (trời + mặt trời) cho vật liệu → da, lá, vỏ cánh trông thật hơn
+    try { const pm = new T.PMREMGenerator(renderer), es = new T.Scene(); es.add(new T.Mesh(new T.SphereGeometry(10, 48, 24), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){vec3 n=normalize(p);vec3 c=mix(vec3(.3,.26,.2),vec3(.68,.82,1.),smoothstep(-.2,.6,n.y));c+=vec3(1.,.92,.78)*pow(max(dot(n,normalize(vec3(.5,.7,.35))),0.),36.)*7.;c+=vec3(.55,.75,1.)*pow(max(dot(n,normalize(vec3(-.6,.3,-.5))),0.),12.)*1.2;gl_FragColor=vec4(c,1.);}' }))); scene.environment = pm.fromScene(es, .02).texture; scene.environmentIntensity = .6; pm.dispose(); sun.shadow.radius = 4; } catch (_) {}
     const uniforms = { uTime: { value: 0 } };
     const world = new T.Group(); scene.add(world);
     const seed = opts.seed || 7;

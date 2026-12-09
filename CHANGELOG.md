@@ -1,3 +1,12 @@
+# StudyT v92 — Gọn hơn, không cho lưu trang, English City sống động, Nông trại bạn đồng hành
+
+- Chuột phải ở mọi trang hiện menu riêng (kính, sáng/tối theo web): Về trang chủ · Quay lại trang trước · Sao chép liên kết trang này · Tải lại trang này. Không còn “Lưu trang / Lưu ảnh / Xem nguồn”; chặn Ctrl+S, Ctrl+U, Ctrl+P và kéo ảnh ra ngoài.
+- Nút chỉ có biểu tượng (quay lại, mở tab mới, toàn màn hình, đóng…) bỏ khung bo góc, chỉ còn nền tròn mờ khi rê chuột.
+- Biểu mẫu gọn: Ôn tập thông minh có nút “+ Tạo”, Sổ tay “+ Thêm” (các nút lưu cách nhau), Lộ trình ôn thi “+ Tạo”, Nhật ký “+ Viết” — màn hình Nhật ký hiện “Các ngày trước”.
+- Tiến độ › Phiên học gần đây: bỏ “Xuất dữ liệu JSON”, thay bằng nút Xóa từng phiên và “Xóa lịch sử phiên học”.
+- English City: chọn giọng đọc Nam/Nữ (nút 👩/👨); bản đồ có nút 📍 mở danh sách điểm đến thay vì liệt kê hết; cửa kính tự trượt mở khi lại gần, đi thẳng vào cửa là vào (không cần phím E); nhà riêng: mua đồ xong phải chờ thời gian lắp đặt (giàn giáo + thanh tiến độ); ánh sáng phản chiếu môi trường, bóng mềm hơn, da/vải/tóc nhân vật dùng vật liệu vật lý.
+- Thành tích: mỗi lúc nuôi một bạn đồng hành; phải nuôi trưởng thành mới chọn được bạn mới; bạn cũ vẫn giữ, chọn lại là bắt đầu vòng đời tiếp. Thêm “Nông trại của bạn” gom mọi bạn đã nuôi — bấm vào để xem mô hình 3D xoay 360° và lịch sử các vòng đời. Cảnh 3D có phản chiếu môi trường cho chất liệu thật hơn.
+
 # StudyT v91 — Bài ôn có thêm “Trực quan”
 
 - Trong mỗi môn ở Bài ôn › Tài liệu đọc có thêm tab **Trực quan** ngay cạnh Trắc nghiệm và Tài liệu.

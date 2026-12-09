@@ -196,3 +196,20 @@ html body .ev-app .evx-motions button{text-align:left;min-height:0!important;max
 @media(max-width:820px){.evc-quests{display:none}.evc-mini{width:110px;height:110px}.evc-tl{max-width:calc(100% - 140px)}.evc-loc small{display:none}.evc-tools{max-width:calc(100% - 160px)}html body .evc .evc-tool{min-width:52px;padding:6px!important}.evc-tool span{display:none}.evc-help{display:none}.evc-panel,.evc-panel.creator{left:8px;right:8px;top:8px;bottom:8px;width:auto!important}.evc-panel.creator{top:auto;max-height:62%}.evc-prompt{bottom:160px!important}.wl-boxes,.evc-panel.lab .wl-boxes{grid-template-columns:repeat(3,1fr)}.wl-match{grid-template-columns:1fr 1fr}}
 @media(max-width:1280px) and (min-width:821px){html body .evc .evc-prompt{bottom:170px}.evc-help{bottom:150px}}
 @media(prefers-reduced-motion:reduce){.evc-panel,.evc-prompt,.evc-word,.wl-face{animation:none!important;transition:none!important}}
+/* v92: bản đồ + nút 📍 chọn điểm đến (chỉ icon) */
+.evc-mapwrap{position:relative;width:100%;max-width:440px;align-self:center}
+.evc-mapwrap .evc-bigmap{max-width:none;display:block}
+html body .evc .evc-destbtn{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:0!important;padding:0!important;display:grid;place-items:center;border-radius:999px!important;border:0!important;
+  background:rgba(255,255,255,.72)!important;color:#0f172a!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 6px 18px rgba(0,0,0,.22)!important;cursor:pointer;transition:transform .15s}
+html[data-theme=dark] body .evc .evc-destbtn{background:rgba(14,14,14,.72)!important;color:#f3f4f6!important}
+html body .evc .evc-destbtn:hover{transform:scale(1.06)}
+html body .evc .evc-destbtn.on{background:#347bff!important;color:#fff!important}
+.evc-legend.evc-dests{position:absolute;top:62px;right:10px;width:min(300px,calc(100% - 20px));max-height:calc(100% - 72px);overflow:auto;padding:12px;border-radius:18px;
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(15,23,42,.1);box-shadow:0 16px 40px rgba(0,0,0,.28);
+  opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;pointer-events:none;transition:.18s ease-out;z-index:3}
+html[data-theme=dark] .evc-legend.evc-dests{background:rgba(10,10,10,.8);border-color:rgba(255,255,255,.1)}
+.evc-legend.evc-dests.on{opacity:1;transform:none;pointer-events:auto}
+.evc-legend.evc-dests h5:first-child{margin-top:0}
+/* nhà: đồ đang lắp */
+html body .evc .evc-item.building{border-style:dashed;border-color:#347bff}
+html body .evc .evc-item.building em{color:#347bff}

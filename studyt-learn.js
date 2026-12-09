@@ -485,7 +485,7 @@
       mosquito: ['🦟', 'Muỗi', 'Đang đổ nước vào ao…', 'một chú muỗi bay cùng', 'muỗi bay vo ve.'],
       ladybug: ['🐞', 'Bọ rùa', 'Đang đặt trứng lên lá…', 'một bọ rùa nhỏ bay cùng', 'bọ rùa tung cánh bay.']
     };
-    function companionKind() { const d = D(); if (KINDS[d.companion]) return d.companion; const l = localStorage.getItem('studyt_companion'); return KINDS[l] ? l : 'tree'; }
+    function companionKind() { const d = D(); if (d.pets && KINDS[d.pets.active]) return d.pets.active; if (KINDS[d.companion]) return d.companion; const l = localStorage.getItem('studyt_companion'); return KINDS[l] ? l : 'tree'; }
     function ensureStage(kind, g, extras) {
       const key = P.key ? P.key() : '';
       if (gw.ctrl && gw.key !== key) { try { gw.ctrl.dispose(); } catch (_) {} gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false }; }
@@ -510,17 +510,19 @@
     }
     function renderBadges() {
       B.replaceChildren(); checkBadges(true); const s = stats(), d = D();
+      // v92: mỗi lúc nuôi MỘT bạn đồng hành; nuôi trưởng thành mới chọn được bạn mới; bạn cũ vẫn giữ trong Nông trại, chọn lại là sang vòng đời tiếp
+      if (!d.pets || !d.pets.by) { const k0 = companionKind(), g0 = d.gen && typeof d.gen.n === 'number' ? d.gen : { n: 1, start: 0, hist: [] }; const by = {}; by[k0] = { acc: 0, since: Math.min(g0.start || 0, s.xp), n: g0.n || 1, hist: [], done: false }; (g0.hist || []).forEach(x => { const k = KINDS[x.kind] ? x.kind : 'tree'; const pp = by[k] = by[k] || { acc: 0, since: null, n: 1, hist: [], done: true }; pp.hist.push({ n: x.n, at: x.at, xp: x.xp }); if (k !== k0) pp.n = Math.max(pp.n, (x.n || 1) + 1); }); d.pets = { active: k0, by }; save(); }
       const kind = companionKind();
-      // v90: mỗi lần trưởng thành hoàn toàn có thể gieo "thế hệ mới" → học mãi vẫn có thứ để nuôi
-      const gen = d.gen = d.gen && typeof d.gen.n === 'number' ? d.gen : { n: 1, start: 0, hist: [] }; if (gen.start > s.xp) gen.start = 0;
-      const xpRel = s.xp - gen.start, lvR = Math.floor(Math.sqrt(xpRel / 40)) + 1, g = growthOf({ level: lvR, lvPct: (xpRel - 40 * (lvR - 1) ** 2) / (40 * lvR ** 2 - 40 * (lvR - 1) ** 2) });
+      const pet = d.pets.by[kind] = d.pets.by[kind] || { acc: 0, since: s.xp, n: 1, hist: [], done: false }; if (pet.since == null || pet.since > s.xp) pet.since = s.xp;
+      const gen = { n: pet.n, hist: pet.hist };
+      const xpRel = (pet.acc || 0) + s.xp - pet.since, lvR = Math.floor(Math.sqrt(xpRel / 40)) + 1, g = growthOf({ level: lvR, lvPct: (xpRel - 40 * (lvR - 1) ** 2) / (40 * lvR ** 2 - 40 * (lvR - 1) ** 2) });
       const gotN = BADGES.filter(b => d.badges && d.badges[b[0]]).length;
       const st = window.StudyTGrow ? window.StudyTGrow.stageOf(kind, g) : { name: '', desc: '', next: null };
       // sức sống: nghỉ học nhiều ngày thì bạn đồng hành héo/mệt dần (không bao giờ mất tiến độ), học lại là hồi phục ngay
       const lastDay = Object.keys(s.byDay).filter(k => s.byDay[k] > 0).sort().pop();
       const away = lastDay ? Math.round((today0() - new Date(lastDay + 'T00:00:00')) / DAY) : 0;
       const vital = away <= 1 ? 1 : Math.max(.2, 1 - (away - 1) * .2);
-      ensureStage(kind, g, gotN + gen.hist.length * 2);
+      ensureStage(kind, g, gotN + pet.hist.length * 2);
       if (gw.host) gw.host.style.filter = vital < 1 ? 'saturate(' + (.3 + .7 * vital).toFixed(2) + ') brightness(' + (.78 + .22 * vital).toFixed(2) + ')' : '';
       const hero = make('section', 'gw-hero');
       const ov = make('div', 'gw-over');
@@ -530,8 +532,8 @@
         const bar = make('div', 'gw-bar'); const f = make('i'); f.style.width = Math.round(clamp01((xpRel - from) / Math.max(1, to - from)) * 100) + '%'; bar.append(f);
         ov.append(bar, make('small', 'gw-next', 'Còn ' + need + ' XP nữa đến giai đoạn "' + st.nextName + '"'));
       } else {
-        ov.append(make('small', 'gw-next', 'Đã trưởng thành hoàn toàn 🎉 Hãy gieo thế hệ mới để tiếp tục nuôi lớn — bạn cũ được lưu vào Vườn kỷ niệm.'));
-        const nb = btn('🌰 Gieo thế hệ ' + (gen.n + 1), () => { gen.hist.push({ kind, n: gen.n, at: Date.now(), xp: s.xp }); gen.n++; gen.start = s.xp; try { localStorage.removeItem(seenKey()); } catch (_) {} save(); confetti(); toast(KINDS[kind][0] + ' ' + KINDS[kind][1] + ' thế hệ ' + (gen.n - 1) + ' đã vào Vườn kỷ niệm. Bắt đầu thế hệ ' + gen.n + '!', 'ok'); if (gw.ctrl) { try { gw.ctrl.dispose(); } catch (_) {} } gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false }; renderBadges(); }, 'primary');
+        ov.append(make('small', 'gw-next', 'Đã trưởng thành hoàn toàn 🎉 Giờ bạn có thể chọn bạn đồng hành mới bên dưới, hoặc gieo thế hệ mới — bạn cũ vẫn ở trong Nông trại.'));
+        const nb = btn('🌰 Gieo thế hệ ' + (gen.n + 1), () => { pet.hist.push({ n: pet.n, at: Date.now(), xp: xpRel }); pet.n++; pet.since = s.xp; pet.acc = 0; pet.done = false; try { localStorage.removeItem(seenKey()); } catch (_) {} save(); confetti(); toast(KINDS[kind][0] + ' ' + KINDS[kind][1] + ' thế hệ ' + (gen.n - 1) + ' đã vào Vườn kỷ niệm. Bắt đầu thế hệ ' + gen.n + '!', 'ok'); if (gw.ctrl) { try { gw.ctrl.dispose(); } catch (_) {} } gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false }; renderBadges(); }, 'primary');
         nb.classList.add('gw-newgen'); ov.append(nb);
       }
       const vt = make('div', 'gw-vital' + (vital < .6 ? ' low' : vital < 1 ? ' mid' : '')); const vb = make('i'); const vf = make('u'); vf.style.width = Math.round(vital * 100) + '%'; vb.append(vf);
@@ -542,16 +544,25 @@
       fsb.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (gw.stage.requestFullscreen) gw.stage.requestFullscreen().catch(() => toast('Trình duyệt không cho phép toàn màn hình.', 'warn')); }); paintFs(); document.addEventListener('fullscreenchange', paintFs);
       const pick = make('div', 'gw-pick'); pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Chọn bạn đồng hành');
       Object.entries(KINDS).forEach(([k, [ic, lb]]) => {
-        const b = make('button', kind === k ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(kind === k)); b.title = lb; b.setAttribute('aria-label', lb);
-        b.append(make('span', 'gw-pic', ic), make('span', 'gw-plb', lb));
-        b.addEventListener('click', () => { if (companionKind() === k) return; D().companion = k; try { localStorage.setItem('studyt_companion', k); } catch (_) {} save(); renderBadges(); });
+        const other = d.pets.by[k], resumable = other && !other.done && (other.acc || 0) > 0, can = kind === k || st.next == null || resumable;
+        const b = make('button', (kind === k ? 'on' : '') + (can ? '' : ' lock')); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(kind === k)); b.title = can ? lb + (other ? ' · đã nuôi ' + other.hist.length + ' lần' : '') : lb + ' · khoá: nuôi ' + KINDS[kind][1].toLowerCase() + ' trưởng thành trước'; b.setAttribute('aria-label', b.title);
+        b.append(make('span', 'gw-pic', ic), make('span', 'gw-plb', lb)); if (!can) b.append(make('span', 'gw-lock', '🔒'));
+        b.addEventListener('click', () => { if (companionKind() === k) return;
+          if (!can) { toast('Hãy nuôi ' + KINDS[kind][0] + ' ' + KINDS[kind][1] + ' đến khi trưởng thành rồi mới chọn bạn mới nhé (còn ' + Math.max(0, xpForGrowth(1) - xpRel) + ' XP).', 'warn'); return; }
+          const P0 = d.pets.by;
+          if (st.next == null) { pet.hist.push({ n: pet.n, at: Date.now(), xp: xpRel }); pet.n++; pet.done = true; pet.acc = 0; } else { pet.acc = xpRel; }
+          pet.since = null; const nx = P0[k] = P0[k] || { acc: 0, since: null, n: 1, hist: [], done: false };
+          if (nx.done) { nx.done = false; nx.acc = 0; } nx.since = s.xp; d.pets.active = k; D().companion = k;
+          try { localStorage.setItem('studyt_companion', k); localStorage.removeItem(seenKey()); } catch (_) {} save();
+          if (gw.ctrl) { try { gw.ctrl.dispose(); } catch (_) {} } gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false };
+          toast(KINDS[k][0] + ' ' + KINDS[k][1] + (nx.hist.length ? ' bắt đầu vòng đời thứ ' + nx.n + '!' : ' là bạn đồng hành mới của bạn!'), 'ok'); renderBadges(); });
         pick.append(b);
       });
       gw.stage.querySelectorAll('.gw-over,.gw-pick,.gw-hint,.gw-fs').forEach(x => x.remove());
       gw.stage.append(ov, pick, fsb);
       hero.append(gw.stage);
       B.append(hero);
-      if (gen.hist.length) { const mem = make('section', 'stpro-card gw-memory'); mem.append(make('h3', '', '🌿 Vườn kỷ niệm'), make('p', 'stpro-muted', 'Những bạn đồng hành bạn đã nuôi lớn hoàn toàn. Mỗi thế hệ thêm 2 điều bất ngờ vào cảnh 3D.')); const row = make('div', 'gw-memrow'); gen.hist.slice().reverse().forEach(x => { const k = KINDS[x.kind] || KINDS.tree; const c = make('div', 'gw-mem'); c.append(make('span', 'gw-memic', k[0]), make('b', '', k[1] + ' · thế hệ ' + x.n), make('small', '', new Date(x.at).toLocaleDateString('vi-VN') + ' · ' + x.xp + ' XP')); row.append(c); }); mem.append(row); B.append(mem); }
+      farm(B, d, kind, g, s);
       const kp = make('div', 'gw-kpis');
       [['⭐', 'Cấp ' + s.level, s.xp + ' XP'], ['⏱️', fmtMin(s.totalMin), 'Tổng thời gian'], ['🔥', s.best + ' ngày', 'Chuỗi dài nhất'], ['🃏', s.reviews, 'Lượt ôn thẻ'], ['✅', s.tasksDone, 'Việc hoàn thành'], ['🏅', gotN + '/' + BADGES.length, 'Cột mốc']].forEach(([ic, v, t]) => { const k = make('div', 'gw-kpi'); k.append(make('span', 'gw-kic', ic), make('b', '', String(v)), make('small', '', t)); kp.append(k); });
       B.append(kp);
@@ -571,6 +582,33 @@
       });
       how.append(make('h3', 'gw-mtitle', 'Các cột mốc'), list);
       B.append(how);
+    }
+    // Nông trại chung: mọi bạn đồng hành đã nuôi; bấm vào để xem 3D 360° & lịch sử
+    function farm(B, d, kind, g, s) {
+      const by = d.pets.by, sec = make('section', 'stpro-card gw-farm'); sec.append(make('h3', '', '🏡 Nông trại của bạn'), make('p', 'stpro-muted', 'Tất cả bạn đồng hành bạn đã nuôi đều sống ở đây. Bấm vào từng bạn để xem mô hình 3D và các vòng đời.'));
+      const field = make('div', 'gw-field'); field.setAttribute('role', 'list');
+      const order = Object.keys(KINDS); let shown = 0;
+      order.forEach((k, idx) => { const pp = by[k]; const [ic, lb] = KINDS[k]; const had = !!pp && (pp.hist.length || k === kind || (pp.acc || 0) > 0);
+        const cell = make('button', 'gw-fcell' + (had ? '' : ' empty') + (k === kind ? ' cur' : '')); cell.type = 'button'; cell.setAttribute('role', 'listitem'); cell.style.setProperty('--i', idx);
+        const n = pp ? pp.hist.length : 0; cell.append(make('span', 'gw-fic', ic), make('b', '', lb), make('small', '', !had ? 'Chưa nuôi' : k === kind ? 'Đang nuôi · thế hệ ' + pp.n : 'Trưởng thành ' + n + ' lần'));
+        if (n) cell.append(make('i', 'gw-fbadge', '×' + n));
+        cell.addEventListener('click', () => had ? farmDetail(k, pp, k === kind ? g : 1, k === kind) : toast('Bạn chưa nuôi ' + lb.toLowerCase() + '. Khi bạn đồng hành hiện tại trưởng thành, hãy chọn ' + ic + ' ' + lb + '.', 'warn'));
+        field.append(cell); if (had) shown++; });
+      sec.append(field, make('p', 'gw-fsum', shown + '/' + order.length + ' loài · ' + Object.values(by).reduce((a, x) => a + x.hist.length, 0) + ' lần trưởng thành'));
+      B.append(sec);
+    }
+    function farmDetail(k, pp, growth, cur) {
+      const [ic, lb] = KINDS[k]; const dlg = make('div', 'gw-modal'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', lb);
+      const box = make('div', 'gw-mbox'); const hd = make('div', 'gw-mhd'); hd.append(make('b', '', ic + ' ' + lb + (cur ? ' · đang nuôi' : '')));
+      const x = make('button', 'gw-mx'); x.type = 'button'; x.setAttribute('aria-label', 'Đóng'); x.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; hd.append(x);
+      const view = make('div', 'gw-mview'); view.append(make('div', 'gw-loading', 'Đang dựng mô hình 3D…'));
+      const info = make('div', 'gw-minfo2'); const st = window.StudyTGrow ? window.StudyTGrow.stageOf(k, growth) : { name: '' };
+      info.append(make('p', '', (cur ? 'Giai đoạn hiện tại: ' : 'Hình dáng trưởng thành: ') + st.name), make('h4', '', 'Các vòng đời'));
+      const ul = make('ul', 'gw-gens'); pp.hist.slice().reverse().forEach(h0 => ul.append(make('li', '', 'Thế hệ ' + h0.n + ' · trưởng thành ' + new Date(h0.at).toLocaleDateString('vi-VN') + ' · ' + h0.xp + ' XP'))); if (cur) ul.prepend(make('li', 'now', 'Thế hệ ' + pp.n + ' · đang lớn')); if (!ul.children.length) ul.append(make('li', '', 'Chưa có vòng đời nào hoàn tất.'));
+      info.append(ul); box.append(hd, view, info); dlg.append(box); document.body.append(dlg);
+      let ctrl = null; const close = () => { try { ctrl && ctrl.dispose(); } catch (_) {} dlg.remove(); document.removeEventListener('keydown', esc); }; const esc = e => { if (e.key === 'Escape') close(); };
+      x.onclick = close; dlg.addEventListener('click', e => { if (e.target === dlg) close(); }); document.addEventListener('keydown', esc); setTimeout(() => x.focus(), 30);
+      if (window.StudyTGrow) window.StudyTGrow.mount(view, { kind: k, growth, from: growth, extras: pp.hist.length * 2, seed: userSeed() + k.length }).then(c => { ctrl = c; view.querySelector('.gw-loading')?.remove(); if (!dlg.isConnected) { try { c.dispose(); } catch (_) {} } }).catch(() => { view.replaceChildren(make('div', 'gw-loading gw-fail', 'Không tải được cảnh 3D.')); });
     }
     const STAGE_FROM = (kind, g) => { let f = 0; ((window.StudyTGrow && window.StudyTGrow.STAGES[kind]) || []).forEach(s => { if (g >= s[0]) f = s[0]; }); return f; };
     onShow.badges = renderBadges;

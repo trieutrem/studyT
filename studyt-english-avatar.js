@@ -16,11 +16,12 @@
 
   function build(T, look, opt) {
     opt = opt || {}; const L = Object.assign(def(look && look.sex), look || {}); const F = L.sex === 'f'; const detail = opt.detail !== false; const sh = !opt.lowQ;
-    const reg = opt.reg || (x => x); const mats = {};
-    const M = (c, r, extra) => { const k = c + '|' + r + '|' + (extra ? 1 : 0); if (!mats[k]) mats[k] = reg(new T.MeshStandardMaterial(Object.assign({ color: c, roughness: r == null ? .75 : r, metalness: 0 }, extra || {}))); return mats[k]; };
+    const reg = opt.reg || (x => x); const mats = {}; const phys = detail && sh; // v92: da/vải/tóc dùng vật liệu vật lý (ánh da, sợi vải) cho nhân vật gần
+    const M = (c, r, extra) => { const k = c + '|' + r + '|' + (extra ? 1 : 0); if (!mats[k]) mats[k] = reg(new (phys ? T.MeshPhysicalMaterial : T.MeshStandardMaterial)(Object.assign({ color: c, roughness: r == null ? .75 : r, metalness: 0 }, extra || {}))); return mats[k]; };
     const G = geo => reg(geo);
     const mesh = (geo, m, x, y, z, par) => { const o = new T.Mesh(G(geo), m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = sh; (par || root).add(o); return o; };
     const root = new T.Group(); const skin = M(L.skin, .58), top = M(L.tc, L.top === 'jacket' ? .55 : .85), bot = M(L.bc, .82), shoe = M(L.shoe, .45), hair = M(L.hc, .88);
+    if (phys) { Object.assign(skin, { roughness: .52, sheen: .45, sheenRoughness: .45, specularIntensity: .4 }); skin.sheenColor = new T.Color('#ffb59c'); [top, bot].forEach(m => { m.sheen = .9; m.sheenRoughness = .75; m.sheenColor = new T.Color(m.color).lerp(new T.Color('#ffffff'), .35); }); Object.assign(hair, { roughness: .5, sheen: 1, sheenRoughness: .35 }); hair.sheenColor = new T.Color(hair.color).lerp(new T.Color('#ffffff'), .5); Object.assign(shoe, { clearcoat: .55, clearcoatRoughness: .3 }); }
     const hipY = F ? .88 : .92, shY = F ? 1.38 : 1.43, hipX = F ? .095 : .1, shX = F ? .175 : .205;
     /* chân: hông → đùi → gối → ống → giày */
     const legs = [], knees = [];

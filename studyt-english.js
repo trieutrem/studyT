@@ -27,11 +27,18 @@
   const xpAt = n => 50 * n * (n - 1);
   const canSpeak = 'speechSynthesis' in window;
   let voicesCache = null;
-  function voiceFor(lang) { if (!canSpeak) return null; const vs = speechSynthesis.getVoices(); if (vs.length) voicesCache = vs; const all = voicesCache || vs; return all.find(v => v.lang === lang) || all.find(v => v.lang.replace('_', '-').startsWith(lang)) || all.find(v => v.lang.startsWith('en')) || null; }
+  // v92: chọn giọng Nam / Nữ (lưu trên máy); không có giọng đúng giới tính thì đổi cao độ
+  const V_F = /female|woman|zira|aria|jenny|samantha|susan|hazel|libby|sonia|emma|ava|allison|karen|moira|tessa|fiona|victoria|serena|kate|catherine|michelle|natasha|clara|google us english/i, V_M = /male|man|david|mark|guy|ryan|george|daniel|alex|fred|thomas|oliver|arthur|james|eric|christopher|roger|steffan|william|brian|google uk english male/i;
+  const voiceSex = v => V_F.test(v.name) ? 'f' : V_M.test(v.name) ? 'm' : '';
+  window.EVVoice = { get: () => { try { return localStorage.getItem('ev_voice_sex') === 'm' ? 'm' : 'f'; } catch (e) { return 'f'; } }, set: x => { try { localStorage.setItem('ev_voice_sex', x === 'm' ? 'm' : 'f'); } catch (e) {} }, sexOf: voiceSex };
+  function voiceFor(lang) { if (!canSpeak) return null; const vs = speechSynthesis.getVoices(); if (vs.length) voicesCache = vs; const all = voicesCache || vs; const want = window.EVVoice.get();
+    const same = all.filter(v => v.lang === lang), pre = all.filter(v => v.lang.replace('_', '-').startsWith(lang)), en = all.filter(v => v.lang.startsWith('en'));
+    for (const g of [same, pre, en]) { const hit = g.find(v => voiceSex(v) === want && /natural|online|neural/i.test(v.name)) || g.find(v => voiceSex(v) === want); if (hit) return hit; }
+    return same[0] || pre[0] || en[0] || null; }
   if (canSpeak) speechSynthesis.onvoiceschanged = () => { voicesCache = speechSynthesis.getVoices(); };
   function speak(text, o = {}) {
     if (!canSpeak) { toast('Trình duyệt này chưa hỗ trợ đọc thành tiếng.', 'warn'); return null; }
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = o.accent || S.set.accent; const v = voiceFor(u.lang); if (v) u.voice = v; u.rate = (o.rate || S.set.rate) * (o.slow ? .7 : 1);
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = o.accent || S.set.accent; const v = voiceFor(u.lang); if (v) u.voice = v; { const want = window.EVVoice.get(); if (!v || voiceSex(v) !== want) u.pitch = want === 'm' ? .72 : 1.18; } u.rate = (o.rate || S.set.rate) * (o.slow ? .7 : 1);
     if (o.onstart) u.onstart = o.onstart; u.onend = u.onerror = () => { if (o.onend) o.onend(); };
     speechSynthesis.speak(u); return u;
   }
