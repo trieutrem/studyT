@@ -1,3 +1,52 @@
+# StudyT v96 — Menu kiểu Mech, bản điện thoại, bảng lệnh và tiện ích
+
+- Thêm studyt-v96.js và studyt-v96.css; studyt-fx.js lên bản 3.
+- Thanh trên chỉ còn một nút sáng/tối; Tuyết chọn trong bảng giao diện.
+- Nhóm con trong menu chữ nhỏ hơn, không in đậm, có đường dẫn bên trái; mũi tên Học tập giống Thông tin chung và Khác.
+- Không gian mở danh sách ngay trong menu (Không gian học tập, Không gian tiếng Anh), không còn hộp chọn.
+- Nút thu gọn là mấu nhỏ ở mép menu như Mech: thu gọn còn cột biểu tượng, rê chuột vào thì menu mở ra tạm.
+- Nút có chiều sâu như phím bấm: viền dưới đậm, nhấc lên khi rê chuột, lún khi bấm.
+- Bảng giao diện có thêm: màu nhấn (xanh dương, tím, ngọc, cam, hồng) cho Sáng và Tối, tự ghép giao diện (màu nền, màu nhấn, nền động) và chép liên kết gửi bạn, âm thanh nhỏ (mặc định tắt). Tự đổi theo cả giờ: từ 19 giờ đến 6 giờ dùng Tối.
+- Điện thoại: gom nút thanh trên vào nút Thêm, thanh bốn nút ở đáy (Trang chủ, Bài ôn, Kỳ thi, Menu), bảng thành thẻ nhỏ, bảng chọn trượt từ dưới lên.
+- Ctrl+K mở bảng tìm trang, gõ không dấu cũng được.
+- Bấm thẻ ở trang chủ thì thẻ đó phóng thành trang mới.
+- Nút xem toàn màn hình trên thẻ có biểu đồ.
+- Khung chờ lấp lánh khi đang tải, trang trống có hình cuốn vở và cây bút chuyển động.
+- Tiêu đề lớn và con số dùng phông Saira; giao diện tối có quầng sáng nhẹ sau cảnh 3D và mục đang chọn.
+- Màn hình mở đầu chỉ hiện lần đầu vào trang; hướng dẫn lần đầu chỉ 3 đến 5 nút chính, bỏ qua được (xem lại trong Ctrl+K).
+- Huy hiệu khi đúng 5, 10, 20 câu liên tiếp, có pháo giấy (tắt khi giảm hiệu ứng).
+- Nút Tải ảnh kết quả sau khi nộp bài: ảnh 1200 x 630 có điểm, số câu đúng, vòng phần trăm.
+- Xem lại bài: câu trượt ra khi cuộn tới, thanh tiến độ bên phải ghi đang ở câu mấy.
+- Điện thoại: giữ tay vào câu hỏi hay đáp án thì hiện chữ phóng to.
+- Tải lại trang thì về đúng trang và vị trí cuộn đang xem.
+
+# StudyT v95 — Sáu giao diện, chuyển trang mượt, nút giảm hiệu ứng
+
+- Thêm studyt-fx-scenes.js chứa năm cảnh nền vẽ bằng canvas; studyt-fx.js và studyt-fx.css lên bản 2.
+- Nút bảng màu trên thanh trên mở bảng chọn sáu giao diện: Sáng, Tối (màu cũ), Tuyết, Bản vẽ, Bảng phấn, Tết.
+- Bản vẽ: giấy xanh kẻ ô, khung nét đôi góc vuông, hình dầm, mặt cắt, ống, giàn tự vẽ dần bằng nét trắng, con trỏ có đường gióng và toạ độ.
+- Bảng phấn: bảng xanh có vệt khăn lau, menu khung gỗ, khay phấn dưới thanh trên, chữ viết tay; hình và công thức viết dần rồi phai, bụi phấn rơi, con trỏ để lại nét phấn; sang trang thì khăn lau quét ngang.
+- Tết: giấy điệp, menu đỏ, lồng đèn dưới thanh trên, cành đào và cành mai đung đưa, cánh hoa rơi theo gió con trỏ, chậu mai, bánh chưng, bao lì xì ở chân menu.
+- Tự đổi theo mùa (bật sẵn): 15 đến 26/12 dùng Tuyết, 20 tháng Chạp đến mùng 7 Tết dùng Tết. Chọn tay thì tắt tự đổi.
+- Chuyển trang: menu và thanh trên đứng yên, nội dung cũ mờ lên, nội dung mới trượt vào, các khối hiện lần lượt. Áp cho menu chính và Không gian học tập.
+- Nút giảm hiệu ứng (tia sét) trên thanh trên và trong bảng chọn: nền đứng yên, tắt lớp tuyết/hoa phía trước, viền sáng, làm mờ và mọi chuyển động lặp. Máy đặt giảm chuyển động cũng được đối xử như vậy.
+- Lựa chọn Tuyết cũ ở v94 vẫn được giữ.
+
+# StudyT v94 — Hiệu ứng theo Mech Solver AI
+
+- Thêm studyt-fx.js và studyt-fx.css ở mọi trang chính.
+- Nền là tấm lưới ô vuông đàn hồi, võng xuống dưới con trỏ rồi dao động tắt dần.
+- Nút Tuyết cạnh nút sáng/tối: đồi thông có đèn, tuyết rơi bị gió con trỏ thổi lệch, bông tuyết sáu cánh, tuyết đọng trên thẻ và nút (rê chuột vào nút thì tuyết rơi), dây đèn dưới thanh trên, người tuyết ở chân menu. Tự bật từ 15 đến 26/12 nếu chưa chọn.
+- Đổi sáng/tối hay bật Tuyết: màu mới loang tròn từ nút vừa bấm.
+- Viền thẻ sáng lên theo con trỏ; nút nhấc lên khi rê chuột, lún khi bấm. Máy đặt giảm chuyển động thì tắt hết.
+
+# StudyT v93 — Khung giao diện theo Mech Solver AI, giữ màu cũ
+
+- Thêm studyt-mech.css và studyt-mech.js, nạp sau cùng ở mọi trang chính (học viên, quản trị, phòng học, chia sẻ, đăng ký học phần).
+- Thẻ phẳng viền mảnh bo 8px, bỏ kính mờ và đổ bóng; nút và ô nhập cao 40px bo 6px; mục điều hướng cao 44px, mục đang chọn tô một màu.
+- Icon thanh điều hướng đổi sang nét mảnh một màu thay cho icon 3D và emoji.
+- Màu sáng/tối giữ nguyên như bản trước. Trang Trực quan và English chỉ đổi bo góc, không đổi màu.
+
 # StudyT v92 — Gọn hơn, không cho lưu trang, English City sống động, Nông trại bạn đồng hành
 
 - Chuột phải ở mọi trang hiện menu riêng (kính, sáng/tối theo web): Về trang chủ · Quay lại trang trước · Sao chép liên kết trang này · Tải lại trang này. Không còn “Lưu trang / Lưu ảnh / Xem nguồn”; chặn Ctrl+S, Ctrl+U, Ctrl+P và kéo ảnh ra ngoài.

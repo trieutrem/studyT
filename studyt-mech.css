@@ -1,0 +1,174 @@
+/* StudyT v93 — khung giao diện theo Mech Solver AI (giữ nguyên màu cũ của StudyT): thẻ phẳng viền mảnh bo 8px,
+   nút và ô nhập cao 40px bo 6px, mục điều hướng cao 44px, icon nét mảnh, không kính mờ/đổ bóng. Nạp CUỐI CÙNG. */
+
+
+/* ---------- 1. bộ màu: dùng lại màu cũ của StudyT (nova), chỉ đổi khung theo Mech ---------- */
+html:root,html:root[data-theme]{
+  --m-bg:var(--nv-bg);--m-card:var(--nv-surface);--m-fg:var(--nv-ink);--m-pri:var(--nv-blue);--m-pri-fg:#ffffff;--m-pri-h:var(--nv-blue-2);
+  --m-sec:var(--nv-hover);--m-muted:var(--nv-surface-2);--m-mfg:var(--nv-muted);--m-ink2:var(--nv-ink-2);--m-faint:var(--nv-muted);--m-border:var(--nv-line);
+  --m-input:color-mix(in srgb,var(--nv-line) 82%,var(--nv-ink) 18%);
+  --m-navy:#ffffff;--m-side:var(--nv-ink-2);--m-side-m:var(--nv-muted);--m-side-h:var(--nv-hover);--m-side-hi:var(--nv-hover-ink);--m-side-line:var(--nv-line);
+  --m-ok:var(--nv-green);--m-r:6px;--m-rl:8px;
+  --nv-r-sm:6px!important;--nv-r:8px!important;--nv-r-lg:8px!important;--nv-r-xl:10px!important;
+  --nv-sh-1:none!important;--nv-sh-2:none!important;
+}
+html:root[data-theme="dark"]{--m-navy:#000000;--m-side-line:#262626}
+
+/* ---------- 2. chữ ---------- */
+html[data-theme] body{font-family:"Be Vietnam Pro",system-ui,sans-serif!important;-webkit-font-smoothing:antialiased}
+html[data-theme] body :is(h1,h2,h3){text-wrap:balance}
+
+/* ---------- 3. thanh bên ---------- */
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs{background:var(--m-navy)!important;background-image:none!important;border-right:1px solid var(--m-side-line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--m-side)!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs :is(.study-sidebar-header){border-bottom:1px solid var(--m-side-line)!important;background:transparent!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs .stux-brand :is(strong){color:var(--m-fg)!important;letter-spacing:.04em;font-weight:700!important;text-transform:uppercase;font-size:15px!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs .stux-brand :is(small){color:var(--m-side-m)!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;font-size:12px!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs .stux-brand img{width:36px!important;height:36px!important;border-radius:6px!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs :is(#study-sidebar-toggle,.study-settings-back){color:var(--m-side)!important;border-radius:6px!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs :is(#study-sidebar-toggle,.study-settings-back):hover{background:var(--m-side-h)!important;color:var(--m-side-hi)!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs :is(#homeTabs > button,.study-other > .study-other-toggle,.nv-subs > button,.study-other-items > button,.academic-nav button){
+  min-height:44px!important;height:auto!important;border-radius:6px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--m-side)!important;font-weight:500!important;font-size:14px!important;transform:none!important;gap:12px!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs :is(#homeTabs > button,.study-other > .study-other-toggle,.nv-subs > button,.study-other-items > button) span:not(.ic):not(.mx){color:inherit!important;font-weight:inherit!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs :is(.nv-subs > button,.study-other-items > button){min-height:38px!important;font-size:13.5px!important;padding-left:44px!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs :is(#homeTabs > button,.study-other > .study-other-toggle,.nv-subs > button,.study-other-items > button):hover:not(.on):not([aria-current="page"]){background:var(--m-side-h)!important;color:var(--m-side-hi)!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs :is(#homeTabs > button.on,#homeTabs > button[aria-current="page"],.nv-subs > button.on,.study-other-items > button.on,.study-other.is-expanded > .study-other-toggle.on){background:var(--m-pri)!important;color:var(--m-pri-fg)!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs :is(#homeTabs > button.on,.nv-subs > button.on,.study-other-items > button.on) *{color:var(--m-pri-fg)!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs :is(.study-other.is-expanded > .study-other-toggle:not(.on),#homeTabs > button[aria-expanded="true"]:not(.on)){background:var(--m-side-h)!important;color:var(--m-side-hi)!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs .ic{width:18px!important;height:18px!important;min-width:18px!important;display:inline-grid!important;place-items:center;background:none!important;box-shadow:none!important;filter:none!important;font-size:16px!important;transform:none!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs .ic svg.mx{width:18px;height:18px;display:block}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs .study-other-chevron{color:var(--m-side-m)!important;opacity:1!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs.home-tabs :is(.nv-subs,.study-other-items){background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs .stux-sidefoot{background:var(--m-side-h)!important;border:1px solid var(--m-side-line)!important;border-radius:8px!important;box-shadow:none!important;color:var(--m-side)!important;padding:10px 12px!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs .stux-sidefoot>img{width:40px!important;animation:none!important;filter:none!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs .stux-sidefoot strong{color:var(--m-side)!important;font-weight:600!important;font-size:13px!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs .room-entry :is(b,em,.badge,small){background:var(--m-sec)!important;color:var(--m-pri)!important;border-radius:6px!important}
+
+/* ---------- 4. thanh trên ---------- */
+html[data-theme] body #landingView#landingView #stux-topbar{background:var(--m-card)!important;border:1px solid var(--m-border)!important;border-radius:8px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-height:56px}
+html[data-theme] body #landingView#landingView #stux-topbar :is(.stux-search-trigger,input[type=search],.stux-search){background:var(--m-card)!important;border:1px solid var(--m-input)!important;border-radius:6px!important;box-shadow:none!important;color:var(--m-mfg)!important;height:40px!important}
+html[data-theme] body #landingView#landingView #stux-topbar :is(.stux-tool-btn,button:not(.stux-search-trigger)){background:transparent!important;border:0!important;border-radius:6px!important;box-shadow:none!important;color:var(--m-ink2)!important}
+html[data-theme] body #landingView#landingView #stux-topbar :is(.stux-tool-btn,button:not(.stux-search-trigger)):hover{background:var(--m-sec)!important;color:var(--m-fg)!important}
+html[data-theme] body #landingView#landingView #stux-topbar select{background-color:var(--m-card)!important;border:1px solid var(--m-input)!important;border-radius:6px!important;box-shadow:none!important;color:var(--m-fg)!important;height:40px}
+html[data-theme] body #landingView#landingView #stux-topbar :is(.stux-avatar,[class*=avatar]){border-radius:6px!important;background:var(--m-pri)!important;color:var(--m-pri-fg)!important;box-shadow:none!important}
+
+/* ---------- 5. thẻ / khung ---------- */
+html[data-theme] body :is(#landingView#landingView,#stpro-shell,#authView,.modal,body) :is(.stux-glass-card,.stst-card,.stux-progress-card,.stux-stat-card,.stux-feature-card,.stux-banner,.panel,.subj,.mode-card,.dsh-card,.news-item,.enrollment-panel,.stpro-card,.stn-card,.card,.box,.pf-card,.yr-card,.academic-card,.study-mail-card,.gw-kpi,.gw-mile,.stn-badge-card){
+  background:var(--m-card)!important;background-image:none!important;border:1px solid var(--m-border)!important;border-radius:8px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--m-fg)!important}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell) :is(.stux-glass-card,.stpro-card,.panel,.stst-card,.stux-progress-card) :is(h2,h3){color:var(--m-fg)!important;font-weight:650!important}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell) :is(.stux-stat-card,.stux-feature-card,.subj,.mode-card,.news-item,button.stpro-item):hover{border-color:var(--m-pri)!important;transform:none!important;box-shadow:none!important}
+/* chữ phụ */
+html[data-theme] body :is(#landingView#landingView,#stpro-shell) :is(.stpro-muted,.muted,small,.stux-muted,.stux-sub){color:var(--m-mfg)}
+/* thẻ số liệu: icon trên nền nhạt, không còn màu loè loẹt */
+html[data-theme] body #landingView#landingView .stux-stat-card :is(.stux-stat-icon){width:40px!important;height:40px!important;border-radius:6px!important;background:var(--m-sec)!important;display:grid!important;place-items:center;filter:none!important;color:var(--m-pri)!important}
+html[data-theme] body #landingView#landingView .stux-stat-card :is(strong,b,.stux-stat-value){color:var(--m-fg)!important}
+
+
+/* ---------- 7. nút ---------- */
+html[data-theme] body :is(#landingView#landingView,#stpro-shell,.modal,#authView) :is(button.primary,.btn-primary,.primary:is(button,a),.stux-progress-link,.stux-primary,a.stux-btn){
+  background:var(--m-pri)!important;background-image:none!important;color:var(--m-pri-fg)!important;border:1px solid transparent!important;border-radius:6px!important;box-shadow:none!important;font-weight:600!important;min-height:40px;transform:none!important}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell,.modal,#authView) :is(button.primary,.btn-primary,.primary:is(button,a),.stux-progress-link,.stux-primary,a.stux-btn):hover{background:var(--m-pri-h)!important}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell,.modal,#authView) :is(button.ghost,button.secondary,.btn-ghost,.stpro-btn:not(.primary)){
+  background:var(--m-card)!important;background-image:none!important;color:var(--m-fg)!important;border:1px solid var(--m-input)!important;border-radius:6px!important;box-shadow:none!important;font-weight:500!important;transform:none!important}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell,.modal,#authView) :is(button.ghost,button.secondary,.btn-ghost,.stpro-btn:not(.primary)):hover{background:var(--m-sec)!important}
+html[data-theme] body #stpro-shell .stpro-row > button:not(.primary):not(.v92-ic),html[data-theme] body #stpro-shell .stpro-item button:not(.primary):not(.v92-ic){background:var(--m-card)!important;border:1px solid var(--m-input)!important;border-radius:6px!important;box-shadow:none!important;color:var(--m-fg)!important}
+html[data-theme] body #stpro-shell .stpro-row > button:not(.primary):not(.v92-ic):hover{background:var(--m-sec)!important}
+html[data-theme] body #stpro-shell button.primary{background:var(--m-pri)!important;color:var(--m-pri-fg)!important;border-color:transparent!important;border-radius:6px!important;box-shadow:none!important}
+html[data-theme] body .v92-add{background:var(--m-pri)!important;color:var(--m-pri-fg)!important;border-radius:6px!important;box-shadow:none!important;padding:0 16px 0 12px!important;height:40px}
+html[data-theme] body .v92-add:hover{background:var(--m-pri-h)!important;transform:none}
+html[data-theme] body .v92-ic:not(.tq-b){border-radius:6px!important}
+/* chip / nhãn */
+html[data-theme] body :is(#landingView#landingView,#stpro-shell) :is(.stpro-pill,.stn-chip,.stux-chip,.chip,.tag,.pill){border-radius:6px!important;background:var(--m-sec)!important;color:var(--m-pri)!important;border:0!important;box-shadow:none!important}
+
+/* ---------- 8. ô nhập ---------- */
+html[data-theme] body :is(#landingView#landingView,#stpro-shell,.modal,#authView) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){
+  background-color:var(--m-card)!important;color:var(--m-fg)!important;border:1px solid var(--m-input)!important;border-radius:6px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font-size:15px}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell,.modal,#authView) :is(input,select,textarea):focus{border-color:var(--m-pri)!important;outline:2px solid color-mix(in srgb,var(--m-pri) 35%,transparent)!important;outline-offset:0}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell,.modal,#authView) :is(input,textarea)::placeholder{color:var(--m-faint)!important}
+html[data-theme] body :is(input[type=checkbox],input[type=radio],input[type=range],progress){accent-color:var(--m-pri)}
+
+/* ---------- 9. không gian học tập (StudyT Pro): thanh bên navy, thanh trên phẳng ---------- */
+html[data-theme] body #stpro-app.stn-app .stn-side{background:var(--m-navy)!important;border-right:1px solid var(--m-side-line)!important;box-shadow:none!important;color:var(--m-side)!important}
+html[data-theme] body #stpro-app.stn-app .stn-side :is(button[data-tab]){min-height:44px!important;border-radius:6px!important;background:transparent!important;color:var(--m-side)!important;border:0!important;font-weight:500!important;box-shadow:none!important}
+html[data-theme] body #stpro-app.stn-app .stn-side button[data-tab]:hover:not([aria-selected="true"]){background:var(--m-side-h)!important;color:var(--m-side-hi)!important}
+html[data-theme] body #stpro-app.stn-app .stn-side button[data-tab][aria-selected="true"]{background:var(--m-pri)!important;color:var(--m-pri-fg)!important}
+html[data-theme] body #stpro-app.stn-app .stn-side button[data-tab][aria-selected="true"] *{color:var(--m-pri-fg)!important}
+html[data-theme] body #stpro-app.stn-app .stn-side :is(h1,h2,h3,b,strong,.stn-brand){color:var(--m-fg)!important}
+html[data-theme] body #stpro-app.stn-app .stn-side :is(small,.stn-sec,.stn-group,p){color:var(--m-side-m)!important}
+html[data-theme] body #stpro-app.stn-app .stn-side :is(.stn-level,.stn-autobak){background:var(--m-side-h)!important;border:1px solid var(--m-side-line)!important;border-radius:8px!important;color:var(--m-side)!important}
+html[data-theme] body #stpro-app.stn-app .stn-side .stn-lvbar{background:var(--m-muted)!important}
+html[data-theme] body #stpro-app.stn-app .stn-side .stn-lvbar i{background:var(--m-pri)!important}
+html[data-theme] body #stpro-app.stn-app :is(.stn-top,.stpro-head,header.stn-head){background:var(--m-card)!important;border-bottom:1px solid var(--m-border)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme] body #stpro-shell :is(.stpro-item,.stn-jitem,.stpro-empty){border-radius:8px!important;box-shadow:none!important}
+html[data-theme] body #stpro-shell .stpro-item{background:var(--m-card)!important;border:1px solid var(--m-border)!important}
+html[data-theme] body #stpro-shell .stpro-empty{background:var(--m-muted)!important;border:1px dashed var(--m-input)!important;color:var(--m-mfg)!important}
+html[data-theme] body #stpro-shell .stpro-meter{background:var(--m-muted)!important;border-radius:6px!important}
+html[data-theme] body #stpro-shell .stpro-meter i{background:var(--m-pri)!important;border-radius:6px!important}
+
+/* ---------- 10. bảng ---------- */
+html[data-theme] body :is(#landingView#landingView,#stpro-shell) table{font-variant-numeric:tabular-nums}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell) :is(th){background:var(--m-muted)!important;color:var(--m-ink2)!important;border-color:var(--m-border)!important}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell) :is(td){border-color:var(--m-border)!important}
+
+/* ---------- 11. hộp thoại ---------- */
+html[data-theme] body :is(.modal,.qm-modal,[role=dialog]:not(.v92-menu):not(.tq-view):not(.gw-modal)) > :is(.modal-card,.box,.card,div:first-child){border-radius:8px}
+html[data-theme] body .v92-menu{background:var(--m-card)!important;border:1px solid var(--m-border)!important;border-radius:8px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 12px 32px rgba(10,28,56,.18)!important}
+html[data-theme="dark"] body .v92-menu{box-shadow:0 12px 32px rgba(0,0,0,.6)!important}
+html[data-theme] body .v92-mi{border-radius:6px!important}
+html[data-theme] body .v92-toast{background:var(--m-strong,#0a1c38)!important;color:#fff!important;border:0!important;border-radius:6px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme="dark"] body .v92-toast{background:#ececef!important;color:#0b0b0c!important}
+html[data-theme] body .gw-mbox{background:var(--m-card)!important;border:1px solid var(--m-border)!important;border-radius:8px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme] body .gw-modal{background:rgb(10 28 56 / .55)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme="dark"] body .gw-modal{background:rgb(0 0 0 / .72)!important}
+html[data-theme] body .gw-fcell{background:var(--m-card)!important;border:1px solid var(--m-border)!important;border-radius:8px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:var(--m-fg)!important;animation:none!important}
+html[data-theme] body .gw-fcell:hover{border-color:var(--m-pri)!important;transform:none}
+html[data-theme] body .gw-field{background:var(--m-muted)!important;box-shadow:none!important;border:1px solid var(--m-border);border-radius:8px!important}
+html[data-theme] body .gw-gens li{border-radius:6px!important;background:var(--m-muted)!important}
+
+/* ---------- 12. khung Trực quan ---------- */
+html[data-theme] body .tq-bar{background:var(--m-card)!important;border-bottom:1px solid var(--m-border)!important;color:var(--m-fg)!important;height:56px}
+html[data-theme] body .tq-view{background:var(--m-bg)!important}
+html body .tq-view .tq-b{border-radius:6px!important}
+
+/* ---------- 13. trang đăng nhập / giới thiệu ---------- */
+html[data-theme] body #authView :is(.auth-card,.login-card,form){border-radius:8px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ---------- 14. bớt hiệu ứng trang trí ---------- */
+html[data-theme] body #landingView#landingView :is(.stux-hero-pig,.stux-feature-img img){animation:none!important}
+@media (prefers-reduced-motion:reduce){html[data-theme] body *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---------- 15. tinh chỉnh trang chủ ---------- */
+/* cảnh 3D trong khối chào cần nền trời sáng phía sau (canvas trong suốt) → nền phẳng xanh nhạt, chỉ khung chữ là navy */
+/* ô tìm kiếm: chỉ một viền */
+html[data-theme] body #landingView#landingView #stux-topbar .stux-search-trigger :is(input,input[type=search]){border:0!important;outline:0!important;background:transparent!important;height:auto!important;box-shadow:none!important;padding-left:0!important}
+html[data-theme] body #landingView#landingView #stux-topbar .stux-search-trigger:focus-within{border-color:var(--m-pri)!important;outline:2px solid color-mix(in srgb,var(--m-pri) 35%,transparent)!important}
+html[data-theme] body #landingView#landingView #stux-topbar .stux-search-trigger svg{color:var(--m-faint)!important}
+/* vòng tiến độ */
+html[data-theme] body #landingView#landingView .stux-glow-dot{background:var(--m-ok)!important;box-shadow:none!important;animation:none!important}
+/* chip trạng thái */
+html[data-theme] body #landingView#landingView .stst-card :is(.stst-chip,.stst-chips > *,[class*=chip]){border-radius:6px!important;background:var(--m-muted)!important;border:1px solid var(--m-border)!important;box-shadow:none!important;color:var(--m-fg)!important}
+html[data-theme] body #landingView#landingView .stst-card :is(button,a):not([class*=chip]){border-radius:6px!important;box-shadow:none!important}
+html[data-theme] body #landingView#landingView .stst-card :is([class*=ring],[class*=donut]){box-shadow:none!important}
+
+/* ---------- 16. link phụ & nhãn số liệu ---------- */
+html[data-theme] body #landingView#landingView :is(.stux-section-heading,.stux-panel-title,.stux-card-head,.stux-glass-card > header) :is(a,button:not(.v92-ic)){color:var(--m-pri)!important;background:transparent!important;border:0!important;box-shadow:none!important;font-weight:600!important}
+html[data-theme] body #landingView#landingView :is(.stux-section-heading,.stux-panel-title) :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}
+html[data-theme] body #landingView#landingView .stux-stat-card em{border-radius:6px!important;background:var(--m-sec)!important;color:var(--m-mfg)!important;box-shadow:none!important;font-style:normal}
+html[data-theme] body #landingView#landingView .stux-feature-card :is(img,.stux-feature-img){filter:none!important}
+html[data-theme] body #landingView#landingView :is(.stux-glass-card,.stux-stat-card) :is([class*=glow],[class*=shine]){box-shadow:none!important}
+
+/* ---------- 17. không gian học tập: mục đang chọn, khối chào ---------- */
+html[data-theme] body #stpro-app.stn-app #stpro-tabs#stpro-tabs button[data-tab]{background:transparent!important;color:var(--m-side)!important;border-radius:6px!important;min-height:44px}
+html[data-theme] body #stpro-app.stn-app #stpro-tabs#stpro-tabs button[data-tab]:hover:not([aria-selected="true"]){background:var(--m-side-h)!important;color:var(--m-side-hi)!important}
+html[data-theme] body #stpro-app.stn-app #stpro-tabs#stpro-tabs button[aria-selected="true"]{background:var(--m-pri)!important;color:var(--m-pri-fg)!important}
+html[data-theme] body #stpro-app.stn-app #stpro-tabs#stpro-tabs button[aria-selected="true"] *{color:var(--m-pri-fg)!important}
+html[data-theme] body #stpro-app.stn-app #stpro-tabs#stpro-tabs button::before{display:none!important}
+
+/* ---------- 18. English: giữ màu cũ, chỉ bo góc và bỏ đổ bóng ---------- */
+html body .ev-app .ev-nav{border-radius:6px!important}
+html body .ev-app :is(.ev-card){border-radius:8px!important;box-shadow:none!important}
+html body .ev-app :is(.ev-btn,.ev-play,.ev-opt,.ev-fb,.ev-ans){border-radius:6px!important;box-shadow:none!important}
+html body .ev-app .ev-chip{border-radius:6px!important}
+/* thành phố 3D: bảng nổi phẳng, bo 8px */
+html body .evc .evc-panel{background:var(--m-card)!important;border:1px solid var(--m-border)!important;border-radius:8px!important;box-shadow:0 12px 32px rgba(10,28,56,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--m-fg)!important}
+html body .evc :is(.evc-tool,.evc-destbtn){border-radius:6px!important;background:var(--m-card)!important;border:1px solid var(--m-border)!important;color:var(--m-fg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .evc .evc-legend.evc-dests{background:var(--m-card)!important;border:1px solid var(--m-border)!important;border-radius:8px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--m-fg)!important}

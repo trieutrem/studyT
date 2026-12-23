@@ -8,7 +8,7 @@ html.st-skin[data-site=mmt]{color-scheme:light;
  --navy:#0f1729;--navy2:#18233b;--pri:#315efb;--pri2:#2448cf;--pri-soft:#e8eefe;--pri-ink:#2448cf;
  --ok:#16834a;--ok-soft:#e8f8ef;--warn:#9a5b00;--warn-soft:#fff3df;--bad:#c92c3b;--bad-soft:#fff0f1;
  --ext:#0b7285;--ext-soft:#e0f4f6;--doc:#315efb;--doc-soft:#e8eefe;
- --shadow:0 1px 2px rgba(30,48,90,.05),0 10px 30px rgba(30,48,90,.07)}
+ --shadow:none}
 html.st-skin[data-site=mmt][data-theme=dark]{color-scheme:dark;
  --bg:#000000;--surface:#080808;--surface2:#0e0e0e;--ink:#f0f4fd;--muted:#a4afc3;--line:#252525;
  --navy:#050505;--navy2:#111111;--pri:#347bff;--pri2:#5b93ff;--pri-soft:#0d1a33;--pri-ink:#9dbcff;
@@ -23,8 +23,8 @@ html.st-skin[data-site=thcsdl][data-theme=dark]{color-scheme:dark;
  --bg:#050505;--ink:#f0f4fd;--mute:#a4afc3;--red:#347bff;--slate:#5fc9d8;--panel:#121212;--panel2:#0b0b0b;--rule:#252525;--str:#ff9d8f;--ok:#3fcf8e}
 html.st-skin[data-site=thcsdl] body{background:var(--bg)}
 html.st-skin[data-site=thcsdl] .tab{border-radius:8px;font-family:"Be Vietnam Pro",sans-serif;font-weight:800}
-html.st-skin[data-site=thcsdl] .card,html.st-skin[data-site=thcsdl] .figure,html.st-skin[data-site=thcsdl] .code,html.st-skin[data-site=thcsdl] details.sol{border-radius:12px;overflow:hidden}
-html.st-skin[data-site=thcsdl] .btn,html.st-skin[data-site=thcsdl] .chip{border-radius:10px}
+html.st-skin[data-site=thcsdl] .card,html.st-skin[data-site=thcsdl] .figure,html.st-skin[data-site=thcsdl] .code,html.st-skin[data-site=thcsdl] details.sol{border-radius:8px;overflow:hidden}
+html.st-skin[data-site=thcsdl] .btn,html.st-skin[data-site=thcsdl] .chip{border-radius:6px}
 html.st-skin[data-site=thcsdl] h1,html.st-skin[data-site=thcsdl] h2{font-weight:800;letter-spacing:-.01em}
 
 /* ---------- Ôn thi Cơ sở dữ liệu ---------- */
