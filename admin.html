@@ -3,6 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script id="st-boot-js">/* v98: đã đăng nhập thì tải lại không hiện màn đăng nhập, chờ mở lại đúng chỗ đang xem */
+(()=>{const r=document.documentElement,g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};let look=g('st_look'),m=g('qm_theme_preference')||'light';
+const dark=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=dark?'dark':'light';
+let bg={snow:'#0a2417',blue:'#0a2a52',chalk:'#1d3b30',tet:'#fdf1dc'}[look]||(dark?'#000':'#f4f7fb');if(look==='custom')try{bg=JSON.parse(g('st_look_custom')).bg||bg}catch(e){}
+r.style.setProperty('--boot-bg',bg);let done=0;
+window.StudyTBoot={end(){if(done)return;done=1;r.classList.add('st-boot-out');r.classList.remove('st-boot');setTimeout(()=>r.classList.remove('st-boot-out'),320)},get on(){return r.classList.contains('st-boot')}};
+let t=null;try{t=JSON.parse(g('qm-admin-auth')||'null')}catch(e){}
+if(t&&(t.refresh_token||t.access_token)&&!window.__stRecovery){r.classList.add('st-boot');setTimeout(()=>window.StudyTBoot.end(),15000)}})();</script>
+<style>html.st-boot,html.st-boot body{overflow:hidden!important}html.st-boot #authView{display:none!important}html.st-boot::before,html.st-boot-out::before{content:"";position:fixed;inset:0;z-index:2147483600;background:var(--boot-bg)}html.st-boot-out::before{opacity:0;transition:opacity .28s;pointer-events:none;animation:stBootOut .28s}@keyframes stBootOut{from{opacity:1}}
+html.st-boot::after{content:"";position:fixed;left:0;top:0;height:3px;width:38%;border-radius:0 3px 3px 0;z-index:2147483601;background:linear-gradient(90deg,transparent,#5b8cff);animation:stBootBar 1.1s ease-in-out infinite}@keyframes stBootBar{from{transform:translateX(-100%)}to{transform:translateX(270%)}}@media(prefers-reduced-motion:reduce){html.st-boot::after{animation:none;width:100%}}</style>
 <title>StudyT · Quản trị</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23f3f6ff'/><g fill='none' stroke='%233b5bdb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' transform='translate(8 12) scale(2)'><path d='M2.5 8.5L12 4l9.5 4.5L12 13z'/><path d='M2.5 8.5v5'/><path d='M8 16.5h8M12 16.5V21'/></g><path transform='translate(40 3) scale(.8)' d='M12 1.5C12.8 8 16 11.2 22.5 12 16 12.8 12.8 16 12 22.5 11.2 16 8 12.8 1.5 12 8 11.2 11.2 8 12 1.5Z' fill='none' stroke='%23ff5d8f' stroke-width='2.4'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -846,7 +856,7 @@ $('auGo').onclick=async()=>{
   auMsg(msg==='NOT_ADMIN'?'Tài khoản này chưa được cấp quyền quản trị trên Supabase.':msg==='ADMIN_EMAIL'?'Email của tài khoản xác thực không đúng email quản trị đã chỉ định.':/invalid login|invalid credentials/i.test(msg)?'Gmail quản trị hoặc mật khẩu không đúng.':/email not confirmed/i.test(msg)?'Gmail quản trị chưa xác nhận trên Supabase.':msg);
  }finally{$('auGo').disabled=false}
 };
-async function onLogin(){const {data:{user}}=await sb.auth.getUser();const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;me={id:user.id,name:p.full_name||p.username,role:p.role,em:!!p.exam_manager};if(String(user.email||'').toLowerCase()!==STUDYT_ADMIN_EMAIL){await sb.auth.signOut();me=null;throw new Error('ADMIN_EMAIL')}if(p.role!=='admin'){await sb.auth.signOut();me=null;throw new Error('NOT_ADMIN')}
+async function onLogin(){const {data:{user},error:uErr}=await sb.auth.getUser();if(uErr||!user)throw uErr||new Error('NO_USER');const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;me={id:user.id,name:p.full_name||p.username,role:p.role,em:!!p.exam_manager};if(String(user.email||'').toLowerCase()!==STUDYT_ADMIN_EMAIL){await sb.auth.signOut();me=null;throw new Error('ADMIN_EMAIL')}if(p.role!=='admin'){await sb.auth.signOut();me=null;throw new Error('NOT_ADMIN')}
  examRun=null;subjects=[];document.body.classList.add('authed');$('whoami').textContent=me.name+(me.role==='admin'?(me.em?' · quản lý kỳ thi':' · admin'):'');document.body.classList.toggle('is-admin',me.role==='admin');document.body.classList.toggle('exam-mgr',!!me.em);$('landingView').style.display='block';$('quizView').style.display='none';$('essayView').style.display='none';$('examView').style.display='none';$('auPass').value='';await loadExams();renderHome();if(me.em&&typeof homePane==='function'&&!['home','exam','st'].includes(HP))homePane('home');window.StudyTFreeFire?.onLogin?.()}
 async function doLogout(){if(!confirm('Đăng xuất?'))return;await sb.auth.signOut();me=null;examRun=null;subjects=[];saveExam();document.body.classList.remove('authed','is-admin','exam-mgr');setAuthMode('login')}
 async function loadExams(){const [e,a,g]=await Promise.all([sb.from('exams').select('*').order('start_at',{ascending:false}),sb.from('attempts').select('id,exam_id,submitted_at,score').eq('user_id',me.id),sb.from('exam_grants').select('exam_id,remaining').eq('user_id',me.id)]);exams=e.data||[];await autoHideExpired();myAtt={};(a.data||[]).forEach(x=>myAtt[x.exam_id]=x);myGr={};(g.data||[]).forEach(x=>myGr[x.exam_id]=x.remaining)}
@@ -932,7 +942,12 @@ async function retakeServer(eid){if(!confirm('Thi lại sẽ bắt đầu một 
 /* admin: bấm thẻ kỳ thi để xem điểm */
 openServerExam=async function(id){return adminResults(id)};
 /* khởi động */
-(async()=>{setAuthMode('login');if(!SB_URL||!SB_KEY||!window.supabase){$('cfgWarn').style.display='block';return}sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'qm-admin-auth'}});const {data}=await sb.auth.getSession();if(data.session){try{await onLogin()}catch(e){await sb.auth.signOut()}}})();
+(async()=>{setAuthMode('login');if(!SB_URL||!SB_KEY||!window.supabase){$('cfgWarn').style.display='block';window.StudyTBoot&&StudyTBoot.end();return}sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'qm-admin-auth'}});const {data}=await sb.auth.getSession();if(data.session){for(let i=0;;i++){try{await onLogin();return}catch(e){
+ /* Mạng chập chờn thì thử lại, không đăng xuất người dùng */
+ const net=!navigator.onLine||/fetch|network|timeout|load failed/i.test((e&&(e.name+' '+e.message))||'')||(e&&e.status>=500);
+ if(net&&i<3){await new Promise(r=>setTimeout(r,700*(i+1)));continue}
+ if(net)auMsg('Mạng đang yếu nên chưa mở lại được tài khoản. Bạn tải lại trang giúp mình nhé.');else await sb.auth.signOut();break}}}
+ window.StudyTBoot&&StudyTBoot.end()})().catch(()=>window.StudyTBoot&&StudyTBoot.end());
 </script>
 <script>
 /* ===== MỞ RỘNG: đọc nhiều định dạng · rà soát câu · Bài ôn ===== */
@@ -1050,7 +1065,11 @@ $('pcT2').onchange=()=>$('pcMw').style.display=$('pcT2').value==='1'?'block':'no
 $('pcGo').onclick=()=>{$('pcModal').classList.remove('show');const rg=$('pcS').value==='range',[ra,rb]=pcRange();prStart({scope:$('pcS').value,from:rg?ra:1,to:rg?rb:prCur.qs.length,n:+$('pcN').value||0,order:$('pcO').value,fb:$('pcF').value,tm:$('pcT2').value==='1'?Math.max(1,+$('pcM').value||1):0,shuf:$('pcX').checked})};
 function prStart(c){const{p,qs}=prCur,s=prHist(p.id);let pool=qs.slice();if(c.scope==='wrong')pool=pool.filter(q=>s&&s.wrong.includes(q.id));if(c.scope==='range')pool=pool.filter(q=>q.no>=c.from&&q.no<=c.to);if(c.order==='rand')for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}pool=pool.slice(0,Math.min(Math.max(1,c.n||pool.length),pool.length));
  pool=pool.map(q=>{const pm=q.options.map((_,i)=>i);if(c.shuf)for(let i=pm.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pm[i],pm[j]]=[pm[j],pm[i]]}return{...q,options:pm.map((o,j)=>({label:L[j],text:q.options[o].text})),answerIndices:q.answerIndices.map(a=>pm.indexOf(a)).sort()}});
- pr={p,cfg:c,qs:pool,ans:{},chk:{},flags:[],idx:0,fb:c.fb,start:Date.now(),endAt:c.tm?Date.now()+c.tm*60000:0,done:0};['landingView','quizView','essayView','examView','pfView'].forEach(i=>$(i).style.display='none');$('prView').style.display='block';$('prRun').style.display='block';$('prRes').style.display='none';$('prH').textContent=p.title;$('prSub').textContent=`${pool.length} câu${c.scope==='range'?` (câu ${c.from}–${c.to})`:''} · ${c.fb==='instant'?'xem đáp án ngay':'xem đáp án khi nộp'}${c.tm?' · '+c.tm+' phút':''}`;scrollTo(0,0);prR();clearInterval(prT);const f=()=>{if(!pr||pr.done)return clearInterval(prT);const sec=pr.endAt?Math.round((pr.endAt-Date.now())/1000):Math.round((Date.now()-pr.start)/1000),k=$('prClk');k.textContent=(pr.endAt?'Còn ':'Đã ôn ')+mm(sec);k.classList.toggle('low',!!pr.endAt&&sec<60);if(pr.endAt&&sec<=0)prSubmit(true)};f();prT=setInterval(f,1000)}
+ pr={p,cfg:c,qs:pool,ans:{},chk:{},flags:[],idx:0,fb:c.fb,start:Date.now(),endAt:c.tm?Date.now()+c.tm*60000:0,done:0};['landingView','quizView','essayView','examView','pfView'].forEach(i=>$(i).style.display='none');$('prView').style.display='block';$('prRun').style.display='block';$('prRes').style.display='none';$('prH').textContent=p.title;$('prSub').textContent=`${pool.length} câu${c.scope==='range'?` (câu ${c.from}–${c.to})`:''} · ${c.fb==='instant'?'xem đáp án ngay':'xem đáp án khi nộp'}${c.tm?' · '+c.tm+' phút':''}`;scrollTo(0,0);prR();clearInterval(prT);prClock()}
+function prClock(){const f=()=>{if(!pr||pr.done)return clearInterval(prT);const sec=pr.endAt?Math.round((pr.endAt-Date.now())/1000):Math.round((Date.now()-pr.start)/1000),k=$('prClk');k.textContent=(pr.endAt?'Còn ':'Đã ôn ')+mm(sec);k.classList.toggle('low',!!pr.endAt&&sec<60);if(pr.endAt&&sec<=0)prSubmit(true)};f();prT=setInterval(f,1000)}
+window.__stPr={
+ save(){return pr&&prCur&&!pr.res?{pr,cur:prCur,from:window.__prFrom||null}:null},
+ load(o){pr=o.pr;prCur=o.cur;window.__prFrom=o.from;['landingView','quizView','essayView','examView','pfView'].forEach(i=>$(i).style.display='none');$('prView').style.display='block';$('prRun').style.display='block';$('prRes').style.display='none';$('prH').textContent=pr.p.title;$('prSub').textContent=pr.qs.length+' câu · '+(pr.fb==='instant'?'xem đáp án ngay':'xem đáp án khi nộp')+(pr.cfg.tm?' · '+pr.cfg.tm+' phút':'');prR();clearInterval(prT);prClock()}};
 const ok=(q,a)=>a.length&&a.slice().sort().join()===q.answerIndices.join();
 function prR(){const r=pr,q=r.qs[r.idx],a=r.ans[q.id]||[],multi=q.answerIndices.length>1,sh=r.fb==='instant'&&r.chk[q.id],lock=!!sh;
  $('prQ').innerHTML=`<div class="small">Câu ${r.idx+1}/${r.qs.length}${r.cfg.scope==='range'?` · câu gốc số ${q.no}`:''}${multi?` · chọn ${q.answerIndices.length} đáp án`:''}</div><div class="ex-q">${esc(q.question)}</div><div class="options">${q.options.map((o,j)=>{let c=a.includes(j)?'picked':'';if(sh)c=q.answerIndices.includes(j)?'correct':a.includes(j)?'wrong':'';return`<label class="option ${c}"><input type="${multi?'checkbox':'radio'}" style="display:none" ${lock?'disabled':''} onchange="prPick(${j})"><span class="letter">${o.label}</span><span class="optiontext">${esc(o.text)}</span></label>`}).join('')}</div>${sh?`<div class="answerhint">${ok(q,a)?'✓ Chính xác.':'✗ Chưa đúng — đáp án: <b>'+q.answerIndices.map(i=>q.options[i].label).join(', ')+'</b>'}${q.explanation?'<br>'+esc(q.explanation):''}</div>`:''}<div class="ex-nav"><button class="ghost" onclick="prGo(-1)" ${r.idx?'':'disabled'}>← Câu trước</button>${r.fb==='instant'&&!sh&&a.length&&multi?'<button class="secondary" onclick="prCheck()">Kiểm tra đáp án</button>':`<button class="ghost ${r.flags.includes(q.id)?'flagged':''}" onclick="prFlag()">${r.flags.includes(q.id)?'Bỏ đánh dấu':'Đánh dấu'}</button>`}<button class="primary" onclick="prGo(1)" ${r.idx<r.qs.length-1?'':'disabled'}>Câu sau →</button></div>`;
@@ -1561,6 +1580,27 @@ Object.assign(window,{
 /* v91 · cầu nối cho tab Trực quan (studyt-visuals.js) */
 {const _r=pfRender;pfRender=function(){const v=pfTab==='visual';if(v)pfTab='quiz';try{_r.apply(this,arguments)}finally{if(v)pfTab='visual'}try{window.tqDecorate&&window.tqDecorate()}catch(e){console.warn('[truc-quan]',e)}};
 const _l=loadPractices;loadPractices=async function(){const r=await _l.apply(this,arguments);try{window.tqLoad&&await window.tqLoad()}catch(e){}return r};
+/* v98: nhớ chỗ đang xem để tải lại trang là về đúng chỗ đó */
+{let docId='';const _d=window.docOpen;window.docOpen=function(id){docId=id;return _d.apply(this,arguments)};
+const on=i=>{const e=$(i);return !!e&&e.style.display!=='none'&&e.getClientRects().length>0};
+window.__stDeep={
+ now(){
+  if(on('prView')){const o=window.__stPr.save();if(o)return{k:'pr',o}}
+  if(on('docView')&&docId)return{k:'doc',id:docId,from:window.__docFrom||null};
+  if(on('chView')&&chCur)return{k:'ch',id:chCur,pf:pfCur};
+  if(on('pfView')&&pfCur)return{k:'pf',id:pfCur,tab:pfTab,sec:pfSec};
+  if(on('yrView')&&yrCur)return{k:'yr',id:yrCur};
+  if(on('quizView'))return{k:'mode',id:'quiz'};
+  if(on('essayView'))return{k:'mode',id:'essay'};
+  return null},
+ ready(w){return w.k==='pr'||w.k==='mode'||(w.k==='yr'?w.id==='none'||yrs.some(y=>y.id===w.id):w.k==='pf'?w.id==='none'||pfs.some(f=>f.id===w.id):w.k==='ch'?w.id==='none'||chs.some(c=>c.id===w.id):docs.some(d=>d.id===w.id))},
+ open(w){
+  if(w.k==='pr')return window.__stPr.load(w.o);
+  if(w.k==='mode')return openMode(w.id);
+  if(w.k==='yr')return window.yrOpen(w.id);
+  if(w.k==='pf'){window.pfOpen(w.id,w.tab);if(w.sec==='ref')window.pfSetSec('ref');return}
+  if(w.k==='ch'){pfCur=w.pf||null;return window.chOpen(w.id)}
+  if(w.k==='doc'){const p=window.docOpen(w.id);if(w.from)window.__docFrom=w.from;return p}}}}
 window.__pfBridge={get tab(){return pfTab},set tab(v){pfTab=v},get cur(){return pfCur},get pfs(){return pfs},render(){pfRender()}}}
 })();
 homeSetup();
@@ -4522,9 +4562,9 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 
 
 <link rel="stylesheet" href="./studyt-premium.css?v=4" data-studyt-theme="aurora-v1">
-<script src="./studyt-premium.js?v=10.5.4" data-studyt-theme="aurora-v1"></script>
+<script src="./studyt-premium.js?v=10.5.5" data-studyt-theme="aurora-v1"></script>
 <link rel="stylesheet" href="./studyt-ux2.css?v=5.22">
-<script src="./studyt-ux2.js?v=9.22" defer></script>
+<script src="./studyt-ux2.js?v=9.23" defer></script>
 <link rel="stylesheet" href="./studyt-evolve.css?v=4">
 <script src="./studyt-evolve.js?v=4.2" defer></script>
 <link rel="stylesheet" href="./studyt-refine.css?v=4">
@@ -4551,7 +4591,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <script src="./studyt-r92.js?v=1" defer></script>
 <link rel="stylesheet" href="./studyt-mech.css?v=1">
 <script src="./studyt-mech.js?v=2" defer></script>
-<link rel="stylesheet" href="./studyt-fx.css?v=3"><link rel="stylesheet" href="./studyt-v96.css?v=1"><link rel="stylesheet" href="./studyt-v97.css?v=1">
-<script src="./studyt-fx-scenes.js?v=2" defer></script><script src="./studyt-fx.js?v=4" defer></script><script src="./studyt-v96.js?v=2" defer></script><script src="./studyt-v97.js?v=1" defer></script>
+<link rel="stylesheet" href="./studyt-fx.css?v=3"><link rel="stylesheet" href="./studyt-v96.css?v=1"><link rel="stylesheet" href="./studyt-v97.css?v=2"><link rel="stylesheet" href="./studyt-v98.css?v=1">
+<script src="./studyt-fx-scenes.js?v=2" defer></script><script src="./studyt-fx.js?v=4" defer></script><script src="./studyt-v96.js?v=3" defer></script><script src="./studyt-v97.js?v=1" defer></script><script src="./studyt-v98.js?v=1" defer></script>
 </body>
 </html>

@@ -1,3 +1,16 @@
+# StudyT v98 — Tải lại đứng yên chỗ đang xem, mô hình 3D chân thật, thẻ gọn khi rê chuột
+
+- Thêm studyt-v98.js, studyt-v98.css, studyt-real3d.js, studyt-animals3d.js, studyt-people3d.js và ba gói hình dựng sẵn studyt-models-a.bin, studyt-models-p.bin, studyt-models-l.bin (phải đưa lên cùng).
+- Tải lại trang: không còn nháy màn đăng nhập hay ảnh tĩnh, hiện thẳng khung 3D. Đang ở năm học, môn, chương, tài liệu, bài đang làm hoặc mục nào thì mở lại đúng chỗ đó, cả trang quản trị.
+- Con vật dựng lại theo dáng thật: heo bốn chân có lông tơ, bò, cừu, gà, thỏ, vịt; cổ, đầu, chân cử động riêng.
+- Người trong các cảnh học có khuôn mặt, tóc, bàn tay, quần áo và tỉ lệ cơ thể thật.
+- Vòng đời: gà con lông tơ, gà mái, rùa biển, ong mật, chim cánh cụt và hướng dương làm lại. Cây, đá, cỏ, bầu trời, chuồng gỗ cũng làm lại.
+- Cảnh 3D tự giảm chi tiết khi máy yếu; các cảnh xếp hàng dựng lần lượt, khung đang hiện được dựng trước.
+- Thẻ trên cảnh 3D thu nhỏ, rê chuột vào thì hiện đủ; trên điện thoại chạm để mở. Bỏ nút Ẩn/Hiện.
+- Nhiệm vụ hằng ngày tăng lên 5 việc. Huy hiệu, mốc và thẻ người bạn đồng hành dễ nhìn hơn.
+- Biểu tượng màu có chuyển động ở lời chào, nhiệm vụ, con vật.
+- Sửa: chữ trong vòng tiến độ bị chìm ở giao diện sáng; menu quản trị thu gọn không còn lộ mục con méo hình.
+
 # StudyT v97 — Logo theo giao diện, nắn cục tuyết, Phòng AI đồng bộ, nhiệm vụ hằng ngày
 
 - Thêm studyt-v97.js, studyt-v97.css, study-room-v97.css.

@@ -140,7 +140,7 @@
 
   /* ---------------- đảo nổi (dùng chung) ---------------- */
   function buildIsland(T, root, uniforms, rand) {
-    const g = new T.Group(); root.add(g);
+    const RL = window.StudyTReal, g = new T.Group(); root.add(g);
     const R = 2.25;
     // mặt cỏ
     const top = new T.Mesh(new T.CircleGeometry(R, 72), new T.MeshStandardMaterial({ map: grassTopTex(T), roughness: .95 }));
@@ -154,21 +154,21 @@
     const cone = new T.ConeGeometry(R * .92, 1.5, 48, 10, true); cone.rotateX(Math.PI); cone.translate(0, -.42 - .75, 0);
     const cp = cone.attributes.position; for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i), a = Math.atan2(z, x); const k = 1 + (fbm(a * 2.5, y * 2.2) - .5) * .5; cp.setX(i, x * k); cp.setZ(i, z * k); cp.setY(i, y + (fbm(a * 4, 3) - .5) * .12); }
     cone.computeVertexNormals();
-    g.add(new T.Mesh(cone, new T.MeshStandardMaterial({ color: 0x4a3a2e, roughness: 1, flatShading: true, side: T.DoubleSide })));
+    g.add(new T.Mesh(cone, RL ? RL.skin(T, { color: 0x4f3f33, rough: 1, bump: .05, scale: 9, mott: .6, vc: false, extra: { side: T.DoubleSide } }) : new T.MeshStandardMaterial({ color: 0x4a3a2e, roughness: 1, flatShading: true, side: T.DoubleSide })));
     // đá nhỏ
-    const rockM = new T.MeshStandardMaterial({ color: 0x8a8580, roughness: .9, flatShading: true });
-    for (let i = 0; i < 7; i++) { const r = new T.Mesh(new T.DodecahedronGeometry(.06 + rand() * .09, 0), rockM); const a = rand() * Math.PI * 2, d = .7 + rand() * 1.3; r.position.set(Math.cos(a) * d, .02, Math.sin(a) * d); r.scale.y = .55; r.rotation.set(rand(), rand(), rand()); r.castShadow = r.receiveShadow = true; g.add(r); }
+    const rockM = RL ? RL.skin(T, { color: 0x7d776e, rough: .92, bump: .03, scale: 40, mott: .5, vc: false }) : new T.MeshStandardMaterial({ color: 0x8a8580, roughness: .9, flatShading: true });
+    for (let i = 0; i < 7; i++) { const rq = .06 + rand() * .09, r = new T.Mesh(RL ? RL.rockGeo(T, i, 3) : new T.DodecahedronGeometry(1, 0), rockM); r.scale.setScalar(rq); const a = rand() * Math.PI * 2, d = .7 + rand() * 1.3; r.position.set(Math.cos(a) * d, .02, Math.sin(a) * d); r.scale.y *= .55; r.rotation.set(rand(), rand(), rand()); r.castShadow = r.receiveShadow = true; g.add(r); }
     // cỏ (lay theo gió trong shader)
     const blade = new T.PlaneGeometry(.03, .17, 1, 4); blade.translate(0, .085, 0);
     const bp = blade.attributes.position; for (let i = 0; i < bp.count; i++) { const y = bp.getY(i); bp.setX(i, bp.getX(i) * (1 - y / .17)); bp.setZ(i, (y / .17) * (y / .17) * .04); }
     blade.computeVertexNormals();
     const gm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .8, side: T.DoubleSide });
     addWind(gm, uniforms, { h: 5.9, a: .05 });
-    const N = 1400, grass = new T.InstancedMesh(blade, gm, N), m = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(), p = new T.Vector3(), col = new T.Color(), keep = [];
+    const N = 2200, grass = new T.InstancedMesh(blade, gm, N), m = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(), p = new T.Vector3(), col = new T.Color(), keep = [];
     for (let i = 0; i < N; i++) {
       const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * (R - .06); if (d < .42) { i--; continue; }
       p.set(Math.cos(a) * d, 0, Math.sin(a) * d); q.setFromEuler(new T.Euler((rand() - .5) * .3, rand() * Math.PI, (rand() - .5) * .3)); const k = .55 + rand() * .9; s.set(k, k * (.7 + rand() * .7), k);
-      m.compose(p, q, s); grass.setMatrixAt(i, m); keep.push([d, m.clone()]); col.setHSL(.24 + rand() * .07, .55 + rand() * .2, .26 + rand() * .16); grass.setColorAt(i, col);
+      m.compose(p, q, s); grass.setMatrixAt(i, m); keep.push([d, m.clone()]); col.setHSL(.205 + rand() * .075, .42 + rand() * .2, .17 + rand() * .15); grass.setColorAt(i, col);
     }
     grass.receiveShadow = true; g.add(grass);
     const zero = new T.Matrix4().makeScale(0, 0, 0);
@@ -212,13 +212,13 @@
       }
       if (depth >= MAX - 1) {
         // chùm lá trên cành ngọn
-        const lg = leafGeo(T, .15, .24), list = [], n = depth === MAX ? 24 : 12;
+        const lg = leafGeo(T, .095, .155), list = [], n = depth === MAX ? 54 : 26;
         for (let i = 0; i < n; i++) {
           const f = .15 + rand() * .85, at = curve.getPointAt(f).add(new T.Vector3(rand() - .5, rand() - .5, rand() - .5).multiplyScalar(.08)), tan = curve.getTangentAt(f);
           const out = new T.Vector3(rand() - .5, rand() * .7 + .2, rand() - .5).addScaledVector(tan, .6).normalize();
           const q = new T.Quaternion().setFromUnitVectors(up, out).multiply(new T.Quaternion().setFromAxisAngle(up, rand() * 6.28));
           const sc = .75 + rand() * .55, m = new T.Matrix4().compose(at, q, new T.Vector3(sc, sc, sc));
-          const c = new T.Color().setHSL(.25 + rand() * .06, .5 + rand() * .2, .42 + rand() * .2);
+          const c = new T.Color().setHSL(.2 + rand() * .07, .3 + rand() * .2, .4 + rand() * .22);
           list.push({ geo: lg, matrix: m, color: c });
         }
         const lm = new T.Mesh(mergeGeos(T, list), mats.leaf); lm.castShadow = true;
@@ -542,8 +542,8 @@
     bed.rotation.x = -Math.PI / 2; bed.position.y = .004; bed.receiveShadow = true; g.add(bed);
     const waterM = new T.MeshPhysicalMaterial({ color: 0x2c7f8f, roughness: .05, metalness: .1, clearcoat: 1, clearcoatRoughness: .04, transparent: true, opacity: .66, depthWrite: false });
     const water = new T.Mesh(new T.CircleGeometry(R, 72), waterM); water.rotation.x = -Math.PI / 2; water.position.y = .03; water.renderOrder = 2; water.receiveShadow = true; g.add(water);
-    const rockM = new T.MeshStandardMaterial({ color: 0x8d877f, roughness: .9, flatShading: true });
-    for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2 + rand() * .12; const r = new T.Mesh(new T.DodecahedronGeometry(.07 + rand() * .07, 0), rockM); r.position.set(Math.cos(a) * (R + .04), .02, Math.sin(a) * (R + .04)); r.scale.y = .5 + rand() * .3; r.rotation.set(rand(), rand(), rand()); r.castShadow = r.receiveShadow = true; g.add(r); }
+    const RL = window.StudyTReal, rockM = RL ? RL.skin(T, { color: 0x7f796f, rough: .9, bump: .03, scale: 40, mott: .5, vc: false }) : new T.MeshStandardMaterial({ color: 0x8d877f, roughness: .9, flatShading: true });
+    for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2 + rand() * .12; const rq = .07 + rand() * .07, r = new T.Mesh(RL ? RL.rockGeo(T, i % 7, 3) : new T.DodecahedronGeometry(1, 0), rockM); r.scale.setScalar(rq); r.position.set(Math.cos(a) * (R + .04), .02, Math.sin(a) * (R + .04)); r.scale.y *= .5 + rand() * .3; r.rotation.set(rand(), rand(), rand()); r.castShadow = r.receiveShadow = true; g.add(r); }
     const reedM = new T.MeshStandardMaterial({ color: 0x6f9a45, roughness: .7 }), headM = new T.MeshStandardMaterial({ color: 0x5a3b22, roughness: .9 });
     for (let i = 0; i < 10; i++) {
       const a = (i < 5 ? 2.3 : 5.2) + rand() * 1.1, d = R + .14 + rand() * .22, h = .65 + rand() * .65, x = Math.cos(a) * d, z = Math.sin(a) * d;
@@ -925,7 +925,7 @@
     let renderer;
     try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
     catch (e) { canvas.remove(); throw e; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    const dpr = Math.min(devicePixelRatio || 1, 1.5), RL = window.StudyTReal; renderer.setPixelRatio(dpr);
     renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, .05, 80);
@@ -994,7 +994,7 @@
     setKind(opts.kind || 'tree');
     { const f0 = sub.focus(gShown); camT.y = f0.y; dist = f0.dist; }
     const t0 = performance.now(); const now = () => (performance.now() - t0) / 1000;
-    let raf = 0, visible = true, running = true, prev = now();
+    let raf = 0, visible = true, running = true, prev = now(); const gov = RL && RL.governor(renderer, scene, dpr);
     const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) loop(); }, { threshold: .01 }); io.observe(canvas);
     const ro = new ResizeObserver(() => { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }); ro.observe(container);
     function frame() {
@@ -1012,7 +1012,7 @@
       const fp = fgeo.attributes.position; for (let i = 0; i < fireN; i++) { fp.setY(i, fp.getY(i) + Math.sin(t * .8 + i) * .0015); fp.setX(i, fp.getX(i) + Math.cos(t * .5 + i * 2) * .0012); }
       fp.needsUpdate = true;
       world.rotation.y = 0;
-      renderer.render(scene, cam);
+      if (gov) gov.tick(); if (!gov || !gov.skip()) renderer.render(scene, cam);
       loop();
     }
     const loop = () => { if (!raf && running && visible && !document.hidden) raf = requestAnimationFrame(frame); };

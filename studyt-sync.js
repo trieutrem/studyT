@@ -218,7 +218,9 @@
     api._onPersist = () => { if (uid && !disabled) { say('Đã lưu trên máy · đang chờ đồng bộ…'); schedule(PERSIST_DELAY); } };
     addButton();
     wrapLogout();
-    setInterval(() => { const u = currentUid(); if (u !== uid) onUserChange(u); }, 1200);
+    const who = () => { const u = currentUid(); if (u !== uid) onUserChange(u); };
+    setInterval(who, 1200);
+    new MutationObserver(who).observe(document.body, { attributes: true, attributeFilter: ['class'] }); /* v98: nhận tài khoản ngay khi vừa đăng nhập */
     setInterval(() => { if (uid && !disabled && !document.hidden) sync(); }, PERIODIC);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && uid && !disabled && Date.now() - lastSync > 30000) sync(); });
     window.addEventListener('online', () => { if (uid) { disabled = false; sync(); } });

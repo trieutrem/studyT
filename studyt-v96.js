@@ -492,10 +492,17 @@
 
   /* ================= Tải lại trang thì về đúng chỗ đang xem ================= */
   const WHERE = 'st_where';
+  /* v98: năm học, môn, chương, tài liệu, bài ôn dở, tự luận do trang chính nhớ và mở lại (window.__stDeep) */
+  const deepNow = () => { try { return window.__stDeep ? window.__stDeep.now() : null; } catch (_) { return null; } };
+  const deepOpen = w => { try { window.__stDeep.open(w); } catch (e) { console.warn('[StudyT] mở lại chỗ cũ', e); } };
+  const dataReady = w => { try { return !!window.__stDeep && window.__stDeep.ready(w); } catch (_) { return false; } };
+  const bootEnd = () => { if (window.StudyTBoot) window.StudyTBoot.end(); };
+  function until(ok, then, max) { const t0 = Date.now(); (function go() { if (ok() || Date.now() - t0 > max) then(ok()); else setTimeout(go, 60); })(); }
   function whereNow() {
+    const deep = deepNow(); if (deep) return { d: deep, y: scrollY };
     const pro = $('#stpro-shell'), ev = $('.ev-app');
     if (ev && visible(ev)) return { en: 1, y: scrollY };
-    if (pro && visible(pro)) return { pro: $('#stpro-tabs button[aria-selected="true"]')?.dataset.tab || '', y: scrollY };
+    if (pro && visible(pro)) return { pro: $('#stpro-tabs button[aria-selected="true"]')?.dataset.tab || '', y: scrollY, by: Math.round($('#stpro-body')?.scrollTop || 0) };
     const n = nav(), on = $('#landingView .home-pane.on')?.dataset.pane || 'home';
     const btn = n && ($('.nv-subs > button.on', n) || $('.study-other-items > button.on', n) || $(':scope > button.on[data-p]', n));
     return { p: on, t: btn ? btn.textContent.trim() : '', y: scrollY };
@@ -505,20 +512,32 @@
   addEventListener('scroll', saveWhere, { passive: true });
   addEventListener('pagehide', () => { if (restored) sput(WHERE, whereNow()); });
   document.addEventListener('click', () => setTimeout(saveWhere, 400), true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && restored) sput(WHERE, whereNow()); });
   function restore() {
     if (restored) return;
     const n = nav(); if (!document.body.classList.contains('authed') || !n || !$('#landingView .home-pane.on')) return;
     restored = true;
-    const w = sget(WHERE); if (!w) return;
-    const scrollBack = () => setTimeout(() => scrollTo({ top: w.y || 0, behavior: 'instant' }), 450);
-    if (w.en && window.EV && EV.open) { EV.open(); scrollBack(); return; }
-    if (w.pro != null) { openRoom('study'); if (w.pro) setTimeout(() => $(`#stpro-tabs button[data-tab="${w.pro}"]`)?.click(), 600); scrollBack(); return; }
+    const w = sget(WHERE), hash = /^#tu-hoc/.test(location.hash);
+    if (document.body.classList.contains('ff-restricted') || (!w && !hash)) { bootEnd(); return; }
+    const toY = () => { scrollTo({ top: (w && w.y) || 0, behavior: 'instant' }); const b = w && w.by && $('#stpro-body'); if (b) b.scrollTo({ top: w.by, behavior: 'instant' }); };
+    const back = () => { toY(); requestAnimationFrame(() => { toY(); bootEnd(); }); setTimeout(bootEnd, 250); setTimeout(() => { if (w && ((w.y && scrollY < 4) || (w.by && ($('#stpro-body')?.scrollTop || 0) < 4))) toY(); }, 700); };
+    const quiet = run => { root.dataset.stRestore = ''; run(); setTimeout(() => root.removeAttribute('data-st-restore'), 600); };
+    const proOn = () => $('#stpro-shell') && visible($('#stpro-shell'));
+    /* Trang tự học có địa chỉ riêng (#tu-hoc/...) và tự mở lại theo địa chỉ */
+    if (hash) {
+      let once = false; const show = () => { if (once) return; once = true; mo.disconnect(); back(); };
+      const mo = new MutationObserver(() => { if (root.classList.contains('stn-paged')) show(); }); mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+      until(proOn, show, 7000); return;
+    }
+    if (w.d) { until(() => dataReady(w.d), ok => { if (ok) quiet(() => deepOpen(w.d)); setTimeout(back, 60); }, 8000); return; }
+    if (w.en && window.EV && EV.open) { EV.open(); setTimeout(back, 120); return; }
+    if (w.pro != null) { if (window.StudyTPro && window.StudyTPro.open) window.StudyTPro.open(w.pro || 'today'); else openRoom('study'); until(proOn, back, 4000); return; }
     if (w.p && w.p !== 'home') {
       const cands = $$(`button[data-p="${w.p}"], button[data-m]`, n).filter(b => b.dataset.p === w.p || b.textContent.trim() === w.t);
       const b = cands.find(x => x.textContent.trim() === w.t) || cands.find(x => x.dataset.p === w.p);
-      if (b) { root.dataset.stRestore = ''; b.click(); setTimeout(() => delete root.dataset.stRestore, 600); }
+      if (b) quiet(() => b.click());
     }
-    scrollBack();
+    setTimeout(back, 90);
   }
 
   /* ================= Chạy và theo dõi thay đổi ================= */

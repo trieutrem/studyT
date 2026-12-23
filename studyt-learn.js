@@ -230,11 +230,12 @@
       const hello = make('section', 'stn-hero');
       const left = make('div', 'stn-hero-l');
       const greet = (h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối') + (userName() ? ', ' + userName() : '');
-      left.append(make('p', 'stn-eyebrow', new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })), make('h3', '', greet));
+      left.append(make('p', 'stn-eyebrow', new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })), Object.assign(make('h3', '', greet + ' ')));
+      left.lastChild.append(ci('', 'wave'));
       const msg = s.todayMin >= goal ? 'Bạn đã đạt mục tiêu hôm nay. Ôn thêm vài thẻ để giữ nhịp nhé.' : s.todayMin ? 'Còn ' + (goal - s.todayMin) + ' phút nữa là đạt mục tiêu ' + goal + ' phút.' : 'Bắt đầu bằng một phiên tập trung ' + (d.focusMin || 25) + ' phút.';
       left.append(make('p', 'stn-lead', msg));
       const kpis = make('div', 'stn-kpis');
-      [[s.streak + ' ngày', 'Chuỗi học', '🔥'], [s.due, 'Thẻ đến hạn', '🃏'], [(d.tasks || []).filter(t => !t.done && t.due === dk(t0)).length, 'Việc hôm nay', '✅'], ['Cấp ' + s.level, s.xp + ' XP', '⭐']].forEach(([v, l, ic]) => { const k = make('div', 'stn-kpi'); const ico = make('span', 'stn-kpi-ic', ic === '🔥' ? '' : ic); if (ic === '🔥') { const fr = make('span', 'st-fire'); fr.dataset.lv = s.streak >= 7 ? 2 : s.streak ? 1 : 0; ico.append(fr); } k.append(ico, make('b', '', String(v)), make('small', '', l)); kpis.append(k); });
+      [[s.streak + ' ngày', 'Chuỗi học', '🔥'], [s.due, 'Thẻ đến hạn', '🃏'], [(d.tasks || []).filter(t => !t.done && t.due === dk(t0)).length, 'Việc hôm nay', '✅'], ['Cấp ' + s.level, s.xp + ' XP', '⭐']].forEach(([v, l, ic]) => { const k = make('div', 'stn-kpi'); const ico = ic === '🔥' ? make('span', 'stn-kpi-ic') : ci('stn-kpi-ic', { '🃏': 'cards', '✅': 'check', '⭐': 'star' }[ic]); if (ic === '🔥') { const fr = make('span', 'st-fire'); fr.dataset.lv = s.streak >= 7 ? 2 : s.streak ? 1 : 0; ico.append(fr); } k.append(ico, make('b', '', String(v)), make('small', '', l)); kpis.append(k); });
       left.append(kpis);
       const quick = make('div', 'stpro-row stn-quick');
       quick.append(btn('▶ Bắt đầu tập trung', () => { go('study'); setTimeout(() => { const b = [...paneOf('study').querySelectorAll('button')].find(x => /^Bắt đầu/.test(x.textContent)); if (b) b.click(); }, 80); }, 'primary'), btn('Ôn thẻ đến hạn', () => go('review')), btn('Luyện nhanh 10 câu', () => { go('quiz'); }));
@@ -506,7 +507,7 @@
       gw.loading = true; gw.key = key;
       const seen = parseFloat(localStorage.getItem(seenKey()));
       const from = Number.isFinite(seen) ? Math.min(seen, g) : Math.max(0, g - .12);
-      window.StudyTGrow.mount(gw.host, { kind, growth: g, from, extras, seed: userSeed() }).then(c => {
+      new Promise(r => setTimeout(r, 90)).then(() => window.StudyTGrow.mount(gw.host, { kind, growth: g, from, extras, seed: userSeed() })).then(c => {
         gw.ctrl = c; gw.loading = false; gw.host.querySelector('.gw-loading')?.remove();
         const canvas = gw.host.querySelector('canvas'); if (canvas) canvas.setAttribute('aria-label', KINDS[companionKind()][1] + ' 3D của bạn. Kéo hoặc dùng phím mũi tên để xoay, cuộn để phóng to.');
         if (from < g - .004) toast(KINDS[companionKind()][0] + ' ' + KINDS[companionKind()][1] + ' của bạn đã lớn thêm từ lần trước!', 'ok');
@@ -563,7 +564,7 @@
         Object.keys(KINDS).forEach((k, idx) => {
           const pp = by[k], [ic, lb] = KINDS[k], had = !!pp && (pp.hist.length || k === kind || (pp.acc || 0) > 0), n = pp ? pp.hist.length : 0;
           const wrap = make('div', 'st-pet'), cell = make('button', 'gw-fcell' + (had ? '' : ' empty') + (k === kind ? ' cur' : '')); cell.type = 'button'; cell.style.setProperty('--i', idx);
-          cell.append(make('span', 'gw-fic', ic), make('b', '', lb), make('small', '', k === kind ? 'Thế hệ ' + pp.n : n ? 'Trưởng thành ' + n + ' lần' : had ? 'Đang nghỉ · ' + (pp.acc || 0) + ' XP' : 'Chưa nuôi'));
+          cell.append(ci('gw-fic', k), make('b', '', lb), make('small', '', k === kind ? 'Thế hệ ' + pp.n : n ? 'Trưởng thành ' + n + ' lần' : had ? 'Đang nghỉ · ' + (pp.acc || 0) + ' XP' : 'Chưa nuôi'));
           if (n) cell.append(make('i', 'gw-fbadge', '×' + n));
           cell.addEventListener('click', () => farmDetail(k, pp || { n: 1, hist: [] }, k === kind ? g : had && !n ? growthOf(lvOf(pp.acc || 0)) : 1, k === kind));
           wrap.append(cell);
@@ -584,26 +585,34 @@
     const lvOf = xp => { const L = Math.floor(Math.sqrt(xp / 40)) + 1; return { level: L, lvPct: (xp - 40 * (L - 1) ** 2) / (40 * L ** 2 - 40 * (L - 1) ** 2) }; };
     P.openFarm = openFarm;
 
-    /* v97: nhiệm vụ hằng ngày. Ba việc mỗi ngày, tiến độ tự tính từ dữ liệu học, bấm Nhận để cộng XP. */
+    /* v97: nhiệm vụ hằng ngày. v98: năm việc mỗi ngày, tiến độ tự tính từ dữ liệu học, bấm Nhận để cộng XP. */
+    const ci = (cls, n) => { const e = make('span', cls); e.dataset.ci = n; return e; };
+    const BADGE_CI = {'first': 'sprout', 'streak3': 'flame', 'streak7': 'bolt', 'streak30': 'mountain', 'focus10': 'timer', 'focus50': 'brain', 'rev100': 'cards', 'rev1000': 'trophy', 'cards100': 'books', 'notes20': 'pencil', 'tasks20': 'check', 'journal7': 'journal', 'perfect': 'hundred', 'quiz10': 'target', 'fix10': 'wrench', 'roadmap': 'map'};
     const at = v => { try { return v ? dk(v) : ''; } catch (_) { return ''; } };
     const QUESTS = {
-      min: ['⏱️', 'Học 25 phút', 25, 20, 'study', (d, t, s) => s.byDay[t] || 0, () => true],
-      rev: ['🃏', 'Ôn 10 thẻ nhớ', 10, 15, 'review', (d, t) => (d.reviewLog || []).filter(x => at(x.at) === t).length, d => (d.cards || []).length >= 10],
-      quiz: ['🎯', 'Đúng 8 câu luyện tập', 8, 15, 'quiz', (d, t) => (d.quizLog || []).filter(x => at(x.at) === t).reduce((a, x) => a + (+x.correct || 0), 0), d => (d.cards || []).length >= 4],
-      task: ['✅', 'Xong 1 việc trong kế hoạch', 1, 10, 'plan', (d, t) => (d.tasks || []).filter(x => x.done && at(x.doneAt) === t).length, () => true],
-      note: ['📝', 'Viết 1 ghi chú', 1, 10, 'notebook', (d, t) => (d.notes || []).filter(x => at(x.createdAt) === t).length, () => true],
-      jour: ['📔', 'Viết nhật ký hôm nay', 1, 10, 'journal', (d, t) => (d.journal || []).filter(x => x.date === t).length, () => true],
-      fix: ['🛠️', 'Sửa 1 lỗi trong Sổ lỗi sai', 1, 15, 'mistakes', (d, t) => (d.mistakes || []).filter(x => at(x.fixedAt) === t).length, d => (d.mistakes || []).some(x => !x.fixedAt)],
-      ask: ['💡', 'Hỏi gia sư AI 1 câu', 1, 10, 'room', (d, t) => (d.chats || []).reduce((a, c) => a + (c.turns || []).filter(x => at(x.sent) === t).length, 0), () => true]
+      min: ['timer', 'Học 25 phút', 25, 20, 'study', (d, t, s) => s.byDay[t] || 0, () => true],
+      rev: ['cards', 'Ôn 10 thẻ nhớ', 10, 15, 'review', (d, t) => (d.reviewLog || []).filter(x => at(x.at) === t).length, d => (d.cards || []).length >= 10],
+      quiz: ['target', 'Đúng 8 câu luyện tập', 8, 15, 'quiz', (d, t) => (d.quizLog || []).filter(x => at(x.at) === t).reduce((a, x) => a + (+x.correct || 0), 0), d => (d.cards || []).length >= 4],
+      task: ['check', 'Xong 1 việc trong kế hoạch', 1, 10, 'plan', (d, t) => (d.tasks || []).filter(x => x.done && at(x.doneAt) === t).length, () => true],
+      note: ['pencil', 'Viết 1 ghi chú', 1, 10, 'notebook', (d, t) => (d.notes || []).filter(x => at(x.createdAt) === t).length, () => true],
+      jour: ['journal', 'Viết nhật ký hôm nay', 1, 10, 'journal', (d, t) => (d.journal || []).filter(x => x.date === t).length, () => true],
+      fix: ['wrench', 'Sửa 1 lỗi trong Sổ lỗi sai', 1, 15, 'mistakes', (d, t) => (d.mistakes || []).filter(x => at(x.fixedAt) === t).length, d => (d.mistakes || []).some(x => !x.fixedAt)],
+      ask: ['chat', 'Hỏi gia sư AI 1 câu', 1, 10, 'room', (d, t) => (d.chats || []).reduce((a, c) => a + (c.turns || []).filter(x => at(x.sent) === t).length, 0), () => true],
+      twice: ['bolt', 'Học 2 phiên trong ngày', 2, 15, 'study', (d, t) => (d.sessions || []).filter(x => at(x.at) === t).length, () => true],
+      sharp: ['hundred', 'Một bài luyện đúng từ 80%', 1, 15, 'quiz', (d, t) => (d.quizLog || []).some(x => at(x.at) === t && +x.total >= 5 && x.correct / x.total >= .8) ? 1 : 0, d => (d.cards || []).length >= 5],
+      next: ['calendar', 'Lên 1 việc cho ngày mai', 1, 10, 'plan', (d, t) => { const m = dk(new Date(new Date(t + 'T12:00:00').getTime() + DAY)); return (d.tasks || []).filter(x => x.due === m).length; }, () => true],
+      road: ['map', 'Xong 1 chủ đề trong lộ trình', 1, 15, 'roadmap', (d, t) => (d.roadmaps || []).reduce((a, r) => a + (r.topics || []).filter(x => x.done && at(x.doneAt) === t).length, 0), d => (d.roadmaps || []).some(r => (r.topics || []).some(x => !x.done))]
     };
-    const BONUS = 20;
+    const BONUS = 30, PER_DAY = 5;
     function questDay(create) {
       const d = D(), t = dk(today0()); let r = (d.quests || []).find(x => x.id === t);
-      if (!r && create) {
+      const more = r && create && !r.bonus && r.pick.length < PER_DAY; /* ngày đã có sẵn 3 việc thì bù thêm cho đủ, phần đã nhận giữ nguyên */
+      if (create && (!r || more)) {
         let seed = [...(t + (P.key ? P.key() : ''))].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-        const rnd = () => (seed = (seed * 16807 + 11) % 2147483647) / 2147483647, pool = Object.keys(QUESTS).filter(k => k !== 'min' && QUESTS[k][6](d)), pick = ['min'];
-        while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
-        r = { id: t, pick, got: {}, bonus: false, xp: 0, updatedAt: new Date().toISOString() }; arr('quests').unshift(r); save();
+        const rnd = () => (seed = (seed * 16807 + 11) % 2147483647) / 2147483647, pool = Object.keys(QUESTS).filter(k => k !== 'min' && !(r && r.pick.includes(k)) && QUESTS[k][6](d)), pick = r ? r.pick : ['min'];
+        while (pick.length < PER_DAY && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+        if (r) r.updatedAt = new Date().toISOString(); else { r = { id: t, pick, got: {}, bonus: false, xp: 0, updatedAt: new Date().toISOString() }; arr('quests').unshift(r); }
+        save();
       }
       return r;
     }
@@ -611,18 +620,20 @@
     function questCard(rerender) {
       const r = questDay(true), d = D(), s = stats(), sec = make('section', 'stpro-card st-quests'), hd = make('div', 'st-qh');
       const done = r.pick.filter(k => r.got[k]).length, left = new Date(today0().getTime() + DAY + 3600000), hrs = Math.max(1, Math.ceil((new Date(left.getFullYear(), left.getMonth(), left.getDate()) - Date.now()) / 3600000));
-      hd.append(make('h3', '', 'Nhiệm vụ hằng ngày'), make('small', '', done + '/' + r.pick.length + ' đã nhận · đổi mới sau ' + hrs + ' giờ')); sec.append(hd);
+      const dots = make('div', 'st-qdots'); dots.setAttribute('aria-hidden', 'true');
+      r.pick.filter(k => QUESTS[k]).forEach(k => dots.append(make('i', r.got[k] ? 'got' : QUESTS[k][5](d, r.id, s) >= QUESTS[k][2] ? 'ok' : '')));
+      hd.append(make('h3', '', 'Nhiệm vụ hằng ngày'), dots, make('small', '', done + '/' + r.pick.length + ' đã nhận · đổi mới sau ' + hrs + ' giờ')); sec.append(hd);
       const take = (xp, mark, msg) => { mark(); r.xp = (+r.xp || 0) + xp; r.updatedAt = new Date().toISOString(); save(); toast(msg + ' · +' + xp + ' XP', 'ok'); rerender(); };
       const list = make('div', 'st-qs');
       r.pick.filter(k => QUESTS[k]).forEach(k => {
         const [ic, name, max, xp, tabId, val] = QUESTS[k], v = Math.min(max, val(d, r.id, s)), got = !!r.got[k], ok = got || v >= max;
-        const row = make('div', 'st-q' + (ok ? ' done' : '')), mid = make('div'), bar = make('span', 'st-q-bar'), f = make('i'), rt = make('div', 'st-q-r');
-        f.style.width = Math.round((got ? 1 : v / max) * 100) + '%'; bar.append(f); mid.append(make('b', '', name), bar);
-        rt.append(make('span', 'st-q-xp', '+' + xp + ' XP'));
-        if (got) rt.append(make('span', 'st-q-got', '✓ Đã nhận'));
-        else if (ok) rt.append(btn('Nhận', () => take(xp, () => { r.got[k] = Date.now(); }, name), 'primary'));
-        else { rt.append(make('small', '', v + '/' + max)); const g0 = btn('Làm ngay', () => go(tabId)); rt.append(g0); }
-        row.append(make('span', 'st-q-ic', ic), mid, rt); list.append(row);
+        const row = make('div', 'st-q' + (ok ? ' done' : '')), top = make('div', 'st-q-top'), prog = make('div', 'st-q-prog'), bar = make('span', 'st-q-bar'), f = make('i');
+        f.style.width = Math.round((got ? 1 : v / max) * 100) + '%'; bar.append(f); prog.append(bar, make('span', '', (got ? max : v) + '/' + max));
+        top.append(ci('st-q-ic', ic), make('span', 'st-q-xp', '+' + xp + ' XP')); row.append(top, make('b', '', name), prog);
+        if (got) row.append(make('span', 'st-q-got', '✓ Đã nhận'));
+        else if (ok) row.append(btn('Nhận', () => take(xp, () => { r.got[k] = Date.now(); }, name), 'primary'));
+        else row.append(btn('Làm ngay', () => go(tabId)));
+        list.append(row);
       });
       sec.append(list);
       const all = r.pick.every(k => r.got[k]), bn = make('div', 'st-qbonus');
@@ -643,7 +654,8 @@
       if (gw.host) gw.host.style.filter = vital < 1 ? 'saturate(' + (.3 + .7 * vital).toFixed(2) + ') brightness(' + (.78 + .22 * vital).toFixed(2) + ')' : '';
       const hero = make('section', 'gw-hero');
       const ov = make('div', 'gw-over');
-      ov.append(make('p', 'stn-eyebrow', 'Bạn đồng hành · Cấp ' + s.level + ' · Thế hệ ' + gen.n), make('h3', '', st.name), make('p', 'gw-desc', st.desc));
+      const nm = make('h3'); nm.append(ci('', kind), document.createTextNode(st.name)); const mini = make('small', '', 'Cấp ' + s.level); nm.append(mini);
+      ov.append(nm, make('p', 'stn-eyebrow', 'Bạn đồng hành · Cấp ' + s.level + ' · Thế hệ ' + gen.n), make('p', 'gw-desc', st.desc));
       if (st.next != null) {
         const need = Math.max(0, xpForGrowth(st.next) - xpRel), from = xpForGrowth(STAGE_FROM(kind, g)), to = xpForGrowth(st.next);
         const bar = make('div', 'gw-bar'); const f = make('i'); f.style.width = Math.round(clamp01((xpRel - from) / Math.max(1, to - from)) * 100) + '%'; bar.append(f);
@@ -656,14 +668,14 @@
       const vt = make('div', 'gw-vital' + (vital < .6 ? ' low' : vital < 1 ? ' mid' : '')); const vb = make('i'); const vf = make('u'); vf.style.width = Math.round(vital * 100) + '%'; vb.append(vf);
       const goal = +(d.dailyGoal || d.goal || 60) || 60, fed = Math.min(goal, s.todayMin);
       vt.append(make('span', '', '❤️ Sức sống ' + Math.round(vital * 100) + '%'), vb, make('small', '', vital < 1 ? 'Bạn đã nghỉ ' + away + ' ngày nên ' + KINDS[kind][1].toLowerCase() + ' đang mệt. Học vài phút hôm nay để hồi phục ngay.' : 'Hôm nay đã nuôi ' + fed + '/' + goal + ' phút · học đều mỗi ngày để luôn khỏe mạnh.'));
-      ov.append(vt);
+      ov.append(vt); if (window.StudyTPeek) window.StudyTPeek(ov, k => k.matches('h3,.gw-bar'), 'Bạn đồng hành: ' + st.name);
       const fsb = make('button', 'gw-fs'); fsb.type = 'button'; const paintFs = () => { const on = document.fullscreenElement === gw.stage; fsb.innerHTML = on ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fsb.title = on ? 'Thu nhỏ' : 'Xem toàn màn hình'; fsb.setAttribute('aria-label', fsb.title); };
       fsb.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (gw.stage.requestFullscreen) gw.stage.requestFullscreen().catch(() => toast('Trình duyệt không cho phép toàn màn hình.', 'warn')); }); paintFs(); document.addEventListener('fullscreenchange', paintFs);
       const pick = make('div', 'gw-pick'); pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Chọn bạn đồng hành');
       Object.entries(KINDS).forEach(([k, [ic, lb]]) => {
         const can = kind === k || st.next == null || swapsLeft() > 0, had = d.pets.by[k];
         const b = make('button', (kind === k ? 'on' : '') + (can ? '' : ' lock')); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(kind === k)); b.title = can ? lb + (had && had.hist.length ? ' · đã nuôi ' + had.hist.length + ' lần' : '') : lb + ' · đã hết lượt đổi, nuôi ' + KINDS[kind][1].toLowerCase() + ' trưởng thành để chọn bạn mới'; b.setAttribute('aria-label', b.title);
-        b.append(make('span', 'gw-pic', ic), make('span', 'gw-plb', lb)); if (!can) b.append(make('span', 'gw-lock', '🔒'));
+        b.append(ci('gw-pic', k), make('span', 'gw-plb', lb)); if (!can) b.append(make('span', 'gw-lock', '🔒'));
         b.addEventListener('click', () => { if (companionKind() === k) return;
           if (!can) { toast('Bạn đã dùng hết 2 lượt đổi. Nuôi ' + KINDS[kind][1].toLowerCase() + ' trưởng thành (còn ' + Math.max(0, xpForGrowth(1) - xpRel) + ' XP) là được chọn bạn mới.', 'warn'); return; }
           if (st.next == null) switchPet(k); else openFarm(k); });
@@ -675,28 +687,31 @@
       B.append(hero);
       B.append(questCard(renderBadges));
       const kp = make('div', 'gw-kpis');
-      [['⭐', 'Cấp ' + s.level, s.xp + ' XP'], ['⏱️', fmtMin(s.totalMin), 'Tổng thời gian'], ['🔥', s.best + ' ngày', 'Chuỗi dài nhất'], ['🃏', s.reviews, 'Lượt ôn thẻ'], ['✅', s.tasksDone, 'Việc hoàn thành'], ['🏅', gotN + '/' + BADGES.length, 'Cột mốc']].forEach(([ic, v, t]) => { const k = make('div', 'gw-kpi'); k.append(make('span', 'gw-kic', ic), make('b', '', String(v)), make('small', '', t)); kp.append(k); });
+      [['star', 'Cấp ' + s.level, s.xp + ' XP'], ['timer', fmtMin(s.totalMin), 'Tổng thời gian'], ['flame', s.best + ' ngày', 'Chuỗi dài nhất'], ['cards', s.reviews, 'Lượt ôn thẻ'], ['check', s.tasksDone, 'Việc hoàn thành'], ['medal', gotN + '/' + BADGES.length, 'Cột mốc']].forEach(([ic, v, t]) => { const k = make('div', 'gw-kpi'); k.append(ci('gw-kic', ic), make('b', '', String(v)), make('small', '', t)); kp.append(k); });
       B.append(kp);
       const how = make('section', 'stpro-card gw-how');
       how.append(make('h3', '', KINDS[kind][1] + ' lớn lên nhờ điểm kinh nghiệm (XP)'),
         make('p', 'stpro-muted', '1 phút học = 1 XP · 1 lượt ôn thẻ = 2 · 1 câu luyện đúng = 1 · 1 việc xong = 5 · 1 chủ đề lộ trình = 8 · 1 lỗi đã sửa = 5 · 1 ghi chú = 3 · 1 trang nhật ký = 10 · nhiệm vụ hằng ngày = 10 đến 20. Đạt cấp 12 (' + xpForGrowth(1) + ' XP) là ' + KINDS[kind][4]));
       const list = make('div', 'gw-miles');
-      BADGES.forEach(([id, ic, name, desc, fn]) => {
+      /* v98: việc gần xong đứng trước, cột mốc đã đạt nằm sau */
+      const near = b => { const [v, max] = b[4](s); return d.badges && d.badges[b[0]] ? -1 : Math.min(1, v / max); };
+      BADGES.slice().sort((a, b) => near(b) - near(a)).forEach(([id, , name, desc, fn]) => {
         const [v, max] = fn(s), got = d.badges && d.badges[id];
         const row = make('div', 'gw-mile' + (got ? ' got' : ''));
         const info = make('div', 'gw-minfo'); info.append(make('b', '', name), make('small', '', desc));
         const right = make('div', 'gw-mright');
-        if (got) right.append(make('em', '', '✓ ' + new Date(got).toLocaleDateString('vi-VN')));
+        if (got) right.append(make('em', '', '✓ Đạt ngày ' + new Date(got).toLocaleDateString('vi-VN')));
         else { const m = make('div', 'gw-mbar'); const f = make('i'); f.style.width = Math.min(100, Math.round(v / max * 100)) + '%'; m.append(f); right.append(m, make('small', '', Math.min(v, max) + '/' + max)); }
-        row.append(make('span', 'gw-mic', ic), info, right);
+        row.append(ci('gw-mic', BADGE_CI[id] || 'medal'), info, right);
         list.append(row);
       });
-      how.append(make('h3', 'gw-mtitle', 'Các cột mốc'), list);
+      const mh = make('div', 'gw-mhead'); mh.append(make('h3', '', 'Các cột mốc'), make('span', '', 'Đã đạt ' + gotN + '/' + BADGES.length));
+      how.append(mh, list);
       B.append(how);
     }
     function farmDetail(k, pp, growth, cur) {
       const [ic, lb] = KINDS[k]; const dlg = make('div', 'gw-modal'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', lb);
-      const box = make('div', 'gw-mbox'); const hd = make('div', 'gw-mhd'); hd.append(make('b', '', ic + ' ' + lb + (cur ? ' · đang nuôi' : '')));
+      const box = make('div', 'gw-mbox'); const hd = make('div', 'gw-mhd'); const ttl = make('b'); ttl.append(ci('', k), document.createTextNode(' ' + lb + (cur ? ' · đang nuôi' : ''))); hd.append(ttl);
       const x = make('button', 'gw-mx'); x.type = 'button'; x.setAttribute('aria-label', 'Đóng'); x.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; hd.append(x);
       const view = make('div', 'gw-mview'); view.append(make('div', 'gw-loading', 'Đang dựng mô hình 3D…'));
       const info = make('div', 'gw-minfo2'); const st = window.StudyTGrow ? window.StudyTGrow.stageOf(k, growth) : { name: '' };
@@ -1455,7 +1470,7 @@
     new MutationObserver(() => { if (!document.body.classList.contains('authed') && isOpen()) { origClose(); leavePage(); if (hashTab()) history.replaceState(null, '', location.pathname + location.search); } })
       .observe(document.body, { attributes: true, attributeFilter: ['class'] });
     // Mở thẳng địa chỉ #tu-hoc/… (tải lại trang, dán link)
-    if (hashTab()) { let n = 0; const w = setInterval(() => { if (document.body.classList.contains('authed') && P.key && /_u_/.test(String(P.key()))) { clearInterval(w); history.replaceState({ stn: 0 }, '', location.href); P.open(hashTab()); } else if (++n > 120) clearInterval(w); }, 250); }
+    if (hashTab()) { let n = 0; const w = setInterval(() => { if (document.body.classList.contains('authed') && P.key && /_u_/.test(String(P.key()))) { clearInterval(w); history.replaceState({ stn: 0 }, '', location.href); P.open(hashTab()); } else if (++n > 380) clearInterval(w); }, 80); }
     E.switchTab('today');
     syncHead();
     checkBadges(true);

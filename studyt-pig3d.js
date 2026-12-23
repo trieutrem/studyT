@@ -93,204 +93,20 @@
   }
   const M4 = (T, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz));
 
-  /* ---------------- HEO ---------------- */
-  const PIG_TONES = { pink: ['#ffc6cf', '#f28c9c', 0xee7f92], light: ['#ffe0e6', '#f7aab8', 0xf393a6], brown: ['#e7b08a', '#b9774f', 0xa8663f], spotted: ['#ffd0d8', '#f4a0ae', 0xee8798] };
-  function buildPig(T, o = {}) {
-    const tone = PIG_TONES[o.tone] || PIG_TONES.pink;
-    const root = new T.Group(), hop = new T.Group(), body = new T.Group(); root.add(hop); hop.add(body);
-    const skinTex = canvasTex(T, 256, 256, (g, w, h) => {
-      const gr = g.createRadialGradient(w * .45, h * .35, 10, w / 2, h / 2, w * .7); gr.addColorStop(0, tone[0]); gr.addColorStop(1, tone[1]); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      if (o.tone === 'spotted') { g.fillStyle = '#6b3b2a'; [[60, 80, 34], [170, 60, 26], [200, 170, 40], [90, 190, 22]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y, r * 1.3, r, .4, 0, 7); g.fill(); }); }
-      for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    });
-    const skin = new T.MeshPhysicalMaterial({ map: skinTex, roughness: .55, sheen: .6, sheenColor: new T.Color(0xffe0e6), sheenRoughness: .5, clearcoat: .12 });
-    const skinDark = new T.MeshPhysicalMaterial({ color: tone[2], roughness: .5, sheen: .4, sheenColor: new T.Color(0xffc0cc) });
-    const belly = new T.MeshPhysicalMaterial({ color: o.tone === 'brown' ? 0xf3d2b8 : 0xffe2e5, roughness: .6, sheen: .5, sheenColor: new T.Color(0xffffff) });
-    const black = new T.MeshPhysicalMaterial({ color: 0x15151c, roughness: .35, clearcoat: .6 });
-    const eyeM = new T.MeshPhysicalMaterial({ color: 0x14143a, roughness: .06, clearcoat: 1 });
-    const white = new T.MeshBasicMaterial({ color: 0xffffff });
-    const denim = new T.MeshStandardMaterial({ color: 0x3f6fe0, roughness: .7 }), shirtM = new T.MeshStandardMaterial({ color: 0xffc83d, roughness: .6 });
-    const scholar = o.style === 'scholar';
-    const mesh = (geo, mat, parent = body) => { const m = new T.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
-    const prof = []; for (let i = 0; i <= 36; i++) { const a = -Math.PI / 2 + i / 36 * Math.PI; prof.push(new T.Vector2(Math.max(.001, Math.cos(a) * (1 + .08 * Math.sin(a + .4))), Math.sin(a) * 1.08)); }
-    const trunk = mesh(new T.LatheGeometry(prof, 48), skin); trunk.scale.set(1, 1, .92); trunk.position.y = 1.1;
-    if (!scholar) { const tum = mesh(new T.SphereGeometry(.72, 36, 24), belly); tum.scale.set(1, .82, .42); tum.position.set(0, .78, .62); }
-    if (scholar) {
-      // quần yếm xanh + áo vàng
-      const pants = mesh(new T.LatheGeometry(prof.slice(0, 17).map(v => new T.Vector2(v.x * 1.03, v.y)), 48), denim); pants.scale.set(1, 1, .95); pants.position.y = 1.1;
-      const bib = mesh(new T.BoxGeometry(.7, .55, .1), denim); bib.position.set(0, 1.25, .9); bib.rotation.x = -.12;
-      const pocket = mesh(new T.BoxGeometry(.3, .18, .04), new T.MeshStandardMaterial({ color: 0x3561c9, roughness: .7 })); pocket.position.set(0, 1.22, .96); pocket.rotation.x = -.12;
-      const collar = mesh(new T.TorusGeometry(.5, .08, 10, 40), shirtM); collar.rotation.x = Math.PI / 2; collar.position.y = 1.78; collar.scale.set(1.3, 1.1, 1);
-      [-1, 1].forEach(s => { const st = mesh(new T.BoxGeometry(.12, .62, .06), denim); st.position.set(s * .3, 1.62, .78); st.rotation.set(-.45, 0, s * .1); const bt = mesh(new T.SphereGeometry(.055, 12, 8), new T.MeshStandardMaterial({ color: 0xffd257, metalness: .4, roughness: .3 })); bt.position.set(s * .3, 1.48, .97); });
-    }
-    const snoutG = new T.CylinderGeometry(.33, .36, .3, 36, 1); snoutG.rotateX(Math.PI / 2);
-    mesh(snoutG, skinDark).position.set(0, 1.18, .96);
-    const cap = mesh(new T.SphereGeometry(.335, 36, 16, 0, Math.PI * 2, 0, Math.PI / 2), skinDark); cap.rotation.x = Math.PI / 2; cap.scale.set(1, .25, 1); cap.position.set(0, 1.18, 1.11);
-    const nostrils = [-1, 1].map(s => { const n = mesh(new T.SphereGeometry(.07, 16, 12), black); n.scale.set(.75, 1.25, .35); n.position.set(s * .12, 1.19, 1.19); return n; });
-    const smileG = new T.TorusGeometry(.13, .018, 6, 20, Math.PI * .7); smileG.rotateZ(Math.PI + .15 * Math.PI);
-    const smile = mesh(smileG, new T.MeshStandardMaterial({ color: 0xc2405a, roughness: .5 })); smile.position.set(0, .98, .97); smile.rotation.x = -.15;
-    const eyes = [-1, 1].map(s => {
-      const g = new T.Group(); g.position.set(s * .3, 1.55, .83); g.rotation.y = s * .32; body.add(g);
-      const e = mesh(new T.SphereGeometry(.088, 20, 16), eyeM, g); e.scale.set(.85, 1.3, .6);
-      const hl = new T.Mesh(new T.SphereGeometry(.024, 8, 6), white); hl.position.set(.025, .055, .045); g.add(hl);
-      return g;
-    });
-    [-1, 1].forEach(s => { const bl = new T.Mesh(new T.SphereGeometry(.1, 16, 10), new T.MeshBasicMaterial({ color: 0xff7f9a, transparent: true, opacity: .45, depthWrite: false })); bl.scale.set(1, .6, .3); bl.position.set(s * .52, 1.3, .82); bl.rotation.y = s * .6; body.add(bl); });
-    const ears = [-1, 1].map(s => {
-      const pivot = new T.Group(); pivot.position.set(s * .55, 1.95, .05); pivot.rotation.set(-.15, 0, -s * .55); body.add(pivot);
-      const eg = new T.ConeGeometry(.26, .52, 28, 1); eg.translate(0, .24, 0); mesh(eg, skin, pivot).scale.set(1, 1, .45);
-      const ig = new T.ConeGeometry(.16, .36, 20, 1); ig.translate(0, .2, 0); const inner = mesh(ig, skinDark, pivot); inner.scale.set(1, 1, .3); inner.position.z = .06;
-      return pivot;
-    });
-    if (o.bow) { const bowM = new T.MeshPhysicalMaterial({ color: 0xff4f8b, roughness: .35, clearcoat: .6 }); const bw = new T.Group(); bw.position.set(.42, 2.02, .25); bw.rotation.z = -.4; body.add(bw); [-1, 1].forEach(s => { const c = new T.Mesh(new T.ConeGeometry(.14, .26, 20), bowM); c.rotation.z = s * Math.PI / 2; c.position.x = s * .13; c.castShadow = true; bw.add(c); }); bw.add(new T.Mesh(new T.SphereGeometry(.07, 12, 8), bowM)); }
-    const arms = [-1, 1].map(s => {
-      const pivot = new T.Group(); pivot.position.set(s * .9, 1.0, .05); body.add(pivot);
-      const ag = new T.CapsuleGeometry(.17, .42, 6, 16); ag.rotateZ(Math.PI / 2); ag.translate(s * .3, 0, 0);
-      mesh(ag, scholar ? shirtM : skin, pivot).scale.set(1, 1, .9);
-      const hand = mesh(new T.SphereGeometry(.17, 18, 12), skin, pivot); hand.position.x = s * .62; hand.scale.set(.6, 1, 1);
-      return pivot;
-    });
-    const legs = [-1, 1].map(s => {
-      const pivot = new T.Group(); pivot.position.set(s * .38, .3, .05); body.add(pivot);
-      const lg = new T.CapsuleGeometry(.2, .16, 6, 16); lg.translate(0, -.14, 0); mesh(lg, scholar ? denim : skin, pivot);
-      mesh(new T.CylinderGeometry(.19, .21, .1, 20), skinDark, pivot).position.y = -.3;
-      return pivot;
-    });
-    const tailPts = []; for (let i = 0; i <= 26; i++) { const t = i / 26, a = t * Math.PI * 3.2; tailPts.push(new T.Vector3(Math.cos(a) * .09 * (1 - t * .3), Math.sin(a) * .09 * (1 - t * .3), -t * .32)); }
-    const tail = new T.Group(); tail.position.set(0, .95, -.86); body.add(tail);
-    mesh(new T.TubeGeometry(new T.CatmullRomCurve3(tailPts), 48, .035, 8), skin, tail);
-    let hang = null;
-    if (o.style === 'grad') {
-      const gold = new T.MeshStandardMaterial({ color: 0xf2b822, roughness: .35, metalness: .4 });
-      const hat = new T.Group(); hat.position.set(0, 2.08, -.02); hat.rotation.set(-.12, 0, .06); body.add(hat);
-      mesh(new T.CylinderGeometry(.5, .58, .3, 36), black, hat).position.y = .02;
-      const board = mesh(new T.BoxGeometry(1.42, .07, 1.42), black, hat); board.position.y = .2; board.rotation.y = Math.PI / 4;
-      mesh(new T.CylinderGeometry(.07, .07, .05, 14), gold, hat).position.y = .26;
-      const cord = mesh(new T.CylinderGeometry(.015, .015, .95, 6), gold, hat); cord.rotation.z = Math.PI / 2; cord.position.set(.47, .25, 0);
-      hang = new T.Group(); hang.position.set(.95, .25, 0); hat.add(hang);
-      mesh(new T.CylinderGeometry(.015, .015, .45, 6), gold, hang).position.y = -.22;
-      mesh(new T.CylinderGeometry(.05, .085, .28, 14), gold, hang).position.y = -.55;
-    }
-    let book = null;
-    if (scholar) {
-      // tóc hồng xoăn như những nếp cuộn
-      const r2 = rng(42), curls = [];
-      for (let i = 0; i < 54; i++) { const a = r2() * Math.PI * 2, el = .12 + r2() * 1.1; const x = Math.cos(a) * Math.cos(el) * .74, z = Math.sin(a) * Math.cos(el) * .64 - .05, y = 1.86 + Math.sin(el) * .44; curls.push({ geo: new T.TorusGeometry(.11 + r2() * .05, .058, 8, 16), m: M4(T, x, y, z, r2() * 3, r2() * 3, r2() * 3), c: new T.Color(0xf6a9b9).offsetHSL(0, 0, (r2() - .5) * .08) }); }
-      curls.push({ geo: new T.SphereGeometry(.74, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), m: M4(T, 0, 1.86, -.05, 0, 0, 0, 1, .55, .86), c: 0xf4a2b4 });
-      const hm = new T.Mesh(merge(T, curls), new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .45, sheen: .7, sheenColor: new T.Color(0xffe4ea), clearcoat: .2 })); hm.castShadow = true; body.add(hm);
-      // kính tròn xanh
-      const glassM = new T.MeshPhysicalMaterial({ color: 0x2f80ed, roughness: .25, clearcoat: 1 });
-      const lensM = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .14, roughness: 0, depthWrite: false });
-      [-1, 1].forEach(s => { const r = mesh(new T.TorusGeometry(.2, .035, 10, 32), glassM); r.position.set(s * .3, 1.55, .93); r.rotation.y = s * .3; const lens = new T.Mesh(new T.CircleGeometry(.19, 28), lensM); lens.position.set(s * .3, 1.55, .935); lens.rotation.y = s * .3; body.add(lens); const arm = mesh(new T.CylinderGeometry(.02, .02, .5, 6), glassM); arm.rotation.x = Math.PI / 2; arm.position.set(s * .5, 1.57, .68); });
-      const bridge = mesh(new T.CylinderGeometry(.025, .025, .2, 6), glassM); bridge.rotation.z = Math.PI / 2; bridge.position.set(0, 1.58, .99);
-      // sách xanh ngọc mở trên tay
-      book = new T.Group(); book.position.set(0, 1.0, 1.15); book.rotation.x = -.55; body.add(book);
-      const coverM = new T.MeshStandardMaterial({ color: 0x1fb5a8, roughness: .5 }), pageM = new T.MeshStandardMaterial({ color: 0xfdfaf0, roughness: .8 });
-      [-1, 1].forEach(s => { const half = new T.Group(); half.rotation.y = s * -.28; book.add(half); const c = mesh(new T.BoxGeometry(.52, .04, .66), coverM, half); c.position.x = s * .27; const pg = mesh(new T.BoxGeometry(.48, .06, .6), pageM, half); pg.position.set(s * .26, .05, 0); });
-    }
-    return { kind: 'pig', root, hop, body, ears, arms, legs, tail, eyes, hang, nostrils, book, earBase: .55 };
-  }
-
-  /* ---------------- CỪU ---------------- */
-  function buildSheep(T, o = {}) {
-    const wool = { white: 0xf7f4ee, cream: 0xf3e3c6, black: 0x3a3436, grey: 0xc9c5c2 }[o.tone || 'white'];
-    const face = o.tone === 'black' ? 0x1c191a : 0x3b3535;
-    const root = new T.Group(), hop = new T.Group(), body = new T.Group(); root.add(hop); hop.add(body);
-    const woolM = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .95, sheen: 1, sheenColor: new T.Color(0xffffff), sheenRoughness: .8 });
-    const faceM = new T.MeshPhysicalMaterial({ color: face, roughness: .6, sheen: .3 });
-    const r2 = rng(o.seed || 7), puffs = [], base = new T.Color(wool);
-    const puff = new T.IcosahedronGeometry(.33, 2);
-    for (let i = 0; i < 42; i++) { const u = r2() * 2 - 1, a = r2() * Math.PI * 2, s = Math.sqrt(1 - u * u); const x = Math.cos(a) * s * .82, y = u * .62, z = Math.sin(a) * s * 1.0; if (y < -.45) continue; puffs.push({ geo: puff, m: M4(T, x, 1.05 + y, z - .05, 0, 0, 0, .8 + r2() * .45), c: base.clone().offsetHSL(0, 0, (r2() - .5) * .06) }); }
-    puffs.push({ geo: new T.SphereGeometry(.9, 24, 16), m: M4(T, 0, 1.05, -.05, 0, 0, 0, .95, .78, 1.15), c: base });
-    for (let i = 0; i < 7; i++) puffs.push({ geo: puff, m: M4(T, (r2() - .5) * .35, 1.74 + r2() * .12, .92 + (r2() - .5) * .2, 0, 0, 0, .45 + r2() * .15), c: base.clone().offsetHSL(0, 0, .02) });
-    const w = new T.Mesh(merge(T, puffs), woolM); w.castShadow = true; w.receiveShadow = true; body.add(w);
-    const head = new T.Mesh(new T.SphereGeometry(.4, 28, 20), faceM); head.scale.set(.78, .9, 1.1); head.position.set(0, 1.38, 1.02); head.castShadow = true; body.add(head);
-    const muzzle = new T.Mesh(new T.SphereGeometry(.24, 20, 14), new T.MeshPhysicalMaterial({ color: o.tone === 'black' ? 0x2a2627 : 0x4a4242, roughness: .6 })); muzzle.position.set(0, 1.22, 1.32); muzzle.scale.set(1.05, .8, .8); body.add(muzzle);
-    const nostrils = [-1, 1].map(s => { const n = new T.Mesh(new T.SphereGeometry(.035, 8, 6), new T.MeshBasicMaterial({ color: 0x111111 })); n.position.set(s * .08, 1.27, 1.5); body.add(n); return n; });
-    const white = new T.MeshBasicMaterial({ color: 0xffffff }), eyeM = new T.MeshPhysicalMaterial({ color: 0x111111, roughness: .05, clearcoat: 1 });
-    const eyes = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .24, 1.5, 1.22); g.rotation.y = s * .45; body.add(g); const sc = new T.Mesh(new T.SphereGeometry(.085, 16, 12), white); sc.scale.set(1, 1.1, .6); g.add(sc); const pu = new T.Mesh(new T.SphereGeometry(.05, 14, 10), eyeM); pu.position.z = .045; pu.scale.set(1, 1.15, .6); g.add(pu); const hl = new T.Mesh(new T.SphereGeometry(.016, 6, 5), white); hl.position.set(.015, .025, .07); g.add(hl); return g; });
-    const ears = [-1, 1].map(s => { const pivot = new T.Group(); pivot.position.set(s * .33, 1.55, .98); pivot.rotation.set(0, 0, -s * .25); body.add(pivot); const e = new T.Mesh(new T.SphereGeometry(.2, 16, 10), faceM); e.scale.set(1.5, .45, .7); e.position.x = s * .22; e.castShadow = true; pivot.add(e); const inr = new T.Mesh(new T.SphereGeometry(.13, 12, 8), new T.MeshStandardMaterial({ color: 0xf2a6b3 })); inr.scale.set(1.4, .3, .5); inr.position.set(s * .24, .02, .05); pivot.add(inr); return pivot; });
-    const legs = [[-.4, .45], [.4, .45], [-.4, -.5], [.4, -.5]].map(([x, z]) => { const pivot = new T.Group(); pivot.position.set(x, .55, z); body.add(pivot); const l = new T.Mesh(new T.CylinderGeometry(.1, .09, .5, 12), faceM); l.position.y = -.26; l.castShadow = true; pivot.add(l); const hf = new T.Mesh(new T.CylinderGeometry(.11, .12, .09, 12), new T.MeshStandardMaterial({ color: 0x151213 })); hf.position.y = -.5; pivot.add(hf); return pivot; });
-    const tail = new T.Group(); tail.position.set(0, 1.2, -1.15); body.add(tail); tail.add(new T.Mesh(new T.IcosahedronGeometry(.2, 2), new T.MeshPhysicalMaterial({ color: wool, roughness: .95, sheen: 1 })));
-    let hang = null;
-    if (o.grad) {
-      const black = new T.MeshPhysicalMaterial({ color: 0x15151c, roughness: .35 }), gold = new T.MeshStandardMaterial({ color: 0xf2b822, metalness: .4, roughness: .35 });
-      const hat = new T.Group(); hat.position.set(0, 1.92, .95); hat.rotation.set(-.2, 0, .1); hat.scale.setScalar(.62); body.add(hat);
-      hat.add(new T.Mesh(new T.CylinderGeometry(.5, .58, .3, 30), black)); const bd = new T.Mesh(new T.BoxGeometry(1.42, .07, 1.42), black); bd.position.y = .18; bd.rotation.y = Math.PI / 4; hat.add(bd);
-      hang = new T.Group(); hang.position.set(.9, .2, 0); hat.add(hang); const tf = new T.Mesh(new T.CylinderGeometry(.05, .085, .3, 12), gold); tf.position.y = -.35; hang.add(tf);
-    }
-    if (o.bell) { const bell = new T.Mesh(new T.SphereGeometry(.11, 14, 10), new T.MeshStandardMaterial({ color: 0xf2b822, metalness: .6, roughness: .25 })); bell.position.set(0, 1.0, 1.08); body.add(bell); }
-    return { kind: 'sheep', root, hop, body, ears, arms: [], legs, tail, eyes, hang, nostrils, head, earBase: .25 };
-  }
-
-  /* ---------------- GÀ / BÒ / THỎ (v79) ---------------- */
-  function rig(T) { const root = new T.Group(), hop = new T.Group(), body = new T.Group(); root.add(hop); hop.add(body); return { root, hop, body }; }
-  function eyePair(T, body, x, y, z, ry, r = .07) {
-    const white = new T.MeshBasicMaterial({ color: 0xffffff }), eyeM = new T.MeshPhysicalMaterial({ color: 0x111111, roughness: .05, clearcoat: 1 });
-    return [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * x, y, z); g.rotation.y = s * ry; body.add(g); const e = new T.Mesh(new T.SphereGeometry(r, 16, 12), eyeM); e.scale.set(.85, 1.15, .6); g.add(e); const hl = new T.Mesh(new T.SphereGeometry(r * .3, 8, 6), white); hl.position.set(r * .3, r * .45, r * .5); g.add(hl); return g; });
-  }
-  function buildChicken(T, o = {}) {
-    const { root, hop, body } = rig(T);
-    const feather = new T.MeshPhysicalMaterial({ color: o.tone === 'brown' ? 0xc8783c : o.tone === 'gold' ? 0xf2c45a : 0xfbf8f1, roughness: .8, sheen: .8, sheenColor: new T.Color(0xffffff) });
-    const red = new T.MeshPhysicalMaterial({ color: 0xe8333a, roughness: .45, clearcoat: .3 }), orange = new T.MeshStandardMaterial({ color: 0xf5a524, roughness: .5 });
-    const m = (g, mat, p = body) => { const x = new T.Mesh(g, mat); x.castShadow = true; p.add(x); return x; };
-    const b = m(new T.SphereGeometry(.62, 28, 20), feather); b.scale.set(.9, .85, 1.1); b.position.y = 1.0;
-    const neck = m(new T.SphereGeometry(.36, 22, 16), feather); neck.position.set(0, 1.5, .45);
-    const head = m(new T.SphereGeometry(.3, 22, 16), feather); head.position.set(0, 1.82, .55);
-    [[0, 2.12, .55, .11], [0, 2.1, .4, .09], [0, 2.08, .68, .08]].forEach(([x, y, z, r]) => m(new T.SphereGeometry(r, 12, 10), red).position.set(x, y, z));
-    const beak = m(new T.ConeGeometry(.09, .22, 12), orange); beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.8, .9);
-    const wat = m(new T.SphereGeometry(.07, 10, 8), red); wat.scale.set(1, 1.5, .8); wat.position.set(0, 1.64, .82);
-    const eyes = eyePair(T, body, .18, 1.88, .78, .5, .06);
-    const tail = new T.Group(); tail.position.set(0, 1.25, -.6); body.add(tail);
-    for (let i = -1; i <= 1; i++) { const f = m(new T.ConeGeometry(.12, .55, 10), feather, tail); f.position.set(i * .12, .25, -.05); f.rotation.set(-.6, 0, i * .35); }
-    const arms = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .5, 1.12, 0); body.add(p); const w = m(new T.SphereGeometry(.34, 18, 12), feather, p); w.scale.set(.32, .75, 1.05); w.position.set(s * .06, -.1, -.05); return p; });
-    const legs = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .22, .5, .05); body.add(p); const l = m(new T.CylinderGeometry(.04, .04, .48, 8), orange, p); l.position.y = -.24; [-.35, 0, .35].forEach(a => { const t = m(new T.CylinderGeometry(.025, .02, .2, 6), orange, p); t.rotation.x = Math.PI / 2; t.rotation.y = a; t.position.set(Math.sin(a) * .08, -.48, Math.cos(a) * .08); }); return p; });
-    return { kind: 'chicken', root, hop, body, ears: [], arms, legs, tail, eyes, hang: null, nostrils: [], earBase: 0 };
-  }
-  function buildCow(T, o = {}) {
-    const { root, hop, body } = rig(T);
-    const tex = canvasTex(T, 256, 256, (c, w, h) => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, w, h); c.fillStyle = o.tone === 'brown' ? '#7a4a2a' : '#1d1b1c'; const r2 = rng(o.seed || 5); for (let i = 0; i < 9; i++) { c.beginPath(); const x = r2() * w, y = r2() * h, rr = 14 + r2() * 30; for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, q = rr * (.7 + r2() * .5); k ? c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : c.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); } });
-    const hide = new T.MeshStandardMaterial({ map: tex, roughness: .7 }), pink = new T.MeshStandardMaterial({ color: 0xf2a7b0, roughness: .5 }), dark = new T.MeshStandardMaterial({ color: 0x2a2526, roughness: .6 }), horn = new T.MeshStandardMaterial({ color: 0xf1e6cf, roughness: .4 });
-    const m = (g, mat, p = body) => { const x = new T.Mesh(g, mat); x.castShadow = true; x.receiveShadow = true; p.add(x); return x; };
-    const torso = m(new T.CapsuleGeometry(.62, 1.15, 10, 24), hide); torso.rotation.x = Math.PI / 2; torso.position.y = 1.35;
-    const head = m(new T.SphereGeometry(.45, 24, 18), hide); head.scale.set(.9, .95, 1.15); head.position.set(0, 1.85, 1.2);
-    const muz = m(new T.SphereGeometry(.34, 22, 16), pink); muz.scale.set(1.1, .78, .8); muz.position.set(0, 1.62, 1.58);
-    const nostrils = [-1, 1].map(s => { const n = m(new T.SphereGeometry(.05, 8, 6), dark); n.position.set(s * .12, 1.66, 1.84); return n; });
-    [-1, 1].forEach(s => { const h = m(new T.ConeGeometry(.06, .3, 10), horn); h.position.set(s * .27, 2.27, 1.1); h.rotation.z = -s * .6; });
-    const eyes = eyePair(T, body, .28, 1.98, 1.5, .45, .07);
-    const ears = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .4, 2.0, 1.05); body.add(p); const e = m(new T.SphereGeometry(.18, 14, 10), hide, p); e.scale.set(1.6, .5, .8); e.position.x = s * .2; return p; });
-    const udder = m(new T.SphereGeometry(.26, 16, 12), pink); udder.position.set(0, .82, -.35);
-    const bell = m(new T.CylinderGeometry(.08, .14, .2, 14), new T.MeshStandardMaterial({ color: 0xf2b822, metalness: .6, roughness: .25 })); bell.position.set(0, 1.42, 1.32);
-    const legs = [[-.38, .7], [.38, .7], [-.38, -.7], [.38, -.7]].map(([x, z]) => { const p = new T.Group(); p.position.set(x, .9, z); body.add(p); const l = m(new T.CylinderGeometry(.13, .11, .82, 12), hide, p); l.position.y = -.42; const hf = m(new T.CylinderGeometry(.12, .13, .12, 12), dark, p); hf.position.y = -.84; return p; });
-    const tail = new T.Group(); tail.position.set(0, 1.6, -1.2); body.add(tail); const tl = m(new T.CylinderGeometry(.03, .03, .8, 6), hide, tail); tl.position.y = -.4; const tuft = m(new T.SphereGeometry(.09, 10, 8), dark, tail); tuft.position.y = -.82;
-    return { kind: 'cow', root, hop, body, ears, arms: [], legs, tail, eyes, hang: null, nostrils, earBase: .9 };
-  }
-  function buildRabbit(T, o = {}) {
-    const { root, hop, body } = rig(T);
-    const fur = new T.MeshPhysicalMaterial({ color: o.tone === 'brown' ? 0xb88a64 : o.tone === 'grey' ? 0xb9b6b4 : 0xfdfbf8, roughness: .85, sheen: 1, sheenColor: new T.Color(0xffffff) });
-    const pink = new T.MeshStandardMaterial({ color: 0xf6a8b8, roughness: .5 });
-    const m = (g, mat, p = body) => { const x = new T.Mesh(g, mat); x.castShadow = true; p.add(x); return x; };
-    const b = m(new T.SphereGeometry(.6, 26, 20), fur); b.scale.set(.85, .85, 1.1); b.position.y = .75;
-    const head = m(new T.SphereGeometry(.42, 24, 18), fur); head.position.set(0, 1.35, .55);
-    [-1, 1].forEach(s => { const ch = m(new T.SphereGeometry(.2, 14, 10), fur); ch.position.set(s * .15, 1.22, .82); });
-    const nose = m(new T.SphereGeometry(.06, 10, 8), pink); nose.position.set(0, 1.32, .96);
-    const eyes = eyePair(T, body, .2, 1.45, .88, .5, .075);
-    const ears = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .17, 1.68, .45); body.add(p); const e = m(new T.CapsuleGeometry(.1, .62, 6, 12), fur, p); e.position.y = .4; e.scale.z = .5; const inn = m(new T.CapsuleGeometry(.055, .5, 6, 10), pink, p); inn.position.set(0, .4, .04); inn.scale.z = .3; return p; });
-    const legs = [[-.25, .4, .12], [.25, .4, .12], [-.32, -.35, .2], [.32, -.35, .2]].map(([x, z, r]) => { const p = new T.Group(); p.position.set(x, .35, z); body.add(p); const l = m(new T.SphereGeometry(r, 12, 10), fur, p); l.scale.set(.8, .9, 1.6); l.position.set(0, -.18, .08); return p; });
-    const tail = new T.Group(); tail.position.set(0, .8, -.65); body.add(tail); m(new T.IcosahedronGeometry(.16, 2), fur, tail);
-    return { kind: 'rabbit', root, hop, body, ears, arms: [], legs, tail, eyes, hang: null, nostrils: [nose], earBase: .1 };
-  }
+  /* ---------------- CON VẬT ---------------- */
+  /* v98: hình dáng, da, lông nằm ở studyt-animals3d.js (dựng bằng studyt-real3d.js) */
+  const RL = window.StudyTReal, AN = window.StudyTAnimals || {};
 
   /* ---------------- KHU VƯỜN ---------------- */
   function buildGarden(T, scene, rand, opt) {
     const g = new T.Group(); scene.add(g);
     const R = 5.4, obstacles = [], lights = [];
-    const grassTex = canvasTex(T, 512, 512, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * .55); gr.addColorStop(0, '#7cc95a'); gr.addColorStop(1, '#4d9a3c'); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = 100 + Math.random() * 90; c.fillStyle = `rgba(${40 + Math.random() * 50},${v + 40},${30 + Math.random() * 30},.3)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 4); } });
+    const grassTex = canvasTex(T, 512, 512, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * .55); gr.addColorStop(0, '#6f9a48'); gr.addColorStop(1, '#4c7a33'); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = 100 + Math.random() * 90; c.fillStyle = `rgba(${60 + Math.random() * 70},${v + 10},${30 + Math.random() * 30},.3)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 4); } });
     const top = new T.Mesh(new T.CircleGeometry(R, 96), new T.MeshStandardMaterial({ map: grassTex, roughness: .95 })); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; g.add(top);
     const soilTex = canvasTex(T, 512, 128, (c, w, h) => { c.fillStyle = '#7a5236'; c.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(${60 + Math.random() * 60},${40 + Math.random() * 30},${25 + Math.random() * 20},.6)`; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 0, 7); c.fill(); } c.fillStyle = '#4f9a3a'; c.fillRect(0, 0, w, 12); });
     soilTex.wrapS = T.RepeatWrapping; soilTex.repeat.set(5, 1);
     const side = new T.Mesh(new T.CylinderGeometry(R, R * .9, .75, 96, 1, true), new T.MeshStandardMaterial({ map: soilTex, roughness: 1 })); side.position.y = -.375; g.add(side);
-    const under = new T.Mesh(new T.ConeGeometry(R * .9, 1.9, 48, 3, true), new T.MeshStandardMaterial({ color: 0x5b3d2a, roughness: 1, flatShading: true }));
+    const under = new T.Mesh(new T.ConeGeometry(R * .9, 1.9, 48, 3, true), RL.skin(T, { color: 0x5b4636, rough: 1, vc: false, bump: .05, scale: 6, mott: .5 }));
     { const p = under.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < .9) { const k = 1 + (rand() - .5) * .18; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } } under.geometry.computeVertexNormals(); }
     under.rotation.x = Math.PI; under.position.y = -1.7; g.add(under);
     // ao sen
@@ -298,21 +114,22 @@
     const bed = new T.Mesh(new T.CircleGeometry(pond.r + .05, 48), new T.MeshStandardMaterial({ color: 0x1d4a4f, roughness: 1 })); bed.rotation.x = -Math.PI / 2; bed.position.set(pond.x, .006, pond.z); g.add(bed);
     const water = new T.Mesh(new T.CircleGeometry(pond.r, 64), new T.MeshPhysicalMaterial({ color: 0x3fb4c8, roughness: .04, metalness: .1, clearcoat: 1, transparent: true, opacity: .72, depthWrite: false })); water.rotation.x = -Math.PI / 2; water.position.set(pond.x, .035, pond.z); water.renderOrder = 2; g.add(water);
     const stones = [];
-    for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2; stones.push({ geo: new T.DodecahedronGeometry(.11 + rand() * .06, 0), m: M4(T, pond.x + Math.cos(a) * (pond.r + .06), .03, pond.z + Math.sin(a) * (pond.r + .06), rand(), rand(), rand(), 1, .55, 1), c: new T.Color(0x9a948c).offsetHSL(0, 0, (rand() - .5) * .1) }); }
+    for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2; stones.push({ geo: (rand(), RL.rockGeo(T, i % 5, 1)), m: M4(T, pond.x + Math.cos(a) * (pond.r + .06), .03, pond.z + Math.sin(a) * (pond.r + .06), rand() * .4, rand() * 6, 0, .15, .1, .13), c: new T.Color(0x8d867c).offsetHSL(0, 0, (rand() - .5) * .1) }); }
     // lối đá
-    for (let i = 0; i < 9; i++) { const t = i / 8, x = lerp(.4, 2.2, t) + Math.sin(t * 5) * .35, z = lerp(4.6, -1.6, t); stones.push({ geo: new T.CylinderGeometry(.26, .28, .06, 10), m: M4(T, x, .02, z, 0, rand() * 3, 0, 1, 1, .8 + rand() * .3), c: new T.Color(0xc9c2b6).offsetHSL(0, 0, (rand() - .5) * .08) }); }
-    const stoneMesh = new T.Mesh(merge(T, stones), new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true })); stoneMesh.receiveShadow = true; stoneMesh.castShadow = true; g.add(stoneMesh);
+    for (let i = 0; i < 9; i++) { const t = i / 8, x = lerp(.4, 2.2, t) + Math.sin(t * 5) * .35, z = lerp(4.6, -1.6, t); stones.push({ geo: RL.rockGeo(T, 9 + i, 3), m: M4(T, x, .0, z, 0, rand() * 3, 0, .32, .065, .26 + rand() * .08), c: new T.Color(0xc9c2b6).offsetHSL(0, 0, (rand() - .5) * .08) }); }
+    const stoneMesh = new T.Mesh(merge(T, stones), RL.skin(T, { rough: .9, bump: .03, scale: 16, mott: .45 })); stoneMesh.receiveShadow = true; stoneMesh.castShadow = true; g.add(stoneMesh);
     const padM = new T.MeshStandardMaterial({ color: 0x3f9a45, roughness: .5, side: T.DoubleSide });
     [[.35, .2, .3], [-.45, -.35, .22], [.2, -.55, .18]].forEach(([dx, dz, r], i) => { const p = new T.Mesh(new T.CircleGeometry(r, 28, i, Math.PI * 2 - .4), padM); p.rotation.x = -Math.PI / 2; p.position.set(pond.x + dx, .04, pond.z + dz); p.renderOrder = 3; g.add(p); });
     const lotusL = []; for (let i = 0; i < 10; i++) lotusL.push({ geo: new T.SphereGeometry(.09, 10, 8), m: M4(T, pond.x + .35 + Math.cos(i * .63) * .07, .1, pond.z + .2 + Math.sin(i * .63) * .07, i % 2 ? .6 : 1, i * .63, 0, .55, 1.4, .55), c: new T.Color().setHSL(.94, .75, i % 2 ? .82 : .72) });
     g.add(new T.Mesh(merge(T, lotusL), new T.MeshStandardMaterial({ vertexColors: true, roughness: .5 })));
     // chuồng gỗ đỏ + rơm
     const barn = new T.Group(); barn.position.set(2.75, 0, -2.55); barn.rotation.y = -.75; g.add(barn); obstacles.push({ x: 2.75, z: -2.55, r: 1.35 });
-    const wallM = new T.MeshStandardMaterial({ color: 0xd2493f, roughness: .7 }), trimM = new T.MeshStandardMaterial({ color: 0xfaf3e6, roughness: .6 }), roofM = new T.MeshStandardMaterial({ color: 0x6b3a2c, roughness: .8 });
+    const plank = (base, n) => canvasTex(T, 256, 256, (c, w, h) => { c.fillStyle = base; c.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const x = i * w / n; c.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,220,190'},${Math.random() * .16})`; c.fillRect(x, 0, w / n, h); for (let k = 0; k < 16; k++) { c.strokeStyle = `rgba(20,5,0,${.05 + Math.random() * .12})`; c.lineWidth = .8; c.beginPath(); const gx = x + Math.random() * w / n; c.moveTo(gx, 0); c.bezierCurveTo(gx + 3, h * .3, gx - 3, h * .6, gx + 1, h); c.stroke(); } c.fillStyle = 'rgba(15,5,0,.6)'; c.fillRect(x, 0, 2, h); } });
+    const wallM = new T.MeshStandardMaterial({ map: plank('#a5382c', 12), roughness: .85 }), trimM = new T.MeshStandardMaterial({ color: 0xfaf3e6, roughness: .6 }), roofM = RL.skin(T, { color: 0x57392c, rough: .92, vc: false, bump: .03, scale: 9, mott: .5 });
     const wall = new T.Mesh(new T.BoxGeometry(1.7, 1.1, 1.3), wallM); wall.position.y = .55; wall.castShadow = wall.receiveShadow = true; barn.add(wall);
     const rs = new T.Shape(); rs.moveTo(-1, 0); rs.lineTo(0, .75); rs.lineTo(1, 0); rs.lineTo(-1, 0);
     const roof = new T.Mesh(new T.ExtrudeGeometry(rs, { depth: 1.5, bevelEnabled: false }), roofM); roof.position.set(0, 1.08, -.75); roof.castShadow = true; barn.add(roof);
-    const door = new T.Mesh(new T.BoxGeometry(.62, .78, .04), new T.MeshStandardMaterial({ color: 0xa8322c, roughness: .7 })); door.position.set(0, .4, .67); barn.add(door);
+    const door = new T.Mesh(new T.BoxGeometry(.62, .78, .04), new T.MeshStandardMaterial({ map: plank('#7c2a22', 5), roughness: .85 })); door.position.set(0, .4, .67); barn.add(door);
     [-1, 1].forEach(s => { const x = new T.Mesh(new T.BoxGeometry(.05, .95, .03), trimM); x.position.set(0, .4, .7); x.rotation.z = s * .66; barn.add(x); });
     const frame = new T.Mesh(new T.BoxGeometry(.72, .06, .05), trimM); frame.position.set(0, .82, .69); barn.add(frame);
     const winM = new T.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffb347, emissiveIntensity: 0 }); const win = new T.Mesh(new T.CircleGeometry(.16, 24), winM); win.position.set(0, 1.36, .67); barn.add(win); lights.push({ mat: winM, k: 1.6 });
@@ -323,14 +140,14 @@
     const tree = (x, z, h, col, sc = 1, blossom = false) => {
       obstacles.push({ x, z, r: .55 * sc });
       const t = new T.Group(); t.position.set(x, 0, z); t.scale.setScalar(sc); g.add(t);
-      const tr = new T.Mesh(new T.CylinderGeometry(.13, .22, h, 10), new T.MeshStandardMaterial({ color: 0x7a5236, roughness: .9 })); tr.position.y = h / 2; tr.castShadow = true; t.add(tr);
-      const parts = []; for (let i = 0; i < 8; i++) parts.push({ geo: new T.IcosahedronGeometry(.5 + rand() * .3, 1), m: M4(T, (rand() - .5) * 1.0, h + (rand() - .1) * .7, (rand() - .5) * 1.0), c: new T.Color(col).offsetHSL((rand() - .5) * .02, 0, (rand() - .5) * .1) });
-      if (!blossom) for (let i = 0; i < 6; i++) { const a = rand() * 6.28; parts.push({ geo: new T.SphereGeometry(.09, 10, 8), m: M4(T, Math.cos(a) * .75, h - .1 + rand() * .6, Math.sin(a) * .75), c: 0xe23b3b }); }
-      const can = new T.Mesh(merge(T, parts), new T.MeshStandardMaterial({ vertexColors: true, roughness: .7, flatShading: true })); can.castShadow = true; t.add(can);
+      const tr = RL.trunk(T, h, trees.length + 2); tr.castShadow = tr.receiveShadow = true; t.add(tr);
+      const blobs = []; for (let i = 0; i < 9; i++) { const a = i * 2.4 + rand(), d = i ? .3 + rand() * .42 : 0; blobs.push({ x: Math.cos(a) * d, y: h + .15 + (i % 3) * .3 + rand() * .15, z: Math.sin(a) * d, r: .42 + rand() * .16, sy: .85, c: new T.Color(col).offsetHSL((rand() - .5) * .02, 0, (rand() - .5) * .06) }); }
+      t.add(RL.foliage(T, blobs, { n: opt.lite ? 34 : 46, size: .36, kind: blossom ? 'blossom' : 'leaf', seed: trees.length + 4 }));
+      if (!blossom) { const fr = []; for (let i = 0; i < 8; i++) { const a = rand() * 6.28; fr.push({ geo: new T.SphereGeometry(.065, 14, 10), m: M4(T, Math.cos(a) * .82, h - .05 + rand() * .7, Math.sin(a) * .82), c: i % 3 ? 0xc22a22 : 0xd9642c }); } const fm = new T.Mesh(merge(T, fr), RL.skin(T, { rough: .32, bump: .002, mott: .3, scale: 30 })); fm.castShadow = true; t.add(fm); }
       trees.push({ t, ph: rand() * 6 }); return t;
     };
-    tree(-3.6, -1.6, 1.4, 0x56a844, 1); tree(-1.2, -3.8, 1.6, 0x4a9a3d, 1.1); tree(3.9, .9, 1.2, 0x6ab64c, .9); tree(-4.1, 2.9, 1.0, 0x5aa646, .75);
-    tree(.9, -4.0, 1.5, 0xffb3cf, 1.05, true);
+    tree(-3.6, -1.6, 1.4, 0x3f7a2a, 1); tree(-1.2, -3.8, 1.6, 0x38702a, 1.1); tree(3.9, .9, 1.2, 0x55892f, .9); tree(-4.1, 2.9, 1.0, 0x467f2e, .75);
+    tree(.9, -4.0, 1.5, 0xf6b6cb, 1.05, true);
     // cánh hoa anh đào rơi
     const petN = 40, petP = new Float32Array(petN * 3); for (let i = 0; i < petN; i++) { petP[i * 3] = .9 + (rand() - .5) * 2.5; petP[i * 3 + 1] = rand() * 2.8; petP[i * 3 + 2] = -4 + (rand() - .5) * 2.5; }
     const petG = new T.BufferGeometry(); petG.setAttribute('position', new T.BufferAttribute(petP, 3));
@@ -339,17 +156,17 @@
     // luống tulip
     const tulipCols = [0xff5c8a, 0xffd23f, 0xff8a3d, 0xb48cff, 0xffffff, 0xff3b5c];
     const stemG = new T.CylinderGeometry(.012, .012, .32, 5); stemG.translate(0, .16, 0);
-    const cupG = new T.CylinderGeometry(.075, .04, .13, 7, 1, false); cupG.translate(0, .37, 0);
-    const TN = 150, stemsI = new T.InstancedMesh(stemG, new T.MeshStandardMaterial({ color: 0x3f9a35 }), TN), cupsI = new T.InstancedMesh(cupG, new T.MeshStandardMaterial({ color: 0xffffff, roughness: .45 }), TN);
+    const cupL = []; for (let i = 0; i < 6; i++) { const a = i * 1.047, k = i % 2 ? .034 : .026; cupL.push({ geo: new T.SphereGeometry(1, 5, 4), m: M4(T, Math.cos(a) * k, .385, Math.sin(a) * k, 0, -a, i % 2 ? -.16 : -.06, .02, .075, .04), c: i % 2 ? 0xffffff : 0xd8d0d0 }); } const cupG = merge(T, cupL);
+    const TN = 150, stemsI = new T.InstancedMesh(stemG, new T.MeshStandardMaterial({ color: 0x3f9a35 }), TN), cupsI = new T.InstancedMesh(cupG, new T.MeshStandardMaterial({ color: 0xffffff, roughness: .5, vertexColors: true }), TN);
     const m = new T.Matrix4(), col = new T.Color(); let ti = 0;
     const placeOK = (x, z, pad = 0) => obstacles.every(o => Math.hypot(x - o.x, z - o.z) > o.r + pad);
     for (let k = 0; k < 1200 && ti < TN; k++) { const a = rand() * Math.PI * 2, d = R - .35 - rand() * .55; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!placeOK(x, z, .1)) continue; if (z > 3.4 && Math.abs(x - .8) < .9) continue; m.compose(new T.Vector3(x, 0, z), new T.Quaternion().setFromEuler(new T.Euler((rand() - .5) * .25, rand() * 6, (rand() - .5) * .25)), new T.Vector3(1, .8 + rand() * .5, 1)); stemsI.setMatrixAt(ti, m); cupsI.setMatrixAt(ti, m); cupsI.setColorAt(ti, col.setHex(tulipCols[Math.floor(rand() * tulipCols.length)])); ti++; }
     stemsI.count = cupsI.count = ti; cupsI.castShadow = true; g.add(stemsI, cupsI);
     // cỏ
-    const blade = new T.PlaneGeometry(.05, .3, 1, 3); blade.translate(0, .15, 0);
+    const blade = new T.PlaneGeometry(.032, .3, 1, 3); blade.translate(0, .15, 0);
     { const p = blade.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 - y / .3)); p.setZ(i, (y / .3) ** 2 * .06); } blade.computeVertexNormals(); }
-    const GN = opt.lite ? 1400 : 2400, grass = new T.InstancedMesh(blade, new T.MeshStandardMaterial({ color: 0xffffff, roughness: .8, side: T.DoubleSide }), GN); let gi = 0;
-    for (let k = 0; k < GN * 3 && gi < GN; k++) { const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * (R - .1); const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!placeOK(x, z, -.25)) continue; if (Math.hypot(x - pond.x, z - pond.z) < pond.r + .1) continue; m.compose(new T.Vector3(x, 0, z), new T.Quaternion().setFromEuler(new T.Euler((rand() - .5) * .4, rand() * 6.28, (rand() - .5) * .4)), new T.Vector3(1, .6 + rand() * .9, 1).multiplyScalar(.7 + rand() * .5)); grass.setMatrixAt(gi, m); grass.setColorAt(gi, col.setHSL(.26 + rand() * .07, .55, .3 + rand() * .16)); gi++; }
+    const GN = opt.lite ? 3600 : 5200, grass = new T.InstancedMesh(blade, new T.MeshStandardMaterial({ color: 0xffffff, roughness: .8, side: T.DoubleSide }), GN); let gi = 0;
+    for (let k = 0; k < GN * 3 && gi < GN; k++) { const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * (R - .1); const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!placeOK(x, z, -.25)) continue; if (Math.hypot(x - pond.x, z - pond.z) < pond.r + .1) continue; m.compose(new T.Vector3(x, 0, z), new T.Quaternion().setFromEuler(new T.Euler((rand() - .5) * .4, rand() * 6.28, (rand() - .5) * .4)), new T.Vector3(1, .6 + rand() * .9, 1).multiplyScalar(.7 + rand() * .5)); grass.setMatrixAt(gi, m); grass.setColorAt(gi, col.setHSL(.215 + rand() * .075, .42 + rand() * .16, .2 + rand() * .15)); gi++; }
     grass.count = gi; grass.receiveShadow = true; g.add(grass);
     // nấm đỏ chấm trắng
     const mushL = []; [[-3.3, .2], [-.4, -2.7], [3.3, 2.4], [-2.6, 3.6], [4.3, -1.2]].forEach(([x, z]) => { for (let k = 0; k < 2; k++) { const dx = k * .22, sc = 1 - k * .35; mushL.push({ geo: new T.CylinderGeometry(.05, .065, .2, 10), m: M4(T, x + dx, .1 * sc, z, 0, 0, 0, sc), c: 0xf7efe0 }); mushL.push({ geo: new T.SphereGeometry(.16, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), m: M4(T, x + dx, .19 * sc, z, 0, 0, 0, sc, sc * .8, sc), c: 0xe8433a }); for (let d = 0; d < 4; d++) { const a = d * 1.6 + k; mushL.push({ geo: new T.SphereGeometry(.025, 6, 4), m: M4(T, x + dx + Math.cos(a) * .09 * sc, (.19 + .1) * sc, z + Math.sin(a) * .09 * sc, 0, 0, 0, sc), c: 0xffffff }); } } });
@@ -382,8 +199,8 @@
       }
       const sf = new T.Mesh(merge(T, sfL), new T.MeshStandardMaterial({ vertexColors: true, roughness: .6 })); sf.castShadow = true; g.add(sf);
       // luống bắp cải
-      const cab = []; for (let i = 0; i < 12; i++) { const x = -1.2 + (i % 6) * .38, z = 3.3 + Math.floor(i / 6) * .42; if (!placeOK(x, z, 0)) continue; cab.push({ geo: new T.IcosahedronGeometry(.17, 1), m: M4(T, x, .14, z, rand(), rand(), 0, 1, .8, 1), c: new T.Color(0x7fc24f).offsetHSL(0, 0, (rand() - .5) * .1) }); }
-      if (cab.length) { const cm = new T.Mesh(merge(T, cab), new T.MeshStandardMaterial({ vertexColors: true, roughness: .7, flatShading: true })); cm.castShadow = true; g.add(cm); }
+      const cab = []; for (let i = 0; i < 12; i++) { const x = -1.2 + (i % 6) * .38, z = 3.3 + Math.floor(i / 6) * .42; if (!placeOK(x, z, 0)) continue; cab.push({ geo: RL.rockGeo(T, i, 2), m: M4(T, x, .14, z, rand(), rand(), 0, .17, .14, .17), c: new T.Color(0x6fa04a).offsetHSL(0, 0, (rand() - .5) * .1) }); }
+      if (cab.length) { const cm = new T.Mesh(merge(T, cab), RL.skin(T, { rough: .7, bump: .04, scale: 9, mott: .5 })); cm.castShadow = true; g.add(cm); }
       const wingG = new T.CircleGeometry(.09, 12); wingG.scale(1, 1.3, 1);
       [0xffa53d, 0x7ab8ff, 0xff7fb0, 0xfff07a, 0xb48cff].forEach((c, i) => {
         const b = new T.Group(); const wm = new T.MeshStandardMaterial({ color: c, side: T.DoubleSide, roughness: .4, emissive: c, emissiveIntensity: .15 });
@@ -394,8 +211,8 @@
     }
     // mây (ban ngày)
     const clouds = new T.Group(); g.add(clouds);
-    const cloudM = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
-    for (let k = 0; k < 3; k++) { const cl = []; for (let i = 0; i < 6; i++) cl.push({ geo: new T.IcosahedronGeometry(.45 + rand() * .3, 1), m: M4(T, (i - 2.5) * .45, (rand() - .5) * .25, (rand() - .5) * .4), c: 0xffffff }); const cm = new T.Mesh(merge(T, cl), cloudM); const a = k * 2.1; cm.userData.a = a; cm.userData.r = 5.5 + k * .3; cm.position.set(Math.cos(a) * cm.userData.r, 4.2 + k * .4, Math.sin(a) * cm.userData.r); clouds.add(cm); }
+    const cloudM = RL.cloudMat(T);
+    for (let k = 0; k < 3; k++) { const cm = RL.cloud(T, cloudM, k + 2, 3); const a = k * 2.1; cm.userData.a = a; cm.userData.r = 5.5 + k * .3; cm.position.set(Math.cos(a) * cm.userData.r, 4.2 + k * .4, Math.sin(a) * cm.userData.r); clouds.add(cm); }
     // đom đóm (đêm) / phấn hoa (ngày)
     const fn = 60, fp = new Float32Array(fn * 3); for (let i = 0; i < fn; i++) { fp[i * 3] = (rand() - .5) * 10; fp[i * 3 + 1] = .3 + rand() * 3; fp[i * 3 + 2] = (rand() - .5) * 10; }
     const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(fp, 3));
@@ -419,7 +236,7 @@
   function makeFood(T, kind) {
     const f = new T.Group();
     if (kind === 'apple') {
-      const a = new T.Mesh(new T.SphereGeometry(.17, 20, 16), new T.MeshPhysicalMaterial({ color: 0xe0313a, roughness: .28, clearcoat: .7 })); a.scale.y = .9; a.position.y = .16; a.castShadow = true; f.add(a);
+      const a = new T.Mesh(new T.SphereGeometry(.17, 20, 16), RL.skin(T, { color: 0xb8261f, rough: .3, bump: .001, mott: .35, scale: 20, vc: false })); a.scale.y = .9; a.position.y = .16; a.castShadow = true; f.add(a);
       const lf = new T.Mesh(new T.SphereGeometry(.05, 10, 6), new T.MeshStandardMaterial({ color: 0x4caf3a })); lf.scale.set(1.6, .3, .8); lf.position.set(.06, .34, 0); f.add(lf);
     } else {
       const c = new T.Mesh(new T.ConeGeometry(.09, .5, 14), new T.MeshStandardMaterial({ color: 0xf07c1e, roughness: .5 })); c.rotation.z = Math.PI / 2; c.position.y = .09; c.castShadow = true; f.add(c);
@@ -444,7 +261,7 @@
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3));
     const stars = new T.Points(sg, new T.PointsMaterial({ size: 1.6, color: 0xffffff, map: discTex, transparent: true, depthWrite: false, fog: false, sizeAttenuation: true })); W.add(stars);
     // mặt đất lớn (đồng cỏ) — đảo vườn chính nằm giữa, bằng mặt đất
-    const fieldTex = canvasTex(T, 512, 512, (c, w, h) => { c.fillStyle = '#5fae45'; c.fillRect(0, 0, w, h); for (let i = 0; i < 14000; i++) { const v = 110 + Math.random() * 80; c.fillStyle = `rgba(${40 + Math.random() * 50},${v + 30},${30 + Math.random() * 30},.35)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 4); } });
+    const fieldTex = canvasTex(T, 512, 512, (c, w, h) => { c.fillStyle = '#5f8b3e'; c.fillRect(0, 0, w, h); for (let i = 0; i < 14000; i++) { const v = 110 + Math.random() * 80; c.fillStyle = `rgba(${60 + Math.random() * 70},${v},${30 + Math.random() * 30},.35)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 4); } });
     fieldTex.wrapS = fieldTex.wrapT = T.RepeatWrapping; fieldTex.repeat.set(26, 26);
     const ground = new T.Mesh(new T.CircleGeometry(200, 64), new T.MeshStandardMaterial({ map: fieldTex, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.012; ground.receiveShadow = true; W.add(ground);
     // lối đất quanh vườn + đường mòn ra 4 hướng
@@ -456,17 +273,18 @@
     for (let i = 0; i < fn; i++) { const a = i / fn * Math.PI * 2; { const v = (((a - .4) % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2); if (Math.min(v, Math.PI / 2 - v) < .1) continue; } fence.push({ geo: new T.BoxGeometry(.09, .62, .09), m: M4(T, Math.cos(a) * fr, .31, Math.sin(a) * fr), c: 0xf2e6d0 }); const b = (i + .5) / fn * Math.PI * 2; [.24, .48].forEach(y => fence.push({ geo: new T.BoxGeometry(.05, .07, fr * Math.PI * 2 / fn), m: M4(T, Math.cos(b) * fr, y, Math.sin(b) * fr, 0, -b, 0), c: 0xf6ecdc })); }
     const fenceM = new T.Mesh(merge(T, fence), new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 })); fenceM.castShadow = true; W.add(fenceM);
     // ruộng: lúa mì, ngô, hướng dương, oải hương, bí ngô, dâu tây, cà chua, cải — chia theo cung tròn
+    const pumpkinG = new T.SphereGeometry(.26, 20, 9); { const p = pumpkinG.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = .9 + .1 * Math.abs(Math.cos(a * 5)); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } pumpkinG.computeVertexNormals(); }
     const crops = [
-      { n: 'wheat', c: [0xe8c45a, 0xd9b04a], geo: () => new T.ConeGeometry(.09, .75, 4), y: .37, gap: .34 },
-      { n: 'lavender', c: [0x9b7be0, 0xb48cff], geo: () => new T.ConeGeometry(.16, .55, 6), y: .3, gap: .42 },
-      { n: 'corn', c: [0x58a83a, 0x6dbb45], geo: () => new T.ConeGeometry(.14, 1.5, 5), y: .75, gap: .5, cob: 0xf2c94c },
+      { n: 'wheat', card: [.42, .85], c: [0xd8b25c, 0xc79c48], geo: () => null, y: .37, gap: .34 },
+      { n: 'lavender', card: [.5, .62], c: [0x8a6fc4, 0xa184d8], geo: () => null, y: .3, gap: .42 },
+      { n: 'corn', card: [.8, 1.7], c: [0x5c8f38, 0x6e9c40], geo: () => null, y: .75, gap: .5, cob: 0xf2c94c },
       { n: 'sunflower', c: [0x4f9a3a], geo: () => new T.CylinderGeometry(.03, .04, 1.4, 5), y: .7, gap: .55, head: true },
-      { n: 'pumpkin', c: [0xf08a24, 0xe67518], geo: () => new T.SphereGeometry(.26, 10, 8), y: .2, gap: .8, squash: .7 },
-      { n: 'tulip', c: [0xff4f6d, 0xffd23f, 0xff8fb7, 0xffffff, 0xff7a2f], geo: () => new T.SphereGeometry(.11, 7, 6), y: .32, gap: .3, stem: true },
+      { n: 'pumpkin', c: [0xf08a24, 0xe67518], geo: () => pumpkinG, y: .2, gap: .8, squash: .7 },
+      { n: 'tulip', card: [.24, .46], c: [0xff4f6d, 0xffd23f, 0xff8fb7, 0xffffff, 0xff7a2f], geo: () => new T.SphereGeometry(.1, 10, 8), y: .32, gap: .3, stem: true },
       { n: 'cabbage', c: [0x8fcf5b, 0x7fc24f], geo: () => new T.IcosahedronGeometry(.22, 1), y: .16, gap: .55 },
       { n: 'strawberry', c: [0x3f8f35], geo: () => new T.SphereGeometry(.16, 7, 5), y: .1, gap: .4, berry: 0xe8283a }
     ];
-    const soilL = [], cropL = [];
+    const soilL = [], cropL = [], cardL = {}, bush = [];
     const sectors = crops.length, r0 = 8.4, r1 = 19;
     crops.forEach((cp, s) => {
       const a0 = s / sectors * Math.PI * 2 + .08, a1 = (s + 1) / sectors * Math.PI * 2 - .08;
@@ -475,17 +293,20 @@
         soilL.push({ geo: new T.RingGeometry(r - cp.gap * .45, r + cp.gap * .45, Math.max(6, steps), 1, a0, a1 - a0), m: M4(T, 0, .002, 0, -Math.PI / 2), c: s % 2 ? 0x7a5236 : 0x6b4630 });
         for (let i = 0; i < steps; i++) {
           const a = a0 + (i + .5) / steps * (a1 - a0), x = Math.cos(a) * r, z = -Math.sin(a) * r, j = .9 + rand() * .25, col = cp.c[Math.floor(rand() * cp.c.length)];
-          cropL.push({ geo: cp.geo(), m: M4(T, x, cp.y * j, z, (rand() - .5) * .15, rand() * 6, (rand() - .5) * .15, j, cp.squash ? j * cp.squash : j, j), c: col });
-          if (cp.cob && rand() < .5) cropL.push({ geo: new T.CapsuleGeometry(.05, .16, 2, 5), m: M4(T, x + .08, .9, z, .4, 0, .3), c: cp.cob });
+          if (cp.card) (cardL[cp.n] = cardL[cp.n] || []).push({ x, y: 0, z, w: cp.card[0] * j, h: cp.card[1] * j, c: col });
+          else if (cp.n === 'cabbage' || cp.n === 'strawberry') bush.push({ x, y: .1, z, r: cp.n === 'cabbage' ? .2 : .16, sy: .7, n: 9, s: .22, c: cp.n === 'cabbage' ? 0x7fa858 : 0x3f7a30 });
+          else cropL.push({ geo: cp.geo(), m: M4(T, x, cp.y * j, z, (rand() - .5) * .15, rand() * 6, (rand() - .5) * .15, j, cp.squash ? j * cp.squash : j, j), c: col });
+          if (cp.cob && rand() < .3) cropL.push({ geo: new T.CapsuleGeometry(.05, .16, 2, 5), m: M4(T, x + .08, .9, z, .4, 0, .3), c: cp.cob });
           if (cp.head) { cropL.push({ geo: new T.CylinderGeometry(.2, .2, .06, 10), m: M4(T, x, 1.42, z, 1.1, 0, 0), c: 0xffc21a }); cropL.push({ geo: new T.CylinderGeometry(.1, .1, .08, 8), m: M4(T, x, 1.45, z + .02, 1.1, 0, 0), c: 0x5a3416 }); }
-          if (cp.stem) cropL.push({ geo: new T.CylinderGeometry(.015, .015, .3, 4), m: M4(T, x, .14, z), c: 0x3f8f35 });
+          if (cp.stem && !cp.card) cropL.push({ geo: new T.CylinderGeometry(.015, .015, .3, 4), m: M4(T, x, .14, z), c: 0x3f8f35 });
           if (cp.berry && rand() < .6) cropL.push({ geo: new T.SphereGeometry(.05, 6, 5), m: M4(T, x + .1, .06, z), c: cp.berry });
           if (cp.n === 'pumpkin') cropL.push({ geo: new T.CylinderGeometry(.02, .03, .1, 4), m: M4(T, x, .38 * j, z), c: 0x4f7a2a });
         }
       }
     });
-    W.add(new T.Mesh(merge(T, soilL), new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: T.DoubleSide })));
-    const cropMesh = new T.Mesh(merge(T, cropL), new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, flatShading: true })); W.add(cropMesh);
+    W.add(new T.Mesh(merge(T, soilL), RL.skin(T, { rough: 1, bump: .05, scale: 7, mott: .5, extra: { side: T.DoubleSide } })));
+    const cropMesh = new T.Mesh(merge(T, cropL), new T.MeshStandardMaterial({ vertexColors: true, roughness: .6 })); W.add(cropMesh);
+    for (const k in cardL) W.add(RL.cards(T, cardL[k], k)); if (bush.length) W.add(RL.foliage(T, bush, { shadow: false }));
     // chuồng trại đỏ + silo + cối xay gió + nhà kính + giếng
     const bld = [];
     const barnAt = (x, z, ry) => {
@@ -508,32 +329,37 @@
     // giếng nước
     bld.push({ geo: new T.CylinderGeometry(.6, .6, .7, 14), m: M4(T, -15.5, .35, 17), c: 0x9aa4b0 }); bld.push({ geo: new T.ConeGeometry(.95, .6, 4), m: M4(T, -15.5, 1.9, 17, 0, Math.PI / 4), c: 0x8e2a1f });
     [-.55, .55].forEach(o => bld.push({ geo: new T.BoxGeometry(.08, 1.4, .08), m: M4(T, -15.5 + o, 1.05, 17), c: 0x6b4630 }));
-    const bldM = new T.Mesh(merge(T, bld), new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, flatShading: true })); W.add(bldM);
+    const bldM = new T.Mesh(merge(T, bld), RL.skin(T, { rough: .85, bump: .03, scale: 5, mott: .3 })); W.add(bldM);
     // hồ lớn có vịt
     const lake = new T.Mesh(new T.CircleGeometry(4.2, 48), new T.MeshPhysicalMaterial({ color: 0x3fb4c8, roughness: .05, clearcoat: 1, transparent: true, opacity: .85 })); lake.scale.set(1.4, 1, 1); lake.rotation.x = -Math.PI / 2; lake.position.set(-14, .01, -22); W.add(lake);
-    const ducks = []; for (let i = 0; i < 4; i++) { const d = new T.Group(); const b = new T.Mesh(new T.SphereGeometry(.22, 10, 8), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .6 })); b.scale.set(1, .7, 1.3); const h = new T.Mesh(new T.SphereGeometry(.12, 10, 8), new T.MeshStandardMaterial({ color: i % 2 ? 0x2f7a3a : 0xffffff })); h.position.set(0, .2, .22); const k = new T.Mesh(new T.ConeGeometry(.05, .14, 6), new T.MeshStandardMaterial({ color: 0xffa020 })); k.rotation.x = Math.PI / 2; k.position.set(0, .19, .36); d.add(b, h, k); W.add(d); ducks.push({ d, ph: i * 1.6, r: 1.4 + i * .55 }); }
+    const ducks = []; for (let i = 0; i < 4; i++) { const d = AN.duck(T, i % 2 === 1); d.scale.setScalar(1.1); W.add(d); ducks.push({ d, ph: i * 1.6, r: 1.4 + i * .55 }); }
     // rừng cây xung quanh: thông, cây tròn, cây ăn quả, bụi hoa
-    const trees = [];
+    const trees = [], canL = [], canP = [], canB = [];
     const okTree = (x, z) => Math.hypot(x, z) > 33 && Math.hypot(x + 34, z + 16) > 6 && Math.hypot(x - 36, z - 22) > 6 && Math.hypot(x - 24, z + 34) > 3 && Math.hypot(x + 38, z - 28) > 3;
     for (let i = 0; i < 420; i++) {
       const [x, z] = ring(i < 60 ? 7.4 : 33, i < 60 ? 8.0 : 110); if (i >= 60 && !okTree(x, z)) continue;
       const s = i < 60 ? .45 + rand() * .2 : .8 + rand() * 1.1, kind = rand();
-      if (i < 60) { trees.push({ geo: new T.IcosahedronGeometry(.4, 0), m: M4(T, x, .3, z, rand(), rand(), 0, s * 1.2, s, s * 1.2), c: new T.Color(0x4f9a3a).offsetHSL(0, 0, (rand() - .5) * .1) }); if (rand() < .6) trees.push({ geo: new T.SphereGeometry(.07, 6, 5), m: M4(T, x, .55 * s + .25, z), c: [0xff6b8a, 0xffd23f, 0xffffff, 0xb48cff][Math.floor(rand() * 4)] }); continue; }
-      trees.push({ geo: new T.CylinderGeometry(.12 * s, .18 * s, 1.2 * s, 6), m: M4(T, x, .6 * s, z), c: 0x7a5236 });
-      if (kind < .4) { for (let k = 0; k < 3; k++) trees.push({ geo: new T.ConeGeometry((1.1 - k * .28) * s, 1.3 * s, 7), m: M4(T, x, (1.3 + k * .75) * s, z, 0, rand()), c: new T.Color(0x2f7a3a).offsetHSL(0, 0, (rand() - .5) * .08) }); }
-      else { const cc = kind < .55 ? 0xf4a7c4 : kind < .65 ? 0xf2b134 : 0x4f9a3a; trees.push({ geo: new T.IcosahedronGeometry(1.05 * s, 1), m: M4(T, x, 1.9 * s, z, rand(), rand(), 0), c: new T.Color(cc).offsetHSL(0, 0, (rand() - .5) * .08) }); if (kind >= .65 && kind < .8) for (let k = 0; k < 5; k++) { const a = rand() * 6.28; trees.push({ geo: new T.SphereGeometry(.12 * s, 6, 5), m: M4(T, x + Math.cos(a) * .85 * s, (1.7 + rand() * .6) * s, z + Math.sin(a) * .85 * s), c: rand() < .5 ? 0xff7a2f : 0xe0313a }); } }
+      const cc = h => new T.Color(h).offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .06);
+      if (i < 60) { canL.push({ x, y: .3 * s, z, r: .55 * s, sy: .8, n: 12, s: .5 * s, c: cc(0x44762c) }); if (rand() < .6) canB.push({ x, y: .5 * s, z, r: .4 * s, n: 3, s: .22, c: [0xe86a86, 0xf0cf5a, 0xf6f2ec, 0xa88ad8][Math.floor(rand() * 4)] }); continue; }
+      const big = Math.hypot(x, z) < 60; trees.push({ geo: new T.CylinderGeometry(.1 * s, .19 * s, 1.5 * s, 8), m: M4(T, x, .7 * s, z, 0, rand() * 6, (rand() - .5) * .08), c: cc(0x5e4a38) });
+      if (kind < .4) { for (let k = 0; k < (big ? 5 : 3); k++) { const u = k / (big ? 5 : 3); canP.push({ x, y: (1.15 + u * 2.5) * s, z, r: (1.15 - u * .95) * s, sy: .45, n: Math.round((big ? 16 : 9) * (1 - u * .5)), s: (1.15 - u * .6) * s, c: cc(0x2b5a30) }); } }
+      else { const hue = kind < .55 ? 0xe3a3b8 : kind < .65 ? 0xc98f34 : 0x46752c; for (let k = 0; k < (big ? 4 : 2); k++) (kind < .55 ? canB : canL).push({ x: x + (rand() - .5) * 1.1 * s, y: (1.75 + rand() * .75) * s, z: z + (rand() - .5) * 1.1 * s, r: (.72 + rand() * .3) * s, n: big ? 15 : 11, s: .8 * s, c: cc(hue) }); }
     }
-    const treeM = new T.Mesh(merge(T, trees), new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, flatShading: true })); W.add(treeM);
+    W.add(new T.Mesh(merge(T, trees), RL.skin(T, { rough: .95, bump: .05, scale: 8, mott: .5 })));
+    W.add(RL.foliage(T, canL, { shadow: false }), RL.foliage(T, canP, { shadow: false, kind: 'pine', up: true }), RL.foliage(T, canB, { shadow: false, kind: 'blossom' }));
     // đồi núi xa
-    const hills = []; for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2 + rand() * .1, d = 105 + rand() * 50, s = 14 + rand() * 22; hills.push({ geo: new T.SphereGeometry(1, 14, 8), m: M4(T, Math.cos(a) * d, -s * .35, Math.sin(a) * d, 0, 0, 0, s * 1.7, s * (.55 + rand() * .45), s * 1.3), c: new T.Color(i % 3 ? 0x5f9e54 : 0x7cb06a).offsetHSL(0, 0, (rand() - .5) * .06) }); }
-    for (let i = 0; i < 7; i++) { const a = rand() * Math.PI * 2, d = 175; hills.push({ geo: new T.ConeGeometry(26 + rand() * 14, 40 + rand() * 30, 6), m: M4(T, Math.cos(a) * d, 12, Math.sin(a) * d, 0, rand()), c: 0x8aa0b8 }); hills.push({ geo: new T.ConeGeometry(9, 12, 6), m: M4(T, Math.cos(a) * d, 40, Math.sin(a) * d), c: 0xf4f7fb }); }
-    W.add(new T.Mesh(merge(T, hills), new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })));
+    const hillG = [0, 1, 2, 3].map(q => { const g = new T.SphereGeometry(1, 24, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = .82 + RL.vnoise(x * 2 + q * 9, y * 2, z * 2) * .3 + RL.vnoise(x * 6, y * 6 + q, z * 6) * .1; p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; });
+    const mtG = [0, 1, 2].map(q => { const g = new T.ConeGeometry(1, 1, 36, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = .72 + RL.vnoise(Math.cos(a) * 2 + q * 5 + 9, y * 3 + 9, Math.sin(a) * 2 + 9) * .55; p.setXYZ(i, x * k, y + (RL.vnoise(x * 5 + 9, y * 5 + 9, z * 5 + q + 9) - .5) * .07, z * k); } g.computeVertexNormals(); return g; });
+    const hills = []; for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2 + rand() * .1, d = 105 + rand() * 50, s = 14 + rand() * 22; hills.push({ geo: hillG[i % 4], m: M4(T, Math.cos(a) * d, -s * .35, Math.sin(a) * d, 0, 0, 0, s * 1.7, s * (.55 + rand() * .45), s * 1.3), c: new T.Color(i % 3 ? 0x5f9e54 : 0x7cb06a).offsetHSL(0, 0, (rand() - .5) * .06) }); }
+    for (let i = 0; i < 9; i++) { const a = i * .7 + rand() * .3, d = 172, w = 38 + rand() * 16, hh = 48 + rand() * 32; hills.push({ geo: mtG[i % 3], m: M4(T, Math.cos(a) * d, hh * .36, Math.sin(a) * d, 0, rand() * 6, 0, w, hh, w), c: 0x7f90a6 }); }
+    const hillGeo = merge(T, hills); { const p = hillGeo.attributes.position, c = hillGeo.attributes.color; for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i), p.getZ(i)) > 118 && p.getY(i) > 31 + (RL.vnoise(p.getX(i) * .2, p.getY(i) * .2, p.getZ(i) * .2) - .5) * 14) c.setXYZ(i, .86, .9, .96); }
+    const hillMesh = new T.Mesh(hillGeo, RL.skin(T, { rough: 1, bump: .5, scale: .55, mott: .35 })); hillMesh.raycast = () => {}; W.add(hillMesh);
     // mây khắp bầu trời, khinh khí cầu, đàn chim, diều
-    const clouds = new T.Group(); W.add(clouds); const cloudM = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: .96 });
-    for (let k = 0; k < 34; k++) { const cl = []; const n = 5 + Math.floor(rand() * 5); for (let i = 0; i < n; i++) cl.push({ geo: new T.IcosahedronGeometry(1.4 + rand() * 1.4, 1), m: M4(T, (i - n / 2) * 1.5, (rand() - .3) * .8, (rand() - .5) * 1.6, 0, 0, 0, 1, .75, 1), c: 0xffffff }); const cm = new T.Mesh(merge(T, cl), cloudM); const a = rand() * 6.28, r = 26 + rand() * 80; cm.userData = { a, r, s: .004 + rand() * .01 }; cm.position.set(Math.cos(a) * r, 18 + rand() * 26, Math.sin(a) * r); cm.scale.setScalar(.8 + rand() * 1.4); clouds.add(cm); }
+    const clouds = new T.Group(); W.add(clouds); const cloudM = RL.cloudMat(T);
+    for (let k = 0; k < 22; k++) { const cm = RL.cloud(T, cloudM, k + 1, 13 + rand() * 9), a = rand() * 6.28, r = 60 + rand() * 80; cm.userData = { a, r, s: .003 + rand() * .006 }; cm.position.set(Math.cos(a) * r, 24 + rand() * 34, Math.sin(a) * r); clouds.add(cm); }
     const balloons = [[0xff5a5f, 0xffd23f], [0x4f7cff, 0xffffff], [0x22c55e, 0xffd23f], [0xb48cff, 0xff8fb7], [0xff7a2f, 0x2f5bd3]].map((cs, i) => {
       const g = new T.Group(); const pts = []; for (let k = 0; k <= 12; k++) { const t = k / 12, y = t * 3.2; pts.push(new T.Vector2(Math.sin(Math.min(1, t * 1.15) * Math.PI * .92) * 1.5 * (t < .15 ? .35 + t * 4 : 1), y)); }
-      const env = new T.Mesh(new T.LatheGeometry(pts, 16), new T.MeshStandardMaterial({ color: cs[0], roughness: .55, flatShading: true })); env.position.y = .6; g.add(env);
+      const env = new T.Mesh((() => { const g = new T.LatheGeometry(pts, 48), p = g.attributes.position, C = new Float32Array(p.count * 3), c1 = new T.Color(cs[0]), c2 = new T.Color(cs[1]); for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = .965 + .035 * Math.abs(Math.sin(a * 6)); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); (Math.floor((a + 7) / .5236) % 2 ? c1 : c2).toArray(C, i * 3); } g.setAttribute('color', new T.BufferAttribute(C, 3)); g.computeVertexNormals(); return g; })(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .5 })); env.position.y = .6; g.add(env);
       const band = new T.Mesh(new T.TorusGeometry(1.48, .12, 6, 24), new T.MeshStandardMaterial({ color: cs[1], roughness: .6 })); band.rotation.x = Math.PI / 2; band.position.y = 2.2; g.add(band);
       const bk = new T.Mesh(new T.CylinderGeometry(.35, .3, .4, 8), new T.MeshStandardMaterial({ color: 0x8a5a2b })); bk.position.y = -.4; g.add(bk);
       W.add(g); return { g, a: i * 1.25, r: 22 + i * 9, h: 16 + (i % 3) * 7, s: .02 + i * .004 };
@@ -545,7 +371,7 @@
     const roam = [];
     const pasture = [['cow', 0xffffff, 1], ['cow', 0xffffff, .8], ['sheep', 'white', .9], ['sheep', 'cream', .8], ['sheep', 'black', .7], ['sheep', 'white', .6], ['chicken', 'white', .6], ['chicken', 'brown', .55], ['chicken', 'gold', .5], ['rabbit', 'white', .6], ['rabbit', 'brown', .55], ['pig', 'pink', .8], ['pig', 'spotted', .7], ['pig', 'brown', .65], ['cow', 0xffffff, .9], ['sheep', 'grey', .7]];
     pasture.forEach(([kind, tone, sc], i) => {
-      const b = builders[kind]; if (!b) return; const m = b(T, { tone: typeof tone === 'string' ? tone : undefined, seed: 91 + i * 13 }); m.root.scale.setScalar(sc * .8);
+      const b = builders[kind]; if (!b) return; const m = b(T, { tone: typeof tone === 'string' ? tone : i % 3 === 1 && kind === 'cow' ? 'brown' : undefined, seed: 91 + i * 13, far: true }); m.root.scale.setScalar(sc * .8);
       let x = 22, z = 0; for (let k = 0; k < 40; k++) { [x, z] = ring(21, 31); if (Math.hypot(x + 14, z + 22) > 7) break; }
       m.root.position.set(x, 0, z); m.root.rotation.y = rand() * 6.28; W.add(m.root); roam.push({ m, home: [x, z], ph: rand() * 6, a: rand() * 6.28 });
     });
@@ -557,7 +383,7 @@
         skyU.top.value.set(night ? 0x152466 : 0x2f7fff); skyU.mid.value.set(night ? 0x2c3d7e : 0xa9d6ff); skyU.bot.value.set(night ? 0x34457f : 0xeaf6ff);
         fog.color.set(night ? 0x2c3d7e : 0xcfe8ff); stars.visible = night;
         sunS.material.color.set(night ? 0xdfe6ff : 0xffffff); sunS.scale.setScalar(night ? 30 : 46); sunS.position.set(night ? -70 : 70, night ? 70 : 120, night ? -90 : 90);
-        cloudM.color.set(night ? 0xb4bcdc : 0xffffff); birdM.color.set(night ? 0x9aa3c8 : 0x2b2b35);
+        cloudM.forEach(m => m.color.set(night ? 0x8d98c0 : 0xffffff)); birdM.color.set(night ? 0x9aa3c8 : 0x2b2b35);
         ground.material.color.set(night ? 0x8fa0c0 : 0xffffff);
       },
       update(t, dt) {
@@ -566,7 +392,7 @@
         balloons.forEach(b => { b.a += dt * b.s; b.g.position.set(Math.cos(b.a) * b.r, b.h + Math.sin(t * .4 + b.r) * 1.2, Math.sin(b.a) * b.r); b.g.rotation.y = -b.a; });
         flocks.forEach(f => { f.a += dt * f.s; f.g.position.set(Math.cos(f.a) * f.r, f.h + Math.sin(t * .6 + f.r) * .8, Math.sin(f.a) * f.r); f.g.rotation.y = -f.a + Math.PI; f.bs.forEach((b, i) => { b.rotation.z = Math.sin(t * 9 + i) * .45; }); });
         ducks.forEach(d => { const a = t * .25 + d.ph; d.d.position.set(-14 + Math.cos(a) * d.r * 1.3, .05 + Math.sin(t * 2 + d.ph) * .02, -22 + Math.sin(a) * d.r * .9); d.d.rotation.y = -a; });
-        roam.forEach(r => { const mdl = r.m; r.a += dt * .12; mdl.root.position.x = r.home[0] + Math.cos(r.a + r.ph) * .9; mdl.root.position.z = r.home[1] + Math.sin(r.a + r.ph) * .9; mdl.root.rotation.y = -(r.a + r.ph) + Math.PI; const ph = t * 7 + r.ph; if (mdl.hop) mdl.hop.position.y = Math.abs(Math.sin(ph)) * .04; if (mdl.body) mdl.body.rotation.x = Math.max(0, Math.sin(t * .5 + r.ph)) * .35; if (mdl.legs) mdl.legs.forEach((p, i) => { p.rotation.x = ((i === 0 || i === 3) ? 1 : -1) * Math.sin(ph) * .4; }); if (mdl.tail) mdl.tail.rotation.z = Math.sin(t * 4 + r.ph) * .3; });
+        roam.forEach(r => { const mdl = r.m; r.a += dt * .12; mdl.root.position.x = r.home[0] + Math.cos(r.a + r.ph) * .9; mdl.root.position.z = r.home[1] + Math.sin(r.a + r.ph) * .9; mdl.root.rotation.y = -(r.a + r.ph) + Math.PI; const ph = t * 7 + r.ph; if (mdl.hop) mdl.hop.position.y = Math.abs(Math.sin(ph)) * .04; { const g = Math.max(0, Math.sin(t * .5 + r.ph)); if (mdl.neck) mdl.neck.rotation.x = g * .8; else if (mdl.body) mdl.body.rotation.x = g * .35; } if (mdl.legs) mdl.legs.forEach((p, i) => { p.rotation.x = ((i === 0 || i === 3) ? 1 : -1) * Math.sin(ph) * .4; }); if (mdl.tail) mdl.tail.rotation.z = Math.sin(t * 4 + r.ph) * .3; });
       }
     };
   }
@@ -579,8 +405,9 @@
     mix: [{ animal: 'pig', style: 'scholar', scale: 1 }, { animal: 'cow', scale: .95 }, { animal: 'sheep', tone: 'white', scale: .8 }, { animal: 'sheep', tone: 'black', scale: .55 }, { animal: 'chicken', scale: .5 }, { animal: 'chicken', tone: 'brown', scale: .45 }, { animal: 'chicken', tone: 'gold', scale: .4 }, { animal: 'rabbit', scale: .55 }, { animal: 'rabbit', tone: 'brown', scale: .5 }, { animal: 'pig', tone: 'spotted', scale: .55 }, { animal: 'pig', tone: 'light', bow: true, scale: .5 }],
     sheep: [{ tone: 'white', grad: true, scale: 1 }, { tone: 'cream', bell: true, scale: .9 }, { tone: 'black', scale: .85 }, { tone: 'white', scale: .55 }, { tone: 'grey', scale: .6 }, { tone: 'white', bell: true, scale: .5 }]
   };
-  async function mount(host, opts = {}) {
-    const T = await loadThree();
+  const mount = (host, opts) => RL.queue(host, () => build(host, opts));
+  async function build(host, opts = {}) {
+    const T = await loadThree(); await RL.load(T);
     const animal = opts.animal || 'pig';
     const canvas = document.createElement('canvas'); canvas.className = 'stfarm-canvas'; canvas.tabIndex = 0;
     canvas.setAttribute('role', 'img');
@@ -588,7 +415,7 @@
     host.append(canvas);
     let renderer;
     try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, opts.lite ? 1.5 : 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(opts.world ? 42 : 32, 1, .1, opts.world ? 480 : 120);
@@ -596,14 +423,15 @@
     const sun = new T.DirectionalLight(0xfff0d8, 2.6); sun.position.set(6, 10, 7); sun.castShadow = true; sun.shadow.mapSize.set(opts.lite ? 1024 : 2048, opts.lite ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 35 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03; scene.add(sun);
     const rim = new T.DirectionalLight(0xbcd8ff, 1.1); rim.position.set(-7, 5, -6); scene.add(rim);
+    const envRT = RL.env(T, renderer, scene, {}), gov = RL.governor(renderer, scene, Math.min(devicePixelRatio || 1, 1.5));
     const glowL = new T.PointLight(0xffb45a, 0, 9, 1.6); glowL.position.set(0, 2.2, 0); scene.add(glowL);
     const rand = rng(opts.seed || 2078);
-    const garden = buildGarden(T, scene, rand, opts);
-    const world = opts.world ? buildWorld(T, scene, rng((opts.seed || 2078) + 99), { pig: buildPig, sheep: buildSheep, chicken: buildChicken, cow: buildCow, rabbit: buildRabbit }) : null;
+    await RL.nap(); const garden = buildGarden(T, scene, rand, opts); await RL.nap();
+    const world = opts.world ? buildWorld(T, scene, rng((opts.seed || 2078) + 99), AN) : null; await RL.nap();
     function applyTheme() {
       const night = opts.night != null ? opts.night : isDark();
       garden.setNight(night); if (world) world.setNight(night);
-      hemi.color.set(night ? 0xdcdcff : 0xe8f4ff); hemi.groundColor.set(night ? 0x2c3a30 : 0x5a7a3a); hemi.intensity = night ? .95 : 1.15;
+      hemi.color.set(night ? 0xdcdcff : 0xe8f4ff); hemi.groundColor.set(night ? 0x2c3a30 : 0x5a7a3a); hemi.intensity = night ? .6 : .5; scene.environmentIntensity = night ? .28 : .6;
       sun.color.set(night ? 0xeef0ff : 0xfff0d8); sun.intensity = night ? 1.6 : 2.7;
       rim.color.set(night ? 0x9ab4ff : 0xbcd8ff); rim.intensity = night ? 1.2 : 1;
       glowL.intensity = night ? 9 : 0; renderer.toneMappingExposure = night ? 1.25 : 1.08;
@@ -616,13 +444,15 @@
     // đàn con vật
     const herdDef = opts.herd || HERDS[opts.preset || animal] || HERDS.pig;
     const spot = (pad = .5) => { for (let k = 0; k < 60; k++) { const a = rand() * 6.28, d = .6 + rand() * (garden.R - 1.6); const x = Math.cos(a) * d, z = Math.sin(a) * d; if (garden.obstacles.every(o => Math.hypot(x - o.x, z - o.z) > o.r + pad)) return [x, z]; } return [0, 0]; };
-    const herd = herdDef.map((d, i) => {
-      const kind = d.animal || animal, model = ({ sheep: buildSheep, chicken: buildChicken, cow: buildCow, rabbit: buildRabbit }[kind] || buildPig)(T, { ...d, seed: 11 + i * 7 });
+    const herd = [];
+    for (let i = 0; i < herdDef.length; i++) {
+      const d = herdDef[i]; if (i) await RL.nap();
+      const kind = d.animal || animal, model = (AN[kind] || AN.pig)(T, { ...d, seed: 11 + i * 7, lite: !!opts.world });
       const size = (d.scale || 1) * .72; model.root.scale.setScalar(size);
       const [x, z] = i === 0 ? [0, .9] : spot(.6);
       scene.add(model.root);
-      return { model, d, size, pos: new T.Vector3(x, 0, z), yaw: i === 0 ? .2 : rand() * 6.28, mode: 'idle', until: 1 + rand() * 3, target: null, food: null, jumps: 0, jt: 0, walkStart: 0, blink: 2 + rand() * 3, ph: rand() * 6 };
-    });
+      herd.push({ model, d, size, pos: new T.Vector3(x, 0, z), yaw: i === 0 ? .2 : rand() * 6.28, mode: 'idle', until: 1 + rand() * 3, target: null, food: null, jumps: 0, jt: 0, walkStart: 0, blink: 2 + rand() * 3, ph: rand() * 6 });
+    }
     const foods = [];
     if (herdDef.some(d => (d.animal || animal) === 'pig')) for (let i = 0; i < 5; i++) { const f = makeFood(T, i % 2 ? 'carrot' : 'apple'); const [x, z] = spot(.4); f.position.set(x, 0, z); f.rotation.y = rand() * 6.28; scene.add(f); foods.push({ g: f, left: 1, back: 0, busy: false }); }
 
@@ -650,8 +480,8 @@
       else if (r < (a.model.kind === 'rabbit' ? .75 : a.model.kind === 'cow' ? .45 : .62)) { a.mode = 'jump'; a.jumps = 1 + Math.floor(Math.random() * 3); a.jt = 0; }
       else { const [x, z] = spot(.5); a.mode = 'walk'; a.food = null; a.target = new T.Vector3(x, 0, z); a.walkStart = t; }
     }
-    let prev = now(), raf = 0, visible = true, running = true;
-    const loop = () => { if (!raf && running && visible && !document.hidden) raf = requestAnimationFrame(frame); };
+    let prev = now(), raf = 0, visible = true, running = true, ready = false;
+    const loop = () => { if (ready && !raf && running && visible && !document.hidden) raf = requestAnimationFrame(frame); };
     const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; prev = now(); loop(); }, { threshold: .01 }); io.observe(canvas);
     let curTY = .9, curFW = 5.6;
     const ro = new ResizeObserver(() => { const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return; renderer.setSize(W, H, false); cam.aspect = W / H; const sh = typeof opts.shift === 'function' ? opts.shift(W, H) : (opts.shift || 0); if (sh) cam.setViewOffset(W, H, -W * sh, 0, W, H); else cam.clearViewOffset(); curTY = typeof opts.targetY === 'function' ? opts.targetY(W, H) : (opts.targetY != null ? opts.targetY : .9); curFW = typeof opts.frameW === 'function' ? opts.frameW(W, H) : (opts.frameW || 5.6); cam.updateProjectionMatrix(); }); ro.observe(host);
@@ -685,26 +515,31 @@
         a.yaw += dt * 1.1;
       }
       garden.obstacles.forEach(o => { const dx = a.pos.x - o.x, dz = a.pos.z - o.z, d = Math.hypot(dx, dz), need = o.r + a.size * .7; if (d < need && d > 1e-4) { a.pos.x = o.x + dx / d * need; a.pos.z = o.z + dz / d * need; } });
-      herd.forEach(b => { if (b === a) return; const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z, d = Math.hypot(dx, dz), need = (a.size + b.size) * .85; if (d < need && d > 1e-4) { const k = (need - d) * .5; a.pos.x += dx / d * k; a.pos.z += dz / d * k; } });
+      herd.forEach(b => { if (b === a) return; const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z, d = Math.hypot(dx, dz), need = a.size * (a.model.len || .85) * .78 + b.size * (b.model.len || .85) * .78; if (d < need && d > 1e-4) { const k = (need - d) * .5; a.pos.x += dx / d * k; a.pos.z += dz / d * k; } });
       const rr = Math.hypot(a.pos.x, a.pos.z), lim = garden.R - .9; if (rr > lim) { a.pos.x *= lim / rr; a.pos.z *= lim / rr; }
       mdl.root.position.copy(a.pos); mdl.root.rotation.y = a.yaw;
       mdl.hop.position.y = hopY + bob; mdl.hop.scale.set(1 + (1 - squash) * .6, squash, 1 + (1 - squash) * .6);
-      mdl.body.rotation.set(tilt, 0, sway);
+      if (mdl.neck) { // cúi cổ khi ăn, quay đầu nhìn quanh, thở
+        const look = a.mode === 'idle' ? Math.sin(t * .5 + a.ph) * .35 + Math.sin(t * .23 + a.ph * 2) * .2 : 0, br = Math.sin(t * 1.9 + a.ph);
+        a.nx = lerp(a.nx || 0, tilt * (mdl.bird ? 2.6 : mdl.kind === 'cow' ? 2.1 : 1.5), .12); a.ny = lerp(a.ny || 0, look, .05);
+        mdl.neck.rotation.set(a.nx + (walking ? Math.sin(t * 9) * .03 : 0), a.ny * .5, 0); mdl.head.rotation.set(-a.nx * .18, a.ny * .6, Math.sin(t * .4 + a.ph) * .05);
+        mdl.body.rotation.set(tilt * (mdl.bird ? .9 : .12), 0, sway * .45); mdl.body.scale.set(1 + br * .008, 1 + br * .006, 1);
+      } else mdl.body.rotation.set(tilt, 0, sway);
       const holding = mdl.book && a.mode !== 'jump';
       mdl.arms.forEach((p, i) => { const s = i ? 1 : -1; p.rotation.z = holding ? s * -.35 : s * (arm * .6) + (a.mode === 'eat' ? s * .5 : 0); p.rotation.x = walking && !holding ? (i ? 1 : -1) * Math.sin(t * 9) * .3 : 0; p.rotation.y = holding ? s * .9 : 0; });
       if (mdl.book) mdl.book.visible = true;
-      if (mdl.legs.length === 4) mdl.legs.forEach((p, i) => { p.rotation.x = ((i === 0 || i === 3) ? 1 : -1) * leg * .8; });
+      if (mdl.legs.length === 4) mdl.legs.forEach((p, i) => { p.rotation.x = ((i === 0 || i === 3) ? 1 : -1) * leg * .62; });
       else mdl.legs.forEach((p, i) => { p.rotation.x = (i ? 1 : -1) * leg; });
       const flick = Math.max(0, Math.sin(t * 1.7 + a.ph)) ** 18;
       mdl.ears.forEach((e, i) => { const s = i ? 1 : -1; e.rotation.z = -s * ((mdl.earBase || 0) + flick * .35 + (a.mode === 'jump' ? .25 : 0)); });
-      mdl.tail.rotation.z = mdl.kind === 'pig' ? t * (a.mode === 'idle' ? 3 : 8) : Math.sin(t * (mdl.kind === 'cow' ? 3 : 14)) * (mdl.kind === 'cow' ? .35 : .25);
+      mdl.tail.rotation.z = mdl.kind === 'pig' ? Math.sin(t * (a.mode === 'idle' ? 5 : 11) + a.ph) * .5 : Math.sin(t * (mdl.kind === 'cow' ? 3 : 14)) * (mdl.kind === 'cow' ? .35 : .25);
       if (t > a.blink) a.blink = t + 2.2 + Math.random() * 3;
       const bl = a.blink - t < .14 ? .12 : 1; mdl.eyes.forEach(e => { e.scale.y = lerp(e.scale.y, bl, .6); });
       if (mdl.hang) { mdl.hang.rotation.z = Math.sin(t * 2.1) * .12 - (hopY > .1 ? .5 : 0) + sway * 2; mdl.hang.rotation.x = Math.cos(t * 1.7) * .08; }
       if (mdl.book) mdl.book.rotation.x = -.55 + Math.sin(t * 1.3) * .05;
     }
     function frame() {
-      raf = 0; if (!running || !visible || document.hidden) return;
+      raf = 0; if (!running || !visible || document.hidden) return; if (gov.skip()) return loop();
       const t = now(), dt = Math.min(.05, t - prev); prev = t;
       herd.forEach(a => stepAnimal(a, t, dt));
       foods.forEach(f => { if (f.back && t > f.back) { const [x, z] = spot(.4); f.g.position.set(x, 0, z); f.g.visible = true; f.back = 0; f.left = 1; f.g.scale.setScalar(.01); } if (!f.back && f.g.visible && !f.busy && f.g.scale.x < 1) f.g.scale.setScalar(Math.min(1, f.g.scale.x + dt * 2)); });
@@ -725,27 +560,30 @@
         cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
         cam.lookAt(0, ty, 0);
       }
-      renderer.render(scene, cam);
+      renderer.render(scene, cam); gov.tick();
       loop();
     }
     const onVis = () => { prev = now(); loop(); }; document.addEventListener('visibilitychange', onVis);
-    loop();
+    /* biên dịch vật liệu ở luồng nền rồi mới vẽ, trang không bị khựng */
+    canvas.style.opacity = '0'; canvas.style.transition = 'opacity .5s';
+    (renderer.compileAsync ? Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 6000))]) : Promise.resolve()).catch(() => {}).then(() => { ready = true; prev = now(); loop(); canvas.style.opacity = '1'; });
     return {
-      animal,
+      animal, _x: { T, renderer, scene, cam, gov, world },
       pause() { running = false; cancelAnimationFrame(raf); raf = 0; },
       resume() { if (!running) { running = true; prev = now(); loop(); } },
       cheer: (i = 0) => cheer(herd[i] || herd[0]),
       jump: () => cheer(herd[0]),
       face() { yaw = herd[0].yaw; lastInput = now(); },
-      dispose() { running = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); if (themeObs) themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
+      dispose() { running = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); if (themeObs) themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); if (envRT) envRT.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
     };
   }
 
   /* ---------------- gắn vào trang ---------------- */
   const authed = () => document.body.classList.contains('authed');
+  const booting = () => document.documentElement.classList.contains('st-boot');
   const slots = [
-    { sel: '#stux-guest', when: () => !authed(), opts: () => ({ preset: 'mix', world: true, crops: true, seed: 2077, pitch: .3, spin: .05, frameW: w => w < 700 ? 8 : 12, frameH: 5, shift: w => w < 700 ? 0 : .2, targetY: w => w < 700 ? 1.4 : 1.1 }), cls: 'stworld-on', hostCls: 'stworld-host' },
-    { sel: '#stux-dashboard .stux-hero', when: authed, opts: () => ({ preset: 'hero', pitch: .46, frameW: 5.0, shift: w => w < 640 ? 0 : .17, lite: true, targetY: w => w < 640 ? 2.2 : 1.0, seed: 3301 }), cls: 'stfarm-on', hostCls: 'stfarm-host' },
+    { sel: '#stux-guest', when: () => !authed() && !booting(), opts: () => ({ preset: 'mix', world: true, crops: true, seed: 2077, pitch: .3, spin: .05, frameW: w => w < 700 ? 8 : 12, frameH: 5, shift: w => w < 700 ? 0 : .2, targetY: w => w < 700 ? 1.4 : 1.1 }), cls: 'stworld-on', hostCls: 'stworld-host' },
+    { sel: '#stux-dashboard .stux-hero', when: authed, opts: () => ({ preset: 'hero', pitch: .5, frameW: 7.2, frameH: 4.4, shift: w => w < 640 ? 0 : .17, lite: true, targetY: w => w < 640 ? 2.2 : 1.0, seed: 3301 }), cls: 'stfarm-on', hostCls: 'stfarm-host' },
     { sel: '#stux-dashboard .stux-banner', when: authed, opts: () => ({ animal: isDark() ? 'pig' : 'sheep', pitch: .44, frameW: w => w < 380 ? 5.4 : 6.6, shift: w => w < 380 ? 0 : -.22, lite: true, targetY: w => w < 380 ? -.2 : .9, seed: 4402 }), cls: 'stfarm-on', hostCls: 'stfarm-host', retheme: true }
   ];
   const live = new Map();
@@ -753,13 +591,18 @@
   async function attach(slot, el) {
     const rec = { ctrl: null, busy: true, animal: null, host: null }; live.set(el, rec);
     const host = document.createElement('div'); host.className = slot.hostCls + ' stfarm-any'; host.setAttribute('aria-hidden', 'false'); el.prepend(host); rec.host = host;
-    try { rec.ctrl = await mount(host, slot.opts()); rec.animal = rec.ctrl.animal; el.classList.add(slot.cls); if (slot.cls === 'stworld-on') { window.StudyTPig3D.ctrl = rec.ctrl; const hint = document.createElement('div'); hint.className = 'stux-world-hint'; hint.textContent = 'Kéo để xoay 360° · kéo lên để ngắm bầu trời, kéo xuống để nhìn toàn nông trại · bấm vào con vật'; el.append(hint); const off = () => { hint.style.opacity = '0'; setTimeout(() => hint.remove(), 700); }; host.addEventListener('pointerdown', off, { once: true }); setTimeout(off, 9000); } }
-    catch (e) { console.warn('[StudyT Farm]', e); host.remove(); rec.failed = true; }
+    /* v98: bật khung 3D ngay (nền trời sẵn), cảnh hiện dần vào; ảnh heo chỉ dùng khi máy không dựng được 3D */
+    el.classList.add(slot.cls);
+    host.classList.add(isDark() ? 'stfarm-night' : 'stfarm-day');
+    await new Promise(r => setTimeout(r, 40)); /* cho trang vẽ xong nền trời rồi mới dựng cảnh */
+    try { rec.ctrl = await mount(host, slot.opts()); rec.animal = rec.ctrl.animal; if (slot.cls === 'stworld-on') { window.StudyTPig3D.ctrl = rec.ctrl; const hint = document.createElement('div'); hint.className = 'stux-world-hint'; hint.textContent = 'Kéo để xoay 360° · kéo lên để ngắm bầu trời, kéo xuống để nhìn toàn nông trại · bấm vào con vật'; el.append(hint); const off = () => { hint.style.opacity = '0'; setTimeout(() => hint.remove(), 700); }; host.addEventListener('pointerdown', off, { once: true }); setTimeout(off, 9000); } }
+    catch (e) { console.warn('[StudyT Farm]', e); host.remove(); el.classList.remove(slot.cls); el.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); }); document.documentElement.classList.add('st-no3d'); rec.failed = true; }
     rec.busy = false;
   }
   function tick() {
     slots.forEach(slot => {
       document.querySelectorAll(slot.sel).forEach(el => {
+        if (booting()) { if (authed() && slot.when()) el.classList.add(slot.cls); return; } /* đang mở lại trang: giữ sẵn bố cục, chưa dựng 3D */
         const rec = live.get(el), show = slot.when() && shown(el);
         if (!rec) { if (show) attach(slot, el); return; }
         if (rec.busy || rec.failed || !rec.ctrl) return;
@@ -771,6 +614,6 @@
   }
   window.StudyTFarm = { mount, oink, baa, moo, cluck, squeak, tick };
   window.StudyTPig3D = { attach: tick, ctrl: null };
-  const start = () => { tick(); setInterval(tick, 1200); new MutationObserver(() => setTimeout(tick, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); };
-  if (document.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', () => setTimeout(start, 300));
+  const start = () => { tick(); setInterval(tick, 1200); new MutationObserver(() => setTimeout(tick, 0)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] }); new MutationObserver(() => setTimeout(tick, 0)).observe(document.body, { attributes: true, attributeFilter: ['class'] }); };
+  if (document.readyState === 'complete' || document.readyState === 'interactive' && document.getElementById('stux-guest')) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

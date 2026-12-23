@@ -83,7 +83,7 @@ html[data-st-fx="low"] .st-cap{animation:none!important}
 .i3d{animation:none!important}
 .study-line-icon{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 svg.st-li{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-html[data-theme] body :is(#landingView#landingView,#stpro-shell#stpro-shell,#stux-dashboard#stux-dashboard) :is(.stux-stat-icon,.stux-feature-img,.stux-task-ico,.stux-activity-symbol,.stn-sug-ic,.stn-kpi-ic,.gw-kic,.gw-mic,.st-q-ic,.stnx-notif-emoji):not(#x){width:auto!important;height:auto!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:none!important;opacity:1;color:var(--m-pri)!important}
+html[data-theme] body :is(#landingView#landingView,#stpro-shell#stpro-shell,#stux-dashboard#stux-dashboard) :is(.stux-stat-icon,.stux-feature-img,.stux-task-ico,.stux-activity-symbol,.stn-sug-ic,.stn-kpi-ic,.gw-kic,.gw-mic,.st-q-ic,.stnx-notif-emoji):not(#x):not(.st-ciw){width:auto!important;height:auto!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:none!important;opacity:1;color:var(--m-pri)!important}
 html[data-st-look="snow"] body :is(#landingView#landingView,#stpro-shell#stpro-shell,#stux-dashboard#stux-dashboard) :is(.stux-stat-icon,.stux-feature-img,.stux-task-ico,.stux-activity-symbol,.stn-sug-ic,.stn-kpi-ic,.gw-kic,.gw-mic,.st-q-ic):not(#x){color:#f2cc6b!important}
 .stux-stat-icon svg.st-li{width:30px;height:30px}
 .stux-feature-img svg.st-li{width:34px;height:34px;margin:0 auto}

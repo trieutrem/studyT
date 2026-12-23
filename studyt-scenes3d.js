@@ -24,6 +24,7 @@
   /* ================= NGƯỜI ================= */
   const SKINS = [0xf6d2b6, 0xeec4a2, 0xe2ac84, 0xc98d66, 0xf9dcc6];
   function buildPerson(T, o = {}) {
+    if (window.StudyTPeople) return window.StudyTPeople.build(T, o);
     const skin = new T.MeshPhysicalMaterial({ color: o.skin || 0xf3cdb0, roughness: .55, sheen: .4, sheenColor: new T.Color(0xffe8dc) });
     const shirt = new T.MeshStandardMaterial({ color: o.shirt || 0x4f7cff, roughness: .75 });
     const pants = new T.MeshStandardMaterial({ color: o.pants || 0x2d3550, roughness: .8 });
@@ -118,8 +119,9 @@
     const hop = p.act === 'cheer' ? Math.abs(Math.sin(t * 10)) * .03 : 0; p.cur.hop = lerp(p.cur.hop, hop, .5); p.spine.position.y = .52 + p.cur.hop;
     // miệng, mắt, chân mày
     const open = p.act === 'talk' || p.talk > t ? .35 + Math.abs(Math.sin(t * 13)) * .55 : p.act === 'cheer' || p.act === 'stretch' ? .9 : .25;
-    p.mouth.scale.y = lerp(p.mouth.scale.y, open, .4);
     if (t > p.blink) p.blink = t + 2 + Math.random() * 3.5;
+    if (p.real) { window.StudyTPeople.face(p, t, open, p.blink - t < .13, p.act === 'write' || p.act === 'erase' || p.act === 'cheer' || p.act === 'type' ? 1 : 0); return; }
+    p.mouth.scale.y = lerp(p.mouth.scale.y, open, .4);
     const bl = p.blink - t < .12 ? .1 : 1; p.eyes.forEach(e => { e.scale.y = lerp(e.scale.y, bl, .6); });
     const det = p.act === 'write' || p.act === 'erase' || p.act === 'cheer' || p.act === 'type' ? 1 : 0;
     p.brows.forEach((b, i) => { b.rotation.z = lerp(b.rotation.z, (i ? 1 : -1) * det * -.35, .2); b.position.y = lerp(b.position.y, det ? .235 : .25, .2); });
@@ -209,7 +211,7 @@
     const people = looks.map((o, i) => {
       const a = i / looks.length * Math.PI * 2 + .3, x = Math.sin(a) * 1.85, z = Math.cos(a) * 1.85, ry = Math.atan2(-x, -z);
       chair(T, root, x, z, ry, [0x3b4a6b, 0x6b3b4a, 0x3b6b5a][i % 3]);
-      const p = buildPerson(T, o); p.root.position.set(x, 0, z); p.root.rotation.y = ry; root.add(p.root); p.name = NAMES[i];
+      const p = buildPerson(T, { ...o, lite: true }); p.root.position.set(x, 0, z); p.root.rotation.y = ry; root.add(p.root); p.name = NAMES[i];
       const px = Math.sin(a) * .95, pz = Math.cos(a) * .95;
       if (i % 3 === 0) laptop(T, root, px, pz, ry + Math.PI, screenTex(T, 210 + i * 30, ['Giải tích', 'Vật lý', 'Lập trình'][i % 3]));
       else if (i % 3 === 1) book(T, root, px, pz, ry + Math.PI, [0x1fb5a8, 0xe25d5d, 0x4f7cff][i % 3]);
@@ -321,7 +323,7 @@
     };
   }
   function sceneMistakes(T, root, ctx) {
-    const S = studyDesk(T, root, ctx, { look: { shirt: 0xff6b6b, hair: 0x2a1a12, hairStyle: 'pony', skin: SKINS[0], glasses: 0x2b59ff, sleeve: 'short' }, rug: ['#6b2a3a', '#58222f', '#ffcf5a'], floor: '#b99470' });
+    const S = studyDesk(T, root, ctx, { look: { shirt: 0xff6b6b, hair: 0x2a1a12, hairStyle: 'pony', skin: SKINS[0], glasses: 0x2b59ff, sleeve: 'short', grip: true }, rug: ['#6b2a3a', '#58222f', '#ffcf5a'], floor: '#b99470' });
     const p = S.p;
     const N = 6, rows = Array.from({ length: N }, (_, i) => i % 2 === 0 || i === 3 ? 'x' : 'ok');
     const paperTex = canvasTex(T, 512, 680, () => {});
@@ -371,13 +373,14 @@
   /* ================= GẮN CẢNH ================= */
   let AC = null;
   function blip() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; AC = AC || new C(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime + .01; [523, 659, 784].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .07); g.gain.linearRampToValueAtTime(.12, t + i * .07 + .01); g.gain.exponentialRampToValueAtTime(.0001, t + i * .07 + .25); o.connect(g).connect(AC.destination); o.start(t + i * .07); o.stop(t + i * .07 + .3); }); } catch (_) {} }
-  async function mount(host, opts = {}) {
-    const T = await loadThree();
+  const mount = (host, opts) => window.StudyTReal ? window.StudyTReal.queue(host, () => build(host, opts)) : build(host, opts);
+  async function build(host, opts = {}) {
+    const T = await loadThree(); const RL = window.StudyTReal; if (RL) await RL.load(T, 'p');
     const canvas = document.createElement('canvas'); canvas.className = 'st3d-canvas'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', (opts.label || 'Cảnh 3D') + '. Kéo để xoay 360°, bấm vào người để họ phản ứng.');
     host.append(canvas);
     let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6)); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    const dpr = Math.min(devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 100), root = new T.Group(); scene.add(root);
     const hemi = new T.HemisphereLight(0xe8f0ff, 0x6a5a48, 1.1); scene.add(hemi);
     const sun = new T.DirectionalLight(0xfff0dc, 2.4); sun.position.set(5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; scene.add(sun);
@@ -385,7 +388,8 @@
     const t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
     const ctx = { night: isDark(), now, blip };
     const S = SCENES[opts.scene](T, root, ctx);
-    function applyTheme() { const n = isDark(); ctx.night = n; S.setNight(n); hemi.color.set(n ? 0xc9d2ff : 0xe8f0ff); hemi.groundColor.set(n ? 0x2a2238 : 0x6a5a48); hemi.intensity = n ? .75 : 1.15; sun.intensity = n ? 1.1 : 2.5; sun.color.set(n ? 0xdfe6ff : 0xfff0dc); rim.color.set(n ? 0x8aa8ff : 0xbcd0ff); renderer.toneMappingExposure = n ? 1.2 : 1.05; host.classList.toggle('st3d-night', n); host.classList.toggle('st3d-day', !n); }
+    const envRT = RL && RL.env(T, renderer, scene, { ground: '.3,.24,.2' }), gov = RL && RL.governor(renderer, scene, dpr);
+    function applyTheme() { const n = isDark(); ctx.night = n; S.setNight(n); hemi.color.set(n ? 0xc9d2ff : 0xe8f0ff); hemi.groundColor.set(n ? 0x2a2238 : 0x6a5a48); hemi.intensity = (n ? .75 : 1.15) * (RL ? .5 : 1); if (RL) scene.environmentIntensity = n ? .28 : .5; sun.intensity = n ? 1.1 : 2.5; sun.color.set(n ? 0xdfe6ff : 0xfff0dc); rim.color.set(n ? 0x8aa8ff : 0xbcd0ff); renderer.toneMappingExposure = n ? 1.2 : 1.05; host.classList.toggle('st3d-night', n); host.classList.toggle('st3d-day', !n); }
     applyTheme(); const themeObs = new MutationObserver(applyTheme); themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let yaw = opts.yaw != null ? opts.yaw : .5, pitch = opts.pitch || .32, vy = 0, lastInput = -9;
     const ptr = { id: null, x: 0, y: 0, moved: 0 };
@@ -397,7 +401,7 @@
     canvas.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { yaw -= .2; lastInput = now(); } else if (e.key === 'ArrowRight') { yaw += .2; lastInput = now(); } else if ((e.key === 'Enter' || e.key === ' ') && S.pickables && S.pickables.length) { e.preventDefault(); pick(S.pickables).on(); } });
     let curShift = 0, curFW = 5, curLift = 0;
     const ro = new ResizeObserver(() => { const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return; renderer.setSize(W, H, false); cam.aspect = W / H; curShift = typeof opts.shift === 'function' ? opts.shift(W, H) : (opts.shift || 0); curFW = typeof opts.frameW === 'function' ? opts.frameW(W, H) : (opts.frameW || 5); curLift = opts.lift ? opts.lift(W, H) : 0; if (curShift) cam.setViewOffset(W, H, -W * curShift, 0, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }); ro.observe(host);
-    let raf = 0, visible = true, running = true, prev = now();
+    let raf = 0, visible = true, running = true, prev = now(), shownYet = false; canvas.style.cssText += ';opacity:0;transition:opacity .45s';
     const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; prev = now(); loop(); }, { threshold: .01 }); io.observe(canvas);
     function frame() {
       raf = 0; if (!running || !visible || document.hidden) return;
@@ -408,15 +412,17 @@
       const dist = clamp(Math.min(curFW / tanH, 2.6 / tanV * 1.5), 4, 20);
       cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0);
       S.update(t, dt, cam);
-      renderer.render(scene, cam); loop();
+      if (gov) { gov.tick(); if (gov.skip()) { loop(); return; } }
+      renderer.render(scene, cam); if (!shownYet) { shownYet = true; canvas.style.opacity = '1'; } loop();
     }
     const loop = () => { if (!raf && running && visible && !document.hidden) raf = requestAnimationFrame(frame); };
     const onVis = () => { prev = now(); loop(); }; document.addEventListener('visibilitychange', onVis);
     loop();
     return {
+      _x: { T, renderer, scene, cam, gov: gov || { level: 0 }, S },
       pause() { running = false; cancelAnimationFrame(raf); raf = 0; },
       resume() { if (!running) { running = true; prev = now(); loop(); } },
-      dispose() { running = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
+      dispose() { running = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); if (envRT) envRT.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
     };
   }
 
@@ -472,45 +478,40 @@
   ];
   const live = {};
   const shown = el => el && el.isConnected && el.getClientRects().length > 0;
-  const hideKey = k => 'studyt_3d_hide_' + k;
+  /* v98: bỏ nút Ẩn/Hiện. Chữ thu thành thẻ nhỏ ở góc, rê chuột vào là mở đủ. */
+  function fold(slot, el) {
+    const peek = window.StudyTPeek; if (!peek) return;
+    if (slot.key === 'focus') {
+      const set = el.querySelector('.stn-fc-set'); if (!set || set.classList.contains('st-peek')) return;
+      const b = document.createElement('b'); b.textContent = 'Cài đặt phiên'; set.prepend(b); peek(set, k => k === b, 'Cài đặt phiên tập trung'); return;
+    }
+    const p = el.querySelector(':scope > :is(.stn-hero-l, .gr-hero-l)'); if (p) peek(p, k => k.matches('h3, .stn-lead'), (p.querySelector('h3') || p).textContent);
+  }
   function ensure(slot) {
     const el = document.querySelector(slot.sel);
     let rec = live[slot.key];
     if (!el) { if (rec && rec.ctrl) rec.ctrl.pause(); return; }
     if (!rec) {
-      rec = live[slot.key] = { host: document.createElement('div'), tog: document.createElement('button'), ctrl: null, busy: false, failed: false };
+      rec = live[slot.key] = { host: document.createElement('div'), ctrl: null, busy: false, failed: false };
       rec.host.className = 'st3d-host'; rec.host.dataset.slot = slot.key;
-      rec.tog.type = 'button'; rec.tog.className = 'st3d-tog';
-      rec.tog.addEventListener('click', () => { const on = !rec.el.classList.contains('st3d-hide'); try { localStorage.setItem(hideKey(slot.key), on ? '1' : '0'); } catch (_) {} paintTog(slot, rec, on); });
       if (slot.life) { rec.life = document.createElement('button'); rec.life.type = 'button'; rec.life.className = 'st3d-lifebtn'; rec.life.innerHTML = '<span aria-hidden="true">🌱</span><b>Vòng đời</b>'; rec.life.title = 'Xem vòng đời của gà, hướng dương, rùa biển, ong mật, chim cánh cụt'; rec.life.addEventListener('click', () => openLifecycle('chicken')); }
     }
     if (rec.failed) return;
     if (rec.el !== el || rec.host.parentElement !== el) {
-      rec.el = el; el.prepend(rec.host); el.append(rec.tog); if (rec.life) el.append(rec.life);
-      el.classList.add('st3d-card', 'st3d-' + slot.key); if (rec.ctrl) el.classList.add('st3d-on');
-      let hide = false; try { hide = localStorage.getItem(hideKey(slot.key)) === '1'; } catch (_) {}
-      paintTog(slot, rec, hide);
+      rec.el = el; el.prepend(rec.host); if (rec.life) el.append(rec.life);
+      el.classList.add('st3d-card', 'st3d-' + slot.key, 'st3d-on'); fold(slot, el);
     }
     const vis = shown(el);
     if (!rec.ctrl && !rec.busy && vis) {
       rec.busy = true;
-      const p = slot.farm ? window.StudyTFarm && window.StudyTFarm.mount(rec.host, { preset: 'mix', crops: true, night: null, lite: true, seed: 7901, pitch: .4, frameW: w => w < 640 ? 5.2 : 7.2, shift: w => w < 640 ? 0 : .14, targetY: w => w < 640 ? 1.6 : 1.0 })
-        : mount(rec.host, { scene: slot.scene, label: slot.label, shift: slot.shift, frameW: slot.frameW, lift: (w, h) => w < 640 && h > w * .9 ? .75 : 0 });
+      const p = new Promise(r => setTimeout(r, 90)).then(() => slot.farm ? window.StudyTFarm && window.StudyTFarm.mount(rec.host, { preset: 'mix', crops: true, night: null, lite: true, seed: 7901, pitch: .4, frameW: w => w < 640 ? 5.2 : 7.2, shift: w => w < 640 ? 0 : .14, targetY: w => w < 640 ? 1.6 : 1.0 })
+        : mount(rec.host, { scene: slot.scene, label: slot.label, shift: slot.shift, frameW: slot.frameW, lift: (w, h) => w < 640 && h > w * .9 ? .75 : 0 }));
       Promise.resolve(p).then(c => { if (!c) throw new Error('no engine'); rec.ctrl = c; rec.busy = false; if (rec.el) rec.el.classList.add('st3d-on'); })
-        .catch(e => { console.warn('[StudyT 3D]', slot.key, e); rec.failed = true; rec.busy = false; rec.host.remove(); rec.tog.remove(); if (rec.life) rec.life.remove(); el.classList.remove('st3d-card'); });
+        .catch(e => { console.warn('[StudyT 3D]', slot.key, e); rec.failed = true; rec.busy = false; rec.host.remove(); if (rec.life) rec.life.remove(); rec.el.classList.remove('st3d-card', 'st3d-on'); });
       return;
     }
     if (rec.ctrl) { if (vis) rec.ctrl.resume(); else rec.ctrl.pause(); }
   }
-  function paintTog(slot, rec, hide) {
-    rec.el.classList.toggle('st3d-hide', hide);
-    rec.tog.setAttribute('aria-pressed', String(hide));
-    rec.tog.title = hide ? 'Hiện nội dung' : 'Ẩn nội dung';
-    rec.tog.setAttribute('aria-label', rec.tog.title);
-    rec.tog.innerHTML = (hide ? EYE_OFF : EYE) + '<b>' + (hide ? 'Hiện' : 'Ẩn') + '</b>';
-  }
-  const EYE = '<svg class="st3d-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const EYE_OFF = '<svg class="st3d-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
   let queued = 0;
   function tick() { queued = 0; if (!document.body.classList.contains('authed')) { Object.values(live).forEach(r => r.ctrl && r.ctrl.pause()); return; } SLOTS.forEach(s => { try { ensure(s); } catch (e) { console.warn('[StudyT 3D]', e); } }); }
   const soon = () => { if (!queued) queued = requestAnimationFrame(tick); };
