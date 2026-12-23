@@ -64,7 +64,7 @@
     const fronts = make(Math.min(26, Math.round(W / 55)), 2.4, 6.5);
     const hills = ['#123c28', '#1a5035', '#266844'];
     const lights = ['#ff4d5e', '#f2cc6b', '#fffaf0'];
-    let t = 0, shift = 0;
+    let t = 0;
     /** Cây thông ba tầng, tuyết đọng trên từng tầng, có đèn nhấp nháy */
     const pine = (x, y, h, body, seed) => {
       for (let k = 2; k >= 0; k--) {
@@ -80,7 +80,7 @@
     };
     const step = (list, dt) => {
       for (const s of list) {
-        s.a += dt * s.w; s.x += (Math.sin(s.a) * 14 + mouse.vx * s.r * 7) * dt; s.y += s.v * dt;
+        s.a += dt * s.w; s.x += Math.sin(s.a) * 14 * dt; s.y += s.v * dt;
         if (s.y > H + 8) { s.y = -8; s.x = Math.random() * W; }
         if (s.x > W + 8) s.x = -8; if (s.x < -8) s.x = W + 8;
       }
@@ -88,10 +88,9 @@
     return (dt, still) => {
       t += dt;
       if (!still) { step(backs, dt); step(fronts, dt); }
-      shift += ((mouse.x < 0 ? 0 : mouse.x / W - 0.5) - shift) * 0.05;
       g.clearRect(0, 0, W, H);
       hills.forEach((color, k) => {
-        const base = H * (0.8 + k * 0.07), move = shift * -(18 + k * 26);
+        const base = H * (0.8 + k * 0.07), move = 0; // cảnh đứng yên, không chạy theo con trỏ
         const ground = x => { const u = (x + move) / (420 - k * 60) + k * 2.3; return base - Math.sin(u) * (26 - k * 5) - Math.sin(u * 2.3 + 1) * 9; };
         if (k) for (let n = 0; n * 210 < W + 420; n++) { const x = n * 210 + ((n * 97 + k * 61) % 130) - move; pine(x, ground(x) + 8, 52 + k * 26 + ((n * 53) % 30), k === 1 ? '#0f4a2c' : '#0b3a22', n + k); }
         g.fillStyle = color; g.beginPath(); g.moveTo(0, H);
@@ -105,7 +104,7 @@
       f.fillStyle = '#fffaf0';
       mouse.falls = mouse.falls.filter(c => c.t < 1);
       for (const c of mouse.falls) { c.t += dt; c.vy += 620 * dt; c.x += c.vx * dt; c.y += c.vy * dt; f.globalAlpha = 1 - c.t; f.beginPath(); f.arc(c.x, c.y, c.r, 0, 7); f.fill(); }
-      f.strokeStyle = '#fff'; f.lineCap = 'round';
+      f.globalAlpha = 1; f.strokeStyle = '#fff'; f.lineCap = 'round';
       for (const s of fronts) { // bông tuyết sáu cánh, mờ để không che chữ
         f.save(); f.translate(s.x, s.y); f.rotate(s.a * 0.5); f.globalAlpha = 0.5; f.lineWidth = Math.max(0.8, s.r * 0.2);
         f.beginPath();
@@ -283,7 +282,7 @@
     };
   }
 
-  /* ---------- Tết: cành đào, cành mai đung đưa ở góc, cánh hoa và bông hoa rơi xoay theo gió của con trỏ ---------- */
+  /* ---------- Tết: cành đào, cành mai đung đưa ở góc, cánh hoa và bông hoa rơi xoay ---------- */
   const sprite = (n, paint) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); if (g) { g.translate(n / 2, n / 2); g.scale(n / 20, n / 20); paint(g); } return c; };
   const flower = (edge, core, dot) => sprite(64, g => {
     for (let i = 0; i < 5; i++) {
@@ -330,7 +329,7 @@
     const drop = (c, list, dt, alpha) => {
       c.globalAlpha = alpha;
       for (const p of list) {
-        p.a += dt * p.w; p.turn += dt * p.spin; p.x += (Math.sin(p.a) * 24 + mouse.vx * p.r * 1.3) * dt; p.y += p.v * dt;
+        p.a += dt * p.w; p.turn += dt * p.spin; p.x += Math.sin(p.a) * 24 * dt; p.y += p.v * dt;
         if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
         if (p.x > W + 20) p.x = -20; if (p.x < -20) p.x = W + 20;
         c.save(); c.translate(p.x, p.y); c.rotate(p.turn); c.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(p.a))); // cánh hoa lật khi rơi
@@ -341,7 +340,7 @@
     return (dt, still) => {
       t += still ? 0 : dt;
       g.clearRect(0, 0, W, H);
-      const sway = Math.sin(t * 0.8) * 0.012 + mouse.vx * 0.0006;
+      const sway = Math.sin(t * 0.8) * 0.012;
       g.globalAlpha = 0.9;
       g.save(); g.translate(W, 56); g.scale(-k, k); g.rotate(sway); g.drawImage(right, 0, 0); g.restore();
       g.save(); g.translate(left, H); g.scale(k, -k); g.rotate(-sway); g.drawImage(low, 0, 0); g.restore();

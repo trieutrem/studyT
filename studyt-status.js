@@ -64,7 +64,7 @@
       : 'Chưa có phiên học nào hôm nay — bắt đầu một phiên tập trung nhé.';
     main.append(h, el('p', '', msg));
     const stats = el('div', 'stst-stats');
-    const stat = (ic, val, label, tab, cls) => { const b = el('button', 'stst-stat ' + (cls || '')); b.type = 'button'; b.append(document.createTextNode(ic + ' '), el('b', '', String(val)), document.createTextNode(' ' + label)); b.addEventListener('click', () => open(tab)); stats.append(b); };
+    const stat = (ic, val, label, tab, cls) => { const b = el('button', 'stst-stat ' + (cls || '')); b.type = 'button'; if (ic === '🔥') { const f = el('span', 'st-fire'); f.dataset.lv = val >= 7 ? 2 : val ? 1 : 0; b.append(f); } else b.append(document.createTextNode(ic + ' ')); b.append(el('b', '', String(val)), document.createTextNode(' ' + label)); b.addEventListener('click', () => open(tab)); stats.append(b); };
     stat('🔥', s.streak, 'ngày liên tiếp', 'progress', s.streak ? 'hot' : '');
     stat('🃏', s.due, 'thẻ đến hạn', 'review');
     stat('✅', s.todayTasks, 'việc hôm nay' + (s.overdue ? ' · ' + s.overdue + ' quá hạn' : ''), 'plan');

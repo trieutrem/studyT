@@ -10,8 +10,8 @@
   if (window.__studytSync) return;
   window.__studytSync = true;
 
-  const COLLS = { notes: 0, cards: 5000, sessions: 500, examResults: 300, trash: 200, checks: 200, audit: 300, tasks: 2000, targets: 100, journal: 1000, quizLog: 500, roadmaps: 50, mistakes: 2000, groups: 30 };
-  const SCALARS = ['goal', 'focusMin', 'breakMin', 'autoLog', 'ambientVol', 'badges'];
+  const COLLS = { notes: 0, cards: 5000, sessions: 500, examResults: 300, trash: 200, checks: 200, audit: 300, tasks: 2000, targets: 100, journal: 1000, quizLog: 500, roadmaps: 50, mistakes: 2000, groups: 30, chats: 400, quests: 2000 };
+  const SCALARS = ['goal', 'focusMin', 'breakMin', 'autoLog', 'ambientVol', 'badges', 'pets', 'companion'];
   const LOCAL_ONLY = ['_owner'];
   const PERSIST_DELAY = 2500, PERIODIC = 5 * 60 * 1000;
 
@@ -41,6 +41,8 @@
     trash: (a, b) => (Date.parse(b.deletedAt) || 0) - (Date.parse(a.deletedAt) || 0),
     checks: (a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0),
     audit: (a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0),
+    chats: (a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0),
+    quests: (a, b) => String(b.id).localeCompare(String(a.id)),
     cards: (a, b) => (parseFloat(a.id) || 0) - (parseFloat(b.id) || 0)
   };
 

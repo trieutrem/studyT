@@ -83,7 +83,9 @@
     else { root.dataset.theme = mode; put('qm_theme_preference', mode); }
   }
   /** Áp một giao diện. Sáng/Tối giữ nguyên cách StudyT lưu; giao diện đặc biệt nằm trên nền sáng hoặc tối của nó. */
-  function apply(l) {
+  let applying = false; // đang tự đổi nền sáng/tối, không phải người dùng chọn ở ô Giao diện
+  function apply(l) { applying = true; try { applyLook(l); } finally { applying = false; } }
+  function applyLook(l) {
     const prev = root.dataset.stLook;
     if (special(l)) {
       if (!prev) put(BASE_KEY, root.dataset.theme === 'dark' ? 'dark' : 'light');
@@ -97,6 +99,7 @@
     paintCustom();
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', l === 'custom' ? (custom() || {}).bg : BAR[l] || BAR.light);
     paintTools(); decorate(); restart();
+    dispatchEvent(new CustomEvent('studyt:look', { detail: l }));
   }
   function choose(l, from) {
     put(AUTO_KEY, '0');
@@ -114,21 +117,34 @@
   }
 
   /* ---------- Màu loang tròn từ nút vừa bấm ---------- */
+  let point = null, soft = false, wash = null, reveals = 0;
+  addEventListener('pointerdown', e => { point = [e.clientX, e.clientY, Date.now()]; }, { capture: true, passive: true });
+  try { CSS.registerProperty({ name: '--st-vr', syntax: '<length>', inherits: true, initialValue: '0px' }); soft = CSS.supports('mask-image', 'radial-gradient(#000,transparent)'); } catch (_) {}
+  if (soft) root.classList.add('st-soft-vt');
+  /** Chỗ màu bắt đầu loang: nút vừa bấm, không có thì chỗ vừa chạm, không có nữa thì nút chọn giao diện hoặc giữa trang */
+  function origin(from) {
+    const mid = el => { const b = el && el.getBoundingClientRect(); return b && b.width ? [b.left + b.width / 2, b.top + b.height / 2] : null; };
+    if (from) { const m = mid(from); if (m) return m; }
+    if (point && Date.now() - point[2] < 1500) return [point[0], point[1]];
+    return [...document.querySelectorAll('#stpro-head .st-lookbtn,#stux-topbar .st-lookbtn')].map(mid).find(Boolean) || [innerWidth / 2, innerHeight / 3];
+  }
   function reveal(from, change) {
-    if (!from || !document.startViewTransition || calm()) { change(); return; }
-    const b = from.getBoundingClientRect();
-    const x = b.left + b.width / 2, y = b.top + b.height / 2;
+    if (!document.startViewTransition || calm() || document.hidden) { change(); return; }
+    const [x, y] = origin(from);
     const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.dataset.stVt = '';
-    let v;
+    let v; const turn = ++reveals; wash?.cancel(); wash = null; // bấm liên tiếp thì lượt sau thay lượt trước
     try {
       // Tắt chuyển màu trong lúc đổi, nếu không nút bấm giữ màu cũ một lúc
       v = document.startViewTransition(() => { const still = document.createElement('style'); still.textContent = '*,*::before,*::after{transition:none!important}'; document.head.append(still); change(); void getComputedStyle(document.body).color; return new Promise(done => setTimeout(() => { still.remove(); done(); })); });
     } catch (_) { delete root.dataset.stVt; change(); return; }
     v.ready.then(() => {
-      root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+      if (turn !== reveals) return;
+      const to = { duration: 900, easing: 'cubic-bezier(.35,.05,.25,1)', pseudoElement: '::view-transition-new(root)', fill: 'both' };
+      if (soft) { root.style.setProperty('--st-vx', x + 'px'); root.style.setProperty('--st-vy', y + 'px'); wash = root.animate({ '--st-vr': ['0px', Math.ceil(r + 140) + 'px'] }, to); }
+      else wash = root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, to);
     }).catch(() => {});
-    v.finished.finally(() => { delete root.dataset.stVt; });
+    v.finished.finally(() => { if (turn !== reveals) return; wash?.cancel(); wash = null; delete root.dataset.stVt; root.style.removeProperty('--st-vx'); root.style.removeProperty('--st-vy'); });
   }
 
   /* ---------- Bắt cú bấm có sẵn: nút sáng/tối và chuyển trang ---------- */
@@ -302,6 +318,7 @@
 
   /* ---------- Trang trí theo giao diện ---------- */
   const CARDS = '.stux-glass-card,.stst-card,.stux-progress-card,.stux-stat-card,.stux-hero,.stpro-card,.stn-hero,.panel,.subj,.mode-card,.dsh-card';
+  const SNOWY = CARDS + ',.academic-card,.stux-feature-card,.gw-kpi,#stux-topbar';
   const KEYS = 'button.primary,.stpro-btn.primary,.v92-add,.stux-progress-link';
   const SNOWMAN = '<svg class="st-festive" viewBox="0 0 216 130" aria-hidden="true"><path d="M0 112Q50 96 108 108T216 104V130H0Z" fill="#fffaf0"/><g class="st-sway"><circle cx="70" cy="90" r="24" fill="#fffaf0"/><circle cx="70" cy="56" r="17" fill="#fffaf0"/><path d="M54 40H86V44H54ZM60 22H80V40H60Z" fill="#10301f"/><path d="M60 34H80V38H60Z" fill="#f2cc6b"/><circle cx="64" cy="53" r="1.9" fill="#10301f"/><circle cx="76" cy="53" r="1.9" fill="#10301f"/><path d="M70 57L83 60 70 62Z" fill="#f47230"/><path d="M54 68Q70 77 86 68V74Q70 83 54 74Z" fill="#c8102e"/><path d="M79 74L87 92 80 94 74 77Z" fill="#c8102e"/><circle cx="70" cy="90" r="2.1" fill="#10301f"/><circle cx="70" cy="100" r="2.1" fill="#10301f"/><path d="M48 82L30 68M36 73L30 76M92 82L108 66M103 71L110 73" stroke="#5b3a21" stroke-width="2.6" stroke-linecap="round" fill="none"/></g><g><path d="M126 84H160V112H126Z" fill="#1c6a41"/><path d="M123 78H163V87H123Z" fill="#237f4f"/><path d="M139 78H147V112H139Z" fill="#f2cc6b"/><path d="M143 78Q130 64 131 74T143 78Q156 64 155 74T143 78Z" fill="none" stroke="#f2cc6b" stroke-width="3"/></g><g><path d="M168 93H194V113H168Z" fill="#c8102e"/><path d="M166 88H196V95H166Z" fill="#df2a43"/><path d="M178 88H184V113H178Z" fill="#fffaf0"/><path d="M181 88Q171 78 172 85T181 88Q191 78 190 85T181 88Z" fill="none" stroke="#fffaf0" stroke-width="2.6"/></g></svg>';
   const bloom = (x, y, r) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="${-r * 0.62}" rx="${r * 0.46}" ry="${r * 0.6}" transform="rotate(${a})" fill="#ffd23f"/>`).join('')}<circle r="${r * 0.26}" fill="#b8590a"/></g>`;
@@ -314,7 +331,7 @@
     document.querySelectorAll('.st-garland').forEach(e => { if (e.dataset.look !== l) e.remove(); });
     document.querySelectorAll('.st-festive').forEach(e => { if (e.dataset.look !== l) e.remove(); });
     if (l === 'snow') {
-      document.querySelectorAll(CARDS).forEach(el => { if (!el.querySelector(':scope > .st-cap') && el.offsetWidth > 60) { const i = document.createElement('i'); i.className = 'st-cap'; i.setAttribute('aria-hidden', 'true'); el.prepend(i); } });
+      document.querySelectorAll(SNOWY).forEach(el => { if (!el.querySelector(':scope > .st-cap') && el.offsetWidth > 60) { const i = document.createElement('i'); i.className = 'st-cap'; i.setAttribute('aria-hidden', 'true'); el.prepend(i); } });
       document.querySelectorAll(KEYS).forEach(el => { if (!el.querySelector(':scope > .st-cap') && el.offsetWidth > 24) { const i = document.createElement('i'); i.className = 'st-cap st-cap-key'; i.setAttribute('aria-hidden', 'true'); el.prepend(i); } });
     }
     if (l === 'snow' || l === 'tet' || l === 'chalk')
@@ -327,7 +344,9 @@
   }
 
   /* ---------- Cảnh nền ---------- */
-  let back, front, stop = () => {};
+  let back, front, stop = () => {}, falls = [];
+  /** Tuyết vụn văng ra từ một chỗ (cục tuyết vỡ, tuyết trên nút rơi) */
+  const crumbs = (x, y, n, power = 1) => { if (calm()) return; for (let i = 0; i < n && falls.length < 220; i++) { const a = Math.random() * 6.28, v = (30 + Math.random() * 130) * power; falls.push({ x: x + Math.cos(a) * 6, y: y + Math.sin(a) * 6, r: 1 + Math.random() * 3.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0 }); } };
   function canvases() {
     if (!back) { back = document.createElement('canvas'); back.className = 'st-fx-back'; back.setAttribute('aria-hidden', 'true'); document.body.prepend(back); }
     if (!front) { front = document.createElement('canvas'); front.className = 'st-fx-front'; front.setAttribute('aria-hidden', 'true'); document.body.append(front); }
@@ -336,7 +355,8 @@
 
   function startScene(kind) {
     const S = window.StudyTScenes;
-    const mouse = { x: -1, y: -1, vx: 0, falls: [] };
+    const mouse = { x: -1, y: -1, falls: [] }; falls = mouse.falls = [];
+    Object.defineProperty(mouse, 'falls', { get: () => falls, set: v => { falls = v; } });
     let W = 0, H = 0, draw = () => {}, raf = 0, last = 0;
     const layered = (kind === 'snow' || kind === 'tet') && !calm();
     if (kind === 'none') { front.style.display = 'none'; for (const c of [back, front]) c.getContext('2d').clearRect(0, 0, c.width, c.height); return () => {}; }
@@ -353,9 +373,9 @@
       if (kind === 'snow' && !layered) front.getContext('2d').clearRect(0, 0, W, H);
     };
     // Khoảng 30 hình mỗi giây là đủ mượt mà máy yếu vẫn chạy nhẹ
-    const loop = t => { raf = requestAnimationFrame(loop); if (t - last < 31) return; const dt = Math.min(0.05, (t - last) / 1000); last = t; draw(dt, false); mouse.vx *= 0.94; };
+    const loop = t => { raf = requestAnimationFrame(loop); if (t - last < 31) return; const dt = Math.min(0.05, (t - last) / 1000); last = t; draw(dt, false); };
     const play = () => { cancelAnimationFrame(raf); if (!calm() && !document.hidden) raf = requestAnimationFrame(loop); };
-    const move = e => { if (mouse.x >= 0) mouse.vx += (e.clientX - mouse.x) * 0.05; mouse.x = e.clientX; mouse.y = e.clientY; };
+    const move = e => { mouse.x = e.clientX; mouse.y = e.clientY; };
     const shed = e => { // rê chuột vào nút đang đọng tuyết thì tuyết trên nút rơi xuống
       const el = e.target instanceof Element && e.pointerType === 'mouse' ? e.target.closest(KEYS) : null;
       if (!el || calm() || (e.relatedTarget instanceof Node && el.contains(e.relatedTarget)) || mouse.falls.length > 120) return;
@@ -415,14 +435,23 @@
     let pend = 0;
     new MutationObserver(() => { if (!pend) pend = setTimeout(() => { pend = 0; attachTools(); decorate(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     // Tự đổi theo mùa khi người dùng chưa chọn; theo lựa chọn ở thẻ khác
-    setInterval(() => { if (!isAuto()) return; const want = autoLook(new Date()); if (want !== look()) apply(want); }, 60000);
+    setInterval(() => { if (!isAuto()) return; const want = autoLook(new Date()); if (want !== look()) reveal(null, () => apply(want)); }, 60000);
     // Đổi sáng/tối ở trang Cài đặt cũng là chọn tay: tắt tự đổi
-    document.addEventListener('change', e => { if (e.target instanceof Element && e.target.id === 'themeSelect') { put(AUTO_KEY, '0'); put(LOOK_KEY, null); if (special(look())) { delete root.dataset.stLook; paintCustom(); restart(); decorate(); } } }, true);
+    document.addEventListener('change', e => { if (applying || !(e.target instanceof Element) || e.target.id !== 'themeSelect') return;
+      const sel = e.target; e.stopImmediatePropagation();
+      reveal(null, () => {
+        applying = true;
+        try { put(AUTO_KEY, '0'); put(LOOK_KEY, null); delete root.dataset.stLook; paintCustom(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+        finally { applying = false; }
+        paintTools(); decorate(); restart(); dispatchEvent(new CustomEvent('studyt:look', { detail: look() }));
+      });
+    }, true);
     addEventListener('storage', e => {
-      if (e.key === LOOK_KEY) apply(e.newValue && special(e.newValue) ? e.newValue : baseLook());
+      if (e.key === LOOK_KEY) reveal(null, () => apply(e.newValue && special(e.newValue) ? e.newValue : baseLook()));
       if (e.key === FX_KEY) { if (e.newValue === 'low') root.dataset.stFx = 'low'; else delete root.dataset.stFx; paintTools(); restart(); }
     });
-    window.StudyTFx = { setLook: l => choose(l), setLow, look, reveal, flip, calm, pageTransition, low };
+    window.StudyTFx = { setLook: (l, from) => choose(l, from), setLow, look, reveal, flip, calm, pageTransition, low, crumbs };
+    dispatchEvent(new Event('studyt:fx'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

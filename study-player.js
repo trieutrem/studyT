@@ -20,7 +20,9 @@ $('h1').textContent=t('Không gian tự học','Study space');
 iconLabel($('#back'),'back');
 $('#back').setAttribute('aria-label',t('Quay lại','Back'));
 const toggle=$('#menu-toggle'),drawer=$('#drawer');
-toggle.innerHTML=parent.StudyTUI.icon('panel');
+/** Mũi tên chỉ hướng bảng sẽ chạy tới: đang đóng thì chỉ sang phải, đang mở thì chỉ sang trái */
+const panelIcon=open=>'<svg class="study-line-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="'+(open?'M16 10l-2 2 2 2':'M14 10l2 2-2 2')+'"/></svg>';
+toggle.innerHTML=panelIcon(false);
 toggle.setAttribute('aria-label',t('Mở thanh bên','Open sidebar'));
 $('#drawer-title').textContent=t('Không gian tự học','Study space');
 $('#dismiss').setAttribute('aria-label',t('Đóng thanh bên','Close sidebar'));
@@ -31,7 +33,7 @@ function setSidebar(open){
 }
 toggle.removeAttribute('aria-haspopup');
 toggle.onclick=()=>setSidebar(drawer.hidden);
-$('#dismiss').innerHTML=parent.StudyTUI.icon('panel');
+$('#dismiss').innerHTML=panelIcon(true);
 $('#dismiss').onclick=()=>{setSidebar(false);toggle.focus()};
 $('#drawer-title').textContent=t('Cuộc hội thoại','Conversations');
 const grip=$('#sidebar-grip');
@@ -81,7 +83,112 @@ const state=id=>JSON.parse(localStorage.getItem(prefix+id)||'{"at":0,"notes":[]}
 function patch(id,fields){localStorage.setItem(prefix+id,JSON.stringify({...state(id),...fields}))}
 const chatKey=prefix+'conversations';
 let conversations=JSON.parse(localStorage.getItem(chatKey)||'[]'), current;
-function saveChats(){localStorage.setItem(chatKey,JSON.stringify(conversations))}
+function saveChats(){localStorage.setItem(chatKey,JSON.stringify(conversations));pushSoon()}
+function touch(item){item.meta=Date.now()}
+/* v97: lịch sử trò chuyện đi theo tài khoản. Chữ của hội thoại nằm trong dữ liệu StudyT (đồng bộ bởi studyt-sync.js);
+   ảnh, PDF, video vẫn chỉ nằm ở máy đã tải lên. */
+const cloud=()=>{try{return frameElement.chatStore||null}catch{return null}};
+const TURNS_MAX=80,CHATS_MAX=120,CLOUD_CHARS=1200000;
+const allTurns=fn=>new Promise((ok,no)=>{const tx=db.transaction('chat','readwrite');fn(tx.objectStore('chat'));tx.oncomplete=()=>ok();tx.onabort=()=>no(tx.error)});
+/** Lượt hỏi cũ chưa có mã riêng: gắn mã và giờ một lần để các máy nhận ra cùng một lượt */
+async function turnsOf(chat){
+  const list=await chatHistory(chat.id),old=list.filter(x=>!x.uid);
+  if(old.length){
+    const start=(chat.updated||Date.now())-list.length*1000;
+    list.forEach((x,i)=>{if(!x.uid){x.uid=crypto.randomUUID();x.sent=start+i*1000}});
+    await allTurns(store=>old.forEach(x=>store.put(x)));
+  }
+  return list.sort((a,b)=>(a.sent||0)-(b.sent||0)||a.id-b.id);
+}
+function cloudItem(chat,turns){
+  const uids=new Map(turns.map(x=>[x.id,x.uid]));
+  const keep=turns.slice(-TURNS_MAX).map(x=>{
+    const out={uid:x.uid,sent:x.sent||0,question:x.question,reply:x.reply};
+    if(x.webSources?.length)out.webSources=x.webSources;
+    if(x.mode)out.mode=x.mode;
+    if(typeof x.branch==='number'&&uids.has(x.branch))out.branch=uids.get(x.branch);
+    if(x.imageIds?.length||x.files)out.files=x.imageIds?.length||x.files;
+    return out;
+  });
+  return {id:chat.id,title:chat.title||'',named:!!chat.named,pinned:!!chat.pinned,archived:!!chat.archived,locked:!!chat.locked,pin:chat.pinDigest||'',updated:chat.updated||0,meta:chat.meta||0,turns:keep};
+}
+const bare=item=>{const {updatedAt,...rest}=item||{};return JSON.stringify(rest)};
+let cloudTimer=0,cloudBusy=false,cloudAgain=false;
+function pushSoon(){if(!cloud())return;clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloud,700)}
+/** Kéo hội thoại từ tài khoản về máy này rồi đẩy phần máy này có thêm lên */
+async function syncCloud(){
+  const store=cloud();if(!store||!store.ready())return;
+  if(cloudBusy){cloudAgain=true;return}
+  cloudBusy=true;
+  try{
+    const remote=new Map(store.all().map(x=>[x.id,x]));
+    const gone=new Set(JSON.parse(localStorage.getItem(prefix+'chatsGone')||'[]'));
+    let changed=false,redraw=false;
+    for(const item of remote.values()){
+      const mine=conversations.find(chat=>chat.id===item.id);
+      if(item.deleted){
+        if(mine&&!pendingChats.has(item.id)){
+          await dropTurns(item.id);
+          conversations=conversations.filter(chat=>chat!==mine);changed=true;
+          if(current===mine){current=null;redraw=true}
+        }
+        continue;
+      }
+      if(gone.has(item.id))continue;
+      let chat=mine;
+      if(!chat){chat={id:item.id,fileIds:[],updated:item.updated||0};conversations.push(chat);changed=true}
+      if(!mine||(item.meta||0)>(chat.meta||0)){
+        const was=bare(chat);
+        chat.title=item.title||chat.title;chat.named=item.named;chat.pinned=item.pinned;chat.archived=item.archived;chat.locked=item.locked;
+        if(item.pin)chat.pinDigest=item.pin;else delete chat.pinDigest;
+        chat.meta=item.meta||0;
+        if(bare(chat)!==was)changed=true;
+      }
+      if((item.updated||0)>(chat.updated||0)){chat.updated=item.updated;changed=true}
+      const have=new Map((await turnsOf(chat)).map(x=>[x.uid,x.id]));
+      const fresh=(item.turns||[]).filter(x=>x.uid&&!have.has(x.uid));
+      if(fresh.length){
+        await allTurns(box=>{
+          const next=i=>{
+            if(i>=fresh.length)return;
+            const {uid,sent,question,reply,webSources,mode,branch,files:count}=fresh[i];
+            const req=box.add({file:item.id,uid,sent,question,reply,webSources:webSources||[],mode,branch:have.get(branch)||null,imageIds:[],files:count||0});
+            req.onsuccess=()=>{have.set(uid,req.result);next(i+1)};
+          };
+          next(0);
+        });
+        changed=true;if(current===chat)redraw=true;
+      }
+    }
+    if(conversations.length>1){
+      // Khung trống tạo sẵn khi mở trang thì bỏ đi nếu tài khoản đã có hội thoại
+      const idle=conversations.filter(chat=>chat!==current&&!chat.title&&!chat.fileIds.length&&!pendingChats.has(chat.id));
+      for(const chat of idle)if(!(await chatHistory(chat.id)).length){conversations=conversations.filter(x=>x!==chat);changed=true}
+    }
+    if(changed)localStorage.setItem(chatKey,JSON.stringify(conversations));
+    const out=[...remote.values()].filter(x=>x.deleted);let size=0;
+    for(const id of gone)if(!remote.get(id)?.deleted){const mark={id,deleted:true};out.push(mark)}
+    for(const chat of conversations.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,CHATS_MAX)){
+      const turns=await turnsOf(chat);
+      if(!turns.length&&!chat.named)continue;
+      const item=cloudItem(chat,turns);size+=JSON.stringify(item).length;
+      if(size>CLOUD_CHARS)break;
+      out.push(item);
+    }
+    const next=out.map(item=>{const old=remote.get(item.id);return old&&bare(old)===bare(item)?old:{...item,updatedAt:new Date().toISOString()}});
+    if(next.length!==remote.size||next.some(item=>remote.get(item.id)!==item))store.save(next);
+    if(gone.size)localStorage.removeItem(prefix+'chatsGone');
+    if(changed||redraw)renderChats();
+    if(redraw){const next=current||conversations.filter(chat=>!chat.archived&&!chat.locked).sort((a,b)=>b.updated-a.updated)[0];if(!current){if(next)selectChat(next);else newChat()}else if(tab===1&&!pendingChats.has(current.id)&&!document.querySelector('#panel textarea')?.value)panel()}
+  }catch(error){console.warn('[StudyT chat]',error)}
+  finally{cloudBusy=false;if(cloudAgain){cloudAgain=false;pushSoon()}}
+}
+async function dropTurns(id){
+  const tx=db.transaction('chat','readwrite');
+  const cursor=tx.objectStore('chat').index('file').openCursor(IDBKeyRange.only(id));
+  cursor.onsuccess=()=>{const entry=cursor.result;if(entry){entry.delete();entry.continue()}};
+  await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
+}
 function renderChats(){
   const list=$('#conversation-list');
   list.replaceChildren();
@@ -114,28 +221,27 @@ function conversationActions(item){
       const itemButton=lineButton(icon,label,()=>{options.open=false;fn()});
       itemButton.disabled=disabled;actions.append(itemButton);
     }
-    action('pin',item.pinned?t('Bỏ ghim','Unpin'):t('Ghim','Pin'),()=>{item.pinned=!item.pinned;saveChats();renderChats()});
+    action('pin',item.pinned?t('Bỏ ghim','Unpin'):t('Ghim','Pin'),()=>{item.pinned=!item.pinned;touch(item);saveChats();renderChats()});
     action('clipboard',t('Đổi tên','Rename'),()=>{
       const name=prompt(t('Tên hội thoại','Conversation name'),label)?.trim();
-      if(name){item.title=name.slice(0,65);item.named=true;saveChats();renderChats()}
+      if(name){item.title=name.slice(0,65);item.named=true;touch(item);saveChats();renderChats()}
     },item.locked);
     action('lock',item.locked?t('Mở khóa','Unlock'):t('Khóa','Lock'),async()=>{
       const locking=!item.locked||!item.pinDigest;
       if(!await askPin(item,locking))return;
       item.locked=locking;
       if(!locking)delete item.pinDigest;
+      touch(item);
       saveChats();renderChats();if(current===item){if(locking){current=null;open(undefined)}else panel();}
     },pendingChats.has(item.id));
     action('link',t('Chia sẻ','Share'),()=>shareChat(item),item.locked);
     action('backup',item.archived?t('Khôi phục','Restore'):t('Lưu trữ','Archive'),()=>{
-      item.archived=!item.archived;saveChats();renderChats();
+      item.archived=!item.archived;touch(item);saveChats();renderChats();
     });
     action('trash',t('Xóa','Delete'),async()=>{
       if(item.locked||pendingChats.has(item.id)||!confirm(t('Xóa cuộc hội thoại này?','Delete this conversation?')))return;
-      const tx=db.transaction('chat','readwrite');
-      const cursor=tx.objectStore('chat').index('file').openCursor(IDBKeyRange.only(item.id));
-      cursor.onsuccess=()=>{const entry=cursor.result;if(entry){entry.delete();entry.continue()}};
-      await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error)});
+      await dropTurns(item.id);
+      localStorage.setItem(prefix+'chatsGone',JSON.stringify([...new Set([...JSON.parse(localStorage.getItem(prefix+'chatsGone')||'[]'),item.id])]));
       conversations=conversations.filter(chat=>chat!==item);saveChats();
       if(current===item){const next=conversations.find(chat=>!chat.archived);if(next)selectChat(next);else newChat()}
       renderChats();
@@ -230,6 +336,7 @@ cursor.onsuccess=()=>{
   const last=localStorage.getItem(prefix+'lastChat')||localStorage.getItem(prefix+'last');
   renderChats();
   if(conversations.length)selectChat(conversations.find(item=>item.id===last)||conversations.at(-1));else newChat();
+  cloud()?.watch(()=>pushSoon());pushSoon();
 };
 $('#upload').onchange=async e=>{
   const target=current,skipped=[];if(!target||target.locked){e.target.value='';return}
@@ -402,11 +509,12 @@ function drawTurn(turn){
   if(!sourceId)save.style.display='none';
   references.prepend(source);
   if(sourceId||references.querySelector('a'))reply.append(references);
+  if(turn.files&&!(turn.imageIds||[]).some(id=>files.has(id)))q.append(make('small',t('Có ảnh kèm theo, nằm ở máy đã gửi.','Attached image is on the device that sent it.')));
   row.append(imageStrip(turn.imageIds||[]),q,reply,save,edit,fork,pin,card);
   thread.append(row);
 }
 async function refreshChat(){
-  const history=await chatHistory(chatFile);
+  const history=(await chatHistory(chatFile)).sort((a,b)=>(a.sent||0)-(b.sent||0)||a.id-b.id);
   if(!thread.isConnected)return;
   thread.replaceChildren();
   history.forEach(drawTurn);
@@ -456,7 +564,7 @@ const source=voiceMode?clip:imageIds.length?await combineRegions(await Promise.a
 if(voiceMode&&!source)throw Error('NO_AUDIO');
 const data=source?await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=()=>no(reader.error);reader.readAsDataURL(source)}):undefined;
 const instruction=(en?'Answer in English. ':'Trả lời bằng tiếng Việt. ')+(imageIds.length?'Inspect the attached image or montage in upload order. ':'')+(selected&&!imageIds.length?'Regions from pages '+picked.map(item=>item.region.page).join(', ')+'. ':'')+(voiceMode?'The attachment is the learner’s recording. ':'')+(source&&!voiceMode?'Use the attached source and cite the relevant location. Current position: '+(imageIds.length?'attached image(s)':mark(pos,video))+'. ':source?'Answer using the recording and the conversation when relevant. ':'Use web search when available. Cross-check factual claims against independent reliable sources where possible. Answer using the conversation when relevant. ');
-const history=await chatHistory(chatFile);
+const history=(await chatHistory(chatFile)).sort((a,b)=>(a.sent||0)-(b.sent||0)||a.id-b.id);
 const recent=history.filter(turn=>isBranch?turn.id<=isBranch||turn.branch===isBranch:!turn.branch).slice(-8).map(turn=>'User: '+turn.question+'\nFromtremAI: '+turn.reply).join('\n');
 const subtitles=video?nearbySubtitles(state(sourceId).subtitles||'',pos):'';
 const suffix='\nSubtitles: '+subtitles+'\nCurrent question: '+question;
@@ -465,10 +573,10 @@ const prompt=instruction+'\nRecent conversation:\n'+(budget?recent.slice(-budget
 const result=await frameElement.askTutor(source?{data,mime:source.type,prompt}:{prompt});
 const response=result?.answer;
 if(typeof response!=='string'||!response.trim())throw Error('502');
-await saveTurn({file:chatFile,question,reply:response,imageIds,webSources:result.sources||[],webUnavailable:result.webUnavailable,pos,video,region,sourceId,mode,branch:isBranch});
+await saveTurn({uid:crypto.randomUUID(),sent:Date.now(),file:chatFile,question,reply:response,imageIds,webSources:result.sources||[],webUnavailable:result.webUnavailable,pos,video,region,sourceId,mode,branch:isBranch});
 if(imageIds.length){pendingImages.set(chatFile,(pendingImages.get(chatFile)||[]).filter(id=>!imageIds.includes(id)));if(current===chat)queuedPreview.replaceWith(queuedPreview= imageStrip(pendingImages.get(chatFile)||[],true));}
 if(voiceMode&&current===chat&&audioClip===clip){audioClip=null;audioStatus.textContent=''}
-if(!chat.named&&(!chat.title||!history.length)){chat.title=chatTitle(question);chat.named=true;}chat.updated=Date.now();saveChats();renderChats();
+if(!chat.named&&(!chat.title||!history.length)){chat.title=chatTitle(question);chat.named=true;touch(chat);}chat.updated=Date.now();saveChats();renderChats();
 }catch(err){errorText=err.message==='FILE_LIMIT'?t('Tệp quá lớn để hỏi toàn bộ. Hãy chọn một trang hoặc vùng.','File too large. Choose a page or region.'):err.message==='NO_AUDIO'?t('Hãy thu âm trước.','Record an answer first.'):err.message==='VIDEO_NOT_READY'?t('Hãy phát video rồi dừng tại đoạn muốn hỏi.','Play the video and pause at the desired frame.'):err.message==='INVALID_PAGE'?t('Số trang vượt quá số trang của PDF.','Page number exceeds PDF length.'):err.message==='429'?t('AI đang bận. Vui lòng thử lại sau.','AI is busy. Please retry later.'):err.message==='401'?t('Vui lòng đăng nhập lại.','Please sign in again.'):t('FromtremAI hiện chưa sẵn sàng. Vui lòng thử lại hoặc liên hệ quản trị viên.','FromtremAI is unavailable. Please retry or contact the administrator.')}finally{
  pendingChats.delete(chatFile);
  if(current===chat&&tab===1){

@@ -55,7 +55,8 @@
       const quizCorrect = (d.quizLog || []).reduce((a, q) => a + (+q.correct || 0), 0);
       const topicsDone = (d.roadmaps || []).reduce((a, r) => a + (r.topics || []).filter(t => t.done).length, 0);
       const fixedMistakes = (d.mistakes || []).filter(m => m.fixedAt).length;
-      const xp = totalMin + reviews * 2 + tasksDone * 5 + topicsDone * 8 + fixedMistakes * 5 + (d.journal || []).length * 10 + quizCorrect + (d.notes || []).length * 3;
+      const questXp = (d.quests || []).reduce((a, q) => a + (+q.xp || 0), 0);
+      const xp = questXp + totalMin + reviews * 2 + tasksDone * 5 + topicsDone * 8 + fixedMistakes * 5 + (d.journal || []).length * 10 + quizCorrect + (d.notes || []).length * 3;
       const level = Math.floor(Math.sqrt(xp / 40)) + 1, lvFrom = 40 * (level - 1) ** 2, lvTo = 40 * level ** 2;
       const due = (d.cards || []).filter(x => !x.due || x.due <= Date.now()).length;
       return { byDay, streak, best, totalMin, reviews, tasksDone, quizCorrect, xp, level, lvPct: (xp - lvFrom) / (lvTo - lvFrom), lvLeft: lvTo - xp, due, todayMin: byDay[dk(t0)] || 0 };
@@ -178,10 +179,16 @@
       const id = E.active(), m = META[id] || [id, '', ''];
       hTitle.textContent = m[0]; hSub.textContent = m[2];
       const s = stats();
-      headChips.replaceChildren();
-      const chip = (t, title, cls) => { const c = make('span', 'stn-chip ' + (cls || ''), t); c.title = title; headChips.append(c); };
-      chip('🔥 ' + s.streak, 'Chuỗi ngày học liên tiếp', s.streak ? 'hot' : '');
-      chip('⏱ ' + s.todayMin + '/' + (D().goal || 60) + 'p', 'Phút học hôm nay / mục tiêu');
+      if (!headChips.firstChild) {
+        const sb = make('button', 'st-streak'); sb.type = 'button'; sb.append(make('span', 'st-fire'), make('b'), make('span', '', 'ngày')); sb.addEventListener('click', () => go('progress'));
+        const fb = make('button', 'st-farmbtn'); fb.type = 'button'; fb.title = 'Mở nông trại của bạn'; fb.setAttribute('aria-label', 'Nông trại');
+        fb.innerHTML = '<svg class="st-li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l9-6 9 6v11z"/><path d="M8 21v-7h8v7M8 14l8 7M16 14l-8 7M10 9.5h4"/></svg><span>Nông trại</span>'; fb.addEventListener('click', () => openFarm());
+        headChips.append(sb, fb, make('span', 'stn-chip'));
+      }
+      const [sb, , mc] = headChips.children;
+      sb.children[0].dataset.lv = s.streak >= 7 ? 2 : s.streak ? 1 : 0; sb.children[1].textContent = s.streak;
+      sb.title = 'Chuỗi ' + s.streak + ' ngày học liên tiếp, dài nhất ' + s.best + ' ngày'; sb.setAttribute('aria-label', sb.title);
+      const mt = s.todayMin + '/' + (D().goal || 60) + ' phút'; if (mc.textContent !== mt) mc.textContent = mt; mc.title = 'Phút học hôm nay / mục tiêu';
       lvl.replaceChildren();
       const lt = make('span', 'stn-lvtext'); lt.append(make('b', '', 'Cấp ' + s.level), make('span', '', s.xp + ' XP'));
       const bar = make('span', 'stn-lvbar'); const fill = make('i'); fill.style.width = Math.round(s.lvPct * 100) + '%'; bar.append(fill);
@@ -190,6 +197,7 @@
       badge('review', s.due);
       try { const rt = roadmapToday(); badge('roadmap', rt ? rt.open.length : 0); } catch (_) { badge('roadmap', 0); }
       badge('mistakes', (D().mistakes || []).filter(m => !m.fixedAt && (m.count || 1) >= 2).length);
+      try { badge('badges', questReady()); } catch (_) {}
       const t0 = today0().getTime();
       badge('plan', (D().tasks || []).filter(t => !t.done && t.due && new Date(t.due + 'T00:00:00').getTime() <= t0).length);
     }
@@ -226,13 +234,13 @@
       const msg = s.todayMin >= goal ? 'Bạn đã đạt mục tiêu hôm nay. Ôn thêm vài thẻ để giữ nhịp nhé.' : s.todayMin ? 'Còn ' + (goal - s.todayMin) + ' phút nữa là đạt mục tiêu ' + goal + ' phút.' : 'Bắt đầu bằng một phiên tập trung ' + (d.focusMin || 25) + ' phút.';
       left.append(make('p', 'stn-lead', msg));
       const kpis = make('div', 'stn-kpis');
-      [[s.streak + ' ngày', 'Chuỗi học', '🔥'], [s.due, 'Thẻ đến hạn', '🃏'], [(d.tasks || []).filter(t => !t.done && t.due === dk(t0)).length, 'Việc hôm nay', '✅'], ['Cấp ' + s.level, s.xp + ' XP', '⭐']].forEach(([v, l, ic]) => { const k = make('div', 'stn-kpi'); k.append(make('span', 'stn-kpi-ic', ic), make('b', '', String(v)), make('small', '', l)); kpis.append(k); });
+      [[s.streak + ' ngày', 'Chuỗi học', '🔥'], [s.due, 'Thẻ đến hạn', '🃏'], [(d.tasks || []).filter(t => !t.done && t.due === dk(t0)).length, 'Việc hôm nay', '✅'], ['Cấp ' + s.level, s.xp + ' XP', '⭐']].forEach(([v, l, ic]) => { const k = make('div', 'stn-kpi'); const ico = make('span', 'stn-kpi-ic', ic === '🔥' ? '' : ic); if (ic === '🔥') { const fr = make('span', 'st-fire'); fr.dataset.lv = s.streak >= 7 ? 2 : s.streak ? 1 : 0; ico.append(fr); } k.append(ico, make('b', '', String(v)), make('small', '', l)); kpis.append(k); });
       left.append(kpis);
       const quick = make('div', 'stpro-row stn-quick');
       quick.append(btn('▶ Bắt đầu tập trung', () => { go('study'); setTimeout(() => { const b = [...paneOf('study').querySelectorAll('button')].find(x => /^Bắt đầu/.test(x.textContent)); if (b) b.click(); }, 80); }, 'primary'), btn('Ôn thẻ đến hạn', () => go('review')), btn('Luyện nhanh 10 câu', () => { go('quiz'); }));
       left.append(quick);
       hello.append(left, ring(s.todayMin / goal, s.todayMin + '′', 'trên ' + goal + ' phút'));
-      T.append(hello);
+      T.append(hello, questCard(renderToday));
 
       const grid = make('div', 'stn-grid2');
       // Việc nên làm tiếp
@@ -508,16 +516,125 @@
         gw.host.replaceChildren(make('div', 'gw-loading gw-fail', 'Không tải được cảnh 3D (cần mạng và trình duyệt hỗ trợ WebGL). Tiến độ của bạn vẫn được tính bình thường.'));
       });
     }
-    function renderBadges() {
-      B.replaceChildren(); checkBadges(true); const s = stats(), d = D();
-      // v92: mỗi lúc nuôi MỘT bạn đồng hành; nuôi trưởng thành mới chọn được bạn mới; bạn cũ vẫn giữ trong Nông trại, chọn lại là sang vòng đời tiếp
+    /* v97: đổi bạn đồng hành khi chưa nuôi xong tốn 1 lượt, mỗi tài khoản có 2 lượt. Nuôi trưởng thành rồi thì chọn bạn mới không tốn lượt. */
+    const SWAPS = 2;
+    const swapsLeft = () => Math.max(0, SWAPS - ((D().pets && +D().pets.swaps) || 0));
+    function petState() {
+      const s = stats(), d = D();
       if (!d.pets || !d.pets.by) { const k0 = companionKind(), g0 = d.gen && typeof d.gen.n === 'number' ? d.gen : { n: 1, start: 0, hist: [] }; const by = {}; by[k0] = { acc: 0, since: Math.min(g0.start || 0, s.xp), n: g0.n || 1, hist: [], done: false }; (g0.hist || []).forEach(x => { const k = KINDS[x.kind] ? x.kind : 'tree'; const pp = by[k] = by[k] || { acc: 0, since: null, n: 1, hist: [], done: true }; pp.hist.push({ n: x.n, at: x.at, xp: x.xp }); if (k !== k0) pp.n = Math.max(pp.n, (x.n || 1) + 1); }); d.pets = { active: k0, by }; save(); }
       const kind = companionKind();
       const pet = d.pets.by[kind] = d.pets.by[kind] || { acc: 0, since: s.xp, n: 1, hist: [], done: false }; if (pet.since == null || pet.since > s.xp) pet.since = s.xp;
       const gen = { n: pet.n, hist: pet.hist };
       const xpRel = (pet.acc || 0) + s.xp - pet.since, lvR = Math.floor(Math.sqrt(xpRel / 40)) + 1, g = growthOf({ level: lvR, lvPct: (xpRel - 40 * (lvR - 1) ** 2) / (40 * lvR ** 2 - 40 * (lvR - 1) ** 2) });
+      const st = window.StudyTGrow ? window.StudyTGrow.stageOf(kind, g) : { name: '', desc: '', next: g >= 1 ? null : 1 };
+      return { s, d, kind, pet, gen, xpRel, g, st };
+    }
+    function switchPet(k) {
+      const { s, d, kind, pet, xpRel, st } = petState(); if (k === kind || !KINDS[k]) return;
+      if (st.next == null) { pet.hist.push({ n: pet.n, at: Date.now(), xp: xpRel }); pet.n++; pet.done = true; pet.acc = 0; }
+      else { if (!swapsLeft()) return; d.pets.swaps = (+d.pets.swaps || 0) + 1; pet.acc = xpRel; }
+      pet.since = null; const nx = d.pets.by[k] = d.pets.by[k] || { acc: 0, since: null, n: 1, hist: [], done: false };
+      if (nx.done) { nx.done = false; nx.acc = 0; } nx.since = s.xp; d.pets.active = k; d.companion = k;
+      try { localStorage.setItem('studyt_companion', k); localStorage.removeItem(seenKey()); } catch (_) {} save();
+      if (gw.ctrl) { try { gw.ctrl.dispose(); } catch (_) {} } gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false };
+      toast(KINDS[k][0] + ' ' + KINDS[k][1] + (nx.hist.length ? ' bắt đầu vòng đời thứ ' + nx.n + '.' : ' là bạn đồng hành mới của bạn.'), 'ok');
+      if (E.active() === 'badges') renderBadges();
+    }
+    /* Nông trại mở trong hộp nổi từ nút cạnh chuỗi ngày: xem mọi bạn đã nuôi, đổi con vật */
+    let farmDlg = null;
+    function openFarm(ask) {
+      if (farmDlg) farmDlg.close();
+      const back = document.activeElement;
+      const dlg = make('div', 'gw-modal st-farmdlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Nông trại của bạn');
+      const box = make('div', 'gw-mbox'), hd = make('div', 'gw-mhd'), body = make('div', 'st-farmin'); hd.append(make('b', '', '🏡 Nông trại của bạn'));
+      const x = make('button', 'gw-mx'); x.type = 'button'; x.setAttribute('aria-label', 'Đóng'); x.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; hd.append(x);
+      box.append(hd, body); dlg.append(box); document.body.append(dlg);
+      const esc = e => { if (e.key === 'Escape' && !document.querySelector('.gw-modal:not(.st-farmdlg)')) { e.stopImmediatePropagation(); close(); } };
+      const close = () => { dlg.remove(); document.removeEventListener('keydown', esc, true); farmDlg = null; if (back && back.isConnected) back.focus(); };
+      farmDlg = { close }; x.onclick = close; dlg.addEventListener('click', e => { if (e.target === dlg) close(); }); document.addEventListener('keydown', esc, true);
+      const draw = asking => {
+        const { d, kind, g, st } = petState(), by = d.pets.by, left = swapsLeft(), grown = st.next == null; let shown = 0;
+        body.replaceChildren();
+        const top = make('div', 'st-farmtop'), sw = make('span', 'st-swaps');
+        for (let i = 0; i < SWAPS; i++) sw.append(make('i', i < left ? '' : 'off'));
+        sw.append(document.createTextNode(grown ? 'Đổi không tốn lượt' : 'Còn ' + left + ' lượt đổi'));
+        top.append(make('p', '', grown ? KINDS[kind][1] + ' đã trưởng thành. Chọn bạn mới để nuôi tiếp.' : 'Bấm vào con vật để xem mô hình 3D. Muốn nuôi con khác khi chưa lớn hẳn thì dùng lượt đổi.'), sw); body.append(top);
+        const field = make('div', 'gw-field');
+        Object.keys(KINDS).forEach((k, idx) => {
+          const pp = by[k], [ic, lb] = KINDS[k], had = !!pp && (pp.hist.length || k === kind || (pp.acc || 0) > 0), n = pp ? pp.hist.length : 0;
+          const wrap = make('div', 'st-pet'), cell = make('button', 'gw-fcell' + (had ? '' : ' empty') + (k === kind ? ' cur' : '')); cell.type = 'button'; cell.style.setProperty('--i', idx);
+          cell.append(make('span', 'gw-fic', ic), make('b', '', lb), make('small', '', k === kind ? 'Thế hệ ' + pp.n : n ? 'Trưởng thành ' + n + ' lần' : had ? 'Đang nghỉ · ' + (pp.acc || 0) + ' XP' : 'Chưa nuôi'));
+          if (n) cell.append(make('i', 'gw-fbadge', '×' + n));
+          cell.addEventListener('click', () => farmDetail(k, pp || { n: 1, hist: [] }, k === kind ? g : had && !n ? growthOf(lvOf(pp.acc || 0)) : 1, k === kind));
+          wrap.append(cell);
+          if (k !== kind) { const b = btn('Nuôi ' + lb.toLowerCase(), () => draw(k), ''); b.classList.add('st-swapbtn'); if (!grown && !left) { b.disabled = true; b.title = 'Đã hết lượt đổi'; } wrap.append(b); } else wrap.append(make('span', 'st-petnow', 'Đang nuôi'));
+          field.append(wrap); if (had) shown++;
+        });
+        body.append(field);
+        if (asking && asking !== kind && (grown || left)) {
+          const q = make('div', 'st-swapask'), acts = make('div');
+          acts.append(btn('Để sau', () => draw()), btn('Đổi sang ' + KINDS[asking][1].toLowerCase(), () => { switchPet(asking); draw(); }, 'primary'));
+          q.append(make('span', '', grown ? 'Cho ' + KINDS[kind][1].toLowerCase() + ' vào nông trại và nuôi ' + KINDS[asking][1].toLowerCase() + '?' : 'Dùng 1 trong ' + left + ' lượt để nuôi ' + KINDS[asking][1].toLowerCase() + '? ' + KINDS[kind][1] + ' giữ nguyên XP đã có.'), acts);
+          body.append(q); q.scrollIntoView({ block: 'nearest' }); acts.lastChild.focus();
+        }
+        body.append(make('p', 'gw-fsum', shown + '/' + Object.keys(KINDS).length + ' loài · ' + Object.values(by).reduce((a, x) => a + x.hist.length, 0) + ' lần trưởng thành'));
+      };
+      draw(ask); if (!ask) setTimeout(() => { x.focus({ preventScroll: true }); box.scrollTop = dlg.scrollTop = 0; }, 30);
+    }
+    const lvOf = xp => { const L = Math.floor(Math.sqrt(xp / 40)) + 1; return { level: L, lvPct: (xp - 40 * (L - 1) ** 2) / (40 * L ** 2 - 40 * (L - 1) ** 2) }; };
+    P.openFarm = openFarm;
+
+    /* v97: nhiệm vụ hằng ngày. Ba việc mỗi ngày, tiến độ tự tính từ dữ liệu học, bấm Nhận để cộng XP. */
+    const at = v => { try { return v ? dk(v) : ''; } catch (_) { return ''; } };
+    const QUESTS = {
+      min: ['⏱️', 'Học 25 phút', 25, 20, 'study', (d, t, s) => s.byDay[t] || 0, () => true],
+      rev: ['🃏', 'Ôn 10 thẻ nhớ', 10, 15, 'review', (d, t) => (d.reviewLog || []).filter(x => at(x.at) === t).length, d => (d.cards || []).length >= 10],
+      quiz: ['🎯', 'Đúng 8 câu luyện tập', 8, 15, 'quiz', (d, t) => (d.quizLog || []).filter(x => at(x.at) === t).reduce((a, x) => a + (+x.correct || 0), 0), d => (d.cards || []).length >= 4],
+      task: ['✅', 'Xong 1 việc trong kế hoạch', 1, 10, 'plan', (d, t) => (d.tasks || []).filter(x => x.done && at(x.doneAt) === t).length, () => true],
+      note: ['📝', 'Viết 1 ghi chú', 1, 10, 'notebook', (d, t) => (d.notes || []).filter(x => at(x.createdAt) === t).length, () => true],
+      jour: ['📔', 'Viết nhật ký hôm nay', 1, 10, 'journal', (d, t) => (d.journal || []).filter(x => x.date === t).length, () => true],
+      fix: ['🛠️', 'Sửa 1 lỗi trong Sổ lỗi sai', 1, 15, 'mistakes', (d, t) => (d.mistakes || []).filter(x => at(x.fixedAt) === t).length, d => (d.mistakes || []).some(x => !x.fixedAt)],
+      ask: ['💡', 'Hỏi gia sư AI 1 câu', 1, 10, 'room', (d, t) => (d.chats || []).reduce((a, c) => a + (c.turns || []).filter(x => at(x.sent) === t).length, 0), () => true]
+    };
+    const BONUS = 20;
+    function questDay(create) {
+      const d = D(), t = dk(today0()); let r = (d.quests || []).find(x => x.id === t);
+      if (!r && create) {
+        let seed = [...(t + (P.key ? P.key() : ''))].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+        const rnd = () => (seed = (seed * 16807 + 11) % 2147483647) / 2147483647, pool = Object.keys(QUESTS).filter(k => k !== 'min' && QUESTS[k][6](d)), pick = ['min'];
+        while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+        r = { id: t, pick, got: {}, bonus: false, xp: 0, updatedAt: new Date().toISOString() }; arr('quests').unshift(r); save();
+      }
+      return r;
+    }
+    function questReady() { const r = questDay(false); if (!r) return 0; const d = D(), s = stats(); const n = r.pick.filter(k => QUESTS[k] && !r.got[k] && QUESTS[k][5](d, r.id, s) >= QUESTS[k][2]).length; return n + (!r.bonus && r.pick.every(k => r.got[k]) ? 1 : 0); }
+    function questCard(rerender) {
+      const r = questDay(true), d = D(), s = stats(), sec = make('section', 'stpro-card st-quests'), hd = make('div', 'st-qh');
+      const done = r.pick.filter(k => r.got[k]).length, left = new Date(today0().getTime() + DAY + 3600000), hrs = Math.max(1, Math.ceil((new Date(left.getFullYear(), left.getMonth(), left.getDate()) - Date.now()) / 3600000));
+      hd.append(make('h3', '', 'Nhiệm vụ hằng ngày'), make('small', '', done + '/' + r.pick.length + ' đã nhận · đổi mới sau ' + hrs + ' giờ')); sec.append(hd);
+      const take = (xp, mark, msg) => { mark(); r.xp = (+r.xp || 0) + xp; r.updatedAt = new Date().toISOString(); save(); toast(msg + ' · +' + xp + ' XP', 'ok'); rerender(); };
+      const list = make('div', 'st-qs');
+      r.pick.filter(k => QUESTS[k]).forEach(k => {
+        const [ic, name, max, xp, tabId, val] = QUESTS[k], v = Math.min(max, val(d, r.id, s)), got = !!r.got[k], ok = got || v >= max;
+        const row = make('div', 'st-q' + (ok ? ' done' : '')), mid = make('div'), bar = make('span', 'st-q-bar'), f = make('i'), rt = make('div', 'st-q-r');
+        f.style.width = Math.round((got ? 1 : v / max) * 100) + '%'; bar.append(f); mid.append(make('b', '', name), bar);
+        rt.append(make('span', 'st-q-xp', '+' + xp + ' XP'));
+        if (got) rt.append(make('span', 'st-q-got', '✓ Đã nhận'));
+        else if (ok) rt.append(btn('Nhận', () => take(xp, () => { r.got[k] = Date.now(); }, name), 'primary'));
+        else { rt.append(make('small', '', v + '/' + max)); const g0 = btn('Làm ngay', () => go(tabId)); rt.append(g0); }
+        row.append(make('span', 'st-q-ic', ic), mid, rt); list.append(row);
+      });
+      sec.append(list);
+      const all = r.pick.every(k => r.got[k]), bn = make('div', 'st-qbonus');
+      bn.append(make('span', '', r.bonus ? 'Bạn đã nhận thưởng cả ' + r.pick.length + ' nhiệm vụ hôm nay.' : 'Nhận đủ ' + r.pick.length + ' nhiệm vụ được thêm ' + BONUS + ' XP.'));
+      if (!r.bonus) { const b = btn('Nhận thưởng', () => take(BONUS, () => { r.bonus = true; confetti(); }, 'Đủ nhiệm vụ hôm nay'), 'primary'); b.disabled = !all; bn.append(b); }
+      sec.append(bn); return sec;
+    }
+    function renderBadges() {
+      B.replaceChildren(); checkBadges(true); const s = stats(), d = D();
+      // v92: mỗi lúc nuôi MỘT bạn đồng hành; nuôi trưởng thành mới chọn được bạn mới; bạn cũ vẫn giữ trong Nông trại, chọn lại là sang vòng đời tiếp
+      const { kind, pet, gen, xpRel, g, st } = petState();
       const gotN = BADGES.filter(b => d.badges && d.badges[b[0]]).length;
-      const st = window.StudyTGrow ? window.StudyTGrow.stageOf(kind, g) : { name: '', desc: '', next: null };
       // sức sống: nghỉ học nhiều ngày thì bạn đồng hành héo/mệt dần (không bao giờ mất tiến độ), học lại là hồi phục ngay
       const lastDay = Object.keys(s.byDay).filter(k => s.byDay[k] > 0).sort().pop();
       const away = lastDay ? Math.round((today0() - new Date(lastDay + 'T00:00:00')) / DAY) : 0;
@@ -544,31 +661,25 @@
       fsb.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (gw.stage.requestFullscreen) gw.stage.requestFullscreen().catch(() => toast('Trình duyệt không cho phép toàn màn hình.', 'warn')); }); paintFs(); document.addEventListener('fullscreenchange', paintFs);
       const pick = make('div', 'gw-pick'); pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Chọn bạn đồng hành');
       Object.entries(KINDS).forEach(([k, [ic, lb]]) => {
-        const other = d.pets.by[k], resumable = other && !other.done && (other.acc || 0) > 0, can = kind === k || st.next == null || resumable;
-        const b = make('button', (kind === k ? 'on' : '') + (can ? '' : ' lock')); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(kind === k)); b.title = can ? lb + (other ? ' · đã nuôi ' + other.hist.length + ' lần' : '') : lb + ' · khoá: nuôi ' + KINDS[kind][1].toLowerCase() + ' trưởng thành trước'; b.setAttribute('aria-label', b.title);
+        const can = kind === k || st.next == null || swapsLeft() > 0, had = d.pets.by[k];
+        const b = make('button', (kind === k ? 'on' : '') + (can ? '' : ' lock')); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(kind === k)); b.title = can ? lb + (had && had.hist.length ? ' · đã nuôi ' + had.hist.length + ' lần' : '') : lb + ' · đã hết lượt đổi, nuôi ' + KINDS[kind][1].toLowerCase() + ' trưởng thành để chọn bạn mới'; b.setAttribute('aria-label', b.title);
         b.append(make('span', 'gw-pic', ic), make('span', 'gw-plb', lb)); if (!can) b.append(make('span', 'gw-lock', '🔒'));
         b.addEventListener('click', () => { if (companionKind() === k) return;
-          if (!can) { toast('Hãy nuôi ' + KINDS[kind][0] + ' ' + KINDS[kind][1] + ' đến khi trưởng thành rồi mới chọn bạn mới nhé (còn ' + Math.max(0, xpForGrowth(1) - xpRel) + ' XP).', 'warn'); return; }
-          const P0 = d.pets.by;
-          if (st.next == null) { pet.hist.push({ n: pet.n, at: Date.now(), xp: xpRel }); pet.n++; pet.done = true; pet.acc = 0; } else { pet.acc = xpRel; }
-          pet.since = null; const nx = P0[k] = P0[k] || { acc: 0, since: null, n: 1, hist: [], done: false };
-          if (nx.done) { nx.done = false; nx.acc = 0; } nx.since = s.xp; d.pets.active = k; D().companion = k;
-          try { localStorage.setItem('studyt_companion', k); localStorage.removeItem(seenKey()); } catch (_) {} save();
-          if (gw.ctrl) { try { gw.ctrl.dispose(); } catch (_) {} } gw = { stage: null, host: null, ctrl: null, loading: false, key: '', failed: false };
-          toast(KINDS[k][0] + ' ' + KINDS[k][1] + (nx.hist.length ? ' bắt đầu vòng đời thứ ' + nx.n + '!' : ' là bạn đồng hành mới của bạn!'), 'ok'); renderBadges(); });
+          if (!can) { toast('Bạn đã dùng hết 2 lượt đổi. Nuôi ' + KINDS[kind][1].toLowerCase() + ' trưởng thành (còn ' + Math.max(0, xpForGrowth(1) - xpRel) + ' XP) là được chọn bạn mới.', 'warn'); return; }
+          if (st.next == null) switchPet(k); else openFarm(k); });
         pick.append(b);
       });
       gw.stage.querySelectorAll('.gw-over,.gw-pick,.gw-hint,.gw-fs').forEach(x => x.remove());
       gw.stage.append(ov, pick, fsb);
       hero.append(gw.stage);
       B.append(hero);
-      farm(B, d, kind, g, s);
+      B.append(questCard(renderBadges));
       const kp = make('div', 'gw-kpis');
       [['⭐', 'Cấp ' + s.level, s.xp + ' XP'], ['⏱️', fmtMin(s.totalMin), 'Tổng thời gian'], ['🔥', s.best + ' ngày', 'Chuỗi dài nhất'], ['🃏', s.reviews, 'Lượt ôn thẻ'], ['✅', s.tasksDone, 'Việc hoàn thành'], ['🏅', gotN + '/' + BADGES.length, 'Cột mốc']].forEach(([ic, v, t]) => { const k = make('div', 'gw-kpi'); k.append(make('span', 'gw-kic', ic), make('b', '', String(v)), make('small', '', t)); kp.append(k); });
       B.append(kp);
       const how = make('section', 'stpro-card gw-how');
       how.append(make('h3', '', KINDS[kind][1] + ' lớn lên nhờ điểm kinh nghiệm (XP)'),
-        make('p', 'stpro-muted', '1 phút học = 1 XP · 1 lượt ôn thẻ = 2 · 1 câu luyện đúng = 1 · 1 việc xong = 5 · 1 chủ đề lộ trình = 8 · 1 lỗi đã sửa = 5 · 1 ghi chú = 3 · 1 trang nhật ký = 10. Đạt cấp 12 (' + xpForGrowth(1) + ' XP) là ' + KINDS[kind][4]));
+        make('p', 'stpro-muted', '1 phút học = 1 XP · 1 lượt ôn thẻ = 2 · 1 câu luyện đúng = 1 · 1 việc xong = 5 · 1 chủ đề lộ trình = 8 · 1 lỗi đã sửa = 5 · 1 ghi chú = 3 · 1 trang nhật ký = 10 · nhiệm vụ hằng ngày = 10 đến 20. Đạt cấp 12 (' + xpForGrowth(1) + ' XP) là ' + KINDS[kind][4]));
       const list = make('div', 'gw-miles');
       BADGES.forEach(([id, ic, name, desc, fn]) => {
         const [v, max] = fn(s), got = d.badges && d.badges[id];
@@ -582,20 +693,6 @@
       });
       how.append(make('h3', 'gw-mtitle', 'Các cột mốc'), list);
       B.append(how);
-    }
-    // Nông trại chung: mọi bạn đồng hành đã nuôi; bấm vào để xem 3D 360° & lịch sử
-    function farm(B, d, kind, g, s) {
-      const by = d.pets.by, sec = make('section', 'stpro-card gw-farm'); sec.append(make('h3', '', '🏡 Nông trại của bạn'), make('p', 'stpro-muted', 'Tất cả bạn đồng hành bạn đã nuôi đều sống ở đây. Bấm vào từng bạn để xem mô hình 3D và các vòng đời.'));
-      const field = make('div', 'gw-field'); field.setAttribute('role', 'list');
-      const order = Object.keys(KINDS); let shown = 0;
-      order.forEach((k, idx) => { const pp = by[k]; const [ic, lb] = KINDS[k]; const had = !!pp && (pp.hist.length || k === kind || (pp.acc || 0) > 0);
-        const cell = make('button', 'gw-fcell' + (had ? '' : ' empty') + (k === kind ? ' cur' : '')); cell.type = 'button'; cell.setAttribute('role', 'listitem'); cell.style.setProperty('--i', idx);
-        const n = pp ? pp.hist.length : 0; cell.append(make('span', 'gw-fic', ic), make('b', '', lb), make('small', '', !had ? 'Chưa nuôi' : k === kind ? 'Đang nuôi · thế hệ ' + pp.n : 'Trưởng thành ' + n + ' lần'));
-        if (n) cell.append(make('i', 'gw-fbadge', '×' + n));
-        cell.addEventListener('click', () => had ? farmDetail(k, pp, k === kind ? g : 1, k === kind) : toast('Bạn chưa nuôi ' + lb.toLowerCase() + '. Khi bạn đồng hành hiện tại trưởng thành, hãy chọn ' + ic + ' ' + lb + '.', 'warn'));
-        field.append(cell); if (had) shown++; });
-      sec.append(field, make('p', 'gw-fsum', shown + '/' + order.length + ' loài · ' + Object.values(by).reduce((a, x) => a + x.hist.length, 0) + ' lần trưởng thành'));
-      B.append(sec);
     }
     function farmDetail(k, pp, growth, cur) {
       const [ic, lb] = KINDS[k]; const dlg = make('div', 'gw-modal'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', lb);
@@ -1348,7 +1445,7 @@
     const closePage = () => { if (!isOpen()) return; if (hashTab() && history.state && history.state.stn) history.back(); else { origClose(); leavePage(); if (hashTab()) history.replaceState(null, '', location.pathname + location.search); } };
     P.close = closePage;
     if (closeBtn) { const nb = closeBtn.cloneNode(true); closeBtn.replaceWith(nb); nb.addEventListener('click', closePage); }
-    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !e.defaultPrevented && !document.querySelector('dialog[open]')) { e.stopImmediatePropagation(); closePage(); } }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !e.defaultPrevented && !document.querySelector('dialog[open],.gw-modal')) { e.stopImmediatePropagation(); closePage(); } }, true);
     addEventListener('popstate', () => {
       const t = hashTab();
       if (t && document.body.classList.contains('authed')) { if (!isOpen() || E.active() !== t) P.open(t); }

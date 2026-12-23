@@ -1,3 +1,23 @@
+# StudyT v97 — Logo theo giao diện, nắn cục tuyết, Phòng AI đồng bộ, nhiệm vụ hằng ngày
+
+- Thêm studyt-v97.js, studyt-v97.css, study-room-v97.css.
+- Menu thu gọn: các biểu tượng thẳng một cột, logo và nhóm nút cách đều; rê chuột mở tạm thì menu nằm trên ô tìm kiếm.
+- Logo chú heo có bản riêng cho Sáng, Tối, Tuyết, Tết, Bản vẽ, Bảng phấn.
+- Tuyết và Tết không còn chạy theo con trỏ.
+- Tuyết phủ mép trên nhiều loại thẻ; kéo trái phải để lăn cục tuyết to dần, quá mép thì rơi vỡ, tuyết phủ lại sau đó.
+- Đổi giao diện loang ra từ nút vừa bấm, kể cả chọn trong Cài đặt. Sửa lỗi đang ở Tết bấm Tuyết thì về Tối.
+- Mở Cài đặt không còn làm mất giao diện đang chọn. Menu Cài đặt bỏ mục Không gian, dùng màu của giao diện; thu gọn thì còn cột biểu tượng của các mục cài đặt.
+- THÔNG TIN CÁ NHÂN, THÔNG TIN ĐÀO TẠO nằm thành dải sát mép bo tròn của khung.
+- Biểu tượng toàn web cùng một kiểu nét, không có khung vuông phía sau.
+- Phòng AI lấy màu theo giao diện, bỏ nút quay lại, mũi tên thu gọn chỉ đúng hướng.
+- Cuộc trò chuyện trong Phòng AI lưu theo tài khoản (cần đã chạy supabase/migrations/20261204040000_study_workspace_sync.sql). Ảnh và tệp đính kèm vẫn nằm trên máy đã tải lên.
+- Trang Không gian học tập có nút sáng/tối, giảm hiệu ứng, chọn giao diện. Thanh đồng bộ phía dưới theo màu giao diện.
+- Chuỗi ngày học có ngọn lửa WebGL ba mức: chưa có chuỗi, đang cháy, từ 7 ngày.
+- Nút Nông trại cạnh chuỗi mở popup; đổi con vật giữa chừng tối đa 2 lượt.
+- Nhiệm vụ hằng ngày trong Hôm nay và Thành tích, nhận XP, đủ bộ có thưởng thêm.
+- Trang quản trị: có đủ bộ màu nên thẻ có nền ở mọi giao diện, menu thu gọn thẳng cột, thêm biểu tượng cho Quản lý sinh viên, Giải đấu Free Fire, Quản lý học phần.
+- Điện thoại: đầu trang Không gian học tập không tràn ngang, popup Nông trại hai cột.
+
 # StudyT v96 — Menu kiểu Mech, bản điện thoại, bảng lệnh và tiện ích
 
 - Thêm studyt-v96.js và studyt-v96.css; studyt-fx.js lên bản 3.

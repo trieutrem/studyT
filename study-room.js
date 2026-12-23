@@ -19,7 +19,17 @@ function makeFrame(){
    if(error)throw Error(String(error.context?.status||503));
    return data;
  };
- frame.dataset.owner=me.id;frame.src='study-room.html?v=80';
+ frame.dataset.owner=me.id;
+ // v97: hội thoại lưu chung với dữ liệu học tập của tài khoản, studyt-sync.js lo phần đồng bộ
+ const pro=()=>window.StudyTPro&&window.StudyTPro.ext&&!window.StudyTPro.admin?window.StudyTPro:null;
+ const mine=()=>{const p=pro();return !!p&&typeof me!=='undefined'&&me?.id===frame.dataset.owner&&String(p.key()).includes(frame.dataset.owner)};
+ frame.chatStore={
+   ready:mine,
+   all:()=>mine()&&Array.isArray(pro().ext.live().chats)?pro().ext.live().chats:[],
+   save:list=>{if(!mine())return;pro().ext.live().chats=list;pro().ext.persist()},
+   watch:fn=>{pro()?.ext.onRender(()=>{if(frame.isConnected)fn()})}
+ };
+ frame.src='study-room.html?v=97';
  return frame;
 }
 window.StudyTRoom={makeFrame};
