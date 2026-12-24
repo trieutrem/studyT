@@ -6,7 +6,7 @@
   async function mount(host, o) {
     const T = await loadThree(); const regions = o.regions, level = o.level;
     const canvas = document.createElement('canvas'); canvas.className = 'ev-world'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Thế giới 3D có sáu vùng học tiếng Anh. Dùng danh sách vùng bên dưới để điều hướng bằng bàn phím.'); host.append(canvas);
-    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: !o.lowQ, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
+    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: !o.lowQ, powerPreference: 'high-performance' }); if (window.EVPerf) EVPerf.tune(renderer); } catch (e) { canvas.remove(); throw e; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, o.lowQ ? 1 : 1.75)); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping;
     const scene = new T.Scene(); scene.background = new T.Color(0x000000); scene.fog = new T.FogExp2(0x050505, .011); const cam = new T.PerspectiveCamera(50, 1, .1, 400);
     scene.add(new T.HemisphereLight(0xffd9b0, 0x0a0a0a, .95)); const sun = new T.DirectionalLight(0xffffff, 1.6); sun.position.set(8, 14, 6); scene.add(sun);

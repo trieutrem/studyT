@@ -1,3 +1,13 @@
+# StudyT v100 — Cổ người 3D, cảm xúc cử động, tiếng Anh cho máy yếu
+
+- Thêm studyt-v100.css, studyt-english-perf.js; gói studyt-models-p.bin dựng lại (phải đưa lên cùng).
+- Người 3D: cổ liền với lưng, cúi đầu không còn cục da lồi sau gáy; ve áo ôm quanh cổ.
+- Nhật ký: rê chuột vào năm mức cảm xúc thì mỗi khuôn mặt cử động một kiểu, kèm hình nhỏ bay lên. Tắt khi bật Giảm hiệu ứng.
+- Không gian tiếng Anh: rê chuột vào thẻ, nút thì icon cử động một nhịp.
+- Không gian tiếng Anh có nút tia sét chọn đồ họa Tự động, Nhẹ, Đẹp. Tự động chọn sẵn mức Nhẹ cho máy yếu, đo tốc độ khi chạy rồi hạ độ nét, tắt bóng đổ nếu bị giật.
+- Mức Nhẹ: giới hạn 30 khung mỗi giây, bỏ làm mờ và chuyển động lặp, gộp khối trong English City và Thực Anh để giảm lệnh vẽ, ẩn vật ở xa.
+- Sửa: bầu trời English City bị đen trên điện thoại và máy yếu; thanh trên của Không gian tiếng Anh tràn khỏi màn hình điện thoại làm mất nút đóng.
+
 # StudyT v99 — Người 3D dễ thương hơn, vào Không gian mượt hơn, Phòng AI dễ đọc
 
 - Thêm studyt-v99.js, studyt-v99.css, study-room-v99.css; gói studyt-models-p.bin dựng lại (phải đưa lên cùng).

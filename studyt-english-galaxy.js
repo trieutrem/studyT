@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const EV = window.EV; if (!EV || !EV.UNIVERSES) return; const D = EV.D; const { h, html, toast, speak, award, progress, shuffle, card, btn, save } = EV; const S = () => EV.S();
-  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches; const lowQ = () => matchMedia('(max-width: 800px)').matches || (navigator.hardwareConcurrency || 4) <= 2;
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.stFx === 'low'; const lowQ = () => (window.EVPerf ? EVPerf.low() : matchMedia('(max-width: 800px)').matches || (navigator.hardwareConcurrency || 4) <= 2);
   const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } };
   const loadJs = (src, flag) => window[flag] ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Không tải được ' + src)); document.head.append(s); });
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
@@ -48,7 +48,7 @@
   async function universeMap(host, onPick) {
     const T = await loadThree(); const own = []; const reg = x => { own.push(x); return x; };
     const canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Bản đồ vũ trụ từ vựng 3D. Kéo để xoay, bấm vào một hành tinh để mở vũ trụ từ. Danh sách các vũ trụ cũng có bên dưới.'); host.prepend(canvas);
-    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: !lowQ() }); } catch (e) { canvas.remove(); throw e; }
+    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: !lowQ() }); if (window.EVPerf) EVPerf.tune(renderer); } catch (e) { canvas.remove(); throw e; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowQ() ? 1 : 1.6)); renderer.outputColorSpace = T.SRGBColorSpace;
     const scene = new T.Scene(); scene.background = new T.Color(0x000000); const cam = new T.PerspectiveCamera(52, 1, .1, 400);
     scene.add(new T.AmbientLight(0x404050, 1.2)); const sunL = new T.PointLight(0xffffff, 60, 80, 1.4); scene.add(sunL);
@@ -101,7 +101,7 @@
     if (EV.world) { try { EV.world.dispose(); } catch (_) {} EV.world = null; }
     area.innerHTML = ''; const top = h('div', 'evx-bar'); top.append(btn(fromGalaxy ? '← Thiên hà ' + u.name : '← Tất cả vũ trụ', () => fromGalaxy ? galaxy(area, u, back) : back()), h('b', '', '🎯 Hình → Từ'), h('span', 'evx-sub', 'Chọn không gian học:')); const chips = h('div', 'evx-chips'); UNI.forEach(o => { const b = h('button', 'evx-chip' + (o.id === u.id ? ' on' : ''), o.icon + ' ' + o.spaceVi); b.type = 'button'; b.style.setProperty('--c', o.color); b.onclick = () => space(area, o, back, fromGalaxy); chips.append(b); }); area.append(top, chips);
     const st = h('div', 'evs evp'); area.append(st); const ui = h('div', 'evp-ui'); st.append(ui);
-    if (webgl()) loadJs('./studyt-english-room.js?v=8', 'EVRoom').then(() => window.EVRoom.mount(st, { theme: u.room, reduce: reduce(), lowQ: lowQ(), npc: false, autoSpin: true })).then(r => { if (!EV.root || !st.isConnected) { r.dispose(); return; } EV.world = r; }).catch(() => { st.classList.add('nogl'); });
+    if (webgl()) loadJs('./studyt-english-room.js?v=9', 'EVRoom').then(() => window.EVRoom.mount(st, { theme: u.room, reduce: reduce(), lowQ: lowQ(), npc: false, autoSpin: true })).then(r => { if (!EV.root || !st.isConnected) { r.dispose(); return; } EV.world = r; }).catch(() => { st.classList.add('nogl'); });
     else st.classList.add('nogl');
     const pool = u.words.filter(w => !isGeneric(w)); const rounds = shuffle(pool.slice()).slice(0, 10); let i = 0, okN = 0, locked = false; const wrong = [];
     const render = () => {

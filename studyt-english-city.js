@@ -7,7 +7,7 @@
   const EV = window.EV; if (!EV || !EV.D) return; const D = EV.D; const { h, html, toast, speak, btn, save, award } = EV; const S = () => EV.S();
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
   const loadThree = () => (window.StudyTGrow && window.StudyTGrow.loadThree) ? window.StudyTGrow.loadThree() : import(THREE_URL);
-  const lowQ = () => matchMedia('(max-width: 800px)').matches || (navigator.hardwareConcurrency || 4) <= 2;
+  const lowQ = () => (window.EVPerf ? EVPerf.low() : matchMedia('(max-width: 800px)').matches || (navigator.hardwareConcurrency || 4) <= 2);
   const touch = () => matchMedia('(pointer: coarse)').matches;
   const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } };
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -147,16 +147,16 @@
     const wrap = h('div', 'evc'); host.append(wrap);
     if (!webgl()) { wrap.append(html('div', 'evc-nogl', '<h3>Thiết bị không hỗ trợ 3D (WebGL)</h3><p>English City cần WebGL. Hãy thử Chrome/Edge mới hoặc bật tăng tốc phần cứng. Bạn vẫn có thể học từ ở Word Lab.</p>'), btn('🧪 Mở Word Lab', () => EV.go('wordlab'), 'primary')); return; }
     const load = html('div', 'evc-load', '<b>🏙️ English City</b><span>Đang dựng thành phố 9 khu…</span><i></i>'); wrap.append(load);
-    Promise.all([loadThree(), window.EVAvatar ? 1 : new Promise((res, rej) => { const s = document.createElement('script'); s.src = './studyt-english-avatar.js?v=1'; s.onload = res; s.onerror = () => rej(new Error('Không tải được nhân vật')); document.head.append(s); })])
+    Promise.all([loadThree(), window.EVAvatar ? 1 : new Promise((res, rej) => { const s = document.createElement('script'); s.src = './studyt-english-avatar.js?v=2'; s.onload = res; s.onerror = () => rej(new Error('Không tải được nhân vật')); document.head.append(s); })])
       .then(([T]) => { if (!wrap.isConnected) return; load.remove(); build(T, wrap); }).catch(e => { load.innerHTML = '<b>Không tải được 3D</b><span>' + esc(e.message) + '</span>'; });
   } });
 
   function build(T, wrap) {
     const LQ = lowQ(); const own = []; const reg = o => { own.push(o); return o; }; const AV = window.EVAvatar;
-    const renderer = new T.WebGLRenderer({ antialias: !LQ, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LQ ? 1 : 1.5)); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    const renderer = new T.WebGLRenderer({ antialias: !LQ, powerPreference: 'high-performance' }); if (window.EVPerf) EVPerf.tune(renderer); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LQ ? 1 : 1.5)); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     if (!LQ) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; }
     const cv = renderer.domElement; cv.className = 'evc-cv'; cv.setAttribute('aria-label', 'Thành phố 3D English City. W A S D hoặc mũi tên để đi, kéo chuột để xoay, E để vào địa điểm hoặc trò chuyện.'); cv.tabIndex = 0; wrap.append(cv);
-    const scene = new T.Scene(); const camera = new T.PerspectiveCamera(60, 1, .1, LQ ? 200 : 290);
+    const scene = new T.Scene(); const camera = new T.PerspectiveCamera(60, 1, .1, 290);
     const M = (c, r, e, ei) => reg(new T.MeshStandardMaterial({ color: c, roughness: r == null ? .8 : r, metalness: .02, emissive: e || 0, emissiveIntensity: ei == null ? (e ? 1 : 0) : ei }));
     const box = (w, hh, d, m, x, y, z, par) => { const o = new T.Mesh(reg(new T.BoxGeometry(w, hh, d)), m); o.position.set(x, y, z); o.castShadow = !LQ; o.receiveShadow = !LQ; (par || scene).add(o); return o; };
     const cyl = (r1, r2, hh, m, x, y, z, seg, par) => { const o = new T.Mesh(reg(new T.CylinderGeometry(r1, r2, hh, seg || 12)), m); o.position.set(x, y, z); o.castShadow = !LQ; (par || scene).add(o); return o; };
@@ -168,10 +168,10 @@
     const rnd = (() => { let s = 20261208; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 
     /* ---- ánh sáng & bầu trời ---- */
-    const hemi = new T.HemisphereLight(0xcfe6ff, 0x3a3328, .9); scene.add(hemi);
+    const hemi = new T.HemisphereLight(0xcfe6ff, LQ ? 0x6b655c : 0x3a3328, .9); scene.add(hemi);
     const sun = new T.DirectionalLight(0xfff1dc, 2.2); sun.position.set(40, 60, 25); scene.add(sun); scene.add(sun.target);
     if (!LQ) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 1; sc.far = 160; sun.shadow.bias = -.0004; }
-    scene.fog = new T.Fog(0xbcd3e6, 70, LQ ? 190 : 270);
+    scene.fog = new T.Fog(0xbcd3e6, LQ ? 45 : 70, LQ ? 130 : 270);
     if (!LQ) { try { const pm = new T.PMREMGenerator(renderer), es = new T.Scene(); es.add(new T.Mesh(new T.SphereGeometry(10, 32, 16), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){vec3 n=normalize(p);float h=n.y;vec3 c=mix(vec3(.32,.29,.25),vec3(.62,.76,.95),smoothstep(-.15,.55,h));c+=vec3(1.,.93,.8)*pow(max(dot(n,normalize(vec3(.55,.7,.35))),0.),48.)*6.;gl_FragColor=vec4(c,1.);}' }))); scene.environment = pm.fromScene(es, .03).texture; scene.environmentIntensity = .5; pm.dispose(); sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = .03; sun.shadow.radius = 3; } catch (_) {} }
     const skyMat = reg(new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new T.Color(0x4f8fd9) }, bot: { value: new T.Color(0xdbe9f5) } }, vertexShader: 'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 top;uniform vec3 bot;varying vec3 p;void main(){float k=clamp(normalize(p).y*1.6+.15,0.,1.);gl_FragColor=vec4(mix(bot,top,k),1.);}' }));
     const sky = new T.Mesh(reg(new T.SphereGeometry(280, 32, 16)), skyMat); scene.add(sky);
@@ -558,12 +558,29 @@
     const blocked = (x, z) => { if (Math.abs(x) > EXT - 2 || z < -EXT + 2 || z > EXT + 3) return true; for (const b of colliders) if (x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35) return true; return false; };
     function dayNight() { const mode = C().time; let hr; if (mode === 'day') hr = 13; else if (mode === 'night') hr = 22; else { const d = new Date(); hr = d.getHours() + d.getMinutes() / 60; }
       const sunUp = Math.sin((hr - 6) / 12 * Math.PI); const nv = Math.max(0, Math.min(1, (.15 - sunUp) / .35)); night.v = nv;
-      if (nv > .5) { sun.intensity = .55; sun.color.setHex(0x9db4e0); } else { sun.intensity = Math.max(.25, sunUp) * 2.3; sun.color.setHSL(.09, .5, .6 + Math.max(0, sunUp) * .3); } hemi.intensity = .6 + (1 - nv) * .35;
+      if (nv > .5) { sun.intensity = .55; sun.color.setHex(0x9db4e0); } else { sun.intensity = Math.max(.25, sunUp) * 2.3; sun.color.setHSL(.09, .5, .6 + Math.max(0, sunUp) * .3); } hemi.intensity = LQ ? 1.1 + (1 - nv) * 1.3 : .6 + (1 - nv) * .35;
       skyMat.uniforms.top.value.setRGB(...[.31, .56, .85].map((v, i) => v * (1 - nv) + [.02, .03, .08][i] * nv)); skyMat.uniforms.bot.value.setRGB(...[.86, .91, .96].map((v, i) => v * (1 - nv) + [.08, .09, .16][i] * nv)); if (hr > 16.5 && hr < 19 && mode === 'real') skyMat.uniforms.bot.value.lerp(new T.Color(0xff9a5a), .45);
       scene.fog.color.copy(skyMat.uniforms.bot.value); stars.material.opacity = nv; renderer.toneMappingExposure = 1.05 - nv * .2;
       winMats.forEach(m => { m.emissiveIntensity = .1 + nv * 1.1; }); lampMats.forEach(m => { m.emissiveIntensity = .2 + nv * 2.2; }); signMats.forEach(m => { m.emissiveIntensity = .3 + nv * .9; });
       nm.visible = hr >= 18 || hr < 4; clock.innerHTML = '🕒 <b>' + String(Math.floor(hr)).padStart(2, '0') + ':' + String(Math.floor((hr % 1) * 60)).padStart(2, '0') + '</b> ' + (nv > .5 ? '· ban đêm' + (nm.visible ? ' · chợ đêm mở' : '') : '· ban ngày'); }
     dayNight();
+    /* mức Nhẹ: gộp các khối đứng yên cùng loại vật liệu thành mảng 60 m để giảm lệnh vẽ. Khối gốc chỉ ẩn đi, vẫn bấm vào học từ được */
+    if (LQ && window.EVPerf) { scene.updateMatrixWorld(true);
+      const plainM = m => !m.map && !m.emissive.getHex() && !m.vertexColors, ok = o => { const m = o.material, g = o.geometry; return o.isMesh && !o.isInstancedMesh && !o.children.length && !Array.isArray(m) && m.isMeshStandardMaterial && !m.transparent && !m.alphaTest && !!g.attributes.normal; };
+      const weld = (list, plain, m, into, inv) => EVPerf.weld(T, reg, list, m, into, inv, plain);
+      const matte = reg(new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: .02 })), matte2 = reg(new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: .02, side: T.DoubleSide })), gloss = reg(new T.MeshStandardMaterial({ vertexColors: true, roughness: .4, metalness: .1 }));
+      const skinOf = m => m.side ? matte2 : m.roughness < .55 ? gloss : matte;
+      /* người và xe: gộp theo từng khớp nên tay chân vẫn cử động */
+      const folk = [...npcs.map(n => n.g), ...crowd, vendorG, ...cars.map(c => c.g)]; folk.forEach(g => { const u = g.userData, joints = new Set([g]); ['legs', 'knees', 'arms', 'elbows'].forEach(k => (u[k] || []).forEach(o => joints.add(o))); if (u.head) joints.add(u.head);
+        const bag = new Map(); g.traverseVisible(o => { if (!ok(o) || !plainM(o.material)) return; let p = o.parent; while (p && !joints.has(p)) p = p.parent; if (!p) return; const m = skinOf(o.material); let b = bag.get(p); if (!b) bag.set(p, b = new Map()); if (!b.has(m)) b.set(m, []); b.get(m).push(o); });
+        bag.forEach((b, p) => { const inv = p.matrixWorld.clone().invert(); b.forEach((l, m) => { if (l.length > 1) weld(l, true, m, p, inv); }); }); });
+      const move = new Set([sky, ground, me0, nm, ...boats, ...birds, ...folk]), bag = new Map();
+      scene.children.forEach(top => { if (move.has(top) || !top.visible) return; top.traverseVisible(o => { if (!ok(o)) return; const m = o.material, plain = plainM(m), sm = plain ? skinOf(m) : m, e = o.matrixWorld.elements, k = sm.uuid + '|' + Math.round(e[12] / 60) + '|' + Math.round(e[14] / 60); let b = bag.get(k); if (!b) bag.set(k, b = { plain, m: sm, list: [] }); b.list.push(o); }); });
+      bag.forEach(b => { if (b.list.length > 1) weld(b.list, b.plain, b.m, scene, null); }); }
+    /* mức Nhẹ: ẩn những thứ đã chìm sau sương, đồ nhỏ thì ẩn sớm hơn */
+    const hazed = []; if (LQ) { const skip = new Set([sky, stars, ground, me0, nm, ...npcs.map(n => n.g), ...cars.map(c => c.g), ...boats]); const b3 = new T.Box3(); scene.updateMatrixWorld(true);
+      scene.children.forEach(o => { if (skip.has(o) || o.isLight || o.isInstancedMesh || !(o.isMesh || o.isGroup) || !o.visible) return; const sp = b3.setFromObject(o).getBoundingSphere(new T.Sphere()); if (!(sp.radius > 0) || sp.radius > 75) return; hazed.push({ o, c: sp.center, d: sp.radius + (sp.radius < 1.5 ? 50 : sp.radius < 4 ? 80 : 130) }); }); }
+    const cull = () => { const p = camera.position; hazed.forEach(f => { f.o.visible = f.c.distanceToSquared(p) < f.d * f.d; }); cars.forEach(c => { c.g.visible = c.g.position.distanceToSquared(p) < 6400; }); };
     const zone = () => { const p = me0.position; const bx = Math.round((p.x + 15) / 30) * 30 - 15, bz = Math.round((p.z + 15) / 30) * 30 - 15; const rx = ROADS.find(k => Math.abs(p.x - k) < 4), rz = ROADS.find(k => Math.abs(p.z - k) < 4); let st = rz != null ? STREET.z[rz] : rx != null ? STREET.x[rx] : (p.x > -25 && p.x < -5 && p.z > 5 && p.z < 25) ? 'Central Park' : p.z > EXT - 25 && p.x > -30 ? 'Sunset Beach' : ''; if (!st) { const nb = P.reduce((a, b) => Math.hypot(p.x - b.x, p.z - b.z) < Math.hypot(p.x - a.x, p.z - a.z) ? b : a); st = 'near ' + nb.name; } loc.innerHTML = '📍 <b>' + esc(st) + '</b><small>' + DNAME[DIST(Math.max(-135, Math.min(135, bx)), Math.max(-135, Math.min(135, bz)))] + '</small>'; };
     function frame(now) {
       if (!cv.isConnected) { cleanup(); return; } raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; tAcc += dt;
@@ -579,7 +596,8 @@
         camPos.set(tx + Math.sin(yaw) * Math.cos(pitch) * dist, 1.6 + Math.sin(pitch) * dist, tz + Math.cos(yaw) * Math.cos(pitch) * dist); { const vx = camPos.x - tx, vz = camPos.z - tz; for (let k = .12; k <= 1.001; k += .08) { const qx = tx + vx * k, qz = tz + vz * k; if (colliders.some(b => b.t && qx > b.x0 - .3 && qx < b.x1 + .3 && qz > b.z0 - .3 && qz < b.z1 + .3)) { const kk = Math.max(.12, k - .1); camPos.x = tx + vx * kk; camPos.z = tz + vz * kk; camPos.y = Math.max(camPos.y, 1.6 + (1 - kk) * 1.2); break; } } }
         camera.position.lerp(camPos, Math.min(1, dt * 8)); look.set(tx, 1.5, tz); camera.lookAt(look); }
       sun.position.set(tx + 40, 60, tz + 25); sun.target.position.set(tx, 0, tz); sky.position.set(tx, 0, tz);
-      const far2 = LQ ? 55 * 55 : 85 * 85;
+      if (LQ && ((tAcc * 3 | 0) !== ((tAcc - dt) * 3 | 0) || tAcc < 1)) cull();
+      const far2 = LQ ? 45 * 45 : 85 * 85;
       npcs.forEach(n => { const dx0 = n.g.position.x - tx, dz0 = n.g.position.z - tz; n.g.visible = dx0 * dx0 + dz0 * dz0 < far2; if (n.talk) { animate(n.g, 0, dt); return; } const [wx, wz] = n.r[n.k]; const dx = wx - n.g.position.x, dz = wz - n.g.position.z, d = Math.hypot(dx, dz); if (d < .3) { n.k = (n.k + 1) % n.r.length; return; } const blockedByMe = me0.position.distanceTo(n.g.position) < 1.1; const s = blockedByMe ? 0 : n.speed; n.g.position.x += dx / d * s * dt; n.g.position.z += dz / d * s * dt; if (!n.g.visible) return; const tr = Math.atan2(dx, dz); let dd = tr - n.g.rotation.y; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); n.g.rotation.y += dd * Math.min(1, dt * 6); animate(n.g, s, dt); });
       crowd.forEach((g, i) => { g.userData.arms[i % 2].rotation.x = Math.sin(tAcc * 1.2 + i) * .15; });
       cars.forEach(c2 => { let want = c2.sp; const px = c2.ax === 'x' ? c2.t : c2.line + c2.dir * 2.1, pz = c2.ax === 'x' ? c2.line + c2.dir * 2.1 : c2.t; const mx = tx - px, mz = tz - pz; const along = c2.ax === 'x' ? mx * c2.dir : mz * c2.dir, side = c2.ax === 'x' ? Math.abs(mz) : Math.abs(mx); if (along > 0 && along < 9 && side < 2.2) want = 0; cars.forEach(o => { if (o === c2 || o.ax !== c2.ax || o.line !== c2.line || o.dir !== c2.dir) return; const gap = (o.t - c2.t) * c2.dir; if (gap > 0 && gap < 8) want = Math.min(want, o.v * .8); }); c2.v += (want - c2.v) * Math.min(1, dt * 2.5); c2.t += c2.v * c2.dir * dt; if (c2.t > EXT + 6) c2.t = -EXT - 6; if (c2.t < -EXT - 6) c2.t = EXT + 6; if (c2.ax === 'x') { c2.g.position.set(c2.t, .18, c2.line + c2.dir * 2.1); c2.g.rotation.y = c2.dir > 0 ? 0 : Math.PI; } else { c2.g.position.set(c2.line + c2.dir * 2.1, .18, c2.t); c2.g.rotation.y = c2.dir > 0 ? -Math.PI / 2 : Math.PI / 2; } const ex = c2.g.position.x - tx, ez = c2.g.position.z - tz; c2.g.visible = ex * ex + ez * ez < far2 * 1.4; });

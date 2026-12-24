@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const EV = window.EV; if (!EV) return; const D = EV.D; const { h, html, toast, speak, listen, award, progress, shuffle, rand, norm, card, pageHead, btn, save } = EV; const S = () => EV.S();
-  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches; const lowQ = () => matchMedia('(max-width: 800px)').matches || (navigator.hardwareConcurrency || 4) <= 2;
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.stFx === 'low'; const lowQ = () => (window.EVPerf ? EVPerf.low() : matchMedia('(max-width: 800px)').matches || (navigator.hardwareConcurrency || 4) <= 2);
   const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } };
   const loadJs = (src, flag) => window[flag] ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Không tải được ' + src)); document.head.append(s); });
 
@@ -86,7 +86,7 @@
     const ch = h('div', 'evr-ch'); const fbl = h('div', 'evr-fb'); fbl.hidden = true; const bar = h('div', 'evr-bar'); const hint = h('div', 'evr-hint', 'Kéo để nhìn quanh · cuộn để thu phóng');
     wrap.append(npcB, ch, fbl, bar, hint);
     let r3 = null; const fall = () => { wrap.style.background = '#000'; const f = h('div', 'ev-nowebgl'); f.textContent = sc.icon; f.style.fontSize = '120px'; f.style.opacity = '.25'; wrap.prepend(f); };
-    if (webgl()) { loadJs('./studyt-english-room.js?v=8', 'EVRoom').then(() => window.EVRoom.mount(wrap, { theme: THEME[sc.id] || 'cafe', reduce: reduce(), lowQ: lowQ() })).then(r => { if (!EV.root || over) { r.dispose(); return; } r3 = r; EV.world = r; r3.speaking(1500); }).catch(() => fall()); } else fall();
+    if (webgl()) { loadJs('./studyt-english-room.js?v=9', 'EVRoom').then(() => window.EVRoom.mount(wrap, { theme: THEME[sc.id] || 'cafe', reduce: reduce(), lowQ: lowQ() })).then(r => { if (!EV.root || over) { r.dispose(); return; } r3 = r; EV.world = r; r3.speaking(1500); }).catch(() => fall()); } else fall();
     const cur = () => sc.steps[i]; const say = () => { const s = cur(); line.textContent = s.npc; vi.textContent = showVi ? s.vi : ''; speak(s.npc, { slow }); if (r3) r3.speaking(s.npc.length * (slow ? 110 : 70)); };
     rep.onclick = () => { if (cur()) say(); };
     bar.append(btn('⟲ Nhìn nhân vật', () => r3 && r3.lookFront()), btn('↻ Nhìn quanh', () => r3 && r3.lookAround()), btn('🐢 Chậm: tắt', function () { slow = !slow; this.textContent = '🐢 Chậm: ' + (slow ? 'bật' : 'tắt'); }), btn('Dịch: bật', function () { showVi = !showVi; this.textContent = 'Dịch: ' + (showVi ? 'bật' : 'tắt'); if (cur()) vi.textContent = showVi ? cur().vi : ''; }), btn('Kết thúc', () => finish()));

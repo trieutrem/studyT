@@ -17,7 +17,7 @@
     { e: [0, .1185, .0995], r: [.0092, .0074, .0092], k: .01 },
     { e: [.0072, .1168, .0945], r: [.0052, .0046, .0062], k: .008, m: 1 },
     { a: [-.012, MY - .0085, .083], b: [.012, MY - .0085, .083], r: [.0052, .0052], k: .014 },
-    { a: [0, -.03, -.022], b: [0, .06, -.016], r: [.043, .04], k: .03 }
+    { e: [0, .058, -.014], r: [.037, .034, .037], k: .026 }
   ];
   const headPaint = (x, y, z, nx, ny, nz, c) => {
     const ax = Math.abs(x), g = (a, b, d, r) => Math.exp(-((ax - a) ** 2 + (y - b) ** 2 + (z - d) ** 2) / (r * r));
@@ -121,12 +121,18 @@
     const root = new T.Group(), spine = new T.Group(); spine.position.y = .52; root.add(spine);
     add(geo('hip', [{ e: [0, 0, 0], r: [.15, .1, .115], k: 0 }, { e: [.075, -.01, .05], r: [.085, .085, .1], k: .05, m: 1 }], 30, { bump: wr }), pants, root, [0, .52, 0]);
     add(geo('torso', torsoParts, 52, { bump: wr }), shirt, spine);
-    const rib = add(new T.TorusGeometry(.0545, .0088, 10, 40), o.collar ? cloth(o.collar) : shirt, spine, [0, .583, -.002]); rib.rotation.x = Math.PI / 2 + .02; rib.scale.set(1, 1, 1.5);
-    if (o.collar) [-1, 1].forEach(s => { const c = add(geo('lapel', [{ e: [0, 0, 0], r: [.032, .0065, .02], k: 0 }], 22), rib.material, spine, [s * .03, .57, .066]); c.rotation.set(.9, s * .5, -s * .35); });
-    add(geo('neck', [{ a: [0, .52, -.014], b: [0, .66, -.008], r: [.049, .045], k: 0 }], 26), skinM, spine);
+    const rib = add(new T.TorusGeometry(.0545, .0088, 10, 40), o.collar ? cloth(o.collar) : shirt, spine, [0, .588, -.003]); rib.rotation.x = Math.PI / 2 + .2; rib.scale.set(1, 1.03, 1.7);
+    if (o.collar) { // ve áo sơ mi: hai miếng nhọn ôm quanh cổ
+      const N = 8, g = new T.BufferGeometry(), P = [], I = [];
+      for (let i = 0; i <= N; i++) { const t = i / N, a = .05 + t * 1.5, w = .034 * Math.sin(Math.min(1, t * 3.2) * Math.PI / 2) * (1 - t * .55) + (t < .35 ? .012 * Math.sin(t / .35 * Math.PI) : 0), y0 = .583 + t * .014; [[.0585, y0], [.0635, y0 + .004], [.0665 + w * .9, y0 - w * .8], [.0615 + w * .82, y0 - w * .84]].forEach(([q, y]) => P.push(Math.sin(a) * q, y, Math.cos(a) * q - .003)); }
+      for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) { const A = i * 4 + k, B = i * 4 + (k + 1) % 4; I.push(A, A + 4, B, B, A + 4, B + 4); }
+      g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals();
+      const m = new T.MeshStandardMaterial({ color: o.collar, roughness: .85, side: T.DoubleSide }); [-1, 1].forEach(s => { add(g, m, spine).scale.x = s; });
+    }
+    add(geo('neck', [{ a: [0, .52, -.014], b: [0, .6, -.01], r: [.0475, .0445], k: 0 }, { a: [0, .6, -.01], b: [0, .684, -.002], r: [.0445, .0465], k: .02 }], 26), skinM, spine);
 
-    const head = new T.Group(); head.position.y = .74; spine.add(head);
-    const H = new T.Group(); H.position.set(0, -.137, .012); H.scale.setScalar(1.3); head.add(H);
+    const head = new T.Group(); head.position.y = .676; spine.add(head);
+    const H = new T.Group(); H.position.set(0, -.073, .014); H.scale.setScalar(1.3); head.add(H);
     const headG = geo(fem ? 'headf' : 'head', headParts(fem), 64, { paint: headPaint }); add(headG, skinM, H);
     const eg = geo('ear', earParts, 30); [-1, 1].forEach(s => { const e = add(eg, skinM, H, [s * .0965, .134, -.004]); e.rotation.set(0, -s * .42, -s * .06); e.scale.set(s, 1, 1); });
     // mắt có mí khép mở, hai đốm sáng cho có hồn

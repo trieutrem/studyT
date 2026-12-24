@@ -115,7 +115,7 @@
   /* nhiễu lấy từ một ảnh lặp 256×256 (đọc 3 mặt chiếu) nên nhẹ hơn nhiều so với tính trong shader */
   /* ---- lưới dựng sẵn: tải một lần, không phải tính lại trên máy người học ----
      3 gói: a (con vật), p (người, khoá bắt đầu bằng P), l (vòng đời, khoá bắt đầu bằng L). Số liệu lưu theo từng kênh, ghi chênh lệch với giá trị trước rồi nén gzip. */
-  const PACKS = { a: 'studyt-models-a.bin?v=1', p: 'studyt-models-p.bin?v=2', l: 'studyt-models-l.bin?v=1' }, packOf = k => k[0] === 'P' ? 'p' : k[0] === 'L' ? 'l' : 'a';
+  const PACKS = { a: 'studyt-models-a.bin?v=1', p: 'studyt-models-p.bin?v=3', l: 'studyt-models-l.bin?v=1' }, packOf = k => k[0] === 'P' ? 'p' : k[0] === 'L' ? 'l' : 'a';
   function pack(which) {
     const head = {}, out = []; let off = 0;
     const put = (n, wide, get) => { const o = off, lo = new Uint8Array(n), hi = wide ? new Uint8Array(n) : null; for (let i = 0; i < n; i++) { const v = get(i); lo[i] = v & 255; if (wide) hi[i] = v >> 8 & 255; } out.push(lo); off += n; if (wide) { out.push(hi); off += n; } return o; };

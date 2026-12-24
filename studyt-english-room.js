@@ -21,7 +21,7 @@
     const T = await loadThree(); const LIGHT = document.documentElement.dataset.theme !== 'dark'; const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k).getHex(); let th = THEMES[o.theme] || THEMES.cafe; if (LIGHT) th = Object.assign({}, th, { wall: mix(th.wall, o.theme === 'hub' ? 0xe9eef6 : 0xf4efe6, .86), floor: mix(th.floor, o.theme === 'hub' ? 0xdfe6f0 : 0xcdb79a, .72) }); const own = [];
     const reg = x => { own.push(x); return x; };
     const canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Phòng hội thoại 3D, kéo để nhìn quanh 360 độ. Bạn vẫn trả lời bằng ô nhập hoặc nút chọn.'); host.prepend(canvas);
-    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: !o.lowQ }); } catch (e) { canvas.remove(); throw e; }
+    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: !o.lowQ }); if (window.EVPerf) EVPerf.tune(renderer); } catch (e) { canvas.remove(); throw e; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, o.lowQ ? 1 : 1.6)); renderer.outputColorSpace = T.SRGBColorSpace;
     const scene = new T.Scene(); const BG = LIGHT ? 0xeef2f8 : 0x000000; scene.background = new T.Color(BG); scene.fog = new T.Fog(BG, 9, 22);
     const cam = new T.PerspectiveCamera(66, 1, .1, 60); cam.position.set(0, 1.6, 0);

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const EV = window.EV; if (!EV || !EV.D) return; const { h, html, toast } = EV; const S = () => EV.S(); const D = EV.D;
-  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches; const lowQ = () => matchMedia('(max-width: 800px)').matches || (navigator.hardwareConcurrency || 4) <= 2;
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.stFx === 'low'; const lowQ = () => (window.EVPerf ? EVPerf.low() : matchMedia('(max-width: 800px)').matches || (navigator.hardwareConcurrency || 4) <= 2);
   const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } };
   const loadJs = (src, flag) => window[flag] ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Không tải được ' + src)); document.head.append(s); });
   const today = () => new Date().toISOString().slice(0, 10);
@@ -29,13 +29,13 @@
   EV.reg('hub', { render(host) {
     const st = S(); const lv = EV.levelOf(st.xp);
     const wrap = h('div', 'evh v87'); host.append(wrap); const bg = h('div', 'evh-bg'); wrap.append(bg);
-    if (webgl()) loadJs('./studyt-english-room.js?v=8', 'EVRoom').then(() => window.EVRoom.mount(bg, { theme: 'hub', reduce: reduce(), lowQ: lowQ(), noDrag: true })).then(r => { if (!EV.root || !bg.isConnected) { r.dispose(); return; } EV.world = r; }).catch(() => bg.classList.add('nogl')); else bg.classList.add('nogl');
+    if (webgl()) loadJs('./studyt-english-room.js?v=9', 'EVRoom').then(() => window.EVRoom.mount(bg, { theme: 'hub', reduce: reduce(), lowQ: lowQ(), noDrag: true })).then(r => { if (!EV.root || !bg.isConnected) { r.dispose(); return; } EV.world = r; }).catch(() => bg.classList.add('nogl')); else bg.classList.add('nogl');
     const hud = h('div', 'evh-hud'); hud.innerHTML = '<small>CHÀO MỪNG TRỞ LẠI</small><b>' + st.avatar + ' Cấp ' + lv + '</b><span>' + st.xp + ' XP · chuỗi ' + st.streak.cur + ' ngày</span>'; wrap.append(hud);
     const quick = h('div', 'evh-quick'); [['home', '🌱 Tổng quan & vườn'], ['settings', '⚙️ Cài đặt']].forEach(([id, t]) => { const b = h('button', '', t); b.type = 'button'; b.onclick = () => EV.go(id); quick.append(b); }); wrap.append(quick);
     const stage = h('div', 'evh-stage'); const ring = h('div', 'evh-ring'); stage.append(ring); wrap.append(stage);
     const N = ITEMS.length, step = 360 / N; let W = 360, R = 900, P = 900;
     const panels = ITEMS.map((it, i) => { const p = h('button', 'evh-p'); p.type = 'button'; p.style.setProperty('--c', it.c); const pr = prog(it.id), c = cnt(it.id);
-      p.innerHTML = '<span class="evh-top"><em>' + String(i + 1).padStart(2, '0') + '</em>' + (c ? '<em>' + c + '</em>' : '') + '</span><i class="evh-ic">' + it.ic + '</i><b>' + it.t + '</b><small>' + it.sub() + '</small>' + (pr !== null ? '<span class="evh-pb"><s style="width:' + Math.max(3, Math.round(pr * 100)) + '%"></s></span>' : '<span class="evh-pb ghost"></span>') + '<u>Vào →</u>';
+      p.innerHTML = '<span class="evh-top"><em>' + String(i + 1).padStart(2, '0') + '</em>' + (c ? '<em>' + c + '</em>' : '') + '</span><i class="evh-ic" data-raw>' + it.ic + '</i><b>' + it.t + '</b><small>' + it.sub() + '</small>' + (pr !== null ? '<span class="evh-pb"><s style="width:' + Math.max(3, Math.round(pr * 100)) + '%"></s></span>' : '<span class="evh-pb ghost"></span>') + '<u>Vào →</u>';
       p.setAttribute('aria-label', it.t + ': ' + it.sub()); ring.append(p); return p; });
     /* Người xem đứng gần tâm vòng: mọi màn hình đều quay mặt về phía người xem, không còn bị lật mỏng ở hai bên */
     const layout = () => { const sw = stage.clientWidth || 1200, sh = stage.clientHeight || 600; const small = sw < 700;
@@ -56,8 +56,8 @@
     const end = () => { if (!drag) return; drag = null; target = Math.round((target + vel * 7) / step) * step; }; window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
     stage.addEventListener('wheel', e => { e.preventDefault(); target += ((e.deltaY || e.deltaX) > 0 ? -1 : 1) * step * .5; clearTimeout(stage._w); stage._w = setTimeout(() => { target = Math.round(target / step) * step; }, 160); }, { passive: false });
     wrap.tabIndex = 0; wrap.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); target += step; } else if (e.key === 'ArrowRight') { e.preventDefault(); target -= step; } else if ((e.key === 'Enter' || e.key === ' ') && e.target === wrap) { e.preventDefault(); open(sel); } });
-    let t0 = performance.now(); const intro = reduce() ? 0 : 1; th = intro ? 120 : 0;
-    const frame = now => { if (!wrap.isConnected) { ro.disconnect(); window.removeEventListener('pointerup', end); return; } th += (target - th) * (reduce() ? 1 : (now - t0 < 1400 ? .05 : .11)); if (Math.abs(target - th) < .01) th = target; ring.style.transform = 'translateZ(' + R + 'px) rotateY(' + th + 'deg)';
+    let t0 = performance.now(); const intro = reduce() ? 0 : 1; th = intro ? 120 : 0; let shown = null, shownR = 0;
+    const frame = now => { if (!wrap.isConnected) { ro.disconnect(); window.removeEventListener('pointerup', end); return; } th += (target - th) * (reduce() ? 1 : (now - t0 < 1400 ? .05 : .11)); if (Math.abs(target - th) < .01) th = target; if (th === shown && R === shownR) { requestAnimationFrame(frame); return; } shown = th; shownR = R; ring.style.transform = 'translateZ(' + R + 'px) rotateY(' + th + 'deg)';
       const idx = ((Math.round(-th / step) % N) + N) % N; if (idx !== sel) { sel = idx; label.innerHTML = '<b>' + ITEMS[idx].ic + ' ' + ITEMS[idx].t + '</b><small>' + ITEMS[idx].sub() + '</small>'; [...dots.children].forEach((d, i) => d.classList.toggle('on', i === idx)); }
       panels.forEach((p, i) => { const e = Math.abs(wrap360(i * step + th)); const vis = e < 80; p.style.visibility = vis ? 'visible' : 'hidden'; if (vis) { p.style.opacity = Math.max(.25, 1 - Math.max(0, e - 40) / 45).toFixed(2); p.classList.toggle('on', i === idx); } });
       requestAnimationFrame(frame); }; requestAnimationFrame(frame);
