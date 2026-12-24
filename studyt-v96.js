@@ -51,6 +51,7 @@
 
   /** Không gian: mở danh sách ngay trong menu thay cho hộp chọn */
   let roomBusy = false;
+  /* v102: sáu phòng 3D nằm trong Không gian học tập, ở đây chỉ dùng cho ô tìm kiếm */
   const R3 = [['exam', 'Phòng thi', '<path d="M4 5h16v10H4zM9 20h6M12 15v5"/>'], ['lib', 'Thư viện 3D', '<path d="M4 4v16M9 4v16M13 5l5 15M4 20h16"/>'], ['cafe', 'Quán cà phê học đêm', '<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2.5 2.5 0 0 1 0 5h-2M9 3v3M12 3v3"/>'], ['palace', 'Cung điện ký ức', '<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>'], ['line', 'Dòng thời gian 3D', '<path d="M3 12h18"/><circle cx="7" cy="12" r="2"/><circle cx="16" cy="12" r="2"/>'], ['talk', 'Phòng thuyết trình', '<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/>']];
   function roomList() {
     const n = nav(), entry = n && $(':scope > .room-entry', n); if (!entry) return;
@@ -58,7 +59,7 @@
     let list = entry.nextElementSibling;
     if (!list || !list.classList.contains('st-room-subs')) {
       list = document.createElement('div'); list.className = 'nv-subs st-room-subs'; list.hidden = true;
-      list.innerHTML = `<button type="button" data-room="study"><span class="ic">${svg(IC.books)}</span><span>Không gian học tập</span></button><button type="button" data-room="english"><span class="ic">${svg(IC.globe)}</span><span>Không gian tiếng Anh</span></button>${R3.map(([id, t, d]) => `<button type="button" data-room="3d:${id}"><span class="ic">${svg(d)}</span><span>${t}</span></button>`).join('')}`;
+      list.innerHTML = `<button type="button" data-room="study"><span class="ic">${svg(IC.books)}</span><span>Không gian học tập</span></button><button type="button" data-room="english"><span class="ic">${svg(IC.globe)}</span><span>Không gian tiếng Anh</span></button>`;
       entry.after(list);
       list.addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b) { e.stopPropagation(); openRoom(b.dataset.room); if (phone.matches) document.body.classList.remove('st-sidebar-drawer-open'); } });
     }

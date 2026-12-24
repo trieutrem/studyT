@@ -137,6 +137,16 @@
     };
     show();
   }
+  /** Lịch sử một câu: sai mấy lần, từng chọn gì, cách nhau bao lâu */
+  function qHistory(q, cardId) {
+    const m = window.StudyTMistake && window.StudyTMistake.find(q, cardId); if (!m) { toast('Câu này chưa có trong Sổ lỗi sai.', 'warn'); return; }
+    const f = v => new Date(v).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' }), tm = v => new Date(v).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), gap = ms => ms < 36e5 ? Math.max(1, Math.round(ms / 6e4)) + ' phút' : ms < DAY ? Math.round(ms / 36e5) + ' giờ' : Math.round(ms / DAY) + ' ngày';
+    const l = m.log && m.log.length ? m.log : [{ a: m.firstAt, p: '' }, ...(m.count > 1 ? [{ a: m.lastAt, p: m.wrong }] : [])], bad = l.filter(x => !x.k), good = l.length - bad.length, cnt = m.count || 1, tally = {}; if (l.length === 1 && !l[0].p) l[0].p = m.wrong; bad.forEach(x => { if (x.p) tally[x.p] = (tally[x.p] || 0) + 1; }); if (!Object.keys(tally).length) (m.wrongs || []).forEach(w => { tally[w] = 1; });
+    const pk = Object.entries(tally).sort((a, b) => b[1] - a[1]), top = Math.max(1, ...pk.map(x => x[1])), bars = h('div', 'st1-bars', pk.map(([t, n]) => { const i = h('i'); i.style.width = n / top * 100 + '%'; return h('div', '', h('span', '', t), h('span', 'st1-bar no', i), h('b', '', n + ' lần')); }));
+    const dots = h('div', 'st1-dots', l.flatMap((x, i) => { const g = i ? new Date(x.a) - new Date(l[i - 1].a) : 0; return [i ? h('span', 'gap', gap(g)) : '', h('span', x.k ? 'ok' : 'no', h('i', '', x.k ? 'Đ' : 'S'), h('b', '', f(x.a)), h('small', '', tm(x.a) + (x.k ? ', trả lời đúng' : x.p ? ', chọn: ' + x.p : ', trả lời sai')))]; }));
+    dlg('Lịch sử một câu hỏi', h('div', 'st1-form', h('b', 'st1-pre', m.q), h('div', 'st1-stats', [[cnt + ' lần', 'trả lời sai'], [good + ' lần', 'trả lời đúng sau đó'], [f(m.firstAt), 'sai lần đầu'], [m.fixedAt ? 'Đã khắc phục' : gap(Date.now() - new Date(m.lastAt)) + ' trước', m.fixedAt ? f(m.fixedAt) : 'sai gần nhất']].map(([a, b]) => h('div', '', h('b', '', a), h('small', '', b)))),
+      pk.length ? [h('h4', '', 'Bạn từng chọn'), bars] : '', m.right && h('p', 'st1-tip', 'Đáp án đúng: ' + m.right), h('h4', '', 'Từng lần'), dots, cnt > bad.length && m.log ? h('small', 'stpro-muted', (cnt - bad.length) + ' lần sai trước đây chỉ đếm số, chưa ghi chi tiết.') : ''));
+  }
   /** Chấm một thẻ nhớ theo đúng công thức của trang Thẻ nhớ */
   function rateCard(c, r) {
     c.reps = (c.reps || 0) + 1; if (r === 'again') c.lapses = (c.lapses || 0) + 1; c.interval = r === 'again' ? .02 : Math.max(1, Math.round((c.interval || 1) * { hard: 1.2, good: 2, easy: 2.8 }[r])); c.due = Date.now() + c.interval * DAY; c.lastReviewed = iso(); c.updatedAt = c.lastReviewed;
@@ -148,8 +158,11 @@
     ['quick', 'Ôn nhanh 5 phút', 'Thẻ đến hạn, câu từng sai và một câu tự giải thích', 'learn', '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', 'Luyện'],
     ['mix', 'Trộn dạng bài', 'Lấy câu xen kẽ từ nhiều chương', 'learn', '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>', 'Luyện'],
     ['variant', 'Câu biến thể', 'Cùng dạng với câu bạn làm sai, đổi số và đổi tình huống', 'ai', '<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M14 7h3a3 3 0 0 1 3 3M10 17H7a3 3 0 0 1-3-3"/>', 'Luyện'],
+    ['steps', 'Bài giải bớt dần', 'Mỗi lần làm lại tự giải thêm một bước, tới khi giải được cả bài', 'more', '<path d="M4 20h4v-4h4v-4h4V8h4V4"/>', 'Luyện'],
+    ['import', 'Nhập thẻ từ Quizlet, Anki, Excel', 'Dán danh sách hoặc thả tệp, xem trước rồi mới lưu', 'more', '<path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>', 'Ghi nhớ'],
     ['occl', 'Thẻ che hình', 'Che nhãn trên sơ đồ rồi tự nhớ lại', 'learn', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h5v3H7zM14 13h4v3h-4z"/>', 'Ghi nhớ'],
     ['formula', 'Sổ công thức', 'Ý nghĩa từng ký hiệu và ví dụ thay số', 'learn', '<path d="M18 5H8l5 7-5 7h10"/>', 'Ghi nhớ'],
+    ['sheet', 'Tờ ôn một trang', 'Gom công thức, câu hay sai và ý chính lên một trang A4 để in', 'more', '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 15.5h7M9 8.5h3"/>', 'Ghi nhớ'],
     ['mind', 'Sơ đồ tư duy', 'Dựng từ một chương, kéo thả để sửa', 'ai', '<circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M9.7 10 5.5 6.4M14.3 10l4.2-3.6M9.8 14l-3.6 3.6M14.2 14l3.6 3.6"/>', 'Ghi nhớ'],
     ['compare', 'So sánh hai khái niệm', 'Bảng giống và khác, kèm mẹo phân biệt', 'ai', '<path d="M12 3v18M5 8h4M5 12h4M5 16h4M15 8h4M15 12h4M15 16h4"/>', 'Ghi nhớ'],
     ['hand', 'Chữa bài viết tay', 'Chụp bài làm, AI chỉ ra bước sai và gợi ý trước', 'ai', '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 'Với AI'],
@@ -158,10 +171,11 @@
     ['lab', 'Phòng thí nghiệm', 'Kéo tham số, xem đồ thị và mạch điện đổi theo', 'learn', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/>', 'Với bạn bè và thử nghiệm'],
     ['duel', 'Đấu câu hỏi', 'Hai đến bốn người trả lời cùng lúc', 'learn', '<path d="M5 4l9 9M4 9l5-5M19 4l-9 9M20 9l-5-5M7 14l-3 3 3 3 3-3M17 14l3 3-3 3-3-3"/>', 'Với bạn bè và thử nghiệm'],
     ['deck', 'Chia sẻ bộ thẻ', 'Gửi mã cho bạn, mỗi người có lịch ôn riêng', 'learn', '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4"/>', 'Với bạn bè và thử nghiệm'],
+    ['grade', 'Điểm cần đạt', 'Nhập điểm quá trình, xem cuối kỳ cần mấy điểm để được B+ hay A', 'more', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'Luyện'],
     ['offline', 'Học không cần mạng', 'Tải môn về máy để luyện khi mất mạng', 'learn', '<path d="M12 4v11M8 11l4 4 4-4M4 20h16"/>', 'Dữ liệu'],
     ['backup', 'Sao lưu dữ liệu học', 'Xuất ra tệp, nhập lại trên máy khác', 'learn', '<path d="M4 7c0-2 4-3 8-3s8 1 8 3-4 3-8 3-8-1-8-3zM4 7v10c0 2 4 3 8 3s8-1 8-3V7M4 12c0 2 4 3 8 3s8-1 8-3"/>', 'Dữ liệu']
   ];
-  const FILES = { learn: './studyt-tools-learn.js?v=1', ai: './studyt-tools-ai.js?v=1', rooms: './studyt-rooms3d.js?v=1' }, loading = {}, defs = {};
+  const FILES = { learn: './studyt-tools-learn.js?v=2', ai: './studyt-tools-ai.js?v=1', rooms: './studyt-rooms3d.js?v=2', more: './studyt-tools-more.js?v=1' }, loading = {}, defs = {};
   function need(f) { return loading[f] || (loading[f] = new Promise((ok, bad) => { const s = h('script'); s.src = FILES[f]; s.onload = ok; s.onerror = () => { s.remove(); delete loading[f]; bad(new Error('Chưa tải được phần này. Kiểm tra mạng rồi thử lại.')); }; document.head.append(s); })); }
   let pane = null, stop = null, now = '';
   const quit = () => { if (stop) { try { stop(); } catch (_) {} stop = null; } };
@@ -281,6 +295,7 @@
     /* nút Ôn nhanh ở trang Hôm nay + thẻ tổng kết tuần vào Chủ nhật */
     const today = E().body.querySelector('.stpro-pane[data-pane="today"]'); const deco = () => { const q = today.querySelector('.stn-quick'); if (q && !q.querySelector('.st1-q5')) { const b = btn('Ôn nhanh 5 phút', () => open('quick')); b.classList.add('st1-q5'); q.children[0] ? q.children[0].after(b) : q.append(b); } if (new Date().getDay() === 0 && !today.querySelector('.st1-sun')) { const b = h('button', 'st1-sun', h('b', '', 'Hôm nay là Chủ nhật'), h('span', '', 'Xem tuần vừa rồi học được gì và môn nào nên ôn trước.')); b.type = 'button'; b.onclick = () => P().open('time'); const hero = today.querySelector('.stn-hero'); hero && hero.after(b); } };
     new MutationObserver(deco).observe(today, { childList: true, subtree: true }); deco();
+    const bulk = E().body.querySelector('.stplus-bulk'); if (bulk) bulk.append(btn('Nhập từ tệp Quizlet, Anki, Excel', () => open('import')));
     okReady(); setTimeout(applyOutbox, 1500); setTimeout(() => Push.sync().catch(() => {}), 9000); return true;
   }
   function start() {
@@ -289,6 +304,6 @@
     new MutationObserver(() => setTimeout(seeUser, 300)).observe(document.body, { attributes: true, attributeFilter: ['class'] }); setTimeout(seeUser, 1200);
   }
   window.StudyTCardPic = c => { if (!c || !c.pic || !window.StudyTPro) return null; const p = (D().pics || []).find(x => x.id === c.pic); if (!p) return null; const w = h('div', 'st1-pic'), im = h('img'); im.src = p.src; im.alt = ''; w.append(im); const cov = (p.boxes || []).map(b => { const m = h('i', b.id === c.box ? 'me' : ''); Object.assign(m.style, { left: b.x * 100 + '%', top: b.y * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%' }); w.append(m); return [b, m]; }); return { el: w, open() { cov.forEach(([b, m]) => { if (b.id === c.box) m.classList.add('off'); }); } }; };
-  window.StudyTTools = { h, btn, row, card, field, dlg, svg, rich, ai, aiJson, busy, source, srcPrompt, shrink, runner, practiceQs, mix4, okAns, logAnswers, plog, rateCard, cardFrom, askHere, docText, visDocs, find, open, room: async (id, arg) => { try { await need('rooms'); window.StudyTTools.room(id, arg); } catch (e) { toast(e.message, 'err'); } }, push: Push, defs, need, arr, save, toast, uid: () => uid(), iso, norm, shuffle, mmss, who, client, glob, lsGet, lsSet, D: () => D(), L, P, E: () => E(), DAY, ready, stopTool: quit, TOOLS };
+  window.StudyTTools = { qHistory, h, btn, row, card, field, dlg, svg, rich, ai, aiJson, busy, source, srcPrompt, shrink, runner, practiceQs, mix4, okAns, logAnswers, plog, rateCard, cardFrom, askHere, docText, visDocs, find, open, room: async (id, arg) => { try { await need('rooms'); window.StudyTTools.room(id, arg); } catch (e) { toast(e.message, 'err'); } }, push: Push, defs, need, arr, save, toast, uid: () => uid(), iso, norm, shuffle, mmss, who, client, glob, lsGet, lsSet, D: () => D(), L, P, E: () => E(), DAY, ready, stopTool: quit, TOOLS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

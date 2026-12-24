@@ -65,6 +65,7 @@
   /** Viết x^2, a_1, sqrt(x), pi... thành ký hiệu dễ đọc */
   const SYM = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', epsilon: 'ε', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', Sigma: 'Σ', phi: 'φ', omega: 'ω', Omega: 'Ω', sqrt: '√', sum: '∑', int: '∫', inf: '∞' };
   function math(s) { const box = h('span', 'st1-math'); s = String(s).replace(/\b(alpha|beta|gamma|delta|Delta|epsilon|theta|lambda|mu|pi|rho|sigma|Sigma|phi|omega|Omega|sqrt|sum|int|inf)\b/g, m => SYM[m]).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/\*/g, '·'); s.split(/([\^_](?:\([^)]*\)|\{[^}]*\}|-?[\p{L}\d]+))/u).forEach(p => { if (/^[\^_]./.test(p)) box.append(h(p[0] === '^' ? 'sup' : 'sub', '', p.slice(1).replace(/^[({]|[)}]$/g, ''))); else if (p) box.append(p); }); return box; }
+  X.math = math;
   defs.formula = (host, focus) => {
     const list = h('div', 'st1-fl'), q = h('input', 'stplus-search'); q.type = 'search'; q.placeholder = 'Tìm theo tên, môn hoặc ký hiệu'; q.setAttribute('aria-label', 'Tìm công thức');
     const form = x => {

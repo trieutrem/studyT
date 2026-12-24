@@ -1,4 +1,4 @@
-/* StudyT v101 — quản trị: Câu cả lớp hay sai, Lỗi trang web. Cần chạy 20261224010000_v101.sql trong Supabase. */
+/* StudyT v101 — quản trị: Câu cả lớp hay sai, Lỗi trang web, Học viên cần để ý (v103). Cần chạy 20261224010000_v101.sql và 20261225010000_v103.sql trong Supabase. */
 (() => {
   'use strict';
   const landing = document.getElementById('landingView'); if (!landing || document.querySelector('[data-pane="hard-questions"]')) return;
@@ -6,7 +6,7 @@
   const btn = (t, f, c = 'ghost') => { const b = h('button', c, t); b.type = 'button'; b.onclick = f; return b; };
   const fmt = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }), when = v => fmt.format(new Date(v));
   const client = () => { try { return typeof sb !== 'undefined' ? sb : null; } catch (_) { return null; } };
-  async function rpc(n, a) { const c = client(); if (!c) throw new Error('Chưa kết nối máy chủ.'); const r = await c.rpc(n, a || {}); if (r.error) throw new Error(r.error.code === 'PGRST202' || /schema cache|Could not find/i.test(r.error.message) ? 'Máy chủ chưa cài phần này. Mở Supabase, vào SQL Editor, dán tệp supabase/migrations/20261224010000_v101.sql rồi bấm Run.' : r.error.message || 'Không tải được.'); return r.data || []; }
+  async function rpc(n, a) { const c = client(); if (!c) throw new Error('Chưa kết nối máy chủ.'); const r = await c.rpc(n, a || {}); if (r.error) throw new Error(r.error.code === 'PGRST202' || /schema cache|Could not find/i.test(r.error.message) ? 'Máy chủ chưa cài phần này. Mở Supabase, vào SQL Editor, dán tệp supabase/migrations/' + (n === 'studyt_watch_list' ? '20261225010000_v103' : '20261224010000_v101') + '.sql rồi bấm Run.' : r.error.message || 'Không tải được.'); return r.data || []; }
   const letters = s => String(s == null ? '' : s).split(',').filter(x => x !== '').map(x => String.fromCharCode(65 + +x)).join(', ');
 
   function pane(key, title, icon, sub, tools, draw) {
@@ -38,5 +38,16 @@
     const l = await rpc('studyt_client_errors');
     box.replaceChildren(...l.map(x => { const c = h('article', 'study-mail-card', h('strong', 'st1-admmsg', x.message), h('small', '', x.hits + ' lần, ' + x.users + ' người · gần nhất ' + when(x.last_at) + (x.page ? ' · ' + x.page : '')), h('details', '', h('summary', '', 'Chi tiết'), h('pre', '', [x.source, x.stack, x.ua, 'Lần đầu: ' + when(x.first_at)].filter(Boolean).join('\n'))), h('div', 'study-mail-actions', btn('Đã sửa, xóa khỏi danh sách', async e => { e.target.disabled = true; try { await rpc('studyt_client_error_drop', { p_key: x.key }); c.remove(); } catch (er) { e.target.disabled = false; alert(er.message); } }))); c.dataset.key = x.key; return c; }));
     return l.length ? l.length + ' lỗi, mới nhất ở trên' : 'Chưa có lỗi nào được gửi về.';
+  });
+
+  /* ---------- Học viên cần để ý ---------- */
+  let watch = []; const far = h('select'); far.setAttribute('aria-label', 'Vắng từ bao nhiêu ngày'); [3, 7, 14, 30].forEach(n => far.add(new Option('Vắng từ ' + n + ' ngày', n))); far.value = '7';
+  const signs = r => { const l = [], d = +far.value; if (r.days == null) { if (Date.now() - new Date(r.created_at) > d * 864e5) l.push(['Chưa học lần nào', 2]); } else if (r.days >= d) l.push(['Vắng ' + r.days + ' ngày', r.days >= d * 2 ? 3 : 2]); if (r.recent_pct != null && r.old_pct - r.recent_pct >= 15) l.push(['Tỉ lệ đúng giảm từ ' + r.old_pct + '% xuống ' + r.recent_pct + '%', 2]); if (r.days != null && r.days < d && r.prev_min >= 60 && r.week_min < r.prev_min * .4) l.push(['Giờ học tuần này ' + r.week_min + ' phút, tuần trước ' + r.prev_min + ' phút', 1]); return l; };
+  const put = (name, rows2) => { const q = s => '"' + String(s == null ? '' : s).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"', a = h('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows2.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  pane('watch-list', 'Học viên cần để ý', '🔔', 'Gồm bạn vắng lâu, tỉ lệ đúng giảm hoặc giờ học giảm mạnh so với tuần trước. Trang này chỉ dùng thời gian học và tỉ lệ đúng, không đọc ghi chú của học viên.', load => { far.onchange = load; return [far, btn('Xuất CSV', () => watch.length && put('hoc-vien-can-de-y.csv', [['Họ tên', 'Tài khoản', 'Dấu hiệu', 'Hoạt động gần nhất', 'Phút học 7 ngày qua']].concat(watch.map(r => [r.name, r.username, r.why.map(x => x[0]).join('; '), r.last_at ? when(r.last_at) : '', r.week_min]))))]; }, async box => {
+    const all = await rpc('studyt_watch_list'); watch = all.map(r => ({ ...r, why: signs(r) })).filter(r => r.why.length).sort((a, b) => b.why.reduce((t, x) => t + x[1], 0) - a.why.reduce((t, x) => t + x[1], 0) || (b.days ?? 999) - (a.days ?? 999));
+    box.replaceChildren(...watch.map(r => { const c = btn('Chép lời nhắn', async () => { const t = 'Chào ' + r.name + ', dạo này mình thấy bạn ' + (r.days == null || r.days >= +far.value ? 'chưa vào StudyT học' : 'học có vẻ khó hơn trước') + '. Bạn có vướng phần nào không, nhắn mình để cùng gỡ nhé.'; try { await navigator.clipboard.writeText(t); c.textContent = 'Đã chép'; } catch (_) { prompt('Chép lời nhắn này:', t); } setTimeout(() => { c.textContent = 'Chép lời nhắn'; }, 1800); });
+      return h('article', 'study-mail-card st1-watch', h('div', '', h('strong', '', r.name), h('small', '', [r.username && r.username !== r.name && r.username, r.last_at ? 'hoạt động gần nhất ' + when(r.last_at) : 'tạo tài khoản ' + when(r.created_at)].filter(Boolean).join(' · '))), h('ul', '', r.why.map(x => h('li', 's' + x[1], x[0]))), c); }));
+    return watch.length ? watch.length + ' trong ' + all.length + ' học viên cần để ý' : all.length ? 'Cả ' + all.length + ' học viên đều đang học đều.' : 'Chưa có học viên nào.';
   });
 })();

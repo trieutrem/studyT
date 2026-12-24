@@ -172,6 +172,28 @@
     { const ex = byId('examlog'); if (ex) ex.remove(); }
     GROUPS.forEach(([label, ids]) => { E.tabs.append(make('div', 'stn-group', label)); ids.forEach(id => { const b = byId(id); if (b) E.tabs.append(b); }); });
     E.tabs.setAttribute('aria-label', 'Các mục của không gian tự học');
+    /* v103: ghim tối đa 5 mục lên đầu, phần còn lại nằm dưới "Xem thêm" */
+    const PIN0 = ['today', 'room', 'review', 'mistakes', 'tools'], PIN_MAX = 5, homeOf = {}; let gNow = '';
+    [...E.tabs.children].forEach(n => { if (n.classList.contains('stn-group')) gNow = n.textContent; else if (n.dataset.tab) homeOf[n.dataset.tab] = gNow; });
+    const pinHead = make('div', 'stn-group stn-pinhead'), pinEdit = make('button', 'stn-pinedit', 'Sửa'), more = make('button', 'stn-more'); pinHead.append(make('span', '', 'Ghim'), pinEdit); pinEdit.type = more.type = 'button'; pinEdit.setAttribute('aria-label', 'Chọn mục ghim');
+    more.innerHTML = '<span class="stn-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span class="stn-lb"></span>';
+    const pins = () => { const p = D().pins; return (Array.isArray(p) && p.length ? p : PIN0).filter(x => byId(x)).slice(0, PIN_MAX); };
+    let wide = false; try { wide = localStorage.getItem('studyt_side_more') === '1'; } catch (_) {}
+    const paintMore = () => { E.tabs.classList.toggle('stn-less', !wide); more.setAttribute('aria-expanded', String(wide)); more.querySelector('.stn-lb').textContent = wide ? 'Thu gọn' : 'Xem thêm'; more.title = wide ? 'Chỉ hiện các mục ghim' : 'Hiện mọi mục'; };
+    function arrange() {
+      const on = pins(), heads = [...E.tabs.querySelectorAll('.stn-group:not(.stn-pinhead)')], seq = [pinHead, ...on.map(byId), more];
+      heads.forEach(g => { seq.push(g, ...Object.keys(homeOf).filter(id => homeOf[id] === g.textContent && !on.includes(id)).map(byId).filter(Boolean)); });
+      E.tabs.querySelectorAll('button[data-tab]').forEach(b => b.classList.toggle('stn-pin', on.includes(b.dataset.tab)));
+      const now = [...E.tabs.children]; if (seq.length === now.length && seq.every((x, i) => x === now[i])) return; seq.forEach(x => E.tabs.append(x));
+      heads.forEach(g => { const n = g.nextElementSibling; g.classList.toggle('stn-bare', !n || n.classList.contains('stn-group')); });
+    }
+    more.addEventListener('click', () => { wide = !wide; try { localStorage.setItem('studyt_side_more', wide ? '1' : '0'); } catch (_) {} paintMore(); });
+    pinEdit.addEventListener('click', () => {
+      const X = window.StudyTTools; if (!X) return; const pick = pins().slice(), msg = make('p', 'stpro-muted'), list = X.h('div', 'st1-checks st1-pins'), say = () => { msg.textContent = 'Đã chọn ' + pick.length + '/' + PIN_MAX + '. Thứ tự ghim theo thứ tự bạn chọn.'; list.querySelectorAll('input').forEach(i => { i.disabled = !i.checked && pick.length >= PIN_MAX; }); };
+      Object.keys(homeOf).forEach(id => { const i = X.h('input'); i.type = 'checkbox'; i.checked = pick.includes(id); i.onchange = () => { if (i.checked) pick.push(id); else pick.splice(pick.indexOf(id), 1); say(); }; list.append(X.h('label', '', i, X.h('span', '', META[id][0]))); }); say();
+      const put = l => { D().pins = l; save(); arrange(); d.close(); toast('Đã đổi mục ghim', 'ok'); }, d = X.dlg('Chọn mục ghim', X.h('div', 'st1-form', msg, list, X.row(btn('Lưu', () => { if (!pick.length) { toast('Chọn ít nhất một mục.', 'warn'); return; } put(pick.slice()); }, 'primary'), btn('Về mặc định', () => put([])))));
+    });
+    arrange(); paintMore();
     const paneOf = id => E.body.querySelector('.stpro-pane[data-pane="' + id + '"]');
 
     const onShow = {};
@@ -180,8 +202,7 @@
       if (panes[id]) return panes[id];
       META[id] = meta; const p = panes[id] = E.addTab(id, meta[0]), b = byId(id);
       b.innerHTML = '<span class="stn-ic" aria-hidden="true">' + (meta[3] || icon(meta[1])) + '</span><span class="stn-lb"></span><span class="stn-badge" hidden></span>'; b.querySelector('.stn-lb').textContent = meta[0]; b.title = meta[2] || meta[0];
-      const g = [...E.tabs.querySelectorAll('.stn-group')].find(x => x.textContent === group);
-      if (g) { let n = g.nextElementSibling, last = g; while (n && !n.classList.contains('stn-group')) { last = n; n = n.nextElementSibling; } last.after(b); }
+      homeOf[id] = group; arrange();
       onShow[id] = () => render(p); return p;
     }
     function syncHead() {
@@ -218,7 +239,7 @@
       if (onShow[id]) try { onShow[id](); } catch (e) { console.warn('[StudyT Learn]', id, e); }
       E.body.scrollTop = 0;
     }).observe(E.tabs, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
-    E.onRender(() => { checkBadges(true); syncHead(); try { dispatchEvent(new CustomEvent('studyt:data')); } catch (_) {} const id = E.active(); if (onShow[id]) onShow[id](); });
+    E.onRender(() => { arrange(); checkBadges(true); syncHead(); try { dispatchEvent(new CustomEvent('studyt:data')); } catch (_) {} const id = E.active(); if (onShow[id]) onShow[id](); });
     // Cập nhật chip khi có thay đổi dữ liệu
     const origPersist = P._onPersist;
     Object.defineProperty(P, '_onPersist', { configurable: true, get() { return () => { try { syncHead(); checkBadges(); } catch (_) {} try { dispatchEvent(new CustomEvent('studyt:data')); } catch (_) {} if (typeof this.__syncHook === 'function') this.__syncHook(); }; }, set(f) { this.__syncHook = f; } });
@@ -1221,6 +1242,8 @@
     const mkKey = (q, cardId) => cardId ? 'card:' + cardId : 'q:' + norm(q).slice(0, 200);
     function findMistake(q, cardId) { const k = mkKey(q, cardId); return mistakes().find(m => m.key === k); }
 
+    /** Từng lần gặp câu này: lúc nào, đúng hay sai, chọn gì (giữ 30 lần gần nhất) */
+    const mkLog = (m, ok, pick) => { m.log = [...(m.log || []), ok ? { a: rmNowIso(), k: 1 } : { a: rmNowIso(), p: String(pick || '').slice(0, 160) }].slice(-30); };
     /** Ghi một lần sai. Gộp theo câu hỏi (hoặc thẻ) để đếm số lần lặp lại. */
     function recordMistake({ q, wrong = '', right = '', subject = '', src = 'manual', cardId = null, cause = '' }) {
       q = String(q || '').trim(); if (!q) return null;
@@ -1236,11 +1259,13 @@
         mistakes().unshift(m);
         if (mistakes().length > 2000) D().mistakes = mistakes().slice(0, 2000);
       }
+      if (src !== 'exam') mkLog(m, false, wrong);
       return m;
     }
     /** Ghi một lần làm đúng cho câu đã từng sai: đủ chuỗi đúng thì đánh dấu đã khắc phục. */
     function recordCorrect(q, cardId) {
-      const m = findMistake(q, cardId); if (!m || m.fixedAt) return null;
+      const m = findMistake(q, cardId); if (!m) return null;
+      mkLog(m, true); if (m.fixedAt) { m.updatedAt = rmNowIso(); return null; }
       m.streak = (m.streak || 0) + 1; m.updatedAt = rmNowIso();
       if (m.streak >= FIX_STREAK) { m.fixedAt = rmNowIso(); toast('Đã khắc phục lỗi: ' + m.q.slice(0, 60) + (m.q.length > 60 ? '…' : '') + ' · +5 XP', 'ok'); }
       return m;
@@ -1273,6 +1298,7 @@
         } catch (e) { console.warn('[StudyT] mistake', e); }
       },
       record: recordMistake,
+      find: findMistake,
       correct: recordCorrect
     };
 
@@ -1353,6 +1379,7 @@
         if ((D().cards || []).some(c => norm(c.q) === norm(m.q))) { toast('Thẻ này đã có.', 'warn'); return; }
         const id = uid(); arr('cards').push({ id, q: m.q, a: m.right, tags: m.subject || 'Sổ lỗi sai', due: Date.now(), interval: 0, reps: 0 }); m.cardId = id; m.key = 'card:' + id; save(); E.refresh(); toast('Đã tạo thẻ nhớ từ lỗi này.', 'ok'); renderMistakes();
       }));
+      if (window.StudyTTools && m.src !== 'exam') act.append(btn('Lịch sử', () => window.StudyTTools.qHistory(m.q, m.cardId)));
       act.append(btn(m.fixedAt ? 'Mở lại' : 'Đã hiểu', () => { m.fixedAt = m.fixedAt ? null : rmNowIso(); m.streak = m.fixedAt ? FIX_STREAK : 0; m.updatedAt = rmNowIso(); save(); if (m.fixedAt) toast('Đã đánh dấu khắc phục · +5 XP', 'ok'); renderMistakes(); }));
       const del = make('button', 'stn-x'); del.type = 'button'; del.innerHTML = icon('trash') || '×'; del.setAttribute('aria-label', 'Xoá lỗi: ' + m.q.slice(0, 40));
       del.addEventListener('click', () => { D().mistakes = mistakes().filter(x => x.id !== m.id); save(); renderMistakes(); });

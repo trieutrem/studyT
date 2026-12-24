@@ -1,3 +1,21 @@
+# StudyT v103 — Phòng thi toàn màn hình, bảng trắng nhóm, nhập thẻ, tờ ôn
+
+Cần làm trên Supabase: chạy supabase/migrations/20261225010000_v103.sql sau tệp v101. Chưa chạy thì web vẫn dùng được, riêng trang Học viên cần để ý báo thiếu.
+
+- Phòng thi dựng lại: câu hỏi chiếm hết bề ngang, phiếu trả lời nằm bên phải, đồng hồ ở góc trên. Trên điện thoại phiếu trả lời kéo lên từ cạnh dưới. Màu theo giao diện đang chọn.
+- Phòng thi có đề trộn theo tỉ lệ chương, nộp xong xem tỉ lệ đúng của từng chương.
+- Lịch sử một câu hỏi: đã sai mấy lần, từng chọn gì, cách nhau bao lâu. Mở từ Sổ lỗi sai, kết quả Bài ôn hoặc Phòng thi.
+- Thanh bên của Không gian học tập ghim 5 mục hay dùng, phần còn lại nằm dưới Xem thêm.
+- Công cụ mới: Nhập thẻ từ Quizlet, Anki, Excel; Tờ ôn một trang; Bài giải bớt dần; Điểm cần đạt.
+- Phòng học nhóm có bảng trắng vẽ chung: bút, hình, chữ, tẩy, phóng to, lưu thành ảnh.
+- Quản trị: trang Học viên cần để ý, gồm bạn vắng lâu, tỉ lệ đúng giảm, giờ học giảm.
+- Sửa: nút Câu sau của Bài ôn không theo màu giao diện; dấu đóng của hộp thoại quá nhỏ; nút đang chọn trong Phòng thi không đổi màu.
+
+# StudyT v102 — Mục Không gian gọn lại
+
+- Mục Không gian ở thanh bên chỉ còn Không gian học tập và Không gian tiếng Anh. Sáu phòng 3D mở trong Không gian học tập, mục Phòng 3D, hoặc gõ tên ở ô tìm kiếm.
+- Hai mục này có icon riêng, không còn trùng nhau.
+
 # StudyT v101 — Công cụ học, sáu phòng 3D, học không cần mạng, nhắc ôn
 
 Cần làm trên Supabase: chạy supabase/migrations/20261224010000_v101.sql, đăng hàm supabase/functions/studyt-remind (tắt Verify JWT). Chưa làm thì web vẫn chạy, riêng chia sẻ bộ thẻ, câu cả lớp hay sai, trang lỗi và nhắc ôn chưa dùng được.

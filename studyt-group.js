@@ -157,6 +157,7 @@
     function leave(silent) {
       if (!R) return;
       endCall(true);
+      if (R.wb) { R.wb.close(); R.wb = null; }
       send('bye');
       // để tin "bye"/"end" kịp đi trước khi đóng kênh
       const tr = R.tr; setTimeout(() => { try { tr.close(); } catch (_) {} }, 700);
@@ -210,6 +211,7 @@
         return;
       }
       if (p.t === 'rtc') { onRtc(p); return; }
+      if (p.t === 'wb') { boardMsg(p); return; }
       if (p.t === 'typing') { m.typingUntil = now() + 4000; renderTyping(); return; }
       if (isNew && now() - R.joinedAt > 3000) sysMsg(name + ' đã vào phòng.');
       switch (p.t) {
@@ -224,6 +226,7 @@
           m.joinedAt = +p.joinedAt || m.joinedAt;
           heartbeat();
           if (isHost()) sendState();
+          if (R.wb) R.wb.answer(p.from);
           break;
         case 'hb':
           m.joinedAt = +p.joinedAt || m.joinedAt; m.status = ['focus', 'break', 'away', 'idle'].includes(p.status) ? p.status : 'idle';
@@ -946,6 +949,20 @@
     }
 
     /* ---------- phòng toàn màn hình (kiểu Zoom) ---------- */
+    /* ---------- bảng trắng dùng chung (studyt-board.js, tải khi có người mở) ---------- */
+    let wbLoad = null;
+    const needBoard = () => window.StudyTBoard ? Promise.resolve() : wbLoad || (wbLoad = new Promise((ok, no) => { const s = document.createElement('script'); s.src = './studyt-board.js?v=1'; s.onload = ok; s.onerror = () => { wbLoad = null; s.remove(); no(new Error('Chưa tải được bảng trắng. Kiểm tra mạng rồi thử lại.')); }; document.head.append(s); }));
+    async function board() {
+      const room = R; await needBoard(); if (!R || R !== room) return null; if (R.wb) return R.wb;
+      R.wb = window.StudyTBoard.create({ me: R.me, key: 'studyt_group_board_' + R.code, isHost: () => !!isHost(), hostKey, toast, send: (t, b) => { if (R === room) send(t, b); }, notify: n => { if (!ui || !ui.boardBtn) return; const d = ui.boardBtn.querySelector('.gr-unread'); if (d.hidden) { d.hidden = false; toast((n || 'Có bạn') + ' đang viết trên bảng trắng'); } } });
+      (R.wbq || []).forEach(R.wb.recv); R.wbq = null; return R.wb;
+    }
+    function boardMsg(p) { if (R.wb) { R.wb.recv(p); return; } if (p.a === 'ask' || p.a === 'full' || p.a === 'end') return; R.wbq = R.wbq || []; if (R.wbq.length < 2000) R.wbq.push(p); board().catch(() => {}); }
+    async function toggleBoard() {
+      if (!ui) return; const on = !ui.view.classList.contains('gr-on-board'); let w; try { w = await board(); } catch (e) { toast(e.message, 'warn'); return; } if (!w || !ui) return;
+      ui.view.classList.toggle('gr-on-board', on); ui.boardBtn.classList.toggle('on', on); ui.boardBtn.setAttribute('aria-pressed', String(on)); ui.boardBtn.querySelector('.gr-unread').hidden = true;
+      if (on) { ui.view.append(w.el); if (innerWidth <= 820) panel(null); } else w.el.remove(); w.show(on);
+    }
     const PANELS = { chat: ['💬', 'Trò chuyện'], members: ['👥', 'Thành viên'], timer: ['⏱', 'Đồng hồ'], goals: ['🎯', 'Mục tiêu'], quiz: ['🏆', 'Đố nhanh'] };
     function panel(name) {
       if (!ui) return;
@@ -1027,6 +1044,7 @@
         b.append(make('span', 'gr-ti', ic), make('small', '', lb)); if (k === 'chat') { const u = make('i', 'gr-unread'); u.hidden = true; b.append(u); }
         b.addEventListener('click', () => panel(k)); ui.toolBtns[k] = b; mid.append(b);
       });
+      ui.boardBtn = make('button', 'gr-tbtn'); ui.boardBtn.type = 'button'; ui.boardBtn.setAttribute('aria-pressed', 'false'); { const u = make('i', 'gr-unread', '•'); u.hidden = true; ui.boardBtn.append(make('span', 'gr-ti', '✏️'), make('small', '', 'Bảng trắng'), u); } ui.boardBtn.addEventListener('click', toggleBoard); mid.append(ui.boardBtn);
       const rb = make('div', 'gr-react-wrap'); const rbtn = make('button', 'gr-tbtn'); rbtn.type = 'button'; rbtn.append(make('span', 'gr-ti', '😊'), make('small', '', 'Cảm xúc'));
       const rpop = make('div', 'gr-reacts'); rpop.hidden = true;
       REACTS.forEach(e => { const b = make('button', 'gr-react', e); b.type = 'button'; b.title = 'Thả ' + e; b.addEventListener('click', () => { send('react', { e }); floatReact(e, R.me.name); rpop.hidden = true; }); rpop.append(b); });
