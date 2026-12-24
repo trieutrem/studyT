@@ -381,13 +381,13 @@ leafMat(T, m.material); return m;
   const nap = () => new Promise(r => setTimeout(r, 0)); // nhường luồng chính cho trang giữa các bước dựng
 
   /* ---------- 7. TỰ GIẢM CHI TIẾT ---------- */
-  const startLevel = () => { try { return lowFx() ? 3 : Math.min(3, +sessionStorage.getItem('st_real_lv') || 0); } catch (_) { return 0; } };
+  const gfx = () => window.EVPerf ? EVPerf.mode() : 'auto'; const startLevel = () => { try { return lowFx() || gfx() === 'low' ? 3 : gfx() === 'high' ? 0 : Math.min(3, +sessionStorage.getItem('st_real_lv') || 0); } catch (_) { return 0; } };
   function governor(renderer, scene, dpr) {
     let lv = startLevel(), sum = 0, n = 0, skip = 12, last = 0; const K = [1, 1, .82, .7];
     const apply = () => { scene.traverse(o => { if (o.userData.fur) setLayers(o, lv); }); renderer.setPixelRatio(dpr * K[lv]); renderer.shadowMap.needsUpdate = true; };
     if (lv) apply();
     let odd = 0, sh = 0;
-    return { get level() { return lv; }, skip() { return lv >= 2 && (odd ^= 1); }, tick() { if (lv) { renderer.shadowMap.autoUpdate = false; if (sh ^= 1) renderer.shadowMap.needsUpdate = true; } const t = performance.now(), ms = t - last; last = t; if (ms > 400) { sum = n = 0; skip = Math.max(skip, 6); return; } if (skip > 0) { skip--; return; } sum += ms; if (++n < 45) return; const avg = sum / n; sum = n = 0; if (avg > 36 && lv < 3) { lv++; try { sessionStorage.setItem('st_real_lv', lv); } catch (_) {} apply(); skip = 20; } } };
+    return { get level() { return lv; }, skip() { return lv >= 2 && (odd ^= 1); }, tick() { if (lv) { renderer.shadowMap.autoUpdate = false; if (sh ^= 1) renderer.shadowMap.needsUpdate = true; } const t = performance.now(), ms = t - last; last = t; if (ms > 400) { sum = n = 0; skip = Math.max(skip, 6); return; } if (skip > 0) { skip--; return; } sum += ms; if (++n < 45) return; const avg = sum / n; sum = n = 0; if (avg > 36 && lv < 3 && gfx() !== 'high') { lv++; try { sessionStorage.setItem('st_real_lv', lv); } catch (_) {} apply(); skip = 20; } } };
   }
 
   window.StudyTReal = { sdf, skin, fur, creature, hang, ear, feathers, featherMat, quill, load, pack, fetchModels, queue, nap, leafMat, foliage, cards, rockGeo, trunk, cloud, cloudMat, eyeball, env, governor, tex, vnoise, lowFx, rng };

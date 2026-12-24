@@ -9,7 +9,7 @@
 
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
   let threeP = null;
-  const loadThree = () => threeP || (threeP = import(THREE_URL).catch(e => { threeP = null; throw e; }));
+  const loadThree = force => !threeP && !force && window.StudyTNet && StudyTNet.save() ? Promise.reject(new Error('tiết kiệm dữ liệu')) : threeP || (threeP = import(THREE_URL).catch(e => { threeP = null; throw e; }));
 
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };

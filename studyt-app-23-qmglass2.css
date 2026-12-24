@@ -1,0 +1,32 @@
+/* ===== Thanh tab nổi: kính lỏng (liquid glass) + hiệu ứng lia chuột ===== */
+html body nav#homeTabs.home-tabs{background:linear-gradient(135deg,rgba(40,130,165,.58),rgba(23,96,127,.40))!important;-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.06)!important;backdrop-filter:blur(22px) saturate(190%) brightness(1.06)!important;border:1px solid rgba(255,255,255,.4)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.12),0 14px 34px -10px rgba(8,40,66,.5)!important}
+html[data-theme="dark"] body nav#homeTabs.home-tabs{background:linear-gradient(135deg,rgba(30,100,130,.5),rgba(12,50,70,.45))!important;border-color:rgba(255,255,255,.2)!important}
+html body nav#homeTabs.home-tabs::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 48%)}
+html body nav#homeTabs.home-tabs>button{color:rgba(255,255,255,.92)!important;text-shadow:0 1px 2px rgba(0,30,50,.4)}
+html body nav#homeTabs.home-tabs>button.on{background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.16))!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px -4px rgba(0,30,50,.4)!important}
+html body nav#homeTabs .nv-subs{background:linear-gradient(135deg,rgba(40,130,165,.6),rgba(23,96,127,.45))!important;-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 14px 34px -10px rgba(8,40,66,.55)!important}
+html[data-theme="dark"] body nav#homeTabs .nv-subs{background:linear-gradient(135deg,rgba(30,100,130,.55),rgba(12,50,70,.5))!important}
+html body nav#homeTabs .nv-subs button{color:rgba(255,255,255,.92)!important;text-shadow:0 1px 2px rgba(0,30,50,.35)}
+html body nav#homeTabs button{transition:background .18s,transform .18s,box-shadow .18s,color .18s!important}
+html body nav#homeTabs button:active{transform:scale(.96)!important}
+html body nav#homeTabs button:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:1px}
+@media(hover:hover){
+ html body nav#homeTabs.home-tabs>button:hover:not(.on){background:rgba(255,255,255,.18)!important;color:#fff!important;transform:translateY(-2px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important}
+ html body nav#homeTabs .nv-subs button:hover:not(.on){background:rgba(255,255,255,.18)!important;color:#fff!important;transform:translateX(4px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)!important}
+}
+/* ===== Phân tích: thanh điều hướng co giãn theo thiết bị ===== */
+html body .dsh-nav{-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.24))!important;border:1px solid rgba(255,255,255,.7)}
+html[data-theme="dark"] body .dsh-nav{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04))!important;border-color:rgba(255,255,255,.16)}
+html body .dsh-nav button{white-space:nowrap;transition:background .18s,transform .18s,box-shadow .18s}
+@media(hover:hover){html body .dsh-nav button:hover:not(.on){background:rgba(120,140,200,.18)!important;transform:translateX(3px)}}
+@media(min-width:900px){html body .dsh-nav{width:max-content;min-width:200px;max-width:100%}}
+@media(max-width:899px){
+ html body .dsh-nav,html body #dashView .dsh-nav{position:sticky!important;top:8px;z-index:30;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;padding:6px!important;gap:4px;border-radius:18px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:auto}
+ html body .dsh-nav::-webkit-scrollbar{display:none}
+ html body .dsh-nav button{flex:0 0 auto;padding:9px 14px;font-size:13px!important}
+ html body .dsh-nav button:hover:not(.on){transform:translateY(-1px)}
+}
+/* ===== File nhiệm vụ: chỉ xem ===== */
+html body .nv-media .nv-vo img,html body .nv-media img[draggable="false"]{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+html body .nv-media .nv-pdf{width:100%;height:min(70vh,520px);border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#fff}
+html body .nv-media .nv-vo small{display:block;color:var(--muted);margin-top:4px}

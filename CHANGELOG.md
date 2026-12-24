@@ -1,3 +1,18 @@
+# StudyT v101 — Công cụ học, sáu phòng 3D, học không cần mạng, nhắc ôn
+
+Cần làm trên Supabase: chạy supabase/migrations/20261224010000_v101.sql, đăng hàm supabase/functions/studyt-remind (tắt Verify JWT). Chưa làm thì web vẫn chạy, riêng chia sẻ bộ thẻ, câu cả lớp hay sai, trang lỗi và nhắc ôn chưa dùng được.
+
+- Trang Công cụ: ôn nhanh 5 phút, trộn dạng bài, câu biến thể, thẻ che hình, sổ công thức, sơ đồ tư duy, so sánh khái niệm, chữa bài viết tay, giảng lại cho AI, bài nghe, phòng thí nghiệm, đấu câu hỏi, chia sẻ bộ thẻ, học không cần mạng, sao lưu.
+- Bản đồ kiến thức, đếm ngược ngày thi, giờ trống trong tuần, tổng kết tuần, gợi ý học nhẹ khi mệt. Chọn mức chắc chắn trước khi xem đáp án.
+- Sáu phòng 3D mới: phòng thi, thư viện, quán cà phê, cung điện ký ức, dòng thời gian, phòng thuyết trình.
+- Tài liệu và PDF: bôi đen để tạo thẻ hoặc hỏi AI ngay tại đoạn. Tài liệu có nút Dễ đọc chỉnh cỡ chữ, giãn dòng, bề rộng cột, kiểu chữ.
+- Tiếng Anh: nhại giọng, chép chính tả theo tốc độ, từ chuyên ngành. Tải lại trang thì về đúng mục đang mở.
+- Ô tìm kiếm tìm được cả ghi chú và thẻ.
+- Chọn giao diện có thêm mức đồ họa 3D và tiết kiệm dữ liệu cho toàn web.
+- index.html tách thành các tệp studyt-app-*. Phần tiếng Anh, công cụ và phòng 3D chỉ tải khi mở. sw.js giữ tệp giao diện trên máy; mất mạng thì mở offline.html.
+- Quản trị: trang Câu cả lớp hay sai và trang Lỗi trên máy học viên.
+- Sửa: chữ xanh tím khó đọc trên thanh trang khách ở giao diện tối; chữ trắng trên nút xanh nhạt ở giao diện tối.
+
 # StudyT v100 — Cổ người 3D, cảm xúc cử động, tiếng Anh cho máy yếu
 
 - Thêm studyt-v100.css, studyt-english-perf.js; gói studyt-models-p.bin dựng lại (phải đưa lên cùng).

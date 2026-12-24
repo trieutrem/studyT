@@ -351,5 +351,5 @@
     };
   }
 
-  window.StudyTScenes = { mesh, snow, blueprint, chalkboard, tet };
+  window.StudyTScenes = Object.assign(window.StudyTScenes || {}, { mesh, snow, blueprint, chalkboard, tet });
 })();

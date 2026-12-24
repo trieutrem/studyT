@@ -45,9 +45,9 @@
     function stats() {
       const d = D(), byDay = {};
       (d.sessions || []).forEach(s => { const k = dk(s.at); byDay[k] = (byDay[k] || 0) + (+s.minutes || 0); });
-      const t0 = today0();
-      let streak = 0; const c = new Date(t0); if (!byDay[dk(c)]) c.setDate(c.getDate() - 1); while (byDay[dk(c)]) { streak++; c.setDate(c.getDate() - 1); }
-      const days = Object.keys(byDay).sort(); let best = 0, run = 0, prev = null;
+      const t0 = today0(), rest = new Set(d.rests || []), on = k => byDay[k] || rest.has(k);
+      let streak = 0; const c = new Date(t0); if (!on(dk(c))) c.setDate(c.getDate() - 1); while (on(dk(c))) { streak++; c.setDate(c.getDate() - 1); }
+      const days = [...new Set([...Object.keys(byDay), ...rest])].sort(); let best = 0, run = 0, prev = null;
       days.forEach(k => { const t = new Date(k + 'T00:00:00'); run = prev && (t - prev) <= DAY * 1.5 ? run + 1 : 1; best = Math.max(best, run); prev = t; });
       const totalMin = (d.sessions || []).reduce((a, s) => a + (+s.minutes || 0), 0);
       const reviews = (d.reviewLog || []).length;
@@ -175,6 +175,15 @@
     const paneOf = id => E.body.querySelector('.stpro-pane[data-pane="' + id + '"]');
 
     const onShow = {};
+    /* v101: mục thêm từ tệp khác (Công cụ, Bản đồ, Thời gian, Phòng 3D) */
+    function addPane(id, meta, group, render) {
+      if (panes[id]) return panes[id];
+      META[id] = meta; const p = panes[id] = E.addTab(id, meta[0]), b = byId(id);
+      b.innerHTML = '<span class="stn-ic" aria-hidden="true">' + (meta[3] || icon(meta[1])) + '</span><span class="stn-lb"></span><span class="stn-badge" hidden></span>'; b.querySelector('.stn-lb').textContent = meta[0]; b.title = meta[2] || meta[0];
+      const g = [...E.tabs.querySelectorAll('.stn-group')].find(x => x.textContent === group);
+      if (g) { let n = g.nextElementSibling, last = g; while (n && !n.classList.contains('stn-group')) { last = n; n = n.nextElementSibling; } last.after(b); }
+      onShow[id] = () => render(p); return p;
+    }
     function syncHead() {
       const id = E.active(), m = META[id] || [id, '', ''];
       hTitle.textContent = m[0]; hSub.textContent = m[2];
@@ -386,6 +395,15 @@
         Q.append(hc);
       }
     }
+    /* v101: đoán độ chắc chắn trước khi xem đáp án */
+    const CONF = { sure: 'Chắc', mid: 'Phân vân', guess: 'Đoán' };
+    function calib(k, ok) { const c = D().calib = JSON.parse(JSON.stringify(D().calib || {})); c[k] = c[k] || [0, 0]; c[k][0]++; if (ok) c[k][1]++; }
+    function confRow() {
+      const el = make('div', 'st-conf'), r = { el, v: '' }; el.setAttribute('role', 'radiogroup'); el.setAttribute('aria-label', 'Bạn chắc đến đâu?'); el.append(make('span', '', 'Bạn chắc đến đâu?'));
+      Object.entries(CONF).forEach(([k, l]) => { const b = make('button', '', l); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false'); b.addEventListener('click', () => { r.v = r.v === k ? '' : k; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b && !!r.v))); }); el.append(b); });
+      return r;
+    }
+    window.StudyTConf = { row: confRow, log: calib, CONF };
     function renderQuestion() {
       Q.replaceChildren(); const q = quiz.items[quiz.i]; quiz.answered = false;
       const card = make('section', 'stpro-card stn-qcard');
@@ -393,10 +411,11 @@
       const pb = make('div', 'stpro-meter'); const pf = make('i'); pf.style.width = (quiz.i / quiz.items.length * 100) + '%'; pb.append(pf);
       card.append(top, pb, make('div', 'stn-qtext', q.c.q));
       if (q.c.tags) card.append(make('small', 'stpro-muted', q.c.tags));
+      const cf = confRow(); card.append(cf.el);
       const fb = make('div', 'stn-feedback'); fb.setAttribute('aria-live', 'polite');
       const nextB = btn(quiz.i + 1 < quiz.items.length ? 'Câu tiếp theo →' : 'Xem kết quả', () => { quiz.i++; if (quiz.i < quiz.items.length) renderQuestion(); else finishQuiz(); }, 'primary'); nextB.hidden = true;
       const mark = (ok, detail, given) => { if (quiz.answered) return; quiz.answered = true; if (ok) quiz.right++; else quiz.wrong.push(q.c);
-        try { if (ok) recordCorrect(q.c.q, q.c.id); else recordMistake({ q: q.c.q, wrong: given || '', right: q.c.a, subject: q.c.tags, src: 'quiz', cardId: q.c.id, cause: quiz.mode === 'type' ? guessCause(given, q.c.a) : '' }); save(); } catch (e) { console.warn('[StudyT] mistake', e); } fb.className = 'stn-feedback show ' + (ok ? 'ok' : 'bad'); fb.replaceChildren(make('b', '', ok ? 'Chính xác!' : 'Chưa đúng'), make('span', '', detail || (ok ? '' : 'Đáp án: ' + q.c.a))); nextB.hidden = false; nextB.focus(); top.lastChild.textContent = '✓ ' + quiz.right + '  ✗ ' + quiz.wrong.length; };
+        try { if (ok) recordCorrect(q.c.q, q.c.id); else { const m = recordMistake({ q: q.c.q, wrong: given || '', right: q.c.a, subject: q.c.tags, src: 'quiz', cardId: q.c.id, cause: quiz.mode === 'type' ? guessCause(given, q.c.a) : '' }); if (m && cf.v === 'sure') { m.sure = (m.sure || 0) + 1; q.c.due = Date.now(); q.c.updatedAt = new Date().toISOString(); detail = (detail || 'Đáp án: ' + q.c.a) + ' Bạn đã chọn “Chắc” mà vẫn sai, nên câu này sẽ được ôn trước.'; } } if (cf.v) calib(cf.v, ok); save(); } catch (e) { console.warn('[StudyT] mistake', e); } fb.className = 'stn-feedback show ' + (ok ? 'ok' : 'bad'); fb.replaceChildren(make('b', '', ok ? 'Chính xác!' : 'Chưa đúng'), make('span', '', detail || (ok ? '' : 'Đáp án: ' + q.c.a))); nextB.hidden = false; nextB.focus(); top.lastChild.textContent = '✓ ' + quiz.right + '  ✗ ' + quiz.wrong.length; };
       if (quiz.mode === 'mc') {
         const opts = make('div', 'stn-opts');
         q.opts.forEach((o, i) => { const b = make('button', 'stn-opt'); b.type = 'button'; b.append(make('kbd', '', String(i + 1)), make('span', '', o)); b.addEventListener('click', () => { if (quiz.answered) return; const ok = o === q.c.a; b.classList.add(ok ? 'ok' : 'bad'); opts.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.lastChild.textContent === q.c.a) x.classList.add('ok'); }); mark(ok, '', o); }); opts.append(b); });
@@ -617,12 +636,34 @@
       return r;
     }
     function questReady() { const r = questDay(false); if (!r) return 0; const d = D(), s = stats(); const n = r.pick.filter(k => QUESTS[k] && !r.got[k] && QUESTS[k][5](d, r.id, s) >= QUESTS[k][2]).length; return n + (!r.bonus && r.pick.every(k => r.got[k]) ? 1 : 0); }
+    /* v101: ngày mệt. Chọn "Mệt" trong Nhật ký hoặc bấm "Hôm nay mình mệt": chỉ còn một việc nhỏ, làm xong vẫn giữ chuỗi. Tối đa 2 ngày trong 7 ngày. */
+    const restWeek = () => (D().rests || []).filter(k => (today0() - new Date(k + 'T00:00:00')) / DAY < 7 && k !== dk(today0())).length;
+    function tired() { const d = D(), t = dk(today0()), j = (d.journal || []).find(x => x.date === t); return d.tiredDay === t || (d.tiredDay !== '-' + t && !!j && +j.mood === 0); }
+    const restDone = () => (D().rests || []).includes(dk(today0()));
+    function restCard(rerender) {
+      const t = dk(today0()), sec = make('section', 'stpro-card st-quests st-rest'), hd = make('div', 'st-qh'), full = restWeek() >= 2;
+      hd.append(make('h3', '', 'Hôm nay làm nhẹ thôi')); sec.append(hd);
+      const back = btn('Mình ổn lại rồi', () => { D().tiredDay = '-' + t; save(); rerender(); });
+      if (restDone()) { sec.append(make('p', '', 'Xong việc nhỏ của hôm nay, chuỗi ngày học vẫn giữ. Nghỉ cho khỏe nhé.'), back); return sec; }
+      const cards = (D().cards || []).slice().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 3), box = make('div', 'st-restbox'); let i = 0;
+      const fin = () => { if (!full) { D().rests = [...(D().rests || []), t].slice(-120); save(); toast('Đã giữ chuỗi ngày học', 'ok'); } rerender(); };
+      const show = () => {
+        box.replaceChildren(); if (i >= cards.length) { fin(); return; }
+        const c = cards[i], a = make('p', 'st-rest-a', c.a); a.hidden = true;
+        const nx = btn('Tiếp', () => { i++; show(); }, 'primary'); nx.hidden = true;
+        box.append(make('small', '', 'Thẻ ' + (i + 1) + '/' + cards.length), make('b', '', c.q), a, btn('Xem đáp án', e => { a.hidden = false; nx.hidden = false; e.target.remove(); nx.focus(); }), nx);
+      };
+      sec.append(make('p', '', full ? 'Tuần này bạn đã dùng 2 ngày nghỉ nhẹ, nên hôm nay chuỗi chỉ được giữ khi có phiên học. Vẫn có thể xem 3 thẻ cho đỡ quên.' : cards.length ? 'Các nhiệm vụ khác tạm ẩn. Xem lại 3 thẻ là giữ được chuỗi ngày học.' : 'Các nhiệm vụ khác tạm ẩn. Đọc lại một trang bất kỳ rồi bấm nút là giữ được chuỗi ngày học.'), box);
+      const row = make('div', 'stpro-row'); row.append(cards.length ? btn('Xem 3 thẻ', e => { e.target.remove(); show(); }, 'primary') : btn('Mình đọc xong rồi', fin, 'primary'), back); sec.append(row); return sec;
+    }
     function questCard(rerender) {
+      if (tired()) return restCard(rerender);
       const r = questDay(true), d = D(), s = stats(), sec = make('section', 'stpro-card st-quests'), hd = make('div', 'st-qh');
       const done = r.pick.filter(k => r.got[k]).length, left = new Date(today0().getTime() + DAY + 3600000), hrs = Math.max(1, Math.ceil((new Date(left.getFullYear(), left.getMonth(), left.getDate()) - Date.now()) / 3600000));
       const dots = make('div', 'st-qdots'); dots.setAttribute('aria-hidden', 'true');
       r.pick.filter(k => QUESTS[k]).forEach(k => dots.append(make('i', r.got[k] ? 'got' : QUESTS[k][5](d, r.id, s) >= QUESTS[k][2] ? 'ok' : '')));
-      hd.append(make('h3', '', 'Nhiệm vụ hằng ngày'), dots, make('small', '', done + '/' + r.pick.length + ' đã nhận · đổi mới sau ' + hrs + ' giờ')); sec.append(hd);
+      { const tb = btn('Hôm nay mình mệt', () => { D().tiredDay = dk(today0()); save(); rerender(); }); tb.classList.add('st-tiredbtn'); hd.append(tb); }
+      hd.prepend(make('h3', '', 'Nhiệm vụ hằng ngày'), dots, make('small', '', done + '/' + r.pick.length + ' đã nhận · đổi mới sau ' + hrs + ' giờ')); sec.append(hd);
       const take = (xp, mark, msg) => { mark(); r.xp = (+r.xp || 0) + xp; r.updatedAt = new Date().toISOString(); save(); toast(msg + ' · +' + xp + ' XP', 'ok'); rerender(); };
       const list = make('div', 'st-qs');
       r.pick.filter(k => QUESTS[k]).forEach(k => {
@@ -1173,7 +1214,7 @@
       rush: ['Đọc đề vội', '🏃'], concept: ['Nhầm khái niệm', '🔀'], forget: ['Quên kiến thức', '🫥'],
       calc: ['Tính toán / chính tả', '✏️'], gap: ['Chưa học tới', '📭'], other: ['Khác', '❔']
     };
-    const SRC = { quiz: 'Luyện tập', card: 'Thẻ nhớ', exam: 'Kết quả thi', manual: 'Tự ghi', drill: 'Sửa lỗi', group: 'Học nhóm' };
+    const SRC = { quiz: 'Luyện tập', card: 'Thẻ nhớ', exam: 'Kết quả thi', manual: 'Tự ghi', drill: 'Sửa lỗi', group: 'Học nhóm', practice: 'Bài ôn', tool: 'Công cụ' };
     const FIX_STREAK = 2;                         // đúng 2 lần liên tiếp → coi như đã khắc phục
     let mkFilter = 'open', mkSubject = '', mkQuery = '', mkDrill = null, mkAddOpen = false;
     const mistakes = () => arr('mistakes');
@@ -1249,7 +1290,7 @@
 
     /* ----- luyện sửa lỗi ----- */
     function startDrill(list) {
-      const pool = list.filter(m => m.right && m.src !== 'exam').sort((a, b) => (b.count || 1) - (a.count || 1) || String(a.lastAt).localeCompare(String(b.lastAt))).slice(0, 15);
+      const pool = list.filter(m => m.right && m.src !== 'exam').sort((a, b) => (b.sure || 0) - (a.sure || 0) || (b.count || 1) - (a.count || 1) || String(a.lastAt).localeCompare(String(b.lastAt))).slice(0, 15);
       if (!pool.length) { toast('Chưa có lỗi nào có đáp án để luyện lại.', 'warn'); return; }
       mkDrill = { items: shuffle(pool.slice(0, 15)), i: 0, right: 0, fixed: 0 }; renderMistakes();
       setTimeout(() => { const i = MK.querySelector('.mk-drill input'); if (i) i.focus(); }, 60);
@@ -1474,7 +1515,7 @@
     E.switchTab('today');
     syncHead();
     checkBadges(true);
-    window.StudyTLearn = { stats, toast, go, addStudyCard, roadmapToday };
+    window.StudyTLearn = { stats, toast, go, addStudyCard, roadmapToday, addPane, ci, dk, uid, norm, similar, shuffle, confetti, tired, restDone, mistakes, startDrill: l => { go('mistakes'); startDrill(l); }, openQuiz: tag => { quizTag = tag || ''; quiz = null; go('quiz'); }, today: renderToday };
     return true;
   }
 

@@ -341,3 +341,13 @@ html[data-theme="light"] .tutor-composer{background:#fff!important;border:1.5px 
 html[data-theme="light"] .tutor-composer:focus-within{border-color:#2563eb!important;box-shadow:0 0 0 4px rgba(37,99,235,.14),0 4px 16px rgba(15,23,42,.08)!important}
 html[data-theme="light"] .tutor-composer textarea{background:#fff!important}
 html[data-theme="light"] .tutor-composer textarea::placeholder{color:#6b7482}
+
+/* v101: lớp chữ trên trang PDF để bôi đen */
+.pdf-text{position:absolute;inset:0;overflow:clip;line-height:1;text-align:initial;transform-origin:0 0;caret-color:transparent;z-index:1;--min-font-size:1;--text-scale-factor:calc(var(--scale-factor,1)*var(--min-font-size));--total-scale-factor:var(--scale-factor,1);--min-font-size-inv:calc(1/var(--min-font-size))}
+.pdf-text :is(span,br){position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0% 0%}
+.pdf-text>:not(.markedContent),.pdf-text .markedContent span:not(.markedContent){--font-height:0;font-size:calc(var(--text-scale-factor)*var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.pdf-text .markedContent{display:contents}
+.pdf-text ::selection{background:#3b82f666}
+.pdf-box{z-index:2}
+.pdf-pick{position:fixed;z-index:99;display:flex;gap:2px;padding:4px;border-radius:10px;background:#16181d;box-shadow:0 8px 24px #0006}
+.pdf-pick button{min-height:38px;padding:6px 12px;border:0;border-radius:7px;background:none;color:#fff;font:600 14px/1.3 inherit;cursor:pointer}.pdf-pick button:is(:hover,:focus-visible){background:#343943}

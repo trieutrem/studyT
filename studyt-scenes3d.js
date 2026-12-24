@@ -387,7 +387,7 @@
     const rim = new T.DirectionalLight(0xbcd0ff, 1.1); rim.position.set(-6, 4, -5); scene.add(rim);
     const t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
     const ctx = { night: isDark(), now, blip };
-    const S = SCENES[opts.scene](T, root, ctx);
+    const S = (typeof opts.scene === 'function' ? opts.scene : SCENES[opts.scene])(T, root, ctx);
     const envRT = RL && RL.env(T, renderer, scene, { ground: '.3,.24,.2' }), gov = RL && RL.governor(renderer, scene, dpr);
     function applyTheme() { const n = isDark(); ctx.night = n; S.setNight(n); hemi.color.set(n ? 0xc9d2ff : 0xe8f0ff); hemi.groundColor.set(n ? 0x2a2238 : 0x6a5a48); hemi.intensity = (n ? .75 : 1.15) * (RL ? .5 : 1); if (RL) scene.environmentIntensity = n ? .28 : .5; sun.intensity = n ? 1.1 : 2.5; sun.color.set(n ? 0xdfe6ff : 0xfff0dc); rim.color.set(n ? 0x8aa8ff : 0xbcd0ff); renderer.toneMappingExposure = n ? 1.2 : 1.05; host.classList.toggle('st3d-night', n); host.classList.toggle('st3d-day', !n); }
     applyTheme(); const themeObs = new MutationObserver(applyTheme); themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -406,11 +406,11 @@
     function frame() {
       raf = 0; if (!running || !visible || document.hidden) return;
       const t = now(), dt = Math.min(.05, t - prev); prev = t;
-      if (t - lastInput > 3 && !reduced()) yaw += dt * .07;
+      if (opts.spin !== false && t - lastInput > 3 && !reduced()) yaw += dt * .07;
       if (ptr.id === null) { yaw += vy; vy *= .9; }
       const tanV = Math.tan(cam.fov * Math.PI / 360), tanH = tanV * cam.aspect, ty = (S.targetY || 1) + curLift;
       const dist = clamp(Math.min(curFW / tanH, 2.6 / tanV * 1.5), 4, 20);
-      cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0);
+      cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0); if (S.cam) S.cam(cam, t, dt, yaw, pitch);
       S.update(t, dt, cam);
       if (gov) { gov.tick(); if (gov.skip()) { loop(); return; } }
       renderer.render(scene, cam); if (!shownYet) { shownYet = true; canvas.style.opacity = '1'; } loop();
@@ -515,7 +515,7 @@
   let queued = 0;
   function tick() { queued = 0; if (!document.body.classList.contains('authed')) { Object.values(live).forEach(r => r.ctrl && r.ctrl.pause()); return; } SLOTS.forEach(s => { try { ensure(s); } catch (e) { console.warn('[StudyT 3D]', e); } }); }
   const soon = () => { if (!queued) queued = requestAnimationFrame(tick); };
-  window.StudyTScenes = { mount, openLifecycle, tick };
+  window.StudyTScenes = { mount, openLifecycle, tick, kit: { canvasTex, redraw, rrect, buildPerson, animatePerson, platform, rug, chair, desk, laptop, screenTex, book, mug, plant, shelf, deskLamp, textSprite, SKINS, std, clamp, lerp, rng, pick, reduced, isDark } };
   const start = () => { tick(); setInterval(tick, 900); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); };
   if (document.readyState === 'complete') setTimeout(start, 400); else addEventListener('load', () => setTimeout(start, 400));
 })();

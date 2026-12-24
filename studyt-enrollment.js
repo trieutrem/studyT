@@ -179,6 +179,7 @@
     expand.setAttribute('aria-label','Mở rộng hoặc thu nhỏ lịch');
     toolbar.append(weekControls,filter,print,expand);
     content.append(toolbar,display,legend);
+    try { localStorage.setItem('st_sched_' + (typeof me !== 'undefined' && me ? me.id : ''), JSON.stringify({ at: Date.now(), start: semesterStart, items: meetings.map(({ course, session }) => ({ name: course.name, day: session.day, from: session.from, to: session.to, weeks: session.weeks })) })); } catch {}
     function drawWeek() {
       display.replaceChildren();
       const active = scheduleFilter === 'exams' ? [] : meetings.filter(({session})=>session.weeks.includes(scheduleWeek));

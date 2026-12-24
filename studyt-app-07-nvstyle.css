@@ -1,0 +1,34 @@
+.nv{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.homebar .theme-control{display:none!important}
+.nv-hh h2{margin:0;font-size:28px}.nv-hh p{margin:4px 0 0;color:var(--muted)}
+#tkPane[data-mode=nv] .tk{display:none}#tkPane:not([data-mode=nv]) #nvBox{display:none}
+#nvBox{border:0;background:transparent}#nvBox .nv-bd{padding:0}
+html body #homeTabs button[data-p="tk"]{position:relative;padding-right:34px!important}html body #homeTabs button[data-p="tk"]::after{content:'';position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);opacity:.75;transition:transform .2s,margin .2s}html body #homeTabs button[data-p="tk"].nv-x::after{transform:rotate(-135deg);margin-top:-2px}
+@media(max-width:900px){html body #homeTabs button[data-p="tk"]{padding-right:2px!important}html body #homeTabs button[data-p="tk"]::after{right:6px;top:10px;margin-top:0;width:6px;height:6px}html body #homeTabs button[data-p="tk"].nv-x::after{margin-top:2px}}
+html body #homeTabs .nv-subs{display:none;gap:6px;flex-direction:column;padding-left:16px}html body #homeTabs .nv-subs.show{display:flex}
+html body #homeTabs .nv-subs button{padding:8px 12px!important;font-size:13.5px!important}
+@media(max-width:900px){html body #homeTabs .nv-subs{padding-left:0}}
+.nv-hd{width:100%;display:flex;align-items:center;gap:10px;padding:14px 16px;background:transparent!important;color:var(--ink)!important;border:0!important;border-radius:0!important;font-weight:800;font-size:16px;text-align:left;box-shadow:none!important}
+.nv-hd .ar{margin-left:auto;transition:transform .2s}.nv.open .nv-hd .ar{transform:rotate(180deg)}
+.nv-bd{display:none;padding:0 16px 16px;gap:14px}.nv.open .nv-bd{display:grid}
+.nv-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nv-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--bg,transparent)}
+.nv-card b{overflow-wrap:anywhere}.nv-card small{color:var(--muted)}
+.nv-tag{padding:2px 10px;border-radius:99px;background:rgba(124,58,237,.12);color:var(--primary);font-weight:700;font-size:12px}
+.nv-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.nv-cell{border:1px solid var(--line);border-top:4px solid var(--primary);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}
+.nv-cell h4{margin:0;font-size:16px}.nv-cell .sub{font-size:12.5px;color:var(--muted)}
+.nv-txt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.nv-media{display:grid;gap:8px}.nv-media img,.nv-media video{max-width:100%;border-radius:10px;border:1px solid var(--line)}
+.nv-file{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;gap:10px}
+.nv-file span{overflow-wrap:anywhere;min-width:0}
+.nv-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px}
+.nv-md{background:var(--panel);color:var(--ink);border-radius:16px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.nv-md h3{margin:0}.nv-md label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.nv-md input,.nv-md textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-weight:400}
+.nv-md textarea{min-height:140px;resize:vertical}
+.nv-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nv-msg{font-size:13px;color:#dc2626}.nv-ok{color:#16a34a}
+.nv-fab{position:fixed;right:22px;bottom:22px;z-index:9990;display:none;align-items:center;gap:8px;padding:14px 20px!important;border-radius:99px!important;border:0!important;color:#fff!important;font-weight:800;background:linear-gradient(90deg,#7c3aed,#ec4899)!important;box-shadow:0 12px 28px -6px rgba(124,58,237,.7),0 4px 10px rgba(0,0,0,.25)!important;cursor:pointer}
+.nv-fab:hover{transform:translateY(-2px)}.nv-fab svg{width:20px;height:20px}
+@media(max-width:560px){.nv-g2{grid-template-columns:1fr}.nv-fab span{display:none}.nv-fab{padding:16px!important}}

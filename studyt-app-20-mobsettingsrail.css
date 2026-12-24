@@ -1,0 +1,20 @@
+/* ===== Cài đặt: thanh dọc bên trái cả trên điện thoại / màn hình hẹp ===== */
+@media(max-width:899px){
+ html body #stPane .st{display:block}
+ html body #stPane .st::after{content:"";display:table;clear:both}
+ html body #stPane .st>*{margin-bottom:16px}
+ html body #stPane .st>:not(.st-head):not(.st-tabs){margin-left:84px}
+ html body #stPane .st-tabs{float:left;width:74px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;overflow:visible;
+  border-bottom:0;border-right:1px solid var(--line);padding:0 6px 0 0;position:sticky;top:12px;margin-bottom:0}
+ html body #stPane .st-tabs button{width:100%;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+  white-space:normal;text-align:center;line-height:1.15;font-size:calc(10.5px*var(--fz,1));padding:9px 2px;
+  border-bottom:0;border-left:0;border-radius:12px}
+ html body #stPane .st-tabs button:hover{background:color-mix(in srgb,var(--primary) 6%,transparent);border-bottom:0}
+ html body #stPane .st-tabs button.on{background:color-mix(in srgb,var(--primary) 12%,transparent);border-bottom:0;color:var(--primary)}
+ html body #stPane .st-tabs .st-ico{width:21px;height:21px}
+}
+/* Menu "Học tập": bấm lần nữa thì thu lại */
+html body nav#homeTabs.nv-fold .nv-subs{display:none!important}
+html body nav#homeTabs.nv-fold button[data-p="tk"]::after{transform:rotate(45deg)!important;margin-top:-6px!important}
+@media(max-width:900px){html body nav#homeTabs.nv-fold button[data-p="tk"]::after{margin-top:0!important}}
+@media(max-width:640px){html body nav#homeTabs.nv-fold button[data-p="tk"]::after{transform:rotate(45deg)!important;margin:0!important}}

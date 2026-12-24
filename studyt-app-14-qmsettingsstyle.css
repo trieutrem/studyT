@@ -1,0 +1,29 @@
+/* ===== Cài đặt dưới sidebar + chữ gọn hơn trên máy tính ===== */
+@media(min-width:901px){:root{--fz:.92}}
+html body #landingView>header.landing-nav{display:none!important}
+html body #landingView{padding-top:22px!important}
+html body #homeTabs{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+html body #landingView>#qmSet{position:fixed!important;left:0!important;bottom:0!important;top:auto!important;right:auto!important;width:240px;max-width:240px!important;margin:0!important;box-sizing:border-box;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));background:var(--panel);border-right:1px solid var(--line);border-top:1px solid var(--line);z-index:61;display:flex;flex-direction:column;gap:8px}
+#qmSet .brand{gap:9px}
+#qmSet .brand .logo{width:30px;height:30px;font-size:14px;border-radius:9px}
+html body #qmSet .brand h1{font-size:calc(13.5px*var(--fz))!important;margin:0}
+html body #qmSet .brand p{font-size:calc(10px*var(--fz))!important;margin:0}
+html body #qmSet #qmSetBtn{width:100%;display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;border:1.5px solid var(--line)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;font-weight:700;border-radius:12px!important;padding:10px 12px!important;font-size:calc(13px*var(--fz))!important;cursor:pointer}
+html body #qmSet #qmSetBtn:hover,html body #qmSet #qmSetBtn.on{border-color:#3b6cf6!important;background:rgba(59,108,246,.09)!important}
+#qmSet #qmSetBtn .ic{font-size:17px;width:22px;text-align:center}
+#qmPop{display:none;position:absolute;left:12px;right:12px;bottom:calc(100% - 6px);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 18px 40px -12px rgba(20,30,60,.45);min-width:230px}
+#qmPop.open{display:block}
+#qmPop h4{margin:0 0 10px;font-size:calc(13px*var(--fz));color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+html body #qmPop .homebar{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:9px!important;flex-wrap:nowrap!important;width:auto}
+html body #qmPop .homebar .pill{flex-basis:auto!important;text-align:left;white-space:normal;word-break:break-word;order:-1;background:rgba(59,108,246,.10)!important;color:var(--ink)!important}
+html body #qmPop .homebar .pill:empty{display:none!important}
+html body #qmPop .homebar .theme-control{flex-direction:column;align-items:stretch;gap:5px;width:100%}
+html body #qmPop .homebar .theme-control select{max-width:none;width:100%}
+html body #qmPop .homebar button{width:100%;flex:none;text-align:center;padding:9px 11px!important;font-size:calc(12.5px*var(--fz))!important}
+@media(max-width:900px){
+ html body #landingView>#qmSet{width:76px;max-width:76px!important;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));align-items:stretch}
+ #qmSet .brand>div:last-child{display:none}#qmSet .brand{justify-content:center}
+ html body #qmSet #qmSetBtn{flex-direction:column;gap:2px;padding:8px 2px!important;font-size:10.5px!important;justify-content:center;text-align:center}
+ html body #homeTabs{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+ #qmPop{left:84px;right:auto;bottom:10px;width:min(270px,calc(100vw - 96px))}
+}

@@ -361,9 +361,10 @@ if(isImage(f)){
 else if(f.type.startsWith('video')){const v=make('video');media=v;v.controls=true;v.playsInline=true;v.src=url;v.onloadedmetadata=()=>v.currentTime=state(id).at;v.ontimeupdate=()=>{const at=Math.floor(v.currentTime);if(active===id&&at!==state(id).at)patch(id,{at})};$('#viewer').replaceChildren(v)}
 else{
   page=Math.max(1,state(id).at);$('#viewer').replaceChildren();
-  import('./pdf-reader.js?v=47').then(({createReader})=>{
+  import('./pdf-reader.js?v=48').then(({createReader})=>{
     if(version!==openVersion)return;
-    reader=createReader($('#viewer'),url,page,t,n=>{if(page!==n){page=n;patch(id,{at:n})}},i=>{
+    reader=createReader($('#viewer'),url,page,t,n=>{if(page!==n){page=n;patch(id,{at:n})}},(i,sel)=>{
+      if(i>1){const T=parent.StudyTTools,name=files.get(id)?.name||'PDF',src={label:name+' · '+t('Trang ','Page ')+sel.page,tag:name.replace(/\.pdf$/i,'')};if(T)(i===2?T.cardFrom:T.askHere)(sel.text,src);return}
       if(i===1&&reader.shot&&attachments.length<4)attachments.push({shot:reader.shot,region:reader.region});
       tab=i;if(preview.open)preview.close();panel();$('#panel textarea')?.focus();
     });

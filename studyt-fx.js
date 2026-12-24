@@ -246,6 +246,7 @@
   }
 
   /* ---------- Bảng chọn giao diện ---------- */
+  const seg = (k, name, note, v, opts) => `<div class="st-seg" role="radiogroup" aria-label="${name}"><b>${name}</b><small>${note}</small><span>${opts.map(([id, t]) => `<button type="button" role="radio" data-seg="${k}" data-v="${id}" aria-checked="${v === id}">${t}</button>`).join('')}</span></div>`;
   function fillPop(pop) {
     const l = look(), auto = isAuto();
     pop.innerHTML = '<p class="st-pop-h">Giao diện</p><div class="st-pop-grid" role="group" aria-label="Giao diện">' +
@@ -258,6 +259,8 @@
       `<button type="button" role="switch" data-sw="auto" aria-checked="${auto}"><em class="st-swt"><b>Tự đổi theo giờ và mùa</b><small>Tối đến dùng Tối, gần Noel dùng Tuyết, gần Tết dùng Tết.</small></em><em class="st-tog"></em></button>` +
       `<button type="button" role="switch" data-sw="sound" aria-checked="${soundOn()}"><em class="st-swt"><b>Âm thanh nhỏ</b><small>Tiếng lật trang và tiếng bấm nút.</small></em><em class="st-tog"></em></button>` +
       `<button type="button" role="switch" data-sw="low" aria-checked="${low()}"><em class="st-swt"><b>Giảm hiệu ứng</b><small>Nền đứng yên, tắt làm mờ và chuyển động lặp. Hợp với máy yếu.</small></em><em class="st-tog"></em></button>` +
+      seg('gfx', 'Đồ họa 3D', 'Dùng cho nông trại, nhóm học, tiếng Anh và các phòng 3D.', window.EVPerf ? EVPerf.mode() : 'auto', [['auto', 'Tự động'], ['low', 'Nhẹ'], ['high', 'Đẹp']]) +
+      seg('net', 'Tiết kiệm dữ liệu', 'Thay cảnh 3D tự chạy bằng ảnh tĩnh. Tự động: chỉ bật khi dùng 4G hoặc mạng chậm.', window.StudyTNet ? StudyTNet.mode() : 'auto', [['auto', 'Tự động'], ['on', 'Bật'], ['off', 'Tắt']]) +
       '</div>';
   }
   function mkForm() {
@@ -298,6 +301,13 @@
         if (mk.dataset.mkDo === 'save') { put(CUSTOM_KEY, JSON.stringify({ bg: val('bg'), ac: val('ac'), sc: val('sc') })); pop.dataset.mk = '1'; choose('custom', mk); return; }
         const link = shareLink();
         (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => { msg.textContent = 'Đã chép liên kết.'; }, () => { msg.textContent = link; });
+        return;
+      }
+      const sg = e.target.closest('[data-seg]');
+      if (sg) {
+        if (sg.dataset.seg === 'gfx') { if (window.EVPerf) EVPerf.set(sg.dataset.v); try { sessionStorage.removeItem('st_real_lv'); } catch (_) {} } else if (window.StudyTNet) StudyTNet.set(sg.dataset.v);
+        sg.parentElement.querySelectorAll('[data-seg]').forEach(b => b.setAttribute('aria-checked', String(b === sg)));
+        const box = sg.closest('.st-seg'); if (!box.querySelector('.st-seg-re')) { const r = document.createElement('button'); r.type = 'button'; r.className = 'st-seg-re'; r.textContent = 'Tải lại trang để áp dụng'; r.onclick = () => location.reload(); box.append(r); }
         return;
       }
       const sw = e.target.closest('[data-sw]');

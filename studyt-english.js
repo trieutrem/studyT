@@ -119,7 +119,7 @@
   const EV = { S: () => { load(); return S; }, save, h, html, $, toast, speak, listen, award, progress, review, srsCounts, srsOf, runQuiz, shuffle, rand, norm, levelOf, xpAt, today, track, canSpeak, SR, views: {}, reg(id, def) { this.views[id] = def; }, go: null, paintBar: null, root: null, DAY, D };
   window.EV = EV;
   const NAV = [['home', '🏠', 'Tổng quan'], ['world', '🌍', 'Thế giới 3D'], ['life', '🏙️', 'Thực Anh'], ['lessons', '🎓', 'Khóa học'], ['vocab', '🔤', 'Từ vựng'], ['grammar', '🧩', 'Ngữ pháp'], ['listen', '🎧', 'Nghe'], ['speak', '🗣️', 'Nói'], ['pron', '🔬', 'Phát âm'], ['read', '📖', 'Đọc'], ['write', '✍️', 'Viết'], ['tutor', '🤖', 'Gia sư AI'], ['plan', '🗓️', 'Lộ trình'], ['quests', '🏆', 'Nhiệm vụ'], ['stats', '📊', 'Thống kê'], ['settings', '⚙️', 'Cài đặt']];
-  let cur = 'home', tickT = 0;
+  EV.NAV = NAV; let cur = 'home', tickT = 0;
   function open(view) {
     load(); ensureQuests(); ensurePlan();
     if (EV.root) { go(view || cur); return; }
@@ -303,6 +303,6 @@
     const row = h('div', 'ev-crow'); row.append(mk('📚', 'Không gian học tập', 'Sổ tay, thẻ nhớ, tập trung, học nhóm, lộ trình ôn thi…', () => { if (window.StudyTPro) window.StudyTPro.open('today'); }, 'study'), mk('🌍', 'Không gian tiếng Anh', 'Học tiếng Anh từ con số 0: thế giới 3D, từ vựng, nói, nghe, gia sư AI…', () => open(), 'english'));
     box.append(head, row); ov.append(box); ov.onclick = e => { if (e.target === ov) ov.remove(); }; ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); }); document.body.append(ov); box.querySelector('.ev-ccard').focus();
   }
-  window.StudySpaces = { choose, openEnglish: open };
+  EV.open = open; window.StudySpaces = { choose, openEnglish: open };
   EV.openLesson = openLesson;
 })();

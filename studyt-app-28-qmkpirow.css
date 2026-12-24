@@ -1,0 +1,14 @@
+/* ===== Khối số liệu (GPA, tín chỉ, hồ sơ, kế hoạch ôn…): luôn 1 hàng ngang trên mọi thiết bị, cỡ chữ co theo bề rộng ===== */
+html body .gc-kpis,html body .gc-sum{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(8px,2.4vw,30px);padding:clamp(8px,1.6vw,14px) clamp(0px,.6vw,6px) 6px;align-items:start;container-type:inline-size;overflow-x:clip}
+html body .gc-kpi{min-width:0;min-height:clamp(96px,16vw,150px);gap:clamp(2px,.6vw,5px);padding:4px 0}
+html body .gc-kpi .l{font-size:clamp(8px,2.1vw,13px);letter-spacing:clamp(0,.4vw,.07em);line-height:1.25;overflow-wrap:anywhere;hyphens:auto}
+html body .gc-kpi .v{font-size:clamp(22px,8vw,84px);max-width:100%;overflow-wrap:normal}
+html body .gc-kpi .v small{font-size:max(.28em,9px);margin-left:3px}
+html body .gc-kpi .d{font-size:clamp(9px,1.9vw,13px);line-height:1.35;overflow-wrap:anywhere}
+html body .gc-kpi:before{left:-10%;top:-8%;width:min(200px,150%);height:min(150px,130%);filter:blur(clamp(10px,2vw,20px))}
+@supports(container-type:inline-size){
+ html body .gc-kpi .l{font-size:clamp(8px,1.75cqw,13px);letter-spacing:clamp(0,.25cqw,.07em)}
+ html body .gc-kpi .v{font-size:clamp(22px,7.2cqw,84px)}
+ html body .gc-kpi .d{font-size:clamp(9px,1.6cqw,13px)}
+}
+@media(max-width:420px){html body .gc-kpi .v{text-shadow:0 1px 0 rgba(255,255,255,.3),0 4px 0 rgba(0,0,0,.07),0 8px 12px rgba(0,0,0,.18)}html body .gc-kpi .gc-prog{margin-top:4px}}

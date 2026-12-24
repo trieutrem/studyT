@@ -1,0 +1,19 @@
+/* ===== Tab dọc bên trái ===== */
+html body #homeTabs{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:240px;margin:0!important;padding:22px 12px calc(18px + env(safe-area-inset-bottom,0px))!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch;gap:8px!important;overflow-x:hidden;overflow-y:auto;background:var(--panel)!important;border:0!important;border-right:1px solid var(--line)!important;border-radius:0!important;box-shadow:6px 0 26px -14px rgba(30,48,90,.35)!important;z-index:60!important;scrollbar-width:none}
+html body #homeTabs::-webkit-scrollbar{display:none}
+html body #homeTabs button{width:100%;flex:0 0 auto!important;flex-direction:row!important;justify-content:flex-start;align-items:center;gap:12px!important;text-align:left;white-space:normal;line-height:1.2;border-radius:14px!important;padding:12px 14px!important;font-size:calc(14.5px*var(--fz,1))!important;border:1.5px solid rgba(var(--tcr,59,108,246),.28)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+html body #homeTabs button:hover{border-color:var(--tc,#3b6cf6)!important;background:rgba(var(--tcr,59,108,246),.08)!important;transform:translateX(3px)}
+html body #homeTabs button.on{background:linear-gradient(135deg,var(--tc,#3b6cf6),var(--tc2,#6d4cf5))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 3px 0 rgba(0,0,0,.2),0 10px 16px -8px var(--tc,#3b6cf6)!important;transform:none}
+html body #homeTabs .ic{flex:0 0 auto;width:30px;text-align:center;font-size:calc(19px*var(--fz,1))!important;line-height:1}
+html body #homeTabs .ic .i3d{margin:0;width:1.45em;height:1.45em}
+html body #homeTabs button>span:last-child{min-width:0}
+html body #landingView{max-width:none!important;margin:0!important;padding:30px 32px 48px calc(240px + 28px)!important}
+html body #landingView>:not(#homeTabs){max-width:1200px;margin-left:auto;margin-right:auto}
+@media(max-width:900px){
+ html body #homeTabs{width:76px;padding:14px 6px calc(14px + env(safe-area-inset-bottom,0px))!important;gap:6px!important}
+ html body #homeTabs button{flex-direction:column!important;justify-content:center;gap:3px!important;padding:9px 2px!important;font-size:10.5px!important;text-align:center;border-radius:13px!important;white-space:normal;line-height:1.15}
+ html body #homeTabs button:hover{transform:none}
+ html body #homeTabs .ic{width:auto;font-size:22px!important}
+ html body #landingView{padding:20px 16px 36px calc(76px + 14px)!important}
+}
+@media(max-width:420px){html body #landingView{padding-right:10px!important;padding-left:calc(76px + 8px)!important}}

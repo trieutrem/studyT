@@ -18,6 +18,7 @@
   const phone = matchMedia('(max-width: 700px)');
   const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
   const visible = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const svg = (d, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IC = {
     pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
@@ -50,31 +51,24 @@
 
   /** Không gian: mở danh sách ngay trong menu thay cho hộp chọn */
   let roomBusy = false;
+  const R3 = [['exam', 'Phòng thi', '<path d="M4 5h16v10H4zM9 20h6M12 15v5"/>'], ['lib', 'Thư viện 3D', '<path d="M4 4v16M9 4v16M13 5l5 15M4 20h16"/>'], ['cafe', 'Quán cà phê học đêm', '<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2.5 2.5 0 0 1 0 5h-2M9 3v3M12 3v3"/>'], ['palace', 'Cung điện ký ức', '<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>'], ['line', 'Dòng thời gian 3D', '<path d="M3 12h18"/><circle cx="7" cy="12" r="2"/><circle cx="16" cy="12" r="2"/>'], ['talk', 'Phòng thuyết trình', '<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/>']];
   function roomList() {
     const n = nav(), entry = n && $(':scope > .room-entry', n); if (!entry) return;
     if (!entry.querySelector('.st-chev')) { const c = document.createElement('span'); c.className = 'study-other-chevron st-chev'; c.setAttribute('aria-hidden', 'true'); entry.append(c); }
     let list = entry.nextElementSibling;
     if (!list || !list.classList.contains('st-room-subs')) {
       list = document.createElement('div'); list.className = 'nv-subs st-room-subs'; list.hidden = true;
-      list.innerHTML = `<button type="button" data-room="study"><span class="ic">${svg(IC.books)}</span><span>Không gian học tập</span></button><button type="button" data-room="english"><span class="ic">${svg(IC.globe)}</span><span>Không gian tiếng Anh</span></button>`;
+      list.innerHTML = `<button type="button" data-room="study"><span class="ic">${svg(IC.books)}</span><span>Không gian học tập</span></button><button type="button" data-room="english"><span class="ic">${svg(IC.globe)}</span><span>Không gian tiếng Anh</span></button>${R3.map(([id, t, d]) => `<button type="button" data-room="3d:${id}"><span class="ic">${svg(d)}</span><span>${t}</span></button>`).join('')}`;
       entry.after(list);
       list.addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b) { e.stopPropagation(); openRoom(b.dataset.room); if (phone.matches) document.body.classList.remove('st-sidebar-drawer-open'); } });
     }
     entry.classList.toggle('st-open', !list.hidden); entry.setAttribute('aria-expanded', String(!list.hidden));
   }
-  /** Mở một không gian bằng chính hộp chọn cũ (ẩn đi), để giữ nguyên cách StudyT mở nó */
+  /** Mở một không gian. Tiếng Anh chỉ tải tệp khi mở lần đầu (studyt-boost.js) */
   function openRoom(kind) {
-    const entry = $('nav#homeTabs > .room-entry'); if (!entry || roomBusy) return;
-    roomBusy = true; root.dataset.stRoom = '';
-    entry.dataset.stReplay = '1'; entry.click(); delete entry.dataset.stReplay;
-    let n = 0;
-    const pick = () => {
-      const card = $(`#ev-choose .ev-ccard.${kind}`);
-      if (card) { const run = () => { card.click(); setTimeout(() => { $('#ev-choose')?.remove(); delete root.dataset.stRoom; roomBusy = false; saveWhere(); }, 30); }; if (kind === 'english' && window.StudyTGate) window.StudyTGate('english', run); else run(); return; }
-      if (++n > 40) { delete root.dataset.stRoom; roomBusy = false; return; }
-      setTimeout(pick, 25);
-    };
-    pick();
+    if (roomBusy) return; roomBusy = true; setTimeout(() => { roomBusy = false; saveWhere(); }, 400);
+    const run = () => { if (kind.startsWith('3d:')) { if (window.StudyTTools) window.StudyTTools.room(kind.slice(3)); } else if (kind === 'english') window.StudySpaces.openEnglish(); else if (window.StudyTPro) window.StudyTPro.open('today'); };
+    if (kind === 'english' && window.StudyTGate) window.StudyTGate('english', run); else run();
   }
   document.addEventListener('click', e => {
     const entry = e.target instanceof Element && e.target.closest('nav#homeTabs > .room-entry');
@@ -209,7 +203,7 @@
       add(name, grp, () => b.click());
     }
     add('Không gian học tập', 'Không gian', () => openRoom('study'), 'so tay the nho tap trung hoc nhom');
-    add('Không gian tiếng Anh', 'Không gian', () => openRoom('english'), 'english');
+    add('Không gian tiếng Anh', 'Không gian', () => openRoom('english'), 'english'); if (window.StudyTTools) R3.forEach(([id, t]) => add(t, 'Không gian', () => openRoom('3d:' + id), 'phong 3d'));
     if (window.StudyTFx) {
       [['light', 'Sáng'], ['dark', 'Tối'], ['snow', 'Tuyết'], ['blue', 'Bản vẽ'], ['chalk', 'Bảng phấn'], ['tet', 'Tết']].forEach(([id, l]) => add('Giao diện ' + l, 'Giao diện', () => StudyTFx.setLook(id), 'theme'));
       add(root.dataset.stFx === 'low' ? 'Bật lại đủ hiệu ứng' : 'Giảm hiệu ứng', 'Giao diện', () => StudyTFx.setLow(root.dataset.stFx !== 'low'));
@@ -221,16 +215,17 @@
     if ($('.st-cmd')) return;
     const list = entries();
     const w = document.createElement('div'); w.className = 'st-cmd-wrap';
-    w.innerHTML = `<div class="st-cmd" role="dialog" aria-modal="true" aria-label="Tìm trang"><label class="st-cmd-in">${svg(IC.search)}<input type="text" placeholder="Gõ tên trang, ví dụ: kỳ thi, thời khóa biểu" aria-label="Tìm trang" autocomplete="off"><kbd>Esc</kbd></label><div class="st-cmd-list" role="listbox"></div></div>`;
+    w.innerHTML = `<div class="st-cmd" role="dialog" aria-modal="true" aria-label="Tìm trang"><label class="st-cmd-in">${svg(IC.search)}<input type="text" placeholder="Tìm trang, tài liệu, ghi chú, thẻ, câu sai" aria-label="Tìm trang" autocomplete="off"><kbd>Esc</kbd></label><div class="st-cmd-list" role="listbox"></div></div>`;
     document.body.append(w);
     const inp = w.querySelector('input'), box = w.querySelector('.st-cmd-list');
     let hits = [], at = 0;
     const draw = () => {
       const q = norm(inp.value), words = q.split(' ').filter(Boolean);
       hits = list.filter(x => words.every(t => x.key.includes(t))).slice(0, 40);
+      if (window.StudyTTools && StudyTTools.find) { try { hits = hits.concat(StudyTTools.find(inp.value)); } catch (_) {} }
       at = Math.min(at, Math.max(0, hits.length - 1));
       let g = '';
-      box.innerHTML = hits.length ? hits.map((x, i) => (x.group !== g ? `<p class="st-cmd-g">${g = x.group}</p>` : '') + `<button type="button" role="option" data-i="${i}" aria-selected="${i === at}">${x.name}</button>`).join('') : '<p class="st-cmd-none">Không thấy trang nào khớp.</p>';
+      box.innerHTML = hits.length ? hits.map((x, i) => (x.group !== g ? `<p class="st-cmd-g">${g = x.group}</p>` : '') + `<button type="button" role="option" data-i="${i}" aria-selected="${i === at}">${esc(x.name)}</button>`).join('') : '<p class="st-cmd-none">Không tìm thấy gì khớp.</p>';
       box.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
     };
     const go = i => { const x = hits[i]; close(); if (x) setTimeout(x.run, 10); };
@@ -505,9 +500,9 @@
   const bootEnd = () => { if (window.StudyTBoot) window.StudyTBoot.end(); };
   function until(ok, then, max) { const t0 = Date.now(); (function go() { if (ok() || Date.now() - t0 > max) then(ok()); else setTimeout(go, 60); })(); }
   function whereNow() {
+    const eng = $('.ev-app'); if (eng && visible(eng)) return { en: (window.EV && window.EV.cur) || 'home', y: scrollY };
     const deep = deepNow(); if (deep) return { d: deep, y: scrollY };
-    const pro = $('#stpro-shell'), ev = $('.ev-app');
-    if (ev && visible(ev)) return { en: 1, y: scrollY };
+    const pro = $('#stpro-shell');
     if (pro && visible(pro)) return { pro: $('#stpro-tabs button[aria-selected="true"]')?.dataset.tab || '', y: scrollY, by: Math.round($('#stpro-body')?.scrollTop || 0) };
     const n = nav(), on = $('#landingView .home-pane.on')?.dataset.pane || 'home';
     const btn = n && ($('.nv-subs > button.on', n) || $('.study-other-items > button.on', n) || $(':scope > button.on[data-p]', n));
@@ -536,7 +531,7 @@
       until(proOn, show, 7000); return;
     }
     if (w.d) { until(() => dataReady(w.d), ok => { if (ok) quiet(() => deepOpen(w.d)); setTimeout(back, 60); }, 8000); return; }
-    if (w.en && window.EV && EV.open) { EV.open(); setTimeout(back, 120); return; }
+    if (w.en && window.StudySpaces) { Promise.resolve(window.StudySpaces.openEnglish(typeof w.en === 'string' ? w.en : undefined)).then(() => setTimeout(back, 120)); return; }
     if (w.pro != null) { if (window.StudyTPro && window.StudyTPro.open) window.StudyTPro.open(w.pro || 'today'); else openRoom('study'); until(proOn, back, 4000); return; }
     if (w.p && w.p !== 'home') {
       const cands = $$(`button[data-p="${w.p}"], button[data-m]`, n).filter(b => b.dataset.p === w.p || b.textContent.trim() === w.t);

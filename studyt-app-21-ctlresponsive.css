@@ -1,0 +1,50 @@
+/* ===== Nút gạt kiểu iOS, co giãn theo thiết bị (đơn vị em) ===== */
+html body button.st-sw{
+ --swfs:clamp(14px,3.8vw,17px);
+ font-size:var(--swfs)!important;
+ position:relative;flex:0 0 auto;display:inline-block;
+ width:3.1em!important;height:1.85em!important;min-width:0!important;min-height:0!important;max-width:none!important;
+ padding:0!important;margin:0;border:1px solid rgba(120,134,165,.35)!important;border-radius:999px!important;
+ background:#cfd6e4!important;box-shadow:inset 0 1px 2px rgba(15,30,60,.12)!important;
+ transition:background .2s,border-color .2s;-webkit-tap-highlight-color:transparent;transform:none!important}
+html body button.st-sw i{
+ position:absolute;top:50%;left:.18em;width:1.38em;height:1.38em;margin-top:-.69em;border-radius:50%;
+ background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.08);
+ transition:transform .2s cubic-bezier(.3,.9,.3,1)}
+html body button.st-sw.on{background:var(--primary)!important;border-color:transparent!important}
+html body button.st-sw.on i{transform:translateX(1.24em)}
+html body button.st-sw:active i{width:1.6em}
+html body button.st-sw.on:active i{transform:translateX(1.02em)}
+html body button.st-sw:disabled{opacity:.5}
+/* vùng chạm lớn hơn trên điện thoại/máy tính bảng mà không làm nút phình to */
+html body button.st-sw::after{content:"";position:absolute;inset:-9px -6px}
+html[data-theme="dark"] body button.st-sw{background:#4a5568!important;border-color:rgba(255,255,255,.12)!important}
+html[data-theme="dark"] body button.st-sw.on{background:var(--primary)!important}
+@media(min-width:1400px){html body button.st-sw{--swfs:18px}}
+
+/* ===== Kích thước nút / ô nhập theo thiết bị ===== */
+button,select,input,textarea{max-width:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* cảm ứng: ô chọn lớn dễ bấm, không hiệu ứng nhấc khi hover */
+@media(pointer:coarse){
+ input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;flex:0 0 auto}
+ .option,.rubric-item,.checkline{min-height:44px}
+ html body button.st-sw,html body .st-sat{min-height:0!important}
+}
+@media(hover:none){button:hover{transform:none!important}}
+/* màn hình nhỏ: nút co theo chiều ngang, không tràn */
+@media(max-width:560px){
+ button{font-size:14px}
+ .actions,.modalbuttons,.essay-buttonrow,.essay-answer-actions{gap:8px}
+ .actions>button,.modalbuttons>button,.essay-answer-actions>button{flex:1 1 auto}
+ .modal{padding:18px;border-radius:18px}
+ .st-seg{max-width:100%}
+ .st-seg button{flex:1 1 auto;padding:9px 10px}
+ .st-row{gap:10px 14px}
+}
+@media(max-width:360px){
+ button{padding-left:12px;padding-right:12px}
+ .app{padding:10px}
+}
+/* màn hình lớn: nút và chữ thoải mái hơn một chút */
+@media(min-width:1400px){button{font-size:15px}}

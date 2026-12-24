@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>StudyT · Học không cần mạng</title><link rel="icon" href="./icons/icon-192.png"><meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#141414;--ln:#2c2c2c;--fg:#f2f2f2;--mu:#a8a8a8;--ac:#5b8cff;--ok:#5fd39b;--no:#ff8c9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 "Be Vietnam Pro",system-ui,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
+main{max-width:860px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+h1{font-size:26px;line-height:1.25;margin:0}h2{font-size:19px;margin:0 0 4px}p{margin:0}
+.net{display:inline-flex;align-items:center;gap:8px;color:var(--mu);font-size:15px}.net:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--no)}.net.on:before{background:var(--ok)}
+.mu{color:var(--mu);font-size:15px}.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:20px;margin:0 0 16px}
+button{font:inherit;font-weight:600;line-height:1.3;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--ln);background:#1d1d1d;color:var(--fg);cursor:pointer;text-align:center}
+button:hover{border-color:#555}button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}button.p{background:#2f63e0;border-color:#2f63e0;color:#fff}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.list{display:grid;gap:8px;margin-top:12px}.list button{display:flex;justify-content:space-between;gap:14px;text-align:left;font-weight:500}.list small{color:var(--mu);font-size:14px;white-space:nowrap}
+.q{font-size:20px;font-weight:600;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.a{white-space:pre-wrap;overflow-wrap:anywhere;padding-top:12px;border-top:1px solid var(--ln);margin-top:12px}
+.o{display:block;width:100%;text-align:left;font-weight:500;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.o.pick{border-color:var(--ac);background:#1b2743}.o.ok{border-color:var(--ok);background:#12301f}.o.no{border-color:var(--no);background:#3a161c}
+.big{font-size:38px;font-weight:700;line-height:1.2}iframe{width:100%;height:72dvh;border:1px solid var(--ln);border-radius:12px;background:#111;margin-top:14px}.bar{height:4px;border-radius:4px;background:#2a2a2a;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--ac)}
+.pic{position:relative;max-width:100%;display:inline-block;margin:8px 0}.pic img{display:block;max-width:100%;border-radius:8px}.pic i{position:absolute;background:#2f63e0;border:2px solid #fff;border-radius:4px}.pic i.off{background:transparent;border-color:var(--ok)}
+</style>
+</head>
+<body><main id="m"></main>
+<script>
+(() => {
+  'use strict';
+  const $ = document.getElementById('m'), ls = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, J = (s, d) => { try { return JSON.parse(s) || d; } catch (_) { return d; } };
+  const h = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; k.flat().forEach(x => { if (x != null && x !== false && x !== '') e.append(x); }); return e; };
+  const B = (t, f, c) => { const b = h('button', c, t); b.type = 'button'; b.onclick = f; return b; };
+  const uid = ls('st_off_user') || '', OK = 'st_outbox_' + uid, DAY = 864e5;
+  const box = () => J(ls(OK), []);
+  /* Kết quả ghi vào hàng chờ riêng, không đụng vào dữ liệu gốc. Khi có mạng, trang chính nhập vào rồi mới xóa hàng chờ. */
+  const put = x => { const l = box(); l.push(x); try { localStorage.setItem(OK, JSON.stringify(l)); return true; } catch (_) { alert('Bộ nhớ máy đã đầy nên chưa ghi được kết quả này.'); return false; } };
+  const ws = J(ls('studyt_pro_workspace_v1_student_u_' + uid), {}), cards = (ws.cards || []).map(c => ({ ...c }));
+  box().forEach(x => { if (x.k === 'card') { const c = cards.find(y => y.id === x.id); if (c) Object.assign(c, { reps: x.reps, lapses: x.lapses, interval: x.interval, due: x.due }); } });
+  const due = () => cards.filter(c => (typeof c.due === 'number' ? c.due : Date.parse(c.due) || 0) <= Date.now());
+  const packs = () => new Promise(ok => { let r; try { r = indexedDB.open('studyt-offline', 1); } catch (_) { ok([]); return; } r.onupgradeneeded = () => r.result.createObjectStore('packs', { keyPath: 'k' }); r.onerror = () => ok([]); r.onsuccess = () => { const q = r.result.transaction('packs').objectStore('packs').getAll(); q.onsuccess = () => ok(q.result.filter(p => p.uid === uid)); q.onerror = () => ok([]); }; });
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const head = (t, back) => { const n = h('span', 'net' + (navigator.onLine ? ' on' : ''), navigator.onLine ? 'Có mạng' : 'Đang mất mạng'); return h('header', '', h('div', '', h('h1', '', t)), back ? B('Quay lại', home) : n); };
+  const show = (...n) => { $.replaceChildren(...n); scrollTo(0, 0); };
+
+  async function home() {
+    const wait = box().length, open = B('Mở StudyT', () => { location.href = './index.html'; }, navigator.onLine ? 'p' : ''), top = head('Học không cần mạng');
+    if (!uid) { show(top, h('div', 'card', h('h2', '', 'Chưa có gì được tải về máy này'), h('p', 'mu', 'Khi có mạng, vào Không gian học tập, chọn Công cụ rồi Học không cần mạng để tải môn học về.'), h('div', 'row', open))); return; }
+    const d = due().length, ps = await packs();
+    show(top, wait ? h('p', 'mu', wait + ' kết quả đang chờ. Mở StudyT khi có mạng để đưa vào tài khoản.') : '', h('div', 'row', open), h('div', 'card', h('h2', '', 'Thẻ nhớ'), h('p', 'mu', cards.length ? d + ' thẻ đến hạn trong ' + cards.length + ' thẻ' : 'Bạn chưa có thẻ nào trên máy này.'), h('div', 'row', B('Ôn thẻ đến hạn', review, 'p'))),
+      ...ps.map(p => h('div', 'card', h('h2', '', p.title), h('p', 'mu', 'Tải ngày ' + new Date(p.at).toLocaleDateString('vi-VN')), h('div', 'list', p.ps.map(x => { const b = B('', () => quiz(x)); b.append(h('span', '', x.title), h('small', '', x.qs.length + ' câu')); b.disabled = !x.qs.length; return b; }), p.ds.map(x => { const b = B('', () => doc(x)); b.append(h('span', '', x.title), h('small', '', 'Tài liệu')); return b; })))));
+    $.querySelectorAll('.card')[0].style.marginTop = '18px'; const rb = [...$.querySelectorAll('button')].find(b => b.textContent === 'Ôn thẻ đến hạn'); if (!d) rb.disabled = true;
+  }
+
+  function pic(c) { const p = c.pic && (ws.pics || []).find(x => x.id === c.pic); if (!p || !/^data:image\//.test(p.src)) return null; const w = h('div', 'pic'), im = h('img'); im.src = p.src; im.alt = ''; w.append(im); let me = null; (p.boxes || []).forEach(b => { const i = h('i'); Object.assign(i.style, { left: b.x * 100 + '%', top: b.y * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%' }); if (b.id === c.box) me = i; else i.style.opacity = '.55'; w.append(i); }); return { w, open: () => me && me.classList.add('off') }; }
+  function review() {
+    const q = due().slice(0, 60); let i = 0;
+    const step = () => {
+      if (i >= q.length) { show(head('Ôn thẻ', 1), h('div', 'card', h('h2', '', 'Đã ôn ' + q.length + ' thẻ'), h('p', 'mu', 'Kết quả sẽ vào tài khoản khi bạn mở StudyT lúc có mạng.'), h('div', 'row', B('Về trang chính', home, 'p')))); return; }
+      const c = q[i], p = pic(c), body = h('div', 'card', h('p', 'mu', 'Thẻ ' + (i + 1) + '/' + q.length), p && p.w, h('p', 'q', c.q || '')), act = h('div', 'row');
+      const rate = r => { const at = new Date().toISOString(), x = { reps: (c.reps || 0) + 1, lapses: (c.lapses || 0) + (r === 'again' ? 1 : 0), interval: r === 'again' ? .02 : Math.max(1, Math.round((c.interval || 1) * { hard: 1.2, good: 2, easy: 2.8 }[r])) }; x.due = Date.now() + x.interval * DAY; if (!put({ k: 'card', id: c.id, r, at, ...x })) return; Object.assign(c, x); i++; step(); };
+      act.append(B('Hiện đáp án', () => { p && p.open(); body.append(h('p', 'a', c.a || '')); act.replaceChildren(B('Quên', () => rate('again')), B('Khó', () => rate('hard')), B('Nhớ', () => rate('good'), 'p'), B('Dễ', () => rate('easy'))); act.children[2].focus(); }, 'p'));
+      show(head('Ôn thẻ', 1), body, act); act.firstChild.focus();
+    }; step();
+  }
+
+  function quiz(pr) {
+    const qs = shuffle(pr.qs).slice(0, 40).map(q => { const m = shuffle(q.opts.map((_, i) => i)); return { ...q, o: m.map(i => q.opts[i]), k: q.ans.map(a => m.indexOf(a)), m }; }), t0 = Date.now(), res = []; let i = 0;
+    const step = () => {
+      if (i >= qs.length) { const ok = res.filter(r => r.ok).length; put({ k: 'quiz', sid: 'off' + t0.toString(36), pid: pr.id, title: pr.title, at: new Date().toISOString(), mins: Math.max(1, Math.round((Date.now() - t0) / 6e4)), ok, n: qs.length, items: res }); show(head(pr.title, 1), h('div', 'card', h('p', 'big', ok + '/' + qs.length), h('p', 'mu', 'Câu sai sẽ vào Sổ lỗi sai khi bạn mở StudyT lúc có mạng.'), h('div', 'row', B('Làm lại', () => quiz(pr), 'p'), B('Về trang chính', home)))); return; }
+      const q = qs[i], many = q.k.length > 1, pick = new Set(), bar = h('div', 'bar', h('i')), go = B('Kiểm tra', check, 'p'), act = h('div', 'row', go); bar.firstChild.style.width = i / qs.length * 100 + '%'; go.disabled = true;
+      const os = q.o.map((t, n) => { const b = B(t, () => { if (go.dataset.d) return; if (many) pick.has(n) ? pick.delete(n) : pick.add(n); else { pick.clear(); pick.add(n); } os.forEach((x, z) => x.classList.toggle('pick', pick.has(z))); go.disabled = !pick.size; }, 'o'); return b; });
+      const body = h('div', 'card', h('p', 'mu', 'Câu ' + (i + 1) + '/' + qs.length + (many ? ', chọn ' + q.k.length + ' đáp án' : '')), bar, h('p', 'q', q.q), os);
+      function check() { if (go.dataset.d) return; go.dataset.d = 1; const ok = pick.size === q.k.length && q.k.every(x => pick.has(x)); os.forEach((b, n) => { b.disabled = true; b.style.opacity = 1; if (q.k.includes(n)) b.classList.add('ok'); else if (pick.has(n)) b.classList.add('no'); }); const T = l => l.map(n => q.o[n]).join('; '); res.push({ id: q.id, q: q.q, ok, pick: [...pick].map(n => q.m[n]).sort((a, b) => a - b), wrong: ok ? '' : T([...pick]), right: T(q.k) }); body.append(h('p', 'a', (ok ? 'Đúng.' : 'Chưa đúng.') + (q.expl ? '\n' + q.expl : ''))); const n = B(i + 1 < qs.length ? 'Câu tiếp' : 'Xem kết quả', () => { i++; step(); }, 'p'); act.replaceChildren(n); n.focus(); }
+      show(head(pr.title, 1), body, act);
+    }; step();
+  }
+
+  /* Tài liệu hiện trong khung cách ly, không chạy mã bên trong */
+  function doc(d) { const f = h('iframe'); f.setAttribute('sandbox', ''); f.title = d.title; f.srcdoc = '<!doctype html><meta charset="utf-8"><style>body{background:#111;color:#eee;font:16px/1.7 system-ui,"Segoe UI",sans-serif;padding:18px;margin:0;overflow-wrap:anywhere}img,table,svg{max-width:100%}a{color:#8fb0ff}*{color:inherit!important;background-color:transparent!important}td,th{border:1px solid #444;padding:6px}</style>' + (d.content || ''); show(head(d.title, 1), f); }
+
+  addEventListener('online', () => { if ($.querySelector('.net')) home(); }); addEventListener('offline', () => { if ($.querySelector('.net')) home(); });
+  home();
+})();
+</script></body></html>

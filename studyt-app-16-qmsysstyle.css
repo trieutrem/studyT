@@ -1,0 +1,58 @@
+/* ---------- logo ở đầu trang Cài đặt ---------- */
+html body .st-head .st-hlogo{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin:0;animation:syFloat 4.2s ease-in-out infinite;transition:transform .25s}
+html body .st-head .st-hlogo svg{width:30px;height:30px}
+html body .st-head .st-hlogo:hover{animation:syTilt .7s ease-in-out;transform:scale(1.06)}
+.st-head h2{display:flex;align-items:center;gap:10px}
+
+/* ---------- icon động dùng chung cho mọi tab ---------- */
+.st-ico{display:inline-block;transform-origin:50% 60%;line-height:1;margin-right:7px;font-size:1.08em}
+html body .st-tabs button{display:inline-flex;align-items:center;transition:transform .18s,background .18s,border-color .18s,box-shadow .18s,color .18s}
+html body .st-tabs button:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 6px 14px -8px rgba(0,0,0,.35)}
+html body .st-tabs button:active{transform:translateY(0) scale(.97)}
+html body .st-tabs button.on{box-shadow:0 8px 16px -8px var(--primary)}
+.st-tabs button:hover .st-ico,.st-tabs button:focus-visible .st-ico{animation:var(--sy-an) .85s ease-in-out}
+.st-tabs button.on .st-ico{animation:var(--sy-an) 1.1s ease-in-out}
+.ico-look{--sy-an:syWiggle}.ico-acct{--sy-an:syBob}.ico-study{--sy-an:syPulse}.ico-notif{--sy-an:syRing}
+.ico-data{--sy-an:syDrop}.ico-priv{--sy-an:syShake}.ico-sys{--sy-an:sySpin}
+.ico-notif{transform-origin:50% 12%}
+@keyframes syWiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg) scale(1.15)}45%{transform:rotate(14deg) scale(1.15)}70%{transform:rotate(-8deg)}}
+@keyframes syBob{0%,100%{transform:translateY(0)}35%{transform:translateY(-5px) scale(1.1)}65%{transform:translateY(1px)}}
+@keyframes syPulse{0%,100%{transform:scale(1)}30%{transform:scale(1.28)}55%{transform:scale(.92)}75%{transform:scale(1.12)}}
+@keyframes syRing{0%,100%{transform:rotate(0)}15%{transform:rotate(22deg)}30%{transform:rotate(-20deg)}45%{transform:rotate(14deg)}60%{transform:rotate(-10deg)}75%{transform:rotate(5deg)}}
+@keyframes syDrop{0%,100%{transform:translateY(0)}30%{transform:translateY(5px) scaleY(.9)}60%{transform:translateY(-4px)}80%{transform:translateY(1px)}}
+@keyframes syShake{0%,100%{transform:translateX(0) rotate(0)}18%{transform:translateX(-3px) rotate(-10deg)}36%{transform:translateX(3px) rotate(10deg)}54%{transform:translateX(-2px) rotate(-6deg)}72%{transform:translateX(2px) rotate(5deg)}}
+@keyframes sySpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes syFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes syTilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}}
+/* icon ⚙️ ở thanh bên cũng cùng phong cách */
+html body #homeTabs button[data-p="st"]:hover .ic,html body #homeTabs button[data-p="st"].on .ic{animation:sySpin 1.2s ease-in-out}
+@media (prefers-reduced-motion:reduce){.st-ico,.st-hlogo,#homeTabs .ic{animation:none!important}.st-tabs button:hover{transform:none}}
+
+/* ---------- mục Hệ thống & hỗ trợ ---------- */
+#syBox{display:grid;gap:18px}
+.sy-b{display:inline-block;padding:3px 10px;border-radius:99px;font-size:calc(11.5px*var(--fz,1));font-weight:800;background:var(--line);color:var(--ink)}
+.sy-b.ok{background:var(--goodbg);color:var(--good)}.sy-b.bad{background:var(--badbg);color:var(--bad)}
+.sy-b.warn{background:#fff5dd;color:#8b5c00}html[data-theme="dark"] .sy-b.warn{background:#3a3016;color:#f5d98b}
+.sy-spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:sySpin .7s linear infinite;vertical-align:-2px}
+.sy-prev{font-weight:800;font-variant-numeric:tabular-nums;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--panel)}
+#syBox select,#syBox textarea{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 11px;font:inherit;outline:none;min-width:0;max-width:100%}
+#syBox textarea{width:100%;min-height:110px;resize:vertical;box-sizing:border-box}
+#syBox select:focus,#syBox textarea:focus,#syBox button:focus-visible,#syBox summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.sy-guide details{border-top:1px solid var(--line);padding:2px 0}
+.sy-guide summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;display:flex;align-items:center;gap:10px;font-size:calc(14px*var(--fz,1))}
+.sy-guide summary::-webkit-details-marker{display:none}
+.sy-guide summary::after{content:'▾';margin-left:auto;transition:transform .2s;color:var(--muted)}
+.sy-guide details[open] summary::after{transform:rotate(180deg)}
+.sy-guide .sy-gb{padding:0 0 14px 2px;color:var(--muted);font-size:calc(13px*var(--fz,1));line-height:1.6}
+.sy-guide .sy-gb ol,.sy-guide .sy-gb ul{margin:4px 0 0;padding-left:20px}
+.sy-fb{display:grid;gap:10px;padding:14px 0 16px;border-top:1px solid var(--line)}
+.sy-fb label.sy-chk{display:flex;gap:8px;align-items:center;font-size:calc(13px*var(--fz,1));cursor:pointer}
+.sy-list{display:grid;gap:8px;margin-top:8px}
+.sy-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:calc(13px*var(--fz,1))}
+.sy-item small{display:block;color:var(--muted);margin-top:4px}
+.sy-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:10002;padding:16px;animation:syFade .15s}
+.sy-md{background:var(--panel);color:var(--ink);border-radius:18px;max-width:660px;width:100%;max-height:86vh;overflow:auto;padding:22px 24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);animation:syPop .2s}
+.sy-md h3{margin:0 0 4px}.sy-md h4{margin:16px 0 4px;font-size:calc(14px*var(--fz,1))}
+.sy-md p,.sy-md li{font-size:calc(13px*var(--fz,1));line-height:1.65;color:var(--muted);margin:4px 0}
+.sy-md ul{padding-left:20px;margin:4px 0}.sy-md .sy-ft{display:flex;justify-content:flex-end;margin-top:16px}
+@keyframes syFade{from{opacity:0}to{opacity:1}}@keyframes syPop{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}

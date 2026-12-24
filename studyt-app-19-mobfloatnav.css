@@ -1,0 +1,51 @@
+/* ===== Thanh tab nổi, bo tròn ở dưới cùng — dùng cho MỌI thiết bị (điện thoại, máy tính bảng, máy tính) ===== */
+html body nav#homeTabs.home-tabs{
+ position:fixed!important;top:auto!important;right:auto!important;left:50%!important;
+ transform:translateX(-50%)!important;
+ bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+ width:min(460px,calc(100vw - 24px))!important;height:auto!important;margin:0!important;
+ padding:4px!important;gap:2px!important;
+ display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:stretch!important;
+ overflow:visible!important;
+ background:#17607f!important;border:0!important;border-radius:999px!important;
+ box-shadow:0 12px 28px -8px rgba(8,40,66,.6),0 2px 6px rgba(0,0,0,.18)!important;
+ z-index:60!important}
+html[data-theme="dark"] body nav#homeTabs.home-tabs{background:#134e68!important;box-shadow:0 12px 28px -8px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08)!important}
+html body nav#homeTabs.home-tabs>button{
+ position:relative;flex:1 1 0!important;min-width:0;width:auto!important;margin:0!important;
+ flex-direction:column!important;justify-content:center!important;align-items:center!important;
+ gap:1px!important;padding:5px 2px!important;
+ font-size:10px!important;line-height:1.1;text-align:center;white-space:normal;
+ border:0!important;border-radius:999px!important;
+ background:transparent!important;color:rgba(255,255,255,.78)!important;box-shadow:none!important;transform:none!important}
+html body nav#homeTabs.home-tabs>button:hover{background:rgba(255,255,255,.08)!important}
+html body nav#homeTabs.home-tabs>button.on{background:rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important}
+html body nav#homeTabs.home-tabs>button .ic{width:auto!important;font-size:19px!important}
+html body nav#homeTabs.home-tabs>button[data-p="st"]{margin:0!important}
+/* mũi tên của "Học tập" */
+html body nav#homeTabs.home-tabs>button[data-p="tk"]{padding-right:2px!important}
+html body nav#homeTabs.home-tabs>button[data-p="tk"]::after{right:calc(50% - 20px);top:6px;width:4px;height:4px;margin:0;border-width:2px;transform:rotate(-135deg)}
+html body nav#homeTabs.home-tabs>button[data-p="tk"].nv-x::after{transform:rotate(45deg);margin:0}
+/* menu con của "Học tập" bật lên phía trên thanh, căn giữa */
+html body nav#homeTabs .nv-subs{
+ position:absolute;left:50%;right:auto;bottom:calc(100% + 10px);
+ width:min(300px,100%);transform:translateX(-50%);
+ flex-direction:column;gap:2px;padding:8px!important;
+ background:#17607f;border-radius:22px;
+ box-shadow:0 12px 28px -8px rgba(8,40,66,.6),0 2px 6px rgba(0,0,0,.18)}
+html[data-theme="dark"] body nav#homeTabs .nv-subs{background:#134e68}
+html body nav#homeTabs .nv-subs button{
+ width:100%!important;flex:0 0 auto!important;flex-direction:row!important;justify-content:flex-start!important;
+ gap:12px!important;padding:11px 14px!important;font-size:14px!important;text-align:left;
+ border:0!important;border-radius:14px!important;
+ background:transparent!important;color:rgba(255,255,255,.85)!important;box-shadow:none!important;transform:none!important}
+html body nav#homeTabs .nv-subs button.on{background:rgba(255,255,255,.2)!important;color:#fff!important}
+/* chừa chỗ cho thanh nổi để nội dung không bị che (thay cho khoảng chừa của thanh dọc bên trái) */
+html body #landingView#landingView{padding:22px clamp(16px,3vw,32px) calc(84px + env(safe-area-inset-bottom,0px)) clamp(16px,3vw,32px)!important}
+/* màn hình lớn hơn điện thoại: chữ & biểu tượng rộng rãi hơn, nút "+" nổi không đè lên thanh */
+@media(min-width:641px){
+ html body nav#homeTabs.home-tabs>button{font-size:10.5px!important;padding:6px 4px!important;gap:2px!important}
+ html body nav#homeTabs.home-tabs>button .ic{font-size:20px!important}
+ html body nav#homeTabs.home-tabs>button[data-p="tk"]::after{right:calc(50% - 22px);top:7px}
+ html body .nv-fab{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+}

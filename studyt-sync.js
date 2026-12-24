@@ -10,8 +10,8 @@
   if (window.__studytSync) return;
   window.__studytSync = true;
 
-  const COLLS = { notes: 0, cards: 5000, sessions: 500, examResults: 300, trash: 200, checks: 200, audit: 300, tasks: 2000, targets: 100, journal: 1000, quizLog: 500, roadmaps: 50, mistakes: 2000, groups: 30, chats: 400, quests: 2000 };
-  const SCALARS = ['goal', 'focusMin', 'breakMin', 'autoLog', 'ambientVol', 'badges', 'pets', 'companion'];
+  const COLLS = { notes: 0, cards: 5000, sessions: 500, examResults: 300, trash: 200, checks: 200, audit: 300, tasks: 2000, targets: 100, journal: 1000, quizLog: 500, roadmaps: 50, mistakes: 2000, groups: 30, chats: 400, quests: 2000, formulas: 500, maps: 60, palaces: 30, timelines: 30, plog: 500, pics: 16 };
+  const SCALARS = ['goal', 'focusMin', 'breakMin', 'autoLog', 'ambientVol', 'badges', 'pets', 'companion', 'rests', 'tiredDay', 'calib', 'busy', 'remind'];
   const LOCAL_ONLY = ['_owner'];
   const PERSIST_DELAY = 2500, PERIODIC = 5 * 60 * 1000;
 

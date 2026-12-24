@@ -1,0 +1,23 @@
+/* ===== Cài đặt: chữ 1 hàng, mọi thiết bị, kiểu kính lỏng (liquid glass) ===== */
+html body #stPane .st-tabs button,html body #stPane .st-tabs button span{white-space:nowrap!important}
+html body #stPane .st-tabs{-webkit-backdrop-filter:blur(18px) saturate(175%);backdrop-filter:blur(18px) saturate(175%);background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.2));border:1px solid rgba(255,255,255,.7);border-radius:20px;padding:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3),0 12px 30px -14px rgba(20,30,80,.35)}
+html[data-theme="dark"] body #stPane .st-tabs{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 30px -14px rgba(0,0,0,.7)}
+html body #stPane .st-tabs button{border:1px solid transparent!important;border-radius:14px!important;background:transparent;transition:background .2s,box-shadow .2s,color .2s}
+html body #stPane .st-tabs button.on{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55))!important;color:var(--primary)!important;border-color:rgba(255,255,255,.9)!important;box-shadow:inset 0 1px 0 #fff,0 6px 16px -6px color-mix(in srgb,var(--primary) 55%,transparent)!important}
+html[data-theme="dark"] body #stPane .st-tabs button.on{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.08))!important;border-color:rgba(255,255,255,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -6px color-mix(in srgb,var(--primary) 60%,transparent)!important}
+@media(max-width:899px){
+ html body #stPane .st{display:block}
+ html body #stPane .st>:not(.st-head):not(.st-tabs){margin-left:0!important}
+ html body #stPane .st-tabs{float:none!important;width:auto!important;flex-direction:row!important;overflow-x:auto;overflow-y:hidden;position:sticky;top:8px;z-index:6;margin:0 0 16px!important;padding:6px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ html body #stPane .st-tabs::-webkit-scrollbar{display:none}
+ html body #stPane .st-tabs button{flex:0 0 auto;width:auto!important;flex-direction:row!important;justify-content:flex-start;gap:7px;padding:9px 14px!important;font-size:calc(13px*var(--fz,1))!important;text-align:left}
+}
+html body .st-seg{display:inline-flex;max-width:100%;overflow-x:auto;gap:2px;padding:3px;border-radius:14px;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);background:linear-gradient(135deg,rgba(255,255,255,.6),rgba(255,255,255,.2));border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 16px -10px rgba(20,30,80,.35);scrollbar-width:none}
+html[data-theme="dark"] body .st-seg{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,255,255,.16)}
+html body .st-seg::-webkit-scrollbar{display:none}
+html body .st-seg button{flex:0 0 auto;white-space:nowrap;padding:.5em .95em!important;font-size:clamp(12px,3.3vw,13.5px)!important;border-radius:11px!important;min-width:0!important;min-height:0!important;height:auto!important;line-height:1.25}
+html body .st-seg button.on{background:linear-gradient(180deg,var(--primary),color-mix(in srgb,var(--primary) 78%,#000))!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px -4px var(--primary)}
+html body .st-av{width:clamp(52px,14vw,76px)!important;height:clamp(52px,14vw,76px)!important;font-size:clamp(20px,6vw,30px)!important;flex:0 0 auto}
+html body .st-row{flex-wrap:wrap}
+html body .st-rc{min-width:0;max-width:100%;flex-wrap:wrap}
+@media(max-width:640px){html body .st-row{gap:10px}html body .st-rc{width:100%;justify-content:flex-start}html body .st-rc input[type=text],html body .st-rc input[type=password],html body .st-rc input[type=number]{width:100%!important;max-width:100%}}

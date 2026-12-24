@@ -43,12 +43,12 @@
   let state = null;
   async function start(host) {
     if (state) { state.resume(); return; }
-    let T; try { T = await import(THREE_URL); } catch (_) { return; }
+    if (window.StudyTNet && StudyTNet.save()) return; let T; try { T = await import(THREE_URL); } catch (_) { return; }
     const canvas = document.createElement('canvas'); canvas.className = 'sp-canvas'; canvas.tabIndex = -1; canvas.setAttribute('aria-hidden', 'true');
     host.prepend(canvas);
     let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (_) { canvas.remove(); return; }
     const small = Math.min(innerWidth, innerHeight) < 700;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75)); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75)); if (window.EVPerf) EVPerf.tune(renderer); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
     const scene = new T.Scene(); const cam = new T.PerspectiveCamera(62, innerWidth / innerHeight, .1, 3000); cam.rotation.order = 'YXZ';
     const r = rng(2026);
     const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h, c); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };

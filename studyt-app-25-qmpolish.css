@@ -1,0 +1,45 @@
+/* ===== Giao diện học thuật nhã nhặn (giấy, mực xám xanh, đồng nhạt) ===== */
+:root{--bg:#f6f8fc;--panel:#fdfcf8;--ink:#222b33;--muted:#667078;--line:#dcd8cd;--primary:#2f4858;--primary2:#22394a;--le:#7d4b4b;--academic-accent:#8c7048;--shadow:none}
+html body,html[data-theme="dark"] body,html[data-theme="dark"] body[style]{background-image:none!important}
+html body{font-family:"Be Vietnam Pro","Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif!important}
+button,input,select,textarea{font-family:inherit}
+.home-h,.subj h3,.mode-card h3,.panel h3,.brand h1,.sp-h h2{font-family:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif!important;font-weight:600!important}
+.home-h{padding-bottom:10px;border-bottom:1px solid var(--line);font-size:20px}
+html body .subj{border:1px solid var(--line)!important;border-top:3px solid var(--primary)!important;border-radius:4px!important;background:var(--panel)!important}
+html body .subj:hover{background:color-mix(in srgb,var(--panel),var(--primary) 5%)!important}
+html body .subj.resume{border-color:var(--academic-accent)!important;border-top-color:var(--academic-accent)!important;background:color-mix(in srgb,var(--panel),var(--academic-accent) 9%)!important}
+html body .subj.add{border:1px dashed var(--academic-accent)!important;color:var(--primary)!important}
+.warn{background:color-mix(in srgb,var(--panel),var(--le) 8%);border-color:color-mix(in srgb,var(--line),var(--le) 45%);color:var(--ink)}
+html body .option.picked{background:color-mix(in srgb,var(--panel),var(--primary) 8%)!important}
+html body .progress div{background:var(--academic-accent)!important}
+html body .dsh-hero{background:var(--primary)!important}
+.landing-nav .pill,.pill{border-radius:4px}
+/* tài liệu của nhóm */
+.nv-fa{display:flex;gap:14px;flex-shrink:0}.nv-fa a{font-weight:600;color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+button.nv-open[data-u]{min-height:34px;padding:4px 14px!important;border:1px solid var(--primary)!important;background:transparent!important;color:var(--primary)!important;font-weight:700;cursor:pointer}
+.nv-note{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.nvv{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.nvv-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.nvv-h b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.nvv iframe{flex:1;width:100%;border:0;background:#fff}
+.nvv-m{padding:28px 18px;color:var(--muted);font-size:14px}
+/* cổng xin phép Kế hoạch ôn */
+.cal-gate{max-width:640px;margin:18px auto}
+.cal-gate h3{margin:0 0 8px}.cal-gate p{margin:0 0 14px;color:var(--muted);line-height:1.7}
+.cal-gate .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* ===== Trình đọc tài liệu: dễ nhìn, chữ chuẩn tiếng Việt, mọi kích thước màn hình ===== */
+#docView .qa-bar,#docView .qa-pop,.qa-ttip,#docView .topbar,#docView button,#docView input,#docView select{font-family:"Be Vietnam Pro","Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+#docView .sd-art:not(:has(figure.sd-pg)){font-family:"Noto Serif","Be Vietnam Pro",Georgia,"Times New Roman",serif;font-size:calc(17px*var(--rd-scale,1));line-height:1.85;font-kerning:normal;text-rendering:optimizeLegibility;letter-spacing:0;word-spacing:0;padding:clamp(18px,4vw,44px) clamp(16px,5vw,56px);-webkit-font-smoothing:antialiased}
+html:not([data-theme="dark"]) #docView .sd-art:not(:has(figure.sd-pg)){background:var(--rd-bg,#fbf8f0);color:var(--rd-ink,#27303a);border-color:#e0dacb}
+#docView .sd-art:not(:has(figure.sd-pg)) :is(p,li,blockquote){font-size:1em;line-height:1.85;margin-top:.7em;margin-bottom:.7em}
+#docView .sd-art:not(:has(figure.sd-pg)) > :is(p,h1,h2,h3,h4,ul,ol,blockquote){max-width:74ch;margin-left:auto;margin-right:auto}
+#docView .sd-art :is(h1,h2,h3,h4){font-family:"Noto Serif","Be Vietnam Pro",Georgia,serif;line-height:1.35;font-weight:700;color:var(--primary);margin-top:1.6em;margin-bottom:.5em}
+html[data-theme="dark"] #docView .sd-art :is(h1,h2,h3,h4){color:var(--ink)}
+#docView .sd-art img{max-width:100%;height:auto}
+#docView .sd-art table{display:block;max-width:100%;overflow-x:auto}
+.rd-ctl{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:60;display:none;gap:2px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px -12px rgba(20,30,60,.4)}
+.rd-ctl.on{display:flex}
+.rd-ctl button{min-width:40px;min-height:40px;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--ink)!important;font-weight:700;cursor:pointer}
+.rd-ctl button:hover{background:var(--line)!important}
+@media(max-width:700px){#docView .sd-art:not(:has(figure.sd-pg)){font-size:calc(16px*var(--rd-scale,1));line-height:1.8}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

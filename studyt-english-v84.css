@@ -132,3 +132,18 @@ html body .evh .evh-dots i{max-width:none}
 .ev88-adv{border:1px solid rgba(54,217,255,.25)}
 .ev88-lb{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.ev88-lb li{display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.04)}.ev88-lb li.me{background:rgba(54,217,255,.12)}.ev88-lb em{font-style:normal;font-weight:800;color:#ffcf6a}.ev88-lb small{color:#ffb27a}.ev88-lb b{color:#7bf1a8}
 
+
+/* v101: Nhại giọng, Chép chính tả, Từ chuyên ngành */
+.ev-app .ev1-big{font-size:clamp(19px,2.4vw,26px);line-height:1.45;margin:6px 0;font-weight:600;color:var(--tx,inherit)}
+.ev-app .ev1-score{font-size:20px;font-weight:700;margin:14px 0 8px}
+.ev-app .ev1-range{display:grid;gap:4px;max-width:360px;font-size:14px;margin:8px 0}.ev-app .ev1-range input{width:100%;height:26px;accent-color:var(--g-acc,#477bff)}
+.ev-app .ev1-diff{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+html body .ev-app .ev1-diff button{display:grid;gap:2px;justify-items:center;min-height:0!important;padding:6px 10px!important;border:1px solid var(--ln);border-radius:8px!important;color:inherit;font:inherit;font-size:16px;cursor:pointer}
+html body .ev-app .ev1-diff .ok{background:#24c99526}html body .ev-app .ev1-diff .miss{background:#ff647c30;text-decoration:none;border-color:#ff647c88}
+.ev-app .ev1-diff span{padding:0}.ev-app .ev1-diff small{font-size:12px;color:var(--mu)}
+.ev-app .ev1-ladder{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.ev-app .ev1-ladder span{flex:1 1 70px;text-align:center;padding:8px 6px;border-radius:8px;border:1px solid var(--ln);font-size:14px;color:var(--mu)}
+.ev-app .ev1-ladder .done{background:#24c99526}.ev-app .ev1-ladder .on{background:var(--g-acc,#477bff);border-color:transparent;color:#fff;font-weight:700}
+.ev-app .ev1-term{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}.ev-app .ev1-term>div{flex:1;min-width:0;display:grid;gap:2px}.ev-app .ev1-term b{font-size:17px}.ev-app .ev1-term small,.ev-app .ev1-term em{color:var(--mu);font-size:13.5px;font-style:normal;overflow-wrap:anywhere}.ev-app .ev1-term>input{width:20px;height:20px;margin-top:3px;flex:none}
+.ev-app .ev1-find{width:100%;max-width:420px;min-height:42px;padding:8px 12px;border:1px solid var(--ln);border-radius:8px;background:transparent;color:inherit;font:inherit;box-sizing:border-box}
+.ev-app .ev-card audio{width:100%;max-width:420px;height:40px}
+html body .ev-app .st1-src .stn-seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}html body .ev-app .st1-src .stn-seg button{border-radius:8px!important}html body .ev-app .st1-src .stn-seg button.on{background:#1d5bd1;border-color:transparent;color:#fff}

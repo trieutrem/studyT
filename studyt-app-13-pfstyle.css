@@ -1,0 +1,44 @@
+.pf{display:grid;gap:26px}
+.pf-h{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.pf-h h2{margin:0;font-size:28px}.pf-h p{margin:4px 0 0;color:var(--muted);max-width:640px}
+.pf-acts{display:flex;gap:10px;flex-wrap:wrap}
+html body .pf-cta{background:linear-gradient(90deg,#3b6cf6,#8b5cf6)!important;color:#fff!important;border:0!important;font-weight:800;border-radius:14px!important;padding:12px 22px!important;box-shadow:0 10px 22px -8px rgba(99,102,241,.7)!important;transition:transform .15s}
+html body .pf-cta:hover{transform:translateY(-2px)!important}
+.pf-id{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 16px 36px -22px rgba(60,60,140,.45)}
+.pf-av.has-img{background:#111;overflow:hidden}.pf-av.has-img img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.pf-av{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;color:#fff;background:linear-gradient(135deg,#3b6cf6,#ec4899);box-shadow:0 10px 18px -8px rgba(99,102,241,.7);flex:0 0 auto}
+.pf-id .tx{flex:1;min-width:220px}
+.pf-id h3{margin:0;font-size:24px}
+.pf-id .hl{color:var(--primary);font-weight:700;margin-top:2px}
+.pf-id .ab{color:var(--muted);margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pf-flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+html body .pf-flt button.pf-ch{padding:7px 14px!important;border-radius:99px!important;font-size:13px;font-weight:700;background:transparent!important;color:var(--muted)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html body .pf-flt button.pf-ch.on{background:var(--ink)!important;color:var(--panel)!important;border-color:var(--ink)!important}
+.pf-flt input[type=search]{padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);min-width:170px}
+.pf-sk{display:flex;flex-wrap:wrap;gap:8px}
+.pf-tag{font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:99px;background:rgba(99,102,241,.12);color:#4f46e5}
+html[data-theme="dark"] .pf-tag{color:#a5b4fc}
+.pf-sem{display:grid;gap:12px}
+.pf-sem>h3{margin:0;font-size:20px;display:flex;align-items:center;gap:12px}
+.pf-sem>h3:after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent)}
+.pf-sem>h3 small{font-weight:600;color:var(--muted);font-size:13px;order:2}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.pf-c{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px 24px;overflow:hidden;box-shadow:0 12px 26px -20px rgba(40,60,120,.5);display:grid;gap:8px;align-content:start}
+.pf-c:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--c)}
+.pf-c .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pf-c .t{font-weight:800;font-size:16.5px;overflow-wrap:anywhere}
+.pf-kind{font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;color:var(--c);border:1px solid var(--c);white-space:nowrap}
+.pf-c .m{font-size:12.5px;color:var(--muted)}
+.pf-c .d{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pf-c .ln a{font-size:12.5px;margin-right:10px}
+.pf-c .sc{font-weight:900;color:var(--c)}
+.pf-c .ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+html body .pf-c .ac button{padding:6px 12px!important;font-size:12px}
+.pf-auto{font-size:11px;font-weight:700;color:var(--muted)}
+.pf-star{color:#f59e0b;font-weight:900}
+.pf-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-form .w{grid-column:1/-1}
+.pf-form label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.pf-form input,.pf-form select,.pf-form textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-weight:400}
+.pf-modal{width:min(680px,100%)!important;max-height:92vh;overflow:auto}
+@media(max-width:560px){.pf-form{grid-template-columns:1fr}.pf-h h2{font-size:23px}.pf-grid{grid-template-columns:1fr}}
