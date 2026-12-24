@@ -1,3 +1,9 @@
+# StudyT v104 — Sửa menu Không gian, trang Công cụ có màu
+
+- Mở nhóm Học tập không còn tự mở nhóm Không gian. Hai nhóm đóng mở riêng nhau.
+- Trang Công cụ: mỗi công cụ một biểu tượng màu, thẻ cao bằng nhau, hàng nào cũng đầy. Màn rộng dùng gần hết bề ngang.
+- Xếp lại nhóm: Câu biến thể sang Với AI; Nhập thẻ từ tệp, Tờ ôn một trang, Học không cần mạng, Sao lưu nằm chung Tài liệu và dữ liệu.
+
 # StudyT v103 — Phòng thi toàn màn hình, bảng trắng nhóm, nhập thẻ, tờ ôn
 
 Cần làm trên Supabase: chạy supabase/migrations/20261225010000_v103.sql sau tệp v101. Chưa chạy thì web vẫn dùng được, riêng trang Học viên cần để ý báo thiếu.

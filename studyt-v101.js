@@ -154,26 +154,27 @@
   }
 
   /* ---------- Danh sách công cụ ---------- */
+  /* v104: mỗi nhóm bốn công cụ để hàng nào cũng đầy. Cột cuối là màu của biểu tượng */
   const TOOLS = [
-    ['quick', 'Ôn nhanh 5 phút', 'Thẻ đến hạn, câu từng sai và một câu tự giải thích', 'learn', '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', 'Luyện'],
-    ['mix', 'Trộn dạng bài', 'Lấy câu xen kẽ từ nhiều chương', 'learn', '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>', 'Luyện'],
-    ['variant', 'Câu biến thể', 'Cùng dạng với câu bạn làm sai, đổi số và đổi tình huống', 'ai', '<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M14 7h3a3 3 0 0 1 3 3M10 17H7a3 3 0 0 1-3-3"/>', 'Luyện'],
-    ['steps', 'Bài giải bớt dần', 'Mỗi lần làm lại tự giải thêm một bước, tới khi giải được cả bài', 'more', '<path d="M4 20h4v-4h4v-4h4V8h4V4"/>', 'Luyện'],
-    ['import', 'Nhập thẻ từ Quizlet, Anki, Excel', 'Dán danh sách hoặc thả tệp, xem trước rồi mới lưu', 'more', '<path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>', 'Ghi nhớ'],
-    ['occl', 'Thẻ che hình', 'Che nhãn trên sơ đồ rồi tự nhớ lại', 'learn', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h5v3H7zM14 13h4v3h-4z"/>', 'Ghi nhớ'],
-    ['formula', 'Sổ công thức', 'Ý nghĩa từng ký hiệu và ví dụ thay số', 'learn', '<path d="M18 5H8l5 7-5 7h10"/>', 'Ghi nhớ'],
-    ['sheet', 'Tờ ôn một trang', 'Gom công thức, câu hay sai và ý chính lên một trang A4 để in', 'more', '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 15.5h7M9 8.5h3"/>', 'Ghi nhớ'],
-    ['mind', 'Sơ đồ tư duy', 'Dựng từ một chương, kéo thả để sửa', 'ai', '<circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M9.7 10 5.5 6.4M14.3 10l4.2-3.6M9.8 14l-3.6 3.6M14.2 14l3.6 3.6"/>', 'Ghi nhớ'],
-    ['compare', 'So sánh hai khái niệm', 'Bảng giống và khác, kèm mẹo phân biệt', 'ai', '<path d="M12 3v18M5 8h4M5 12h4M5 16h4M15 8h4M15 12h4M15 16h4"/>', 'Ghi nhớ'],
-    ['hand', 'Chữa bài viết tay', 'Chụp bài làm, AI chỉ ra bước sai và gợi ý trước', 'ai', '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 'Với AI'],
-    ['teach', 'Giảng lại cho AI', 'AI đóng vai bạn cùng lớp và hỏi ngược lại', 'ai', '<path d="M4 5h16v10H9l-5 4z"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.6-.9 1.2"/>', 'Với AI'],
-    ['listen', 'Biến tài liệu thành bài nghe', 'Tóm tắt thành hội thoại và đọc thành tiếng', 'ai', '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/>', 'Với AI'],
-    ['lab', 'Phòng thí nghiệm', 'Kéo tham số, xem đồ thị và mạch điện đổi theo', 'learn', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/>', 'Với bạn bè và thử nghiệm'],
-    ['duel', 'Đấu câu hỏi', 'Hai đến bốn người trả lời cùng lúc', 'learn', '<path d="M5 4l9 9M4 9l5-5M19 4l-9 9M20 9l-5-5M7 14l-3 3 3 3 3-3M17 14l3 3-3 3-3-3"/>', 'Với bạn bè và thử nghiệm'],
-    ['deck', 'Chia sẻ bộ thẻ', 'Gửi mã cho bạn, mỗi người có lịch ôn riêng', 'learn', '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4"/>', 'Với bạn bè và thử nghiệm'],
-    ['grade', 'Điểm cần đạt', 'Nhập điểm quá trình, xem cuối kỳ cần mấy điểm để được B+ hay A', 'more', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'Luyện'],
-    ['offline', 'Học không cần mạng', 'Tải môn về máy để luyện khi mất mạng', 'learn', '<path d="M12 4v11M8 11l4 4 4-4M4 20h16"/>', 'Dữ liệu'],
-    ['backup', 'Sao lưu dữ liệu học', 'Xuất ra tệp, nhập lại trên máy khác', 'learn', '<path d="M4 7c0-2 4-3 8-3s8 1 8 3-4 3-8 3-8-1-8-3zM4 7v10c0 2 4 3 8 3s8-1 8-3V7M4 12c0 2 4 3 8 3s8-1 8-3"/>', 'Dữ liệu']
+    ['quick', 'Ôn nhanh 5 phút', 'Thẻ đến hạn, câu từng sai, một câu tự giải thích', 'learn', '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', 'Luyện', '#e0592a'],
+    ['mix', 'Trộn dạng bài', 'Lấy câu xen kẽ từ nhiều chương', 'learn', '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>', 'Luyện', '#7a4fd6'],
+    ['steps', 'Bài giải bớt dần', 'Mỗi lần làm lại, tự giải thêm một bước', 'more', '<path d="M4 20h4v-4h4v-4h4V8h4V4"/>', 'Luyện', '#0f8a6d'],
+    ['grade', 'Điểm cần đạt', 'Cuối kỳ cần mấy điểm để được B+ hay A', 'more', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'Luyện', '#2a6fdb'],
+    ['occl', 'Thẻ che hình', 'Che nhãn trên sơ đồ rồi tự nhớ lại', 'learn', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h5v3H7zM14 13h4v3h-4z"/>', 'Ghi nhớ', '#0b84a5'],
+    ['formula', 'Sổ công thức', 'Ý nghĩa từng ký hiệu và ví dụ thay số', 'learn', '<path d="M18 5H8l5 7-5 7h10"/>', 'Ghi nhớ', '#c2361f'],
+    ['mind', 'Sơ đồ tư duy', 'Dựng từ một chương, kéo thả để sửa', 'ai', '<circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M9.7 10 5.5 6.4M14.3 10l4.2-3.6M9.8 14l-3.6 3.6M14.2 14l3.6 3.6"/>', 'Ghi nhớ', '#b0419b'],
+    ['compare', 'So sánh hai khái niệm', 'Bảng giống và khác, kèm mẹo phân biệt', 'ai', '<path d="M12 3v18M5 8h4M5 12h4M5 16h4M15 8h4M15 12h4M15 16h4"/>', 'Ghi nhớ', '#4f5bd5'],
+    ['variant', 'Câu biến thể', 'Giống câu bạn làm sai, đổi số và tình huống', 'ai', '<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M14 7h3a3 3 0 0 1 3 3M10 17H7a3 3 0 0 1-3-3"/>', 'Với AI', '#6a4be0'],
+    ['hand', 'Chữa bài viết tay', 'Chụp bài làm, AI chỉ ra bước sai và gợi ý trước', 'ai', '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 'Với AI', '#c77700'],
+    ['teach', 'Giảng lại cho AI', 'AI đóng vai bạn cùng lớp và hỏi ngược lại', 'ai', '<path d="M4 5h16v10H9l-5 4z"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.6-.9 1.2"/>', 'Với AI', '#13805a'],
+    ['listen', 'Tài liệu thành bài nghe', 'Tóm tắt thành hội thoại và đọc thành tiếng', 'ai', '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/>', 'Với AI', '#d23b6b'],
+    ['import', 'Nhập thẻ từ tệp', 'Từ Quizlet, Anki, Excel, xem trước rồi lưu', 'more', '<path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>', 'Tài liệu và dữ liệu', '#1f7ae0'],
+    ['sheet', 'Tờ ôn một trang', 'Công thức, câu hay sai gom vào một trang A4', 'more', '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 15.5h7M9 8.5h3"/>', 'Tài liệu và dữ liệu', '#b8560f'],
+    ['offline', 'Học không cần mạng', 'Tải môn về máy để luyện khi mất mạng', 'learn', '<path d="M12 4v11M8 11l4 4 4-4M4 20h16"/>', 'Tài liệu và dữ liệu', '#0d8577'],
+    ['backup', 'Sao lưu dữ liệu học', 'Xuất ra tệp, nhập lại trên máy khác', 'learn', '<path d="M4 7c0-2 4-3 8-3s8 1 8 3-4 3-8 3-8-1-8-3zM4 7v10c0 2 4 3 8 3s8-1 8-3V7M4 12c0 2 4 3 8 3s8-1 8-3"/>', 'Tài liệu và dữ liệu', '#5b6b86'],
+    ['lab', 'Phòng thí nghiệm', 'Kéo tham số, xem đồ thị và mạch điện đổi theo', 'learn', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/>', 'Với bạn bè và thử nghiệm', '#118a4e'],
+    ['duel', 'Đấu câu hỏi', 'Hai đến bốn người trả lời cùng lúc', 'learn', '<path d="M5 4l9 9M4 9l5-5M19 4l-9 9M20 9l-5-5M7 14l-3 3 3 3 3-3M17 14l3 3-3 3-3-3"/>', 'Với bạn bè và thử nghiệm', '#d13a3a'],
+    ['deck', 'Chia sẻ bộ thẻ', 'Gửi mã cho bạn, mỗi người có lịch ôn riêng', 'learn', '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4"/>', 'Với bạn bè và thử nghiệm', '#2f66cc']
   ];
   const FILES = { learn: './studyt-tools-learn.js?v=2', ai: './studyt-tools-ai.js?v=1', rooms: './studyt-rooms3d.js?v=2', more: './studyt-tools-more.js?v=1' }, loading = {}, defs = {};
   function need(f) { return loading[f] || (loading[f] = new Promise((ok, bad) => { const s = h('script'); s.src = FILES[f]; s.onload = ok; s.onerror = () => { s.remove(); delete loading[f]; bad(new Error('Chưa tải được phần này. Kiểm tra mạng rồi thử lại.')); }; document.head.append(s); })); }
@@ -188,7 +189,7 @@
   }
   function hub() {
     const g = {}; TOOLS.forEach(t => { (g[t[5]] = g[t[5]] || []).push(t); });
-    pane.replaceChildren(...Object.entries(g).map(([k, l]) => h('section', 'st1-group', h('h3', '', k), h('div', 'st1-grid', l.map(t => { const ic = h('span', 'st1-ic'), b = h('button', 'st1-tool', ic, h('span', '', h('b', '', t[1]), h('small', '', t[2]))); ic.innerHTML = svg(t[4], 22); b.type = 'button'; b.onclick = () => show(t[0]); return b; })))));
+    pane.replaceChildren(...Object.entries(g).map(([k, l]) => h('section', 'st1-group', h('h3', '', k), h('div', 'st1-grid st1-tools' + (l.length % 2 ? ' is-odd' : ''), l.map(t => { const ic = h('span', 'st1-ic'), b = h('button', 'st1-tool', ic, h('span', '', h('b', '', t[1]), h('small', '', t[2]))); ic.innerHTML = svg(t[4], 24); ic.style.setProperty('--tc', t[6]); b.type = 'button'; b.onclick = () => show(t[0]); return b; })))));
   }
   function open(id, arg) { const go = () => { if (!pane) return; if (E().active() !== 'tools') { now = id; try { sessionStorage.setItem('st_tool', id || ''); } catch (_) {} keep = true; P().open('tools'); } setTimeout(() => show(id, arg), 0); }; if (pane) go(); else ready.then(go); }
   let keep = false;

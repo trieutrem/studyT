@@ -45,7 +45,8 @@ html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs :is(.nv-
 html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs :is(.nv-subs,.study-other-items) > button .ic svg{width:16px!important;height:16px!important}
 html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs :is(.nv-subs,.study-other-items) > button:hover:not(.on){color:var(--m-side-hi,#111)!important;background:var(--m-side-h,#eef3ff)!important}
 html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs .st-room-subs:not([hidden]){display:grid!important}
-.st-room-subs[hidden]{display:none!important}
+/* v104: mở nhóm Học tập (nv-open) từng bật luôn danh sách Không gian đang đóng, nên luật ẩn phải mạnh hơn */
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs .st-room-subs[hidden]{display:none!important}
 html[data-theme] body nav#homeTabs#homeTabs.home-tabs > button.st-grp::after{display:none!important;content:none!important}
 html[data-theme] body nav#homeTabs .st-chev{margin-left:auto;flex:none}
 html[data-theme] body nav#homeTabs :is(.st-grp,.room-entry,.study-other-toggle) .study-other-chevron{transition:transform .2s}
