@@ -1460,7 +1460,7 @@
     const closePage = () => { if (!isOpen()) return; if (hashTab() && history.state && history.state.stn) history.back(); else { origClose(); leavePage(); if (hashTab()) history.replaceState(null, '', location.pathname + location.search); } };
     P.close = closePage;
     if (closeBtn) { const nb = closeBtn.cloneNode(true); closeBtn.replaceWith(nb); nb.addEventListener('click', closePage); }
-    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !e.defaultPrevented && !document.querySelector('dialog[open],.gw-modal')) { e.stopImmediatePropagation(); closePage(); } }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !e.defaultPrevented && !document.querySelector('dialog[open],.gw-modal,.st3d-life')) { e.stopImmediatePropagation(); closePage(); } }, true);
     addEventListener('popstate', () => {
       const t = hashTab();
       if (t && document.body.classList.contains('authed')) { if (!isOpen() || E.active() !== t) P.open(t); }

@@ -29,7 +29,7 @@ function makeFrame(){
    save:list=>{if(!mine())return;pro().ext.live().chats=list;pro().ext.persist()},
    watch:fn=>{pro()?.ext.onRender(()=>{if(frame.isConnected)fn()})}
  };
- frame.src='study-room.html?v=97';
+ frame.src='study-room.html?v=98';
  return frame;
 }
 window.StudyTRoom={makeFrame};

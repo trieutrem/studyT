@@ -1,3 +1,16 @@
+# StudyT v99 — Người 3D dễ thương hơn, vào Không gian mượt hơn, Phòng AI dễ đọc
+
+- Thêm studyt-v99.js, studyt-v99.css, study-room-v99.css; gói studyt-models-p.bin dựng lại (phải đưa lên cùng).
+- Người trong các cảnh học dựng lại: đầu tròn, mắt to có mí chớp, miệng cười và mở khi nói, tóc chia lọn có vân sợi, vai và cổ gọn hơn.
+- Trang năm học, môn, chương, tài liệu, làm bài dùng đúng nền của giao diện đang chọn, không còn mảng tím xanh.
+- Vào Không gian học tập và Không gian tiếng Anh: màu giao diện nở ra từ nút vừa bấm rồi nội dung trượt vào. Tắt khi bật Giảm hiệu ứng.
+- Thanh bên trong Không gian thu gọn còn cột biểu tượng, rê chuột thì mở tạm, có mấu ở mép như menu ngoài.
+- Mấu thu gọn dính liền thanh, không tách ra khi rê chuột.
+- Thanh chọn Cây, Bướm, Ếch, Muỗi, Bọ rùa thu lại còn con đang nuôi, rê chuột hoặc chạm thì mở đủ.
+- Nhật ký hiện lại biểu tượng cảm xúc cũ. Icon màu ở thẻ thống kê, tính năng, tiêu đề, khung trống.
+- Phòng AI: bảng hội thoại, chữ trả lời, bảng, ô nhập làm lại cho dễ đọc ở mọi giao diện.
+- Sửa: mở Cài đặt không còn hiện kèm danh sách Học tập; bấm Esc trong hộp Vòng đời không còn đóng cả Không gian; thẻ đồng hồ không che người ở trang Tập trung.
+
 # StudyT v98 — Tải lại đứng yên chỗ đang xem, mô hình 3D chân thật, thẻ gọn khi rê chuột
 
 - Thêm studyt-v98.js, studyt-v98.css, studyt-real3d.js, studyt-animals3d.js, studyt-people3d.js và ba gói hình dựng sẵn studyt-models-a.bin, studyt-models-p.bin, studyt-models-l.bin (phải đưa lên cùng).

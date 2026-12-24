@@ -1,0 +1,161 @@
+/* StudyT v99: nền các trang môn học, mấu thu gọn, thanh bên trong Không gian, chuyển cảnh, icon màu. Nạp sau studyt-v98.css. */
+
+/* ---------- 1. Trang năm học, môn, chương, tài liệu, làm bài: nền theo giao diện ---------- */
+html[data-theme] body .app.app.app{background:transparent!important;background-image:none!important}
+html[data-theme] body .app.app.app > .topbar{background:var(--m-card)!important;background-image:none!important;border:1px solid var(--m-border)!important;box-shadow:none!important;color:var(--m-fg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme] body .app.app.app > .topbar :is(h1,h2){color:var(--m-fg)!important}
+html[data-theme] body .app.app.app > .topbar p{color:var(--m-mfg)!important}
+html[data-theme] body .app.app.app > .topbar .logo{color:var(--m-pri)!important;background:transparent!important;box-shadow:none!important}
+html[data-theme] body #docView.app.app > .topbar{position:sticky}
+html[data-theme] body .app.app.app :is(button.nav-home,.homebar button){background:var(--m-card)!important;color:var(--m-fg)!important}
+
+/* ---------- 2. Mấu thu gọn: một phần của thanh bên, cùng nền, không viền phía giáp thanh ---------- */
+html body .st-sidetab.st-sidetab.st-sidetab{width:20px!important;height:52px!important;margin-top:-26px!important;border:1px solid var(--m-side-line,#e4e7ec)!important;border-left:0!important;border-radius:0 12px 12px 0!important;background:var(--m-navy,#fff)!important;color:var(--m-side,#374151)!important;box-shadow:none!important;transition:color .18s!important;translate:none!important;scale:none!important;rotate:none!important;outline-offset:-3px}
+html body .st-sidetab.st-sidetab.st-sidetab:hover{background:var(--m-navy,#fff)!important;color:var(--m-side-hi,#111)!important}
+html body .st-sidetab.st-sidetab.st-sidetab svg{width:16px;height:16px;transition:transform .2s cubic-bezier(.2,.8,.25,1)}
+html body .st-sidetab.st-sidetab.st-sidetab:hover svg{transform:scale(1.28)}
+html[data-st-look="chalk"] body .st-sidetab.st-sidetab.st-sidetab{background:#2e1b0f!important}
+@media (min-width:701px){html[data-theme] body.authed.st-sidebar-collapsed nav#homeTabs#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs.st-peek{width:270px!important}}
+
+/* Mở Cài đặt thì danh sách Học tập không còn hiện chung */
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs.settings-mode > :is(.nv-subs,.study-other,.academic-nav,.study-admin-learning,.study-admin-learning-items){display:none!important}
+
+/* Thanh cuộn của hai thanh bên: mảnh, theo màu thanh, chỉ hiện khi rê chuột */
+html[data-theme] body :is(nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs,#stpro-app.stn-app .stn-side){scrollbar-width:thin!important;scrollbar-color:transparent transparent!important}
+html[data-theme] body :is(nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs,#stpro-app.stn-app .stn-side):is(:hover,:focus-within){scrollbar-color:color-mix(in srgb,var(--m-side) 45%,transparent) transparent!important}
+
+/* ---------- 3. Thanh bên trong Không gian học tập ---------- */
+html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side :is(.stn-brand strong,.stn-lvtext b){color:var(--m-side-hi)!important}
+html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side :is(.stn-lvtext span,.stn-brand small,.stn-autobak,.stn-autobak span){color:var(--m-side-m)!important}
+html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side .stn-linkbtn{color:var(--m-side)!important}
+html[data-st-look] body #stpro-app#stpro-app.stn-app .stn-side .stn-lvbar{background:rgb(255 255 255 / .2)!important}
+html[data-st-look] body #stpro-app#stpro-app.stn-app .stn-side .stn-lvbar i{background:var(--st-on)!important}
+html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side #stpro-tabs button{position:relative;transform:none!important}
+html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side #stpro-tabs button::before{display:none!important}
+.st-sidetab-in{display:none!important}
+@media (min-width:901px){
+  html body #stpro-app#stpro-app.stn-app .stn-menu{display:none!important}
+  html body #stpro-app#stpro-app.stn-app > .st-sidetab.st-sidetab.st-sidetab-in{display:grid!important;position:absolute!important;top:50%!important;z-index:31!important}
+  html body #stpro-app#stpro-app.stn-app.stn-zen > .st-sidetab-in{display:none!important}
+  html body #stpro-app#stpro-app.stn-app .stn-side{position:relative;z-index:30;width:272px;box-sizing:border-box;overflow-x:hidden!important;transition:width .28s cubic-bezier(.2,.8,.25,1),box-shadow .28s!important}
+  html body #stpro-shell #stpro-app#stpro-app.stn-app{transition:grid-template-columns .28s cubic-bezier(.2,.8,.25,1)}
+  html body #stpro-shell #stpro-app#stpro-app.stn-app.stn-collapsed{grid-template-columns:68px minmax(0,1fr)!important}
+  html body #stpro-app#stpro-app.stn-app.stn-collapsed .stn-side{visibility:visible!important;padding:18px 12px!important;border-right:1px solid var(--m-side-line)!important;overflow-y:auto!important;width:68px}
+  html body #stpro-app#stpro-app.stn-app.stn-collapsed .stn-side.st-peek-side{width:272px;padding:18px 14px!important;box-shadow:18px 0 40px -14px rgb(0 0 0 / .4)!important}
+  .stn-side :is(.stn-brand,.stn-level,.stn-autobak,.stn-group,.stn-lb){white-space:nowrap}
+  .stn-side .stn-autobak{white-space:normal}
+  .stn-collapsed .stn-side:not(.st-peek-side) :is(.stn-brand > div,.stn-lb,.stn-autobak){display:none!important}
+  .stn-collapsed .stn-side:not(.st-peek-side) .stn-brand{padding:0!important;justify-content:center}
+  html[data-theme] body #stpro-app#stpro-app.stn-collapsed .stn-side:not(.st-peek-side) .stn-level{padding:7px 4px!important;gap:5px;align-items:center;width:44px;overflow:hidden}
+  .stn-collapsed .stn-side:not(.st-peek-side) .stn-lvtext span{display:none!important}
+  .stn-collapsed .stn-side:not(.st-peek-side) .stn-lvtext b{font-size:11.5px!important}
+  .stn-collapsed .stn-side:not(.st-peek-side) .stn-lvbar{width:100%}
+  .stn-collapsed .stn-side:not(.st-peek-side) .stn-group{height:1px;margin:7px 8px!important;padding:0!important;overflow:hidden;font-size:0!important;background:var(--m-side-line)}
+  .stn-collapsed .stn-side:not(.st-peek-side) .stn-group:first-child{display:none}
+  html body #stpro-app#stpro-app.stn-collapsed .stn-side:not(.st-peek-side) #stpro-tabs button{display:grid!important;place-items:center;width:44px!important;min-width:0!important;height:44px!important;padding:0!important}
+  .stn-collapsed .stn-side:not(.st-peek-side) .stn-badge{position:absolute;top:2px;right:1px;min-width:16px!important;height:16px!important;padding:0 4px!important;font-size:10px!important;line-height:16px!important}
+}
+
+/* ---------- 4. Thanh chọn bạn đồng hành: chỉ còn con đang nuôi, rê chuột hoặc chạm là mở đủ ---------- */
+html body .gw-pick.gw-pick{flex-wrap:nowrap!important;gap:0!important;transition:background .2s}
+html body .gw-pick.gw-pick button{overflow:visible;white-space:nowrap;transition:max-width .34s cubic-bezier(.2,.8,.25,1),padding .34s cubic-bezier(.2,.8,.25,1),opacity .22s,background .15s,color .15s!important;max-width:150px}
+html body .gw-pick.gw-pick .gw-plb{display:inline-block;overflow:hidden;max-width:90px;transition:max-width .34s cubic-bezier(.2,.8,.25,1),opacity .2s}
+html body .gw-pick.gw-pick:not(:hover):not(:focus-within) button:not(.on){max-width:0;padding-left:0!important;padding-right:0!important;opacity:0;pointer-events:none;overflow:hidden}
+html body .gw-pick.gw-pick:not(:hover):not(:focus-within) button.on{background:transparent!important;gap:0;padding:5px!important}
+html body .gw-pick.gw-pick:not(:hover):not(:focus-within) button.on .gw-plb{max-width:0;opacity:0}
+@media (max-width:900px){html body .gw-pick.gw-pick button{padding:7px 9px}html body .gw-pick.gw-pick{left:auto!important}}
+
+/* ---------- 5. Nhật ký: biểu tượng cảm xúc như cũ ---------- */
+.stn-moods button > span,.stn-jmood{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif!important;line-height:1.25}
+.stn-jmood{font-size:24px!important}
+
+/* ---------- 6. Icon màu trong nội dung ---------- */
+.st-ci99{width:auto!important;height:auto!important;display:inline-grid;place-items:center;flex:none;vertical-align:-.24em;background:none!important;box-shadow:none!important;filter:none!important}
+.st-ci99 > svg.st-ci{max-width:none!important;max-height:none!important;width:1.35em;height:1.35em;display:block;overflow:visible}
+html[data-theme] body #landingView#landingView .stux-stat-icon .st-ci99 > svg.st-ci{width:42px!important;height:42px!important}
+html[data-theme] body #landingView#landingView .stux-feature-img .st-ci99 > svg.st-ci{width:52px!important;height:52px!important}
+html[data-theme] body #landingView#landingView .stux-section-heading .st-ci99 > svg.st-ci{width:26px!important;height:26px!important}
+.stpro-empty .st-ci99 > svg.st-ci,.gc-empty .st-ci99 > svg.st-ci{width:1.7em;height:1.7em}
+.topbar .logo .st-ci99 > svg.st-ci{width:40px;height:40px}
+html body .topbar .logo:has(.st-ci99){background:none!important;box-shadow:none!important}
+.stux-stat-card:hover .st-ci,.stux-feature-card:hover .st-ci{animation:st-ci99 .5s cubic-bezier(.2,.8,.25,1)}
+@keyframes st-ci99{40%{transform:translateY(-4px) rotate(-6deg) scale(1.08)}}
+
+/* ---------- 7. Chuyển cảnh vào không gian ---------- */
+.st-gate{position:fixed;inset:0;z-index:2147482000;overflow:hidden;pointer-events:auto;contain:strict}
+.st-gate > i{position:absolute;left:var(--x);top:var(--y);width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);border-radius:50%;background:var(--m-bg,#000);transform:scale(0);animation:st-gate-in .46s cubic-bezier(.45,.05,.25,1) forwards;will-change:transform}
+.st-gate > div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--m-fg,#fff);opacity:0;animation:st-gate-ten .34s .2s cubic-bezier(.2,.8,.25,1) forwards}
+.st-gate svg.st-ci{width:84px;height:84px;overflow:visible}
+.st-gate b{font:700 22px/1.3 "Be Vietnam Pro",system-ui,sans-serif}
+.st-gate span{width:148px;height:4px;border-radius:9px;background:color-mix(in srgb,var(--m-pri,#5b8cff) 22%,transparent);overflow:hidden}
+.st-gate u{display:block;width:45%;height:100%;border-radius:9px;background:var(--m-pri,#5b8cff);animation:st-gate-chay .9s ease-in-out infinite}
+.st-gate.out{pointer-events:none;animation:st-gate-ra .46s cubic-bezier(.4,0,.2,1) forwards}
+.st-gate.out > div{animation:st-gate-tan .24s ease-in forwards}
+@keyframes st-gate-in{to{transform:scale(1)}}
+@keyframes st-gate-ten{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes st-gate-tan{from{opacity:1;transform:none}to{opacity:0;transform:scale(1.12)}}
+@keyframes st-gate-chay{from{transform:translateX(-110%)}to{transform:translateX(340%)}}
+@keyframes st-gate-ra{to{opacity:0}}
+html[data-st-enter] body #stpro-shell #stpro-app#stpro-app.stn-app{animation:none!important}
+html[data-st-enter="study"] #stpro-app .stn-side{animation:st-vao-trai .55s .1s cubic-bezier(.2,.8,.25,1) both}
+html[data-st-enter="study"] #stpro-head{animation:st-vao-tren .5s .16s cubic-bezier(.2,.8,.25,1) both}
+html[data-st-enter="study"] #stpro-body{animation:st-vao-duoi .6s .2s cubic-bezier(.2,.8,.25,1) both}
+html body #stpro-app .st-sidetab-in{opacity:1;transition:opacity .2s}html[data-st-enter] body #stpro-app#stpro-app .st-sidetab.st-sidetab.st-sidetab-in{opacity:0}
+@keyframes st-vao-trai{from{opacity:0;transform:translateX(-34px)}}
+@keyframes st-vao-tren{from{opacity:0;transform:translateY(-16px)}}
+@keyframes st-vao-duoi{from{opacity:0;transform:translateY(26px)}}
+#stpro-shell.st-leave{animation:st-roi .26s cubic-bezier(.4,0,.7,.2) forwards}
+@keyframes st-roi{to{opacity:0;transform:scale(1.015)}}
+html[data-st-fx="low"] .st-gate{display:none!important}
+@media (prefers-reduced-motion:reduce){.st-gate{display:none!important}}
+
+/* ---------- 8. Khung Phòng AI ---------- */
+@media (min-width:701px){html body #stpro-app .stn-room{border:1px solid var(--m-border)!important;border-radius:16px!important;overflow:hidden}}
+
+/* ---------- 9. Trang chủ: vòng tiến độ, chữ và chấm chú thích theo màu giao diện ---------- */
+html[data-theme] body #landingView#landingView .stux-progress-ring{background:conic-gradient(var(--m-pri) var(--stux-angle),var(--m-sec) 0)!important;filter:none!important}
+html[data-theme] body #landingView#landingView .stux-progress-ring > div{background:var(--m-card)!important}
+html[data-theme] body #landingView#landingView .stux-progress-ring strong{color:var(--m-fg)!important}
+html[data-theme] body #landingView#landingView .stux-progress-ring small{color:var(--m-mfg)!important}
+html[data-theme] body #landingView#landingView .stux-progress-legend i{background:var(--m-pri)!important}
+html[data-theme] body #landingView#landingView .stux-progress-legend i.muted{background:var(--m-input)!important}
+html[data-theme] body #landingView#landingView .stux-quote > span:first-child{color:var(--m-pri)!important}
+html[data-theme] body #landingView#landingView .stux-stat-card small{color:var(--m-mfg)!important}
+
+/* ---------- 10. Trang môn: nút lọc và thẻ môn theo màu giao diện ---------- */
+html[data-theme] body #pfView#pfView .pf-sub button.on{background:var(--m-sec)!important;color:var(--m-pri)!important}
+html[data-theme] body #pfView#pfView .pf-sub button :is(i){background:var(--m-muted)!important;color:var(--m-fg)!important}
+html[data-theme] body .app.app .topbar .logo::before,html[data-theme] body .app.app .topbar .logo::after{display:none!important}
+html[data-theme] body .app.app .topbar .logo .st-ci{opacity:1!important;filter:none!important}
+
+/* ---------- 11. Tập trung: thẻ đồng hồ gọn lại để thấy người đang học ---------- */
+@media (min-width:901px){html body #stpro-app#stpro-app:not(.stn-zen) .stn-focuscard.st3d-on .stn-fc-timer{width:min(420px,100%)!important;justify-self:start}}
+
+/* ---------- 12. Chữ phụ trên thẻ môn ở giao diện sáng ---------- */
+html[data-theme="light"] body .app.app .subj > span:not(.i3d){color:#4b5874!important}
+html[data-theme] body .modal label.field > span{color:var(--m-mfg)!important}
+
+/* ---------- 13. Tuyết, Bản vẽ, Bảng phấn: các khung còn xám trung tính đổi sang màu thẻ của giao diện ---------- */
+html[data-st-look] body :is(.st-row,.pf-id,.gc-nav,.gc-card,.st-card,.study-mail-heading):not(#x):not(#x){background:var(--m-card)!important;border-color:var(--m-border)!important}
+html[data-st-look] body .st-card :is(.st-row,.st-card):not(#x):not(#x){background:var(--m-muted)!important}
+html[data-st-look] body .gc-empty:not(#x):not(#x){background:var(--m-muted)!important;border-color:var(--m-border)!important;color:var(--m-mfg)!important}
+html[data-theme] body .st-seg button.on:not(#x):not(#x),html[data-theme] body .qa-ttip .qa-tbtn.pri:not(#x):not(#x){background:var(--m-pri)!important;color:var(--m-pri-fg)!important}
+html[data-theme] body .qa-ttip .qa-tbtn:not(.pri):not(#x):not(#x){color:var(--m-fg)!important;border-color:var(--m-border)!important}
+html[data-theme] body :is(label.checkline,label.field) > span:not(#x){color:var(--m-fg)!important}
+html[data-theme] body #pfView#pfView#pfView .pf-sub button.on{color:var(--m-fg)!important}
+html[data-theme] body .stn-side .stn-logo.stn-avatar{text-shadow:0 1px 3px rgb(0 0 0 / .55)}
+html[data-theme] body #landingView#landingView .tk-header-actions > button:not(.ghost){background:var(--m-pri)!important;color:var(--m-pri-fg)!important;border:1px solid transparent!important}
+html[data-theme] body #landingView#landingView .tk-header-actions > button:not(.ghost):hover{background:var(--m-pri-h)!important}
+
+/* ---------- 14. Trang quản trị: menu, khung chào, thẻ Admin theo giao diện ---------- */
+html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs :is(.study-admin-learning-toggle,.study-admin-learning-items > button:not(.on)),html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs :is(.study-admin-learning-toggle,.study-admin-learning-items > button:not(.on)) *{color:var(--m-side)!important}
+html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs .study-admin-learning-items > button.on{background:var(--st-on)!important}
+html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs .study-admin-learning-items > button.on *{color:var(--st-on-fg)!important}
+html body nav#homeTabs#homeTabs.home-tabs > svg{order:5}
+html[data-st-look] body #stux-dashboard#stux-dashboard .stux-hero:not(.stfarm-on){background:radial-gradient(ellipse at 80% 60%,color-mix(in srgb,var(--m-pri) 20%,var(--m-card)),transparent 62%),var(--m-card)!important;border:1px solid var(--m-border)!important}
+html[data-st-look] body #stux-dashboard#stux-dashboard .stux-hero:not(.stfarm-on) :is(h1,h1 *){color:var(--m-fg)!important}
+html[data-st-look] body #stux-dashboard#stux-dashboard .stux-hero:not(.stfarm-on) .stux-hero-copy > p{color:var(--m-mfg)!important}
+html[data-theme] body #stux-dashboard#stux-dashboard .stux-banner:not(.stfarm-on) :is(strong,p){color:var(--m-fg)!important}
+html[data-theme] body #stux-dashboard#stux-dashboard .stux-banner:not(.stfarm-on) strong > span{color:var(--m-link,var(--m-pri))!important}
+html[data-st-look="snow"] body #stux-dashboard#stux-dashboard :is(.stux-banner:not(.stfarm-on) strong > span,.stux-quote > span){color:color-mix(in srgb,var(--m-pri) 45%,var(--m-fg))!important}
+@media (max-width:640px){html body .gw-pick.gw-pick:is(:hover,:focus-within) button{padding:7px 10px!important;gap:0!important}html body .gw-pick.gw-pick:is(:hover,:focus-within) button:not(.on) .gw-plb{max-width:0;opacity:0}html body .gw-pick.gw-pick:is(:hover,:focus-within) button.on{gap:6px!important}}

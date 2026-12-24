@@ -1,0 +1,57 @@
+/* StudyT v99: Phòng AI dễ đọc hơn. Nạp sau study-room-v97.css, dùng cùng bộ biến --rm-*. */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+/* Bảng hội thoại: nhóm không còn khung trắng, chữ theo màu của thanh */
+html.rm #drawer#drawer .sidebar-group{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--rm-side)!important;padding:0!important;margin:18px 0 0!important}
+html.rm #drawer#drawer .sidebar-group:first-child:not(:has(.conversation-row)){display:none}
+html.rm #drawer#drawer .sidebar-group h3{color:var(--rm-side-m)!important;font:600 12.5px/1.4 "Be Vietnam Pro",system-ui,sans-serif!important;margin:0 0 6px!important;padding:0 12px}
+html.rm #drawer#drawer .sidebar-group small{display:block;color:var(--rm-side-m)!important;font-size:13.5px;padding:4px 12px 6px}
+html.rm #drawer#drawer{padding:14px 12px!important;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--rm-side) 40%,transparent) transparent}
+html.rm #drawer#drawer .drawer-bar h2{font-size:16px;color:var(--rm-side-hi)!important;margin:0}
+html.rm #drawer#drawer #new-chat{justify-content:center;font-weight:650;color:var(--rm-side-hi)!important;background:var(--rm-side-h)!important;border-radius:10px!important}
+html.rm #drawer#drawer #new-chat:hover{filter:brightness(1.12)}
+html.rm #drawer#drawer .conversation-row{margin:2px 0}
+html.rm #drawer#drawer .conversation-row > button{font-size:14.5px;line-height:1.45;min-height:42px;border-radius:10px!important;color:var(--rm-side)!important}
+html.rm #drawer#drawer .conversation-row > button[aria-current=true]{background:var(--rm-side-h)!important;color:var(--rm-side-hi)!important;box-shadow:inset 3px 0 0 var(--rm-side-hi)}
+html.rm #drawer#drawer .conversation-row summary{color:var(--rm-side)!important}
+html.rm #drawer#drawer #chat-search{border-radius:10px!important;min-height:40px;padding:8px 12px}
+html.rm #drawer#drawer #chat-search::placeholder{color:var(--rm-side-m)!important;opacity:1}
+html.rm #drawer#drawer .conversation-actions{background:var(--rm-card)!important}
+html.rm #drawer#drawer .conversation-actions :is(button,button span){color:var(--rm-fg)!important}
+
+/* Vùng đọc: một cột vừa mắt, chữ lớn, dòng thoáng */
+html.rm main{max-width:none!important;padding:10px clamp(14px,3vw,32px) 18px!important}
+html.rm #panel{width:min(100%,840px);margin-inline:auto}
+html.rm .chat-turn{margin:0 0 30px}
+html.rm .chat-question{font-size:15.5px;line-height:1.6;padding:11px 16px;max-width:min(86%,620px)}
+html.rm .chat-reply{font-size:16px;line-height:1.75;color:var(--rm-fg)!important;padding:0!important}
+html.rm .chat-reply :is(h2,h3,h4){color:var(--rm-fg)!important;line-height:1.4;margin:20px 0 8px}
+html.rm .chat-reply h3{font-size:18px}
+html.rm .chat-reply :is(ul,ol){padding-left:24px;margin:8px 0}.rm .chat-reply li{margin:4px 0}
+html.rm .chat-reply code:not(.code-block code){background:var(--rm-sec);border-radius:5px;padding:1px 6px;font-size:.92em}
+html.rm .chat-table table{width:100%;font-size:15px}
+html.rm .chat-table th{background:var(--rm-sec)!important}html.rm .chat-table :is(th,td){padding:9px 12px}
+html.rm .code-block{border-radius:12px}html.rm .code-block pre{color:var(--rm-fg);font-size:14px;line-height:1.6;padding:14px}
+html.rm .chat-turn > button,html.rm .chat-reply > button,html.rm .chat-sources button{color:var(--rm-fg)!important;border-radius:9px!important}
+html.rm .web-references a{color:var(--rm-fg)!important}
+html.rm #panel [role=status]{color:var(--rm-mfg)}
+html.rm h1,html.rm h2,html.rm h3{font-family:"Be Vietnam Pro",system-ui,sans-serif}
+
+/* Ô nhập: to, viền rõ, nút gửi nổi */
+html.rm #study-chat .tutor-composer{padding:8px 10px!important;border:1.5px solid var(--rm-input)!important;border-radius:18px!important;transition:border-color .15s}
+html.rm #study-chat .tutor-composer:focus-within{border-color:var(--rm-pri)!important}
+html.rm .tutor-composer textarea{font-size:16px;line-height:24px;min-height:44px;padding:10px 6px}
+html.rm :is(.tutor-mic,.tutor-send,.tutor-actions summary){width:42px;height:42px}
+html.rm .tutor-send{border-radius:12px!important}
+html.rm .composer-popup{padding:6px;width:min(290px,80vw)}
+html.rm .composer-popup button{font-size:14.5px!important;min-height:42px;gap:11px}
+html.rm{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--rm-mfg) 55%,transparent) transparent}
+@media(max-width:700px){html.rm .chat-reply{font-size:15.5px}html.rm main{padding-inline:12px!important}}
+
+/* Trong Không gian: bảng hội thoại là một tấm riêng cùng màu thẻ, không lẫn với thanh mục bên trái */
+html.rm.in-workspace #drawer#drawer{--rm-side:var(--rm-fg);--rm-side-hi:var(--rm-fg);--rm-side-m:var(--rm-mfg);--rm-side-h:var(--rm-sec);--rm-side-line:var(--rm-border);background:var(--rm-card)!important}
+html.rm.in-workspace #drawer#drawer #new-chat{background:var(--rm-pri)!important;color:var(--rm-pri-fg)!important;border-color:transparent!important}
+html.rm.in-workspace #drawer#drawer .conversation-row > button[aria-current=true]{box-shadow:inset 3px 0 0 var(--rm-pri)}
+html.rm.in-workspace #study-chat{padding-block:8px 0!important}
+html.rm.in-workspace #panel{min-height:calc(100dvh - 104px)!important}
+html.rm .tutor-composer textarea:placeholder-shown{height:44px!important}
+html.rm .tutor-composer textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

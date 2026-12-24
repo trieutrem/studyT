@@ -136,7 +136,7 @@
     let v; const turn = ++reveals; wash?.cancel(); wash = null; // bấm liên tiếp thì lượt sau thay lượt trước
     try {
       // Tắt chuyển màu trong lúc đổi, nếu không nút bấm giữ màu cũ một lúc
-      v = document.startViewTransition(() => { const still = document.createElement('style'); still.textContent = '*,*::before,*::after{transition:none!important}'; document.head.append(still); change(); void getComputedStyle(document.body).color; return new Promise(done => setTimeout(() => { still.remove(); done(); })); });
+      v = document.startViewTransition(() => { const still = document.createElement('style'); still.textContent = '*,*::before,*::after{transition:none!important}'; document.head.append(still); change(); void document.body.offsetHeight; return new Promise(done => setTimeout(() => { still.remove(); done(); })); });
     } catch (_) { delete root.dataset.stVt; change(); return; }
     v.ready.then(() => {
       if (turn !== reveals) return;

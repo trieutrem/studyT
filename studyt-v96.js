@@ -70,7 +70,7 @@
     let n = 0;
     const pick = () => {
       const card = $(`#ev-choose .ev-ccard.${kind}`);
-      if (card) { card.click(); setTimeout(() => { $('#ev-choose')?.remove(); delete root.dataset.stRoom; roomBusy = false; saveWhere(); }, 30); return; }
+      if (card) { const run = () => { card.click(); setTimeout(() => { $('#ev-choose')?.remove(); delete root.dataset.stRoom; roomBusy = false; saveWhere(); }, 30); }; if (kind === 'english' && window.StudyTGate) window.StudyTGate('english', run); else run(); return; }
       if (++n > 40) { delete root.dataset.stRoom; roomBusy = false; return; }
       setTimeout(pick, 25);
     };
@@ -93,13 +93,16 @@
     const n = nav(), old = $('#study-sidebar-toggle'); if (!n || !old) return;
     if (!tab) {
       tab = document.createElement('button'); tab.type = 'button'; tab.className = 'st-sidetab';
-      tab.addEventListener('click', () => { n.classList.remove('st-peek'); old.click(); paintTab(); setTimeout(placeTab, 320); });
+      tab.addEventListener('click', () => { n.classList.remove('st-peek'); old.click(); paintTab(); follow(); });
       document.body.append(tab);
-      n.addEventListener('mouseenter', () => { if (document.body.classList.contains('st-sidebar-collapsed') && !phone.matches) { n.classList.add('st-peek'); paintTab(); placeTab(); } });
-      n.addEventListener('mouseleave', () => { n.classList.remove('st-peek'); paintTab(); placeTab(); });
+      /* v99: mấu dính liền mép menu. Rê từ menu sang mấu thì menu vẫn mở, không co lại giữa chừng */
+      const shut = () => { if (n.matches(':hover') || tab.matches(':hover')) return; n.classList.remove('st-peek'); paintTab(); follow(); };
+      n.addEventListener('mouseenter', () => { if (document.body.classList.contains('st-sidebar-collapsed') && !phone.matches) { n.classList.add('st-peek'); paintTab(); follow(); } });
+      n.addEventListener('mouseleave', () => setTimeout(shut, 60));
+      tab.addEventListener('mouseleave', () => setTimeout(shut, 60));
       n.addEventListener('transitionend', placeTab);
       addEventListener('resize', placeTab);
-      new MutationObserver(() => { paintTab(); placeTab(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(() => { paintTab(); follow(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
     paintTab(); placeTab();
   }
@@ -112,12 +115,15 @@
     tab.dataset.at = at;
     tab.innerHTML = svg(IC[at], 16); tab.title = l; tab.setAttribute('aria-label', l); tab.setAttribute('aria-expanded', String(!slim));
   }
+  /** Trong lúc menu đang co giãn thì từng khung hình đặt mấu đúng vào mép menu */
+  let folEnd = 0, folOn = 0;
+  function follow() { folEnd = performance.now() + 420; placeTab(); if (folOn) return; const step = () => { placeTab(); folOn = performance.now() < folEnd ? requestAnimationFrame(step) : 0; }; folOn = requestAnimationFrame(step); }
   function placeTab() {
     const n = nav(); if (!tab || !n) return;
     const r = n.getBoundingClientRect();
     const show = document.body.classList.contains('authed') && !phone.matches && r.width > 0 && visible(n);
     tab.hidden = !show;
-    if (show) tab.style.left = Math.round(r.right - 1) + 'px';
+    if (show) tab.style.left = (r.right - 1).toFixed(2) + 'px';
   }
 
   /* ================= Bản điện thoại ================= */
@@ -252,7 +258,7 @@
   document.addEventListener('click', e => {
     if (morphReplay || !(e.target instanceof Element)) return;
     const btn = e.target.closest('#stux-dashboard [data-stux-action]');
-    if (!btn || btn.dataset.stuxAction === 'theme' || !document.startViewTransition || calm()) return;
+    if (!btn || btn.dataset.stuxAction === 'theme' || btn.dataset.stuxAction === 'pro' || !document.startViewTransition || calm()) return;
     const card = btn.closest('.stux-glass-card,.stux-stat-card,.stst-card,.stux-progress-card,.stux-task') || btn;
     const before = $('#landingView .home-pane.on');
     e.preventDefault(); e.stopImmediatePropagation();

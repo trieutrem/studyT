@@ -1,60 +1,101 @@
-/* StudyT People 3D (v98): người trong các cảnh học bài, tỉ lệ cơ thể thật.
-   Mặt, tóc, tay, quần áo đều là lưới liền khối dựng bằng StudyTReal; khung khớp giữ nguyên như bản cũ
+/* StudyT People 3D (v99): người trong các cảnh học bài, kiểu nhân vật hoạt hình tự nhiên.
+   Đầu tròn, mắt to có mí, mũi nhỏ, miệng cười mở được, tóc chia lọn có vân sợi. Khung khớp giữ nguyên như bản cũ
    để các tư thế gõ máy, viết, giơ tay, vỗ tay trong studyt-scenes3d.js dùng lại được. */
 (() => {
   'use strict';
   const R = window.StudyTReal; if (!R || window.StudyTPeople) return;
 
   /* ---------- đầu ---------- */
+  const EX = .0395, EY = .1465, EZ = .0615, ER = .0268, MY = .0885;
   const headParts = f => [
-    { e: [0, .168, -.014], r: [.0765, .09, .097], k: 0 },
-    { e: [0, .112, .02], r: [f ? .058 : .061, .072, .064], k: .035 },
-    { e: [0, .052, .056], r: [f ? .018 : .024, .017, .019], k: .034 },
-    { a: [.05, .075, .0], b: [.018, .05, .045], r: [f ? .015 : .019, .014], k: .03, m: 1 },
-    { e: [.037, .104, .052], r: [.023, .021, .02], k: .03, m: 1 },
-    { a: [.012, .153, .077], b: [.048, .151, .06], r: [.0085, .007], k: .018, m: 1 },
-    { e: [.0318, .1335, .0935], r: [.0215, .0145, .0185], k: .012, m: 1, sub: 1 },
-    { a: [0, .143, .078], b: [0, .108, f ? .0985 : .101], r: [.0065, .0098], k: .014 },
-    { e: [.0098, .1035, .0905], r: [.0072, .0062, .0085], k: .006, m: 1 },
-    { e: [.006, .0975, .0965], r: [.0032, .003, .0042], k: .002, m: 1, sub: 1, c: 0x6a2a20 },
-    { a: [-.0165, .0765, .0765], b: [.0165, .0765, .0765], r: [.0042, .0042], k: .009 },
-    { e: [.0058, .0778, .0805], r: [.0112, .0038, .005], k: .006, m: 1 },
-    { e: [0, .0697, .0786], r: [.0148, .0047, .0058], k: .008 },
-    { a: [0, -.03, -.022], b: [0, .06, -.016], r: [.047, .044], k: .034 }
+    { e: [0, .168, -.01], r: [.0985, .098, .1], k: 0 },
+    { e: [0, .108, .016], r: [f ? .08 : .084, .068, .0755], k: .05 },
+    { e: [0, .066, .046], r: [f ? .034 : .042, .024, .03], k: .05 },
+    { e: [.046, .105, .054], r: [.028, .025, .0255], k: .035, m: 1 },
+    { e: [EX, EY, .093], r: [.0258, .0236, .021], k: .012, m: 1, sub: 1 },
+    { a: [0, .143, .085], b: [0, .1215, .0975], r: [.0045, .006], k: .02 },
+    { e: [0, .1185, .0995], r: [.0092, .0074, .0092], k: .01 },
+    { e: [.0072, .1168, .0945], r: [.0052, .0046, .0062], k: .008, m: 1 },
+    { a: [-.012, MY - .0085, .083], b: [.012, MY - .0085, .083], r: [.0052, .0052], k: .014 },
+    { a: [0, -.03, -.022], b: [0, .06, -.016], r: [.043, .04], k: .03 }
   ];
   const headPaint = (x, y, z, nx, ny, nz, c) => {
-    const ax = Math.abs(x);
-    // môi
-    const u = ax / .0215, top = .0812 - ax * .16 - (ax < .004 ? (.004 - ax) * .35 : 0), bot = .0655 + ax * .3; if (u < 1 && z > .066) { const s = Math.min(1, Math.max(0, (top - y) / .0018)) * Math.min(1, Math.max(0, (y - bot) / .0022)) * Math.min(1, (1 - u) * 5); c[0] *= 1 - .1 * s; c[1] *= 1 - .4 * s; c[2] *= 1 - .36 * s; }
-    // má, mũi, tai ửng nhẹ
-    const g = (a, b, d, r) => Math.exp(-((ax - a) ** 2 + (y - b) ** 2 + (z - d) ** 2) / (r * r)); const b = Math.min(1, g(.042, .102, .07, .02) * .6 + g(0, .104, .108, .012) * .5); c[1] *= 1 - .16 * b; c[2] *= 1 - .15 * b;
-    // quầng quanh mắt
-    const e = g(.0315, .1345, .078, .016); c[0] *= 1 - .1 * e; c[1] *= 1 - .17 * e; c[2] *= 1 - .17 * e;
+    const ax = Math.abs(x), g = (a, b, d, r) => Math.exp(-((ax - a) ** 2 + (y - b) ** 2 + (z - d) ** 2) / (r * r));
+    // môi hồng nhẹ quanh đường cười
+    const u = ax / .024, mid = MY - .002 + u * u * .008; if (u < 1.05 && z > .06) { const s = Math.exp(-(((y - mid + .0015) / .0052) ** 2)) * Math.min(1, (1.05 - u) * 4); c[1] *= 1 - .3 * s; c[2] *= 1 - .24 * s; }
+    // má hồng, chóp mũi, vành tai
+    const b = Math.min(1, g(.054, .108, .072, .021) * .95 + g(0, .117, .111, .011) * .45); c[1] *= 1 - .2 * b; c[2] *= 1 - .17 * b;
+    const e = g(EX, EY, .08, .024); c[1] *= 1 - .06 * e; c[2] *= 1 - .05 * e;
   };
-  const earParts = [{ e: [0, 0, 0], r: [.006, .031, .0185], k: 0, rot: [-.18, 0, 0] }, { e: [.0045, .003, .002], r: [.005, .02, .011], sub: 1, k: .004, rot: [-.18, 0, 0], c: 0xd99a86 }, { e: [.001, -.024, .006], r: [.0055, .0085, .0075], k: .006 }, { e: [.003, -.004, .014], r: [.004, .006, .004], k: .004 }];
+  const earParts = [{ e: [0, 0, 0], r: [.0065, .029, .0185], k: 0, rot: [-.18, 0, 0] }, { e: [.0052, .003, .002], r: [.005, .0185, .0105], sub: 1, k: .006, rot: [-.18, 0, 0], c: 0xe8a898 }, { e: [.001, -.022, .006], r: [.0058, .0088, .0078], k: .007 }];
 
-  /* ---------- tóc ---------- */
-  const hairBase = [
-    { e: [0, .181, -.02], r: [.0865, .0905, .1035], k: 0 }, { e: [0, .11, -.058], r: [.068, .062, .056], k: .03 },
-    { e: [0, .112, .103], r: [.071, .088, .078], k: .014, sub: 1 }, { e: [.092, .098, .008], r: [.03, .036, .028], k: .012, m: 1, sub: 1 }
+  /* ---------- tóc: mũ tóc ôm sọ, khoét chỗ mặt, rồi thêm lọn mái, lọn bên, phần sau ---------- */
+  const cap = (h = 0) => [
+    { e: [0, .181 + h, -.018], r: [.1075, .1015, .1115], k: 0 }, { e: [0, .118, -.05], r: [.0895, .072, .073], k: .04 },
+    { e: [0, .12, .115], r: [.0875, .098, .098], k: .018, sub: 1 }, { e: [.112, .098, .02], r: [.034, .036, .034], k: .014, m: 1, sub: 1 }
   ];
-  const strand = (x, y, z) => .5 + .5 * Math.sin(Math.atan2(x, z + .02) * 38 + y * 14);
+  const lock = (a, m, b, r) => [{ a: [a[0], a[1] - .016, a[2]], b: [m[0] * .98, m[1] - .007, m[2] - .002], r: [r[0] * .9, r[1] * .86], k: .03 }, { a: [m[0] * .98, m[1] - .007, m[2] - .002], b, r: [r[1] * .86, r[2] * .8], k: .013 }];
+  const side = (z = .03) => [{ a: [.095, .195, z], b: [.0975, .137, z + .004], r: [.011, .0035], k: .02, m: 1 }];
   const HAIR = {
-    short: [...hairBase, { a: [-.02, .24, .02], b: [.054, .203, .072], r: [.026, .012], k: .02 }, { a: [-.01, .242, .03], b: [.018, .204, .086], r: [.026, .011], k: .018 }, { a: [-.02, .242, .03], b: [-.022, .207, .085], r: [.024, .01], k: .018 }, { a: [-.03, .24, .015], b: [-.057, .203, .066], r: [.024, .01], k: .018 }, { a: [.076, .19, .03], b: [.0745, .135, .027], r: [.012, .006], k: .014, m: 1 }, { a: [.03, .24, -.05], b: [.05, .225, -.09], r: [.022, .012], k: .02 }],
-    long: [...hairBase, { a: [.01, .242, .03], b: [.066, .188, .064], r: [.02, .013], k: .02 }, { a: [.01, .242, .03], b: [-.066, .188, .064], r: [.02, .013], k: .02 }, { a: [.07, .19, .036], b: [.079, .08, .022], r: [.02, .024], k: .025, m: 1 }, { a: [.079, .08, .022], b: [.074, -.045, .03], r: [.024, .017], k: .03, m: 1 }, { a: [.074, -.045, .03], b: [.066, -.115, .045], r: [.017, .007], k: .02, m: 1 }, { a: [0, .15, -.075], b: [0, -.09, -.078], r: [.062, .044], k: .05 }, { a: [.05, .13, -.055], b: [.055, -.1, -.05], r: [.05, .03], k: .05, m: 1 }],
-    bun: [...hairBase, { a: [.0, .244, .03], b: [.064, .196, .066], r: [.016, .01], k: .018, m: 1 }, { e: [0, .272, -.072], r: [.043, .037, .041], k: .008 }, { a: [.076, .185, .034], b: [.078, .09, .03], r: [.007, .003], k: .01, m: 1 }],
-    pony: [...hairBase, { a: [-.012, .242, .025], b: [.058, .197, .07], r: [.022, .011], k: .018 }, { a: [-.012, .242, .025], b: [-.058, .197, .07], r: [.022, .011], k: .018 }, { a: [0, .242, .03], b: [.004, .207, .087], r: [.02, .009], k: .016 }, { e: [0, .206, -.122], r: [.02, .02, .018], k: .012 }, { a: [0, .206, -.13], b: [0, .13, -.168], r: [.022, .034], k: .014 }, { a: [0, .13, -.168], b: [0, -.03, -.15], r: [.034, .01], k: .02 }]
+    short: [...cap(.004), ...side(.03),
+      ...lock([-.03, .275, .01], [.03, .262, .075], [.074, .2, .077], [.028, .026, .008]), ...lock([-.03, .276, .015], [.004, .256, .09], [.04, .197, .1], [.027, .024, .007]),
+      ...lock([-.035, .275, .015], [-.024, .252, .09], [.002, .2, .108], [.026, .022, .007]), ...lock([-.04, .272, .01], [-.055, .245, .074], [-.044, .2, .098], [.026, .021, .007]), ...lock([-.05, .265, .0], [-.082, .23, .05], [-.079, .192, .072], [.026, .02, .007]),
+      { a: [.0, .284, -.03], b: [.026, .3, -.05], r: [.02, .004], k: .02 }],
+    long: [...cap(.004),
+      ...lock([.012, .278, .02], [-.052, .25, .078], [-.092, .186, .055], [.026, .024, .014]), ...lock([.012, .278, .02], [.06, .25, .074], [.093, .186, .053], [.024, .023, .014]), ...lock([.012, .278, .025], [-.018, .254, .092], [-.05, .206, .096], [.024, .021, .007]), ...lock([.012, .278, .025], [.034, .254, .09], [.058, .208, .092], [.02, .018, .006]),
+      ...[[.096, .19, .045, .105, .1, .03, .019, .021], [.105, .1, .03, .1, .01, .036, .021, .021], [.1, .01, .036, .083, -.058, .058, .021, .009]].map(v => ({ a: v.slice(0, 3), b: v.slice(3, 6), r: v.slice(6), k: .02, m: 1 })),
+      { a: [0, .16, -.07], b: [0, -.03, -.078], r: [.082, .066], k: .05 }, { a: [.05, .14, -.045], b: [.062, -.04, -.052], r: [.055, .043], k: .04, m: 1 }, { e: [0, -.115, -.06], r: [.17, .05, .09], k: .02, sub: 1 }],
+    bun: [...cap(.004), ...side(.032),
+      ...lock([0, .28, .02], [.05, .258, .076], [.092, .19, .062], [.026, .023, .008]), ...lock([0, .28, .02], [-.05, .258, .076], [-.092, .19, .062], [.026, .023, .008]), ...lock([-.004, .28, .025], [-.022, .256, .092], [-.046, .206, .1], [.024, .02, .006]), ...lock([.004, .28, .025], [.02, .256, .092], [.03, .206, .105], [.022, .018, .006]),
+      { e: [0, .312, -.05], r: [.05, .045, .049], k: .006 }, { a: [.03, .315, -.02], b: [-.03, .33, -.045], r: [.016, .012], k: .012 }],
+    pony: [...cap(.004), ...side(.032),
+      ...lock([-.02, .278, .02], [.035, .26, .082], [.076, .2, .078], [.027, .025, .008]), ...lock([-.02, .278, .02], [.006, .256, .092], [.036, .2, .103], [.025, .022, .007]), ...lock([-.02, .278, .02], [-.034, .254, .086], [-.022, .203, .107], [.025, .021, .007]), ...lock([-.03, .274, .012], [-.07, .242, .062], [-.074, .196, .08], [.025, .021, .007]),
+      { e: [0, .238, -.13], r: [.024, .024, .022], k: .014 }, { a: [0, .242, -.138], b: [0, .19, -.196], r: [.026, .042], k: .014 }, { a: [0, .19, -.196], b: [0, .06, -.2], r: [.042, .036], k: .03 }, { a: [0, .06, -.2], b: [.012, -.035, -.17], r: [.036, .006], k: .02 }]
   };
+  /* Vân sợi chạy từ xoáy tóc toả xuống, tự mờ đi khi nhìn xa để không bị nhiễu */
+  function hairMat(T, color) {
+    const m = new T.MeshStandardMaterial({ color, roughness: .5, envMapIntensity: .85 });
+    m.onBeforeCompile = s => {
+      s.vertexShader = 'varying vec3 vHp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHp=position;');
+      s.fragmentShader = `varying vec3 vHp;float hS;float h1(float x){return fract(sin(x*127.1)*43758.5453);}float n1(float x){float i=floor(x),f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
+        float strand(vec3 p){vec2 q=vec2(p.x,p.z+.03);float a=atan(q.x,q.y)+sin(p.y*22.)*.02,c=length(fwidth(q))/max(length(q),.012);return mix(.5,n1(a*46.+7.),clamp(1.5-c*46.,0.,1.))*.45+mix(.5,n1(a*130.),clamp(1.4-c*130.,0.,1.))*.55;}\n` + s.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\nhS=strand(vHp);diffuseColor.rgb*=.8+.42*hS;diffuseColor.rgb+=vec3(.016,.01,.006)*smoothstep(.5,1.,hS);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor+=(.5-hS)*.22;')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          {vec2 dH=vec2(dFdx(hS),dFdy(hS))*.0016;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1)*faceDirection;normal=normalize(abs(dt)*normal-sign(dt)*(dH.x*R1+dH.y*R2));}`);
+    };
+    m.customProgramCacheKey = () => 'stphair'; return m;
+  }
+
+  /* ---------- miệng: lưới nhỏ bám mặt, khép là một nét cười, mở ra thấy răng và lưỡi ---------- */
+  const MC = 14, MR = [0, .34, .34, .68, 1], faceZ = new WeakMap();
+  function mouthMesh(T, headG) {
+    let z = faceZ.get(headG);
+    if (!z) { // độ cao mặt quanh miệng, đo một lần
+      const ray = new T.Raycaster(), hm = new T.Mesh(headG, new T.MeshBasicMaterial()), N = 9, tb = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { ray.set(new T.Vector3((i / (N - 1)) * .032, MY - .034 + j / (N - 1) * .05, .3), new T.Vector3(0, 0, -1)); const h = ray.intersectObject(hm)[0]; tb.push(h ? h.point.z : .07); }
+      z = (x, y) => { const fx = Math.min(N - 1.001, Math.abs(x) / .032 * (N - 1)), fy = Math.min(N - 1.001, Math.max(0, (y - MY + .034) / .05 * (N - 1))), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j; return (tb[j * N + i] * (1 - u) + tb[j * N + i + 1] * u) * (1 - v) + (tb[j * N + N + i] * (1 - u) + tb[j * N + N + i + 1] * u) * v; }; faceZ.set(headG, z);
+    }
+    const n = (MC + 1) * MR.length, g = new T.BufferGeometry(), I = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 2 ? 1 : 0), 3));
+    for (let r = 0; r < MR.length - 1; r++) for (let i = 0; i < MC; i++) { const a = r * (MC + 1) + i, b = a + MC + 1; I.push(a, b, a + 1, a + 1, b, b + 1); } g.setIndex(I);
+    const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, side: T.DoubleSide })); m.userData.z = z; m.frustumCulled = false; setMouth(m, 0); return m;
+  }
+  const INK = [.17, .03, .03], TOOTH = [.93, .9, .86], TONG = [.72, .18, .17];
+  function setMouth(m, w) {
+    if (m.userData.w != null && Math.abs(m.userData.w - w) < .004) return; m.userData.w = w;
+    const p = m.geometry.attributes.position, c = m.geometry.attributes.color, z = m.userData.z, W = .0252 * (1 - w * .2), t = Math.min(1, w * 4);
+    MR.forEach((v, r) => { const col = r < 2 ? INK.map((q, k) => q + (TOOTH[k] - q) * t) : r === 4 ? INK.map((q, k) => q + (TONG[k] - q) * t) : INK; for (let i = 0; i <= MC; i++) { const u = i / MC * 2 - 1, a = 1 - u * u, x = u * W, yt = MY - .001 + u * u * .0092, y = yt - v * ((.0021 + w * .03) * Math.pow(a, .7) + .0001), k = r * (MC + 1) + i; p.setXYZ(k, x, y, z(x, y) + .0009 - (r > 1 && r < 4 ? 0 : 0)); c.setXYZ(k, col[0], col[1], col[2]); } });
+    p.needsUpdate = c.needsUpdate = true;
+  }
 
   /* ---------- thân, tay, chân ---------- */
   const torsoParts = [
-    { e: [0, .0, .004], r: [.158, .105, .118], k: 0 }, { e: [0, .17, .004], r: [.138, .16, .1], k: .08 }, { e: [0, .37, .004], r: [.158, .15, .108], k: .08 },
-    { a: [0, .535, -.012], b: [.15, .508, -.008], r: [.062, .05], k: .06, m: 1 }, { a: [0, .55, -.012], b: [0, .59, -.01], r: [.074, .064], k: .04 }, { e: [0, .652, -.004], r: [.062, .06, .062], k: .008, sub: 1 }
+    { e: [0, .0, .004], r: [.155, .1, .116], k: 0 }, { e: [0, .17, .004], r: [.139, .17, .102], k: .09 }, { e: [0, .37, .004], r: [.156, .15, .107], k: .09 },
+    { a: [0, .52, -.012], b: [.176, .486, -.007], r: [.062, .053], k: .08, m: 1 }, { a: [0, .54, -.012], b: [0, .56, -.01], r: [.066, .056], k: .05 }, { e: [0, .612, .006], r: [.054, .054, .058], k: .008, sub: 1 }
   ];
-  const upper = [{ a: [0, .0, 0], b: [0, -.14, 0], r: [.049, .05], k: 0 }, { a: [0, -.14, 0], b: [0, -.31, 0], r: [.05, .044], k: .02 }];
+  const upper = [{ a: [0, .0, 0], b: [0, -.14, 0], r: [.0495, .047], k: 0 }, { a: [0, -.14, 0], b: [0, -.31, 0], r: [.047, .041], k: .02 }];
   const upperShort = [{ a: [0, .0, 0], b: [0, -.17, 0], r: [.05, .058], k: 0 }, { a: [0, -.2, 0], b: [0, -.26, 0], r: [.053, .055], k: .008, sub: 1 }];
   const armSkin = [{ a: [0, -.05, 0], b: [0, -.31, 0], r: [.043, .036], k: 0 }];
-  const fore = [{ a: [0, 0, 0], b: [0, -.09, .002], r: [.047, .045], k: 0 }, { a: [0, -.09, .002], b: [0, -.245, 0], r: [.045, .034], k: .02 }, { a: [0, -.24, 0], b: [0, -.262, 0], r: [.036, .035], k: .004 }];
+  const fore = [{ a: [0, 0, 0], b: [0, -.09, .002], r: [.0415, .041], k: 0 }, { a: [0, -.09, .002], b: [0, -.245, 0], r: [.041, .032], k: .02 }, { a: [0, -.24, 0], b: [0, -.262, 0], r: [.036, .035], k: .004 }];
   const foreSkin = [{ a: [0, 0, 0], b: [0, -.08, .003], r: [.037, .04], k: 0 }, { a: [0, -.08, .003], b: [0, -.285, 0], r: [.04, .024], k: .02 }];
   const handParts = (s, grip) => {
     const c = grip ? 1 : 0, P = [{ a: [0, .03, 0], b: [0, -.015, 0], r: [.0235, .0235], k: 0 }, { e: [0, -.043, 0], r: [.036, .042, .0145], k: .02 }, { a: [-s * .018, -.02, -.002], b: [-s * .041, -.052, -.012 - c * .012], r: [.013, .01], k: .012 }, { a: [-s * .041, -.052, -.012 - c * .012], b: [-s * (.044 - c * .022), -.082, -.02 - c * .012], r: [.0098, .0076], k: .003 }];
@@ -66,57 +107,60 @@
   const shoe = [{ e: [0, -.437, .0], r: [.039, .045, .05], k: 0 }, { a: [0, -.448, .02], b: [0, -.458, .098], r: [.04, .032], k: .025 }, { a: [0, -.36, -.004], b: [0, -.41, -.002], r: [.036, .038], k: .015 }, { e: [0, -.35, -.002], r: [.031, .04, .031], k: .004, sub: 1 }, { a: [-.05, -.497, -.06], b: [-.05, -.497, .15], r: [.0165, .0165], k: .002, sub: 1 }, { a: [.05, -.497, -.06], b: [.05, -.497, .15], r: [.0165, .0165], k: .002, sub: 1 }];
   const sole = [{ a: [-.012, -.476, -.028], b: [-.014, -.476, .1], r: [.0145, .0145], k: 0 }, { a: [.012, -.476, -.028], b: [.014, -.476, .1], r: [.0145, .0145], k: .02 }, { a: [-.02, -.476, .02], b: [.02, -.476, .02], r: [.0145, .0145], k: .02 }, { e: [0, -.476, .1], r: [.034, .0145, .03], k: .015 }, { e: [0, -.476, -.018], r: [.03, .0145, .028], k: .015 }];
 
+  const LU = -.68, LD = .6; // góc mở mí trên, mí dưới
   function build(T, o = {}) {
     const fem = o.hairStyle && o.hairStyle !== 'short', skinC = o.skin || 0xf3cdb0;
-    const sc = new T.Color(skinC); sc.r *= .9; sc.g *= .72; sc.b *= .62; const skinM = R.skin(T, { color: sc, rough: .5, bump: .0007, scale: 420, mott: .12, sss: 0x5a1d10 });
+    const sc = new T.Color(skinC); sc.r *= .97; sc.g *= .77; sc.b *= .7; const skinM = R.skin(T, { color: sc, rough: .56, bump: 0, scale: 60, mott: .03, sss: 0x6a2416 });
+    const browM = new T.MeshStandardMaterial({ color: new T.Color(o.hair || 0x2a1d17).multiplyScalar(.9), roughness: .8 });
     const cloth = (color, w = 520, b = .0035) => R.skin(T, { color, rough: .88, bump: b, scale: 70, mott: .2, weave: w, vc: false });
     const shirt = cloth(o.shirt || 0x4f7cff), pants = cloth(o.pants || 0x2d3550, 640, .003), hairC = o.hair || 0x2a1d17;
-    const hairM = R.skin(T, { color: hairC, rough: .42, bump: .004, scale: 180, mott: .3, vc: false, extra: { envMapIntensity: .8 } });
+    const hairM = hairMat(T, hairC);
     const add = (g, mat, p, pos) => { const x = new T.Mesh(g, mat); x.castShadow = x.receiveShadow = true; if (pos) x.position.set(...pos); p.add(x); return x; };
     const lt = o.lite ? .64 : 1, geo = (k, parts, res, extra) => R.sdf(T, 'P' + k + (lt < 1 && res > 32 ? 'l' : ''), parts, { res: res > 32 ? Math.round(Math.max(26, res * lt)) : res, ...extra });
-    const wr = [.007, 17, (x, y, z) => .9 + Math.sin(y * 40) * .4]; // nếp vải
+    const wr = [.0042, 17, (x, y, z) => .9 + Math.sin(y * 40) * .4]; // nếp vải
     const root = new T.Group(), spine = new T.Group(); spine.position.y = .52; root.add(spine);
     add(geo('hip', [{ e: [0, 0, 0], r: [.15, .1, .115], k: 0 }, { e: [.075, -.01, .05], r: [.085, .085, .1], k: .05, m: 1 }], 30, { bump: wr }), pants, root, [0, .52, 0]);
     add(geo('torso', torsoParts, 52, { bump: wr }), shirt, spine);
-    const rib = add(new T.TorusGeometry(.0635, .0075, 8, 36), o.collar ? cloth(o.collar) : shirt, spine, [0, .6, -.008]); rib.rotation.x = Math.PI / 2 - .12; rib.scale.set(1, 1, 1.5);
-    if (o.collar) [-1, 1].forEach(s => { const c = add(geo('lapel', [{ e: [0, 0, 0], r: [.034, .006, .017], k: 0 }], 22), rib.material, spine, [s * .036, .59, .058]); c.rotation.set(.9, s * .5, -s * .35); });
-    add(geo('neck', [{ a: [0, .53, -.016], b: [0, .66, -.01], r: [.062, .056], k: 0 }, { a: [.0, .585, -.02], b: [.066, .55, -.02], r: [.034, .024], k: .04, m: 1 }], 26), skinM, spine);
+    const rib = add(new T.TorusGeometry(.0545, .0088, 10, 40), o.collar ? cloth(o.collar) : shirt, spine, [0, .583, -.002]); rib.rotation.x = Math.PI / 2 + .02; rib.scale.set(1, 1, 1.5);
+    if (o.collar) [-1, 1].forEach(s => { const c = add(geo('lapel', [{ e: [0, 0, 0], r: [.032, .0065, .02], k: 0 }], 22), rib.material, spine, [s * .03, .57, .066]); c.rotation.set(.9, s * .5, -s * .35); });
+    add(geo('neck', [{ a: [0, .52, -.014], b: [0, .66, -.008], r: [.049, .045], k: 0 }], 26), skinM, spine);
 
     const head = new T.Group(); head.position.y = .74; spine.add(head);
-    const H = new T.Group(); H.position.set(0, -.112, .012); H.scale.setScalar(1.24); head.add(H);
-    add(geo(fem ? 'headf' : 'head', headParts(fem), 68, { paint: headPaint }), skinM, H);
-    const eg = geo('ear', earParts, 30); [-1, 1].forEach(s => { const e = add(eg, skinM, H, [s * .0755, .121, -.006]); e.rotation.set(0, -s * .38, 0); e.scale.x = s; if (s < 0) e.material = skinM; });
-    // mắt có mí khép mở
-    const lidM = R.skin(T, { color: sc, rough: .55, bump: .0004, mott: .06, vc: false, extra: { side: T.DoubleSide } }); lidM.color.multiplyScalar(.86); const lash = new T.MeshStandardMaterial({ color: 0x17100c, roughness: .8 }), er = .0158;
+    const H = new T.Group(); H.position.set(0, -.137, .012); H.scale.setScalar(1.3); head.add(H);
+    const headG = geo(fem ? 'headf' : 'head', headParts(fem), 64, { paint: headPaint }); add(headG, skinM, H);
+    const eg = geo('ear', earParts, 30); [-1, 1].forEach(s => { const e = add(eg, skinM, H, [s * .0965, .134, -.004]); e.rotation.set(0, -s * .42, -s * .06); e.scale.set(s, 1, 1); });
+    // mắt có mí khép mở, hai đốm sáng cho có hồn
+    const lidM = R.skin(T, { color: sc, rough: .56, bump: 0, mott: .02, vc: false, extra: { side: T.DoubleSide } }); lidM.color.multiplyScalar(1.02); const lash = new T.MeshStandardMaterial({ color: 0x1c120d, roughness: .8 }), er = ER, spark = new T.MeshBasicMaterial({ color: 0xffffff });
     const eyes = [-1, 1].map(s => {
-      const g = new T.Group(); g.position.set(s * .0318, .1335, .0655); H.add(g);
-      const b = R.eyeball(T, er, { white: '#efe7e1', iris: o.iris || '#4a2a16', iris2: '#7a4a28', ir: .6 }); g.add(b); g.userData.ball = b;
-      const lg = new T.SphereGeometry(er * 1.075, 22, 10, 0, Math.PI * 2, 0, Math.PI * .5), up = new T.Group(), dn = new T.Group(); g.add(up, dn);
+      const g = new T.Group(); g.position.set(s * EX, EY, EZ); g.rotation.y = s * .1; H.add(g);
+      const b = R.eyeball(T, er, { white: '#fbf7f2', iris: o.iris || '#3f2212', iris2: '#8a5226', ir: .64, pupil: 'big' }); g.add(b); g.userData.ball = b;
+      const k1 = new T.Mesh(new T.SphereGeometry(er * .125, 10, 8), spark), k2 = new T.Mesh(new T.SphereGeometry(er * .06, 8, 6), spark); k1.position.set(er * .24 - s * er * .1, er * .3, er * .945); k2.position.set(-er * .2 - s * er * .1, -er * .22, er * .97); k1.scale.z = k2.scale.z = .5; b.add(k1, k2);
+      const lg = new T.SphereGeometry(er * 1.06, 28, 12, 0, Math.PI * 2, 0, Math.PI * .5), up = new T.Group(), dn = new T.Group(); g.add(up, dn);
       const u = new T.Mesh(lg, lidM); u.castShadow = false; up.add(u); const l = new T.Mesh(lg, lidM); l.rotation.x = Math.PI; dn.add(l);
-      const la = new T.Mesh(new T.TorusGeometry(er * 1.085, fem ? .0014 : .0009, 5, 24, Math.PI), lash); la.rotation.x = Math.PI / 2; up.add(la);
-      up.rotation.x = -.5; dn.rotation.x = .56; g.userData.up = up; g.userData.dn = dn; return g;
+      const la = new T.Mesh(new T.TorusGeometry(er * 1.068, fem ? .0021 : .0013, 6, 32, Math.PI), lash); la.rotation.x = Math.PI / 2; up.add(la);
+      if (fem) [0, 1, 2].forEach(i => { const c = new T.Mesh(new T.ConeGeometry(.0013, .0085, 5), lash), a = .5 + i * .24; c.position.set(s * Math.cos(a) * er * 1.13, .0012, Math.sin(a) * er * 1.13); c.lookAt(c.position.x * 3, c.position.y + .02, c.position.z * 3); c.rotateX(Math.PI / 2); up.add(c); });
+      up.rotation.x = LU; dn.rotation.x = LD; g.userData.up = up; g.userData.dn = dn; return g;
     });
-    const brows = [-1, 1].map(s => { const b = new T.Group(); b.position.set(s * .0325, .1595, .0822); H.add(b); const x = new T.Mesh(geo('brow', [{ a: [-.017, -.002, .001], b: [.003, .0022, -.001], r: [.0027, .0026], k: 0 }, { a: [.003, .0022, -.001], b: [.021, -.0022, -.0125], r: [.0026, .001], k: .002 }], 30, { bump: [.0006, 700] }), hairM); x.scale.x = s; x.material = hairM; b.add(x); b.userData.y = .1595; return b; });
-    const mouth = new T.Mesh(new T.SphereGeometry(1, 18, 10), new T.MeshStandardMaterial({ color: 0x4a1518, roughness: .5 })); mouth.position.set(0, .0737, .0795); H.add(mouth); mouth.userData.r = [.0135, .0062, .0072]; mouth.scale.set(.0135, .0012, .0072);
+    const brows = [-1, 1].map(s => { const b = new T.Group(); b.position.set(s * .0415, .1855, .0868); H.add(b); const x = new T.Mesh(geo('brow', [{ a: [-.0165, .0012, .004], b: [.003, .0036, .0008], r: [.0026, .003], k: 0 }, { a: [.003, .0036, .0008], b: [.02, -.0032, -.0105], r: [.003, .0011], k: .003 }], 30), browM); x.scale.x = s; b.add(x); b.userData.y = .1855; return b; });
+    const mouth = mouthMesh(T, headG); H.add(mouth);
     // tóc: khối tóc cộng sợi
-    const st = HAIR[o.hairStyle] ? o.hairStyle : 'short', hm = add(geo('h' + st, HAIR[st], 52, { bump: [.0042, 26, strand] }), hairM, H);
-    if (!o.lite) R.fur(T, hm, { len: .0065, den: 760, layers: 6, thick: .72, color: hairC, root: .55, tip: 0xffe9d8, comb: [0, -1.6, .05], rough: .5 });
-    if (st === 'pony' || st === 'bun') { const tie = add(new T.TorusGeometry(st === 'bun' ? .03 : .018, .005, 8, 20), cloth(o.shirt || 0x4f7cff), H, st === 'bun' ? [0, .25, -.066] : [0, .206, -.134]); tie.rotation.x = st === 'bun' ? 1.2 : .3; }
+    const st = HAIR[o.hairStyle] ? o.hairStyle : 'short', hm = add(geo('h' + st, HAIR[st], 62, {}), hairM, H);
+    if (st === 'pony' || st === 'bun') { const tie = add(new T.TorusGeometry(st === 'bun' ? .036 : .0245, .0062, 8, 24), cloth(o.shirt || 0x4f7cff), H, st === 'bun' ? [0, .279, -.046] : [0, .242, -.136]); tie.rotation.x = st === 'bun' ? 1.45 : .75; }
     if (o.glasses) {
       const gm = new T.MeshPhysicalMaterial({ color: o.glasses, metalness: .35, roughness: .22, clearcoat: .8 }), gl = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .1, roughness: .02, envMapIntensity: 2, depthWrite: false });
-      [-1, 1].forEach(s => { const r = add(new T.TorusGeometry(.0215, .0017, 8, 36), gm, H, [s * .033, .1325, .0905]); r.scale.y = .88; const g = new T.Mesh(new T.CircleGeometry(.0212, 28), gl); g.scale.y = .88; g.position.copy(r.position); H.add(g); const t = add(new T.CylinderGeometry(.0014, .0014, .096, 6), gm, H, [s * .0675, .136, .046]); t.rotation.set(Math.PI / 2 - .04, 0, -s * .2); });
-      const br = add(new T.TorusGeometry(.0125, .0015, 6, 14, Math.PI), gm, H, [0, .133, .0935]); br.scale.y = .45;
+      [-1, 1].forEach(s => { const r = add(new T.TorusGeometry(.0315, .0023, 8, 40), gm, H, [s * .0415, .1445, .1]); r.scale.y = .92; r.rotation.y = s * .16; const g = new T.Mesh(new T.CircleGeometry(.031, 32), gl); g.scale.y = .92; g.rotation.y = s * .16; g.position.copy(r.position); H.add(g); const A = new T.Vector3(s * .073, .147, .0935), B = new T.Vector3(s * .1035, .146, -.002), t = add(new T.CylinderGeometry(.0017, .0017, A.distanceTo(B), 6), gm, H, A.clone().add(B).multiplyScalar(.5).toArray()); t.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.clone().sub(A).normalize()); });
+      const br = add(new T.TorusGeometry(.0115, .002, 6, 14, Math.PI), gm, H, [0, .1465, .105]); br.scale.y = .45;
     }
     let band = null;
     if (o.headband) {
       const c = document.createElement('canvas'); c.width = 1024; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#c81e26'; g.fillRect(0, 0, 1024, 96); for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(${i % 2 ? '255,255,255' : '0,0,0'},.05)`; g.fillRect(Math.random() * 1024, 0, 1, 96); } g.fillStyle = '#fff'; g.font = '800 58px "Be Vietnam Pro",system-ui,Segoe UI,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.headband, 512, 52);
       const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-      band = add(new T.CylinderGeometry(1, 1, 1, 64, 1, true), new T.MeshStandardMaterial({ map: t, roughness: .85, side: T.DoubleSide }), H, [0, .1945, -.012]); band.scale.set(.1005, .031, .1195); band.rotation.set(-.1, Math.PI, 0);
-      const red = cloth(0xc81e26); add(geo('knot', [{ e: [0, 0, 0], r: [.018, .012, .01], k: 0 }], 16), red, H, [0, .184, -.13]); [-1, 1].forEach(s => { const g2 = new T.PlaneGeometry(.028, .13, 2, 10), p = g2.attributes.position; for (let i = 0; i < p.count; i++) { const v = .065 - p.getY(i); p.setXYZ(i, p.getX(i) * (.7 + v * 3) + s * v * .28, -v, -Math.sin(v * 22) * .008 - v * .16); } g2.computeVertexNormals(); const x = add(g2, new T.MeshStandardMaterial({ color: 0xc81e26, roughness: .85, side: T.DoubleSide }), H, [s * .008, .182, -.133]); x.castShadow = false; });
+      band = add(new T.CylinderGeometry(1, 1, 1, 64, 1, true), new T.MeshStandardMaterial({ map: t, roughness: .85, side: T.DoubleSide }), H, [0, .226, -.004]); band.scale.set(.1125, .034, .126); band.rotation.set(-.1, Math.PI, 0);
+      const red = cloth(0xc81e26); add(geo('knot', [{ e: [0, 0, 0], r: [.018, .012, .01], k: 0 }], 16), red, H, [0, .214, -.128]); [-1, 1].forEach(s => { const g2 = new T.PlaneGeometry(.028, .13, 2, 10), p = g2.attributes.position; for (let i = 0; i < p.count; i++) { const v = .065 - p.getY(i); p.setXYZ(i, p.getX(i) * (.7 + v * 3) + s * v * .28, -v, -Math.sin(v * 22) * .008 - v * .16); } g2.computeVertexNormals(); const x = add(g2, new T.MeshStandardMaterial({ color: 0xc81e26, roughness: .85, side: T.DoubleSide }), H, [s * .008, .212, -.131]); x.castShadow = false; });
     }
     const short = o.sleeve === 'short';
     const arms = [-1, 1].map(s => {
-      const sh = new T.Group(); sh.position.set(s * .186, .508, -.006); spine.add(sh);
+      const sh = new T.Group(); sh.position.set(s * .182, .498, -.006); spine.add(sh);
       if (short) { add(geo('uarmS', upperShort, 34, { bump: wr }), shirt, sh); add(geo('uarmK', armSkin, 30), skinM, sh); } else add(geo('uarm', upper, 36, { bump: wr }), shirt, sh);
       const el = new T.Group(); el.position.y = -.31; sh.add(el); add(short ? geo('farmK', foreSkin, 34) : geo('farm', fore, 38, { bump: wr }), short ? skinM : shirt, el);
       const hand = new T.Group(); hand.position.y = -.28; el.add(hand); const gp = o.grip && s > 0; add(geo('hand' + (s > 0 ? 'R' : 'L') + (gp ? 'g' : ''), handParts(s, gp), 46), skinM, hand);
@@ -133,10 +177,9 @@
   }
   /* nét mặt: gọi mỗi khung từ animatePerson */
   function face(p, t, open, blink, det) {
-    p.open += (open - p.open) * .4; p.lid += ((blink ? 0 : 1) - p.lid) * .55; const r = p.mouth.userData.r, w = Math.max(0, p.open - .25);
-    p.mouth.scale.set(r[0] * (1 - w * .18), .001 + r[1] * w, r[2]);
+    p.open += (open - p.open) * .4; p.lid += ((blink ? 0 : 1) - p.lid) * .55; const w = Math.max(0, p.open - .25); setMouth(p.mouth, w);
     const gx = Math.sin(t * .6 + p.ph) * .16 + (Math.sin(t * .23 + p.ph * 3) > .6 ? .22 : 0), gy = Math.sin(t * .41 + p.ph) * .06 + (p.cur.hx > .2 ? .14 : 0);
-    p.eyes.forEach(e => { const u = e.userData; u.ball.rotation.set(gy, gx, 0); u.up.rotation.x = -.5 * p.lid + gy * .5 * p.lid + (1 - p.lid) * .3 + (det ? .08 : 0); u.dn.rotation.x = .56 * p.lid + (1 - p.lid) * .3; });
+    p.eyes.forEach(e => { const u = e.userData; u.ball.rotation.set(gy, gx, 0); u.up.rotation.x = LU * p.lid + gy * .5 * p.lid + (1 - p.lid) * .34 + (det ? .09 : 0); u.dn.rotation.x = (LD - w * .12) * p.lid + (1 - p.lid) * .34; });
     p.brows.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.z += (s * det * -.16 - b.rotation.z) * .2; b.position.y += (b.userData.y + (det ? -.0022 : w > .4 ? .003 : 0) - b.position.y) * .2; });
   }
   window.StudyTPeople = { build, face };

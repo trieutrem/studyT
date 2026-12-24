@@ -2199,7 +2199,7 @@ const I3=n=>`<span class="i3d i-${n}" aria-hidden="true"><svg viewBox="0 0 24 24
 window.I3=I3;
 const MAP={'🏠':'home','⌂':'home','📚':'books','📝':'note','📈':'up','📊':'bars','☷':'bars','✅':'check','⚠':'warn','🚨':'siren','📉':'down','🐢':'clock','🕘':'clock','⏱':'clock','📭':'inbox','🏆':'trophy','📌':'pin','📖':'openbook','✍':'pencil','✎':'pencil','🃏':'cards','📄':'doc','🧭':'compass','🔑':'key','📏':'ruler','🔎':'search','⚑':'flag','★':'star','☆':'star0','↻':'refresh','🔒':'lock','⇄':'compare','▶':'play','✕':'xmark','✗':'xmark','✓':'tick','✔':'tick','←':'arrL','→':'arrR','💡':'bulb','🔥':'flame','🎯':'target','🎉':'party','⭐':'star','✨':'sparkles','✦':'sparkles','☁':'cloud','🌱':'sprout','🌿':'leaf','🦋':'butterfly','🐸':'frog','🦟':'mosquito','🐞':'ladybug','🏡':'barn','🏅':'medal','🥇':'m1','🥈':'m2','🥉':'m3','⚡':'bolt','🏔':'mountain','🧠':'brain','📔':'diary','📒':'diary','💯':'hundred','🛠':'tool','🗺':'map','📍':'mappin','🔁':'repeat','🔀':'shuffle','🧩':'puzzle','🧮':'calc','🔔':'bell','🛡':'shield','👋':'hand','🔊':'sound','🔈':'sound','🔇':'mute','🖥':'monitor','💻':'monitor','⛶':'expand','📅':'calendar','🗓':'calendar','☀':'sun','🌙':'moon','👑':'crown','💬':'chat','👥':'users','💤':'moon','🔗':'link','⏸':'pause','⏹':'stop','💾':'save','⚙':'gear','✏':'pencil','📋':'clip','📰':'news','🎙':'mic','📷':'camera','👁':'eye','🌧':'rain','🌊':'wave','🏃':'run','☕':'coffee','🎓':'cap','🪪':'idcard','✉':'mail','📥':'download','🗂':'folder','🖼':'image','❔':'help','☰':'menu','❤':'heart','♥':'heart','😫':'f0','😕':'f1','😐':'f2','🙂':'f3','🤩':'f4','❌':'xmark'};
 const RG=new RegExp('('+Object.keys(MAP).join('|')+')\\uFE0F?','g'),RT=new RegExp('('+Object.keys(MAP).join('|')+')');
-const SKIP='script,style,textarea,option,select,input,title,.sd-art,.qtext,.optiontext,.ex-q,.xq-text,.xq-ot,.essay-write,.news-b,.gr-bubble,.gr-react,.stn-jitem p,[contenteditable]';
+const SKIP='script,style,textarea,option,select,input,title,.sd-art,.qtext,.optiontext,.ex-q,.xq-text,.xq-ot,.essay-write,.news-b,.gr-bubble,.gr-react,.stn-jitem p,.stn-moods,.stn-jmood,[data-raw],[contenteditable]';
 function fix(t){const s=t.data;if(!RT.test(s))return;const p=t.parentElement;if(!p||p.closest(SKIP))return;const inBtn=!!p.closest('button'),fr=document.createDocumentFragment();let last=0,m,hit=false;RG.lastIndex=0;
  while((m=RG.exec(s))){const k=m[1];if((k==='←'||k==='→')&&!inBtn)continue;if(m.index>last)fr.appendChild(document.createTextNode(s.slice(last,m.index)));const w=document.createElement('span');w.innerHTML=I3(MAP[k]);fr.appendChild(w.firstChild);last=RG.lastIndex;hit=true}
  if(!hit)return;if(last<s.length)fr.appendChild(document.createTextNode(s.slice(last)));t.replaceWith(fr)}
@@ -6937,14 +6937,14 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <script src="./studyt-academic.js?v=77" defer></script>
 <script src="./studyt-classroom.js?v=4" defer></script>
 <script src="./studyt-sidebar.js?v=77" defer></script>
-<script defer src="study-room.js?v=81"></script>
-<script defer src="studyt-real3d.js?v=1"></script><script defer src="studyt-animals3d.js?v=1"></script><script defer src="studyt-people3d.js?v=1"></script><script defer src="studyt-pig3d.js?v=10"></script>
+<script defer src="study-room.js?v=82"></script>
+<script defer src="studyt-real3d.js?v=2"></script><script defer src="studyt-animals3d.js?v=1"></script><script defer src="studyt-people3d.js?v=2"></script><script defer src="studyt-pig3d.js?v=10"></script>
 <link rel="stylesheet" href="./studyt-plus.css?v=1">
 <script src="./studyt-plus.js?v=2" defer></script>
 <script src="./studyt-sync.js?v=7" defer></script>
 <script src="./studyt-grow.js?v=4" defer></script>
 <script src="./studyt-theme.js?v=1" defer></script>
-<script src="./studyt-learn.js?v=13" defer></script>
+<script src="./studyt-learn.js?v=14" defer></script>
 <script src="./studyt-group.js?v=9" defer></script>
 <script src="./studyt-english-data.js?v=2" defer></script>
 <script src="./studyt-english.js?v=5" defer></script>
@@ -6980,7 +6980,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <script src="./studyt-r92.js?v=1" defer></script>
 <link rel="stylesheet" href="./studyt-mech.css?v=1">
 <script src="./studyt-mech.js?v=2" defer></script>
-<link rel="stylesheet" href="./studyt-fx.css?v=3"><link rel="stylesheet" href="./studyt-v96.css?v=1"><link rel="stylesheet" href="./studyt-v97.css?v=2"><link rel="stylesheet" href="./studyt-v98.css?v=1">
-<script src="./studyt-fx-scenes.js?v=2" defer></script><script src="./studyt-fx.js?v=4" defer></script><script src="./studyt-v96.js?v=3" defer></script><script src="./studyt-v97.js?v=1" defer></script><script src="./studyt-v98.js?v=1" defer></script>
+<link rel="stylesheet" href="./studyt-fx.css?v=3"><link rel="stylesheet" href="./studyt-v96.css?v=2"><link rel="stylesheet" href="./studyt-v97.css?v=2"><link rel="stylesheet" href="./studyt-v98.css?v=1"><link rel="stylesheet" href="./studyt-v99.css?v=1">
+<script src="./studyt-fx-scenes.js?v=2" defer></script><script src="./studyt-fx.js?v=5" defer></script><script src="./studyt-v96.js?v=4" defer></script><script src="./studyt-v97.js?v=1" defer></script><script src="./studyt-v98.js?v=2" defer></script><script src="./studyt-v99.js?v=1" defer></script>
 </body>
 </html>
