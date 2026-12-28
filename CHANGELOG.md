@@ -1,3 +1,13 @@
+# StudyT v105 — Giao diện kính lỏng
+
+- Toàn web chuyển sang kiểu kính lỏng: thanh bên, thanh trên, thẻ, nút, ô nhập, hộp thoại trong mờ, viền bắt sáng, nền phía sau nhòe theo. Có ở trang chủ, Bài ôn, Kỳ thi, Không gian học tập, Phòng học AI, tiếng Anh, Trực quan, Đăng ký học phần, Quản trị, trang đăng nhập và trang học không cần mạng.
+- Chrome và Edge có thêm hiệu ứng bẻ cong ánh sáng ở mép kính. Trình duyệt khác hiện kính mờ thường.
+- Chọn mức kính Trong, Mờ hoặc Tắt trong Cài đặt, mục Giao diện, hoặc ở nút bảng màu. Tắt thì về khối phẳng như bản trước.
+- Máy yếu tự chuyển sang kính nhẹ khi đo thấy chạy nhanh hơn rõ. Bật Giảm hiệu ứng thì kính không còn nhòe nền.
+- Bảy giao diện đều có kính theo màu riêng. Giao diện tối vẫn nền đen.
+- Giao diện tối: nút xanh đậm hơn để chữ trắng dễ đọc. Đáp án đúng, sai trong Bài ôn và kết quả có nền màu rõ hơn.
+- Sửa trên điện thoại: thẻ trạng thái làm trang rộng hơn màn hình; mũi tên ở menu bị kéo dài.
+
 # StudyT v104 — Sửa menu Không gian, trang Công cụ có màu
 
 - Mở nhóm Học tập không còn tự mở nhóm Không gian. Hai nhóm đóng mở riêng nhau.

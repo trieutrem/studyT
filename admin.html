@@ -7,7 +7,7 @@
 (()=>{const r=document.documentElement,g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};let look=g('st_look'),m=g('qm_theme_preference')||'light';
 const dark=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=dark?'dark':'light';
 let bg={snow:'#0a2417',blue:'#0a2a52',chalk:'#1d3b30',tet:'#fdf1dc'}[look]||(dark?'#000':'#f4f7fb');if(look==='custom')try{bg=JSON.parse(g('st_look_custom')).bg||bg}catch(e){}
-r.style.setProperty('--boot-bg',bg);let done=0;
+{const v=g('st_glass');if(v!=='off')r.dataset.stGlass=v==='tint'?'tint':'clear'}r.style.setProperty('--boot-bg',bg);let done=0;
 window.StudyTBoot={end(){if(done)return;done=1;r.classList.add('st-boot-out');r.classList.remove('st-boot');setTimeout(()=>r.classList.remove('st-boot-out'),320)},get on(){return r.classList.contains('st-boot')}};
 let t=null;try{t=JSON.parse(g('qm-admin-auth')||'null')}catch(e){}
 if(t&&(t.refresh_token||t.access_token)&&!window.__stRecovery){r.classList.add('st-boot');setTimeout(()=>window.StudyTBoot.end(),15000)}})();</script>
@@ -4591,7 +4591,7 @@ trigger.addEventListener('click',()=>{const on=menu.classList.toggle('open');tri
 <script src="./studyt-r92.js?v=1" defer></script>
 <link rel="stylesheet" href="./studyt-mech.css?v=1">
 <script src="./studyt-mech.js?v=3" defer></script>
-<link rel="stylesheet" href="./studyt-fx.css?v=3"><link rel="stylesheet" href="./studyt-v96.css?v=3"><link rel="stylesheet" href="./studyt-v97.css?v=2"><link rel="stylesheet" href="./studyt-v98.css?v=1"><link rel="stylesheet" href="./studyt-v99.css?v=1"><link rel="stylesheet" href="./studyt-v100.css?v=1"><link rel="stylesheet" href="./studyt-v101.css?v=3">
-<script src="./studyt-fx-scenes.js?v=3" defer></script><script src="./studyt-fx.js?v=6" defer></script><script src="./studyt-v96.js?v=6" defer></script><script src="./studyt-v97.js?v=1" defer></script><script src="./studyt-v98.js?v=2" defer></script><script src="./studyt-v99.js?v=1" defer></script><script src="./studyt-admin-v101.js?v=2" defer></script>
+<link rel="stylesheet" href="./studyt-fx.css?v=3"><link rel="stylesheet" href="./studyt-v96.css?v=3"><link rel="stylesheet" href="./studyt-v97.css?v=2"><link rel="stylesheet" href="./studyt-v98.css?v=1"><link rel="stylesheet" href="./studyt-v99.css?v=1"><link rel="stylesheet" href="./studyt-v100.css?v=1"><link rel="stylesheet" href="./studyt-v101.css?v=3"><link rel="stylesheet" href="./studyt-glass.css?v=1"><script src="./studyt-glass.js?v=1" defer></script>
+<script src="./studyt-fx-scenes.js?v=3" defer></script><script src="./studyt-fx.js?v=7" defer></script><script src="./studyt-v96.js?v=6" defer></script><script src="./studyt-v97.js?v=1" defer></script><script src="./studyt-v98.js?v=2" defer></script><script src="./studyt-v99.js?v=1" defer></script><script src="./studyt-admin-v101.js?v=2" defer></script>
 </body>
 </html>

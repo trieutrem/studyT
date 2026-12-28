@@ -193,6 +193,7 @@ function secLook(){
  return `<div class="st-card"><h3>Giao diện và hiển thị</h3><p class="st-sub">Lưu riêng cho tài khoản này trên trình duyệt này.</p>
  ${row('Chế độ hiển thị','Sáng, tối hoặc tự đổi theo thiết bị của bạn.',window.StudyTUI.themeOptions(S.theme))}
  ${row('Màu chủ đạo','Áp dụng cho nút chính, thanh điều hướng và các điểm nhấn.',`<div class="st-sats" role="radiogroup" aria-label="Màu chủ đạo">${ACC.map(a=>`<button type="button" class="st-sat ${accCur===a[0]?'on':''}" role="radio" aria-checked="${accCur===a[0]}" aria-label="${a[1]}" title="${a[1]}" data-acc="${a[0]}" style="background:${a[2]}"></button>`).join('')}<label class="st-sat custom ${isCustom?'on':''}" title="Chọn màu khác"><input type="color" id="stAccCustom" aria-label="Chọn màu tùy ý" value="${isCustom?accCur:'#315efb'}"></label></div>`)}
+ ${window.StudyTGlass?row('Kính lỏng','Trong thì thấy rõ nền phía sau, Mờ thì chữ dễ đọc hơn, Tắt là khối phẳng như trước.',seg('glass',[['clear','Trong'],['tint','Mờ'],['off','Tắt']],StudyTGlass.mode())):''}
  ${row('Cỡ chữ','Phóng to hoặc thu nhỏ chữ trên toàn trang.',seg('font',[['sm','Nhỏ'],['md','Vừa'],['lg','Lớn']],S.font))}
  ${row('Thanh điều hướng',narrow?'Trên điện thoại thanh điều hướng luôn ở dạng thu gọn.':'Thu gọn chỉ còn biểu tượng để có thêm chỗ cho nội dung.',seg('nav',[['full','Mở rộng'],['rail','Thu gọn']],S.nav))}
  ${row('Kiểu hiển thị danh sách','Áp dụng cho danh sách kỳ thi, bài ôn và bảng tin.',seg('view',[['card','▦ Thẻ'],['list','☰ Danh sách']],S.view))}
@@ -282,6 +283,7 @@ function setKey(k,v){S[k]=v;persist();applyAll(k==='theme');logAct('Đã đổi 
 pane.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t||!pane.contains(t))return;
  const sg=t.closest('[data-seg]');
+ if(sg&&sg.dataset.seg==='glass'){StudyTGlass.set(t.dataset.v);paint();flash('Đã lưu.');return}
  if(sg){let v=t.dataset.v;setKey(sg.dataset.seg,v);return}
  if(t.dataset.sw){const k=t.dataset.sw,cur=k==='motion'?(S.motion==null?reduceOS():S.motion):S[k];setKey(k,!cur);return}
  if(t.dataset.acc){setKey('accent',t.dataset.acc);return}
@@ -377,6 +379,7 @@ function secTools(){
  ${row(kbd('1')+'–'+kbd('9')+' / '+kbd('A')+'–'+kbd('F'),'Chọn đáp án theo số (1–9) hoặc theo chữ cái (A–F).','')}</div>
  <div class="st-card"><h3>Trợ năng</h3>
  ${row('Tương phản cao','Viền và chữ đậm hơn, dễ nhìn hơn.',sw('hc',S.hc,'Tương phản cao'))}
+ ${window.StudyTGlass?row('Kính lỏng','Trong thì thấy rõ nền phía sau, Mờ thì chữ dễ đọc hơn, Tắt là khối phẳng như trước.',seg('glass',[['clear','Trong'],['tint','Mờ'],['off','Tắt']],StudyTGlass.mode())):''}
  ${row('Cỡ chữ','Phóng to hoặc thu nhỏ chữ trên toàn trang.',seg('font',[['sm','Nhỏ'],['md','Vừa'],['lg','Lớn']],S.font))}
  ${row('Giảm hiệu ứng chuyển động','Tắt hoạt ảnh và hiệu ứng trượt.',sw('motion',rm,'Giảm hiệu ứng chuyển động'))}</div>
  <div class="st-card"><h3>Quản lý tải xuống</h3><p class="st-sub">Chọn nơi lưu, định dạng xuất và tùy chọn xuất dữ liệu.</p>

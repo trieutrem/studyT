@@ -14,6 +14,10 @@
   }
   function apply(t) { if (t !== 'dark' && t !== 'light') t = current(); if (d.getAttribute('data-theme') !== t) d.setAttribute('data-theme', t); try { var mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.content = t === 'dark' ? '#000000' : '#f4f7fb'; } catch (e) {} }
   apply();
+  // Mức kính (trong, mờ, tắt) đi theo web chính
+  function kinh() { var g = null; try { g = localStorage.getItem('st_glass'); } catch (e) {} if (g === 'off') d.removeAttribute('data-kinh'); else d.setAttribute('data-kinh', g === 'tint' ? 'tint' : 'clear'); }
+  kinh();
+  window.addEventListener('storage', function (e) { if (e.key === 'st_glass' || e.key === null) kinh(); });
   window.addEventListener('storage', function (e) { if (e.key === KEY) apply(); });
   window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'studyt-theme') apply(e.data.theme); });
   if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', function () { apply(); }); }

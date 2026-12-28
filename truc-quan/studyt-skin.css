@@ -39,3 +39,28 @@ html.st-skin[data-site=csdl][data-theme=dark] .btn{color:#fff}
 html.st-skin[data-theme=dark] ::selection{background:#347bff55}
 html.st-skin.st-embed .top{position:sticky;top:0}
 html.st-skin .st-themefab{position:fixed;right:16px;bottom:16px;z-index:60;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line,var(--rule,#e3e9f2));background:var(--bg,#fff);color:var(--ink,#172033);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+
+/* ---------- v105: kính lỏng, theo mức kính chọn ở web chính (khóa st_glass, studyt-skin.js đặt data-kinh) ---------- */
+@layer st-glass{
+html[data-kinh]{--k-fill:rgb(255 255 255/.5);--k-over:rgb(255 255 255/.6);--k-line:rgb(255 255 255/.7);--k-key:rgb(255 255 255/.6);
+ --k-sheen:linear-gradient(158deg,rgb(255 255 255/.5),rgb(255 255 255/.08) 34%,transparent 62%,rgb(255 255 255/.18));
+ --k-rim:inset 0 1px 0 rgb(255 255 255/.95),inset 0 -1px 0 rgb(255 255 255/.55),inset 0 -10px 18px -14px rgb(255 255 255/.9),0 14px 34px -18px rgb(20 32 56/.34);
+ background:radial-gradient(62vmax 48vmax at 4% -6%,rgb(37 99 235/.3),transparent 70%) fixed,radial-gradient(48vmax 44vmax at 100% 6%,rgb(64 205 214/.32),transparent 70%) fixed,radial-gradient(56vmax 46vmax at 84% 106%,rgb(255 176 128/.34),transparent 70%) fixed,radial-gradient(50vmax 42vmax at 10% 104%,rgb(150 142 255/.28),transparent 70%) fixed,#f4f7fb!important}
+html[data-kinh][data-theme=dark]{--k-fill:rgb(27 28 33/.58);--k-over:rgb(27 28 33/.54);--k-line:rgb(255 255 255/.13);--k-key:rgb(255 255 255/.1);
+ --k-sheen:linear-gradient(158deg,rgb(255 255 255/.11),rgb(255 255 255/.02) 32%,transparent 60%,rgb(255 255 255/.05));
+ --k-rim:inset 0 1px 0 rgb(255 255 255/.3),inset 0 -1px 0 rgb(255 255 255/.12),inset 0 -12px 20px -16px rgb(255 255 255/.28),0 18px 40px -20px rgb(0 0 0/.8);
+ background:radial-gradient(62vmax 48vmax at 4% -6%,rgb(77 124 255/.3),transparent 70%) fixed,radial-gradient(48vmax 44vmax at 100% 6%,rgb(0 150 165/.24),transparent 70%) fixed,radial-gradient(56vmax 46vmax at 84% 106%,rgb(214 92 48/.15),transparent 70%) fixed,radial-gradient(50vmax 42vmax at 10% 104%,rgb(110 78 220/.2),transparent 70%) fixed,#000!important}
+html[data-kinh=tint]{--k-fill:rgb(255 255 255/.78);--k-over:rgb(255 255 255/.84)}html[data-kinh=tint][data-theme=dark]{--k-fill:rgb(27 28 33/.84);--k-over:rgb(27 28 33/.86)}
+html[data-kinh] body{background:transparent!important}
+html[data-kinh] body :is(.card,.figure,.code,details.sol,.st-themefab):not(.welcome){background-color:var(--k-fill)!important;background-image:var(--k-sheen)!important;border:1px solid var(--k-line)!important;border-radius:22px!important;box-shadow:var(--k-rim)!important;-webkit-backdrop-filter:blur(16px) saturate(1.7)!important;backdrop-filter:blur(16px) saturate(1.7)!important}
+html[data-kinh] body .st-themefab{border-radius:50%!important}
+html[data-kinh] body :is(.card,.figure) :is(.card,.figure,.code,details.sol){background-color:color-mix(in srgb,var(--ink) 4%,transparent)!important;background-image:none!important;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent)!important;border-radius:16px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-kinh] body section.card[style*="navy"],html[data-kinh] body .card.welcome{border-radius:28px!important;border:1px solid rgb(255 255 255/.2)!important;background-color:var(--navy)!important;background-image:linear-gradient(158deg,rgb(255 255 255/.16),rgb(255 255 255/.02) 34%,transparent 60%,rgb(255 255 255/.06))!important}
+html[data-kinh] body header.top{background-color:var(--k-over)!important;background-image:var(--k-sheen)!important;border-bottom:1px solid var(--k-line)!important;box-shadow:var(--k-rim)!important;-webkit-backdrop-filter:blur(14px) saturate(1.7)!important;backdrop-filter:blur(14px) saturate(1.7)!important}
+html[data-kinh] body :is(.btn,.chip,.tag,header.top a:not(.card),header.top button,.side a){border-radius:999px!important}
+html[data-kinh] body :is(.btn,.chip,a.card){transition:transform .35s cubic-bezier(.3,1.5,.5,1),background-color .2s!important}
+html[data-kinh] body :is(.btn,.chip):active{transform:scale(.96)!important}
+@media (max-width:900px){html[data-kinh] body :is(.card,.figure,.code,details.sol){border-radius:18px!important}}
+@media (prefers-reduced-motion:reduce){html[data-kinh] body :is(.btn,.chip,a.card){transition:none!important}}
+@media (prefers-reduced-transparency:reduce){html[data-kinh]{--k-fill:rgb(255 255 255/.97);--k-over:rgb(255 255 255/.98)}html[data-kinh][data-theme=dark]{--k-fill:rgb(27 28 33/.97);--k-over:rgb(27 28 33/.98)}}
+}

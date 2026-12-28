@@ -1,0 +1,349 @@
+/* StudyT v105 — kính lỏng (Liquid Glass) cho toàn web.
+   html[data-st-glass="clear"] là kính trong, "tint" là kính mờ, không có thuộc tính thì web giữ giao diện phẳng cũ.
+   Cả tệp nằm trong @layer: luật !important trong layer thắng mọi luật !important ở các tệp khác, không cần lặp id.
+   Khúc xạ ở mép kính (--lg-ref) do studyt-glass.js tạo, trình duyệt không hỗ trợ thì chỉ còn kính mờ. */
+@layer st-glass {
+
+/* ---------- 1. Chất liệu ---------- */
+html[data-st-glass]{
+  --lg-ink:20 32 56;
+  --lg-solid:#ffffff;
+  --lg-a:46%;--lg-over-a:58%;--lg-side-a:44%;--lg-pop-a:72%;
+  --lg-fill:color-mix(in srgb,var(--lg-solid) var(--lg-a),transparent);
+  --lg-over:color-mix(in srgb,var(--lg-solid) var(--lg-over-a),transparent);
+  --lg-pop:color-mix(in srgb,var(--lg-solid) var(--lg-pop-a),transparent);
+  --lg-key:rgb(255 255 255 / .55);
+  --lg-key-h:rgb(255 255 255 / .85);
+  --lg-line:rgb(255 255 255 / .62);
+  --lg-in:rgb(var(--lg-ink) / .035);--lg-in-line:rgb(var(--lg-ink) / .09); /* lớp kính mỏng nằm trong thẻ */
+  --lg-sheen:linear-gradient(158deg,rgb(255 255 255 / .5),rgb(255 255 255 / .08) 34%,transparent 62%,rgb(255 255 255 / .18));
+  --lg-rim:inset 0 1px 0 rgb(255 255 255 / .95),inset 1px 0 0 rgb(255 255 255 / .45),inset -1px 0 0 rgb(255 255 255 / .3),inset 0 -1px 0 rgb(255 255 255 / .55),inset 0 -10px 18px -14px rgb(255 255 255 / .9);
+  --lg-drop:0 1px 2px rgb(var(--lg-ink) / .07),0 14px 34px -18px rgb(var(--lg-ink) / .34);
+  --lg-lift:0 2px 6px rgb(var(--lg-ink) / .1),0 26px 60px -20px rgb(var(--lg-ink) / .42);
+  --lg-blur:12px;--lg-blur-card:16px;--lg-sat:1.75;
+  --lg-r:22px;--lg-r-in:16px;--lg-r-big:28px;
+  --lg-a1:color-mix(in srgb,var(--m-pri) 34%,transparent);--lg-a2:rgb(64 205 214 / .34);--lg-a3:rgb(255 176 128 / .36);--lg-a4:rgb(150 142 255 / .3);
+  --lg-spring:cubic-bezier(.3,1.5,.5,1);
+}
+html[data-st-glass][data-theme="dark"]{
+  --lg-ink:0 0 0;
+  --lg-solid:#1b1c21;
+  --lg-a:58%;--lg-over-a:52%;--lg-side-a:46%;--lg-pop-a:70%;
+  --lg-key:rgb(255 255 255 / .1);--lg-key-h:rgb(255 255 255 / .17);
+  --lg-line:rgb(255 255 255 / .13);
+  --lg-in:rgb(255 255 255 / .075);--lg-in-line:rgb(255 255 255 / .12);
+  --lg-sheen:linear-gradient(158deg,rgb(255 255 255 / .11),rgb(255 255 255 / .02) 32%,transparent 60%,rgb(255 255 255 / .05));
+  --lg-rim:inset 0 1px 0 rgb(255 255 255 / .3),inset 1px 0 0 rgb(255 255 255 / .1),inset -1px 0 0 rgb(255 255 255 / .06),inset 0 -1px 0 rgb(255 255 255 / .12),inset 0 -12px 20px -16px rgb(255 255 255 / .28);
+  --lg-drop:0 1px 2px rgb(0 0 0 / .4),0 18px 40px -20px rgb(0 0 0 / .8);
+  --lg-lift:0 2px 8px rgb(0 0 0 / .45),0 30px 70px -20px rgb(0 0 0 / .9);
+  --lg-a1:color-mix(in srgb,var(--m-pri) 30%,transparent);--lg-a2:rgb(0 150 165 / .24);--lg-a3:rgb(214 92 48 / .15);--lg-a4:rgb(110 78 220 / .2);
+}
+html[data-st-glass][data-st-look]{--lg-solid:var(--st-card)}
+html[data-st-glass][data-st-look="snow"]{--lg-a1:rgb(200 30 52 / .34);--lg-a2:rgb(54 160 104 / .42);--lg-a3:rgb(242 204 107 / .16);--lg-a4:rgb(40 130 120 / .36);--lg-side-a:66%}
+html[data-st-glass][data-st-look="blue"]{--lg-a1:rgb(60 142 240 / .42);--lg-a2:rgb(56 196 230 / .24);--lg-a3:rgb(255 213 74 / .1);--lg-a4:rgb(94 110 235 / .34);--lg-side-a:60%}
+html[data-st-glass][data-st-look="chalk"]{--lg-a1:rgb(92 176 134 / .34);--lg-a2:rgb(255 226 122 / .12);--lg-a3:rgb(150 96 54 / .3);--lg-a4:rgb(60 140 126 / .34);--lg-side-a:74%}
+html[data-st-glass][data-st-look="tet"]{--m-side-m:#ffe2c4!important;--lg-a1:rgb(232 58 52 / .26);--lg-a2:rgb(250 196 60 / .5);--lg-a3:rgb(240 110 130 / .28);--lg-a4:rgb(250 170 70 / .34);--lg-side-a:88%;--lg-ink:92 34 16}
+html[data-st-glass][data-st-look="custom"]{--lg-a1:color-mix(in srgb,var(--st-pri) 34%,transparent);--lg-a2:color-mix(in srgb,var(--st-pri) 16%,transparent);--lg-a3:color-mix(in srgb,var(--st-fg) 9%,transparent);--lg-a4:color-mix(in srgb,var(--st-pri) 22%,transparent);--lg-side-a:86%}
+
+/* Kính mờ: đục hơn, ít thấy nền hơn, dễ đọc ngoài nắng */
+html[data-st-glass="tint"]{--lg-a:74%;--lg-over-a:82%;--lg-pop-a:90%;--lg-side-a:78%;--lg-key:rgb(255 255 255 / .72);--lg-blur:22px;--lg-blur-card:20px;--lg-sat:1.4}
+html[data-st-glass="tint"][data-theme="dark"]{--lg-a:82%;--lg-over-a:82%;--lg-pop-a:92%;--lg-side-a:80%;--lg-key:rgb(255 255 255 / .12)}
+html[data-st-glass="tint"][data-st-look]{--lg-side-a:92%}
+
+/* Giảm hiệu ứng hoặc máy đặt giảm trong suốt: kính thành mặt đục, không làm mờ nền */
+html[data-st-glass][data-st-fx="low"]{--lg-a:94%;--lg-over-a:97%;--lg-pop-a:99%;--lg-side-a:97%}
+@media (prefers-reduced-transparency:reduce){html[data-st-glass]{--lg-a:96%!important;--lg-over-a:98%!important;--lg-pop-a:100%!important;--lg-side-a:98%!important}}
+
+/* Máy vẽ không kịp (studyt-glass.js đo): thẻ thôi làm mờ nền và đục hơn, chỉ các thanh nổi còn kính */
+html[data-st-glass][data-lg-lite]{--lg-a:86%;--lg-blur-card:0px}
+html[data-st-glass][data-lg-lite] body :is(.stux-glass-card,.stst-card,.stux-progress-card,.stux-stat-card,.panel,.subj,.mode-card,.dsh-card,.news-item,.enrollment-panel,.stpro-card,.stn-card,.card,.box,.pf-card,.yr-card,.academic-card,.study-mail-card,.gw-kpi,.gw-mile,.stn-badge-card,.st1-tool,.st1-door,.st-card,.gc-card,.gc-nav,.gc-empty,.gc-tabs,.km-empty,.km-seg,.tk-c,.sp-card,.pf-id,.pf-c,.qcard,.xg-card,.st-class-card,.nv-class-card,.registration-section,.stux-activity-card,.stux-banner,.stnx-card,.stpro-empty,.dsh-nav,.feature-box,.empty,.stpro-status,.st-sidetab){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ---------- 2. Đổ chất liệu vào các biến mà web đang dùng ---------- */
+html[data-st-glass]{
+  --m-card:var(--lg-fill)!important;--nv-surface:var(--lg-fill)!important;--panel:var(--lg-fill)!important;--stux-glass:var(--lg-fill)!important;--v5-panel:var(--lg-fill)!important;
+  --m-sec:color-mix(in srgb,var(--m-fg) 8%,transparent)!important;--m-muted:color-mix(in srgb,var(--m-fg) 6%,transparent)!important;
+  --nv-surface-2:color-mix(in srgb,var(--m-fg) 6%,transparent)!important;--nv-hover:color-mix(in srgb,var(--m-fg) 9%,transparent)!important;--nv-soft:color-mix(in srgb,var(--m-pri) 13%,transparent)!important;
+  --v5-soft:color-mix(in srgb,var(--m-fg) 6%,transparent)!important;
+  --m-border:color-mix(in srgb,var(--m-fg) 13%,transparent)!important;--nv-line:color-mix(in srgb,var(--m-fg) 13%,transparent)!important;--line:color-mix(in srgb,var(--m-fg) 13%,transparent)!important;--stux-border:color-mix(in srgb,var(--m-fg) 13%,transparent)!important;--v5-line:color-mix(in srgb,var(--m-fg) 13%,transparent)!important;
+  --m-input:color-mix(in srgb,var(--m-fg) 24%,transparent)!important;
+  --m-r:12px!important;--m-rl:var(--lg-r)!important;--nv-r-sm:12px!important;--nv-r:16px!important;--nv-r-lg:var(--lg-r)!important;--nv-r-xl:26px!important;
+  --m-navy:color-mix(in srgb,var(--lg-side-c,var(--lg-solid)) var(--lg-side-a),transparent)!important;
+  --lg-scene:
+    radial-gradient(62vmax 48vmax at 4% -6%,var(--lg-a1),transparent 70%),
+    radial-gradient(48vmax 44vmax at 100% 6%,var(--lg-a2),transparent 70%),
+    radial-gradient(56vmax 46vmax at 84% 106%,var(--lg-a3),transparent 70%),
+    radial-gradient(50vmax 42vmax at 10% 104%,var(--lg-a4),transparent 70%);
+}
+html[data-st-glass][data-st-look]{--lg-side-c:var(--st-side)}
+html[data-st-glass]:not([data-st-look]){background:var(--lg-scene) fixed,var(--st-page)!important}
+html[data-st-glass]:is([data-st-look="tet"],[data-st-look="chalk"],[data-st-look="custom"]){background:var(--lg-scene) fixed,var(--st-page)!important}
+html[data-st-glass][data-st-look="snow"]{background:var(--lg-scene) fixed,linear-gradient(#04130b,#0a2a1a 60%,#14432b) fixed!important}
+html[data-st-glass][data-st-look="blue"]{background:var(--lg-scene) fixed,
+  linear-gradient(rgb(190 220 255 / .13) 1px,transparent 1px) 0 0/120px 120px fixed,linear-gradient(90deg,rgb(190 220 255 / .13) 1px,transparent 1px) 0 0/120px 120px fixed,
+  linear-gradient(rgb(190 220 255 / .055) 1px,transparent 1px) 0 0/24px 24px fixed,linear-gradient(90deg,rgb(190 220 255 / .055) 1px,transparent 1px) 0 0/24px 24px fixed,#0a2a52!important}
+html[data-st-glass] :is(body,body *){scrollbar-color:color-mix(in srgb,var(--m-fg) 30%,transparent) transparent}
+html[data-st-glass] body .ev-app,html[data-st-glass] body .ev-app *{scrollbar-color:color-mix(in srgb,var(--ink) 30%,transparent) transparent!important}
+html[data-st-glass] body :is(nav#homeTabs.home-tabs,.stn-side,.st-lookpop,.st-cmd-list,.gw-mbox,.st1-dlg,#stpro-body){scrollbar-width:thin}
+/* Danh sách xổ của trình duyệt không làm mờ được nên giữ nền đục */
+html[data-st-glass] body :is(option,optgroup){background-color:var(--lg-solid)!important;color:var(--m-fg)!important}
+
+/* ---------- 3. Thẻ nội dung ---------- */
+html[data-st-glass] body :is(.stux-glass-card,.stst-card,.stux-progress-card,.stux-stat-card,.panel,.subj,.mode-card,.dsh-card,.news-item,.enrollment-panel,.stpro-card,.stn-card,.card,.box,.pf-card,.yr-card,.academic-card,.study-mail-card,.gw-kpi,.gw-mile,.stn-badge-card,.st1-tool,.st1-door,.st-card,.gc-card,.gc-nav,.gc-empty,.gc-tabs,.km-empty,.km-seg,.tk-c,.sp-card,.pf-id,.pf-c,.qcard,.xg-card,.st-class-card,.nv-class-card,.registration-section,.stux-activity-card,.stux-banner,.stnx-card,.stpro-empty,.dsh-nav,.feature-box,.empty:not(tr):not(td):not(.gw-fcell)){
+  background-color:var(--lg-fill)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;border-radius:var(--lg-r)!important;outline:0!important;
+  box-shadow:var(--lg-rim),var(--lg-drop)!important;-webkit-backdrop-filter:blur(var(--lg-blur-card)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur-card)) saturate(var(--lg-sat))!important}
+/* Thẻ nằm trong thẻ: chỉ là một lớp kính mỏng, không làm mờ lần nữa */
+html[data-st-glass] body :is(.stux-glass-card,.stst-card,.stux-progress-card,.panel,.subj,.dsh-card,.enrollment-panel,.stpro-card,.stn-card,.card,.box,.pf-card,.yr-card,.academic-card,.modal,.st-card,.gc-card,.sp-card,.registration-section,.nv-md,.sy-md,.gw-mbox,.st1-dlg) :is(.stux-stat-card,.stux-feature-card,.subj,.mode-card,.news-item,.card,.box,.stpro-item,.stn-card,.stpro-card,.gw-mile,.gw-kpi,.st-q,.stst-stat,.stn-jitem,.academic-card,.stn-badge-card,.st-row,.gc-empty,.gc-card,.st-card,.stpro-empty,.empty:not(tr):not(td):not(.gw-fcell)){
+  background-color:var(--lg-in)!important;background-image:none!important;border:1px solid var(--lg-in-line)!important;border-radius:var(--lg-r-in)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-st-glass] body :is(.stpro-item,.stux-feature-card){background-color:var(--lg-in)!important;border:1px solid var(--lg-in-line)!important;border-radius:var(--lg-r-in)!important;outline:0!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass] body :is(.stux-stat-card,.stux-feature-card,.subj,.mode-card,button.stpro-item,.st1-tool,.gw-fcell){transition:transform .35s var(--lg-spring),box-shadow .3s,background-color .2s!important}
+html[data-st-glass] body :is(.stux-stat-card,.stux-feature-card,.subj,.mode-card,button.stpro-item,.st1-tool):hover{background-color:color-mix(in srgb,var(--lg-solid) calc(var(--lg-a) + 14%),transparent)!important;box-shadow:var(--lg-rim),var(--lg-lift)!important}
+html[data-st-glass] body :is(.stux-stat-card,.stux-feature-card,.subj,.mode-card,button.stpro-item,.st1-tool):active{transform:scale(.975)!important}
+html[data-st-glass][data-st-look="tet"] body :is(.stux-glass-card,.stst-card,.stux-progress-card,.stux-stat-card,.stpro-card,.panel,.subj,.mode-card,.dsh-card){border-top:1px solid rgb(227 174 58 / .75)!important}
+html[data-st-glass] body .academic-card{--ac-r:var(--lg-r)}
+html[data-st-glass] body :is(.stn-hero,.stux-hero){border-radius:var(--lg-r-big)!important}
+html[data-st-glass] body :is(.stn-hero,.stux-hero,.stux-banner) > :is(.st3d-host,.stfarm-host){border-radius:inherit!important}
+html[data-st-glass] body :is(.gc-nav,.gc-tabs,.km-seg,.dsh-nav){border-radius:999px!important}
+html[data-st-glass] body :is(.dsh-nav,.gc-tabs,.km-seg) > button{border-radius:999px!important}
+html[data-st-glass] body .dsh-nav > button.on{background:var(--m-pri)!important;color:var(--m-pri-fg)!important}
+/* Bài ôn, bài thi: thanh tiêu đề, nút quay về, thẻ chọn, đáp án */
+html[data-st-glass] body header.topbar{background-color:var(--lg-over)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;border-radius:999px!important;padding-inline:20px 12px!important;box-shadow:var(--lg-rim),var(--lg-drop)!important;-webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important}
+html[data-st-glass] body :is(.nav-home,.qa-tbtn,.pf-sub,.pf-sub > button){border-radius:999px!important}
+html[data-st-glass] body .nav-home{background-color:var(--lg-key)!important;border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-line),0 6px 14px -10px rgb(var(--lg-ink) / .5)!important}
+html[data-st-glass] body .pf-sub{background-color:var(--lg-in)!important;border:1px solid var(--lg-in-line)!important;box-shadow:inset 0 1px 3px rgb(var(--lg-ink) / .12)!important}
+html[data-st-glass] body :is(label,div).option{border-radius:18px!important;transition:background-color .2s,transform .35s var(--lg-spring)!important}
+html[data-st-glass] body :is(label,div).option{background-color:var(--lg-in)!important;border-color:var(--lg-in-line)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass] body :is(label,div).option .letter{background-color:var(--lg-key)!important}
+html[data-st-glass] body :is(label,div).option:hover{background-color:color-mix(in srgb,var(--m-fg) 9%,transparent)!important}
+html[data-st-glass] body :is(label,div).option.picked{background-color:color-mix(in srgb,var(--m-pri) 16%,transparent)!important;border-color:var(--m-pri)!important}
+html[data-st-glass] body :is(label,div).option.picked .letter{background-color:var(--m-pri)!important;color:var(--m-pri-fg)!important}
+html[data-st-glass] body :is(label,div).option.correct{background-color:rgb(34 170 90 / .18)!important;border-color:rgb(34 170 90 / .75)!important}
+html[data-st-glass] body :is(label,div).option.correct .letter{background-color:#15803d!important;color:#fff!important}
+html[data-st-glass] body :is(label,div).option.wrong{background-color:rgb(239 68 68 / .16)!important;border-color:rgb(239 68 68 / .7)!important}
+html[data-st-glass] body :is(label,div).option.wrong .letter{background-color:#d03030!important;color:#fff!important}
+html[data-st-glass] body :is(label,div).option:active{transform:scale(.99)!important}
+@media (max-width:700px){html[data-st-glass] body header.topbar{border-radius:var(--lg-r)!important;padding-inline:14px!important}}
+/* Vệt sáng chạy theo con trỏ ở mép thẻ */
+html[data-st-glass] .st-glow{padding:2px;background:radial-gradient(300px circle at var(--gx,0) var(--gy,0),#fff,var(--st-glow) 34%,transparent 74%)}
+html[data-st-glass][data-theme="light"]:not([data-st-look]) .st-glow{background:radial-gradient(300px circle at var(--gx,0) var(--gy,0),#fff,rgb(110 165 255 / .85) 40%,transparent 76%)}
+
+/* ---------- 4. Nút ---------- */
+html[data-st-glass] body :is(button.primary,.btn-primary,.primary:is(button,a),.stpro-btn.primary,.v92-add,.stux-progress-link,.stux-primary,a.stux-btn,.st-mk-save,.st1-dlg .stpro-btn.primary):not(:disabled){
+  border:0!important;border-radius:999px!important;background-image:linear-gradient(180deg,rgb(255 255 255 / .2),rgb(255 255 255 / .02) 46%,rgb(255 255 255 / .1))!important;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),inset 0 0 0 1px rgb(255 255 255 / .16),inset 0 -8px 12px -10px rgb(255 255 255 / .55),0 10px 22px -12px color-mix(in srgb,var(--m-pri) 85%,#000)!important}
+html[data-st-glass] body :is(button.primary,.btn-primary,.stpro-btn.primary,.v92-add,.stux-progress-link,.stux-primary,.st-mk-save):not(:disabled):not(.danger):not(.ev-btn){background-color:var(--m-pri)!important;color:var(--m-pri-fg)!important}
+html[data-st-glass] body .st-sw:not(.on):not([aria-checked="true"]){background:color-mix(in srgb,var(--m-fg) 24%,transparent)!important;border-color:color-mix(in srgb,var(--m-fg) 34%,transparent)!important}
+html[data-st-glass] body .pal{padding:4px!important;margin:-4px!important}
+html[data-st-glass] body .pal .pn{border-radius:12px!important;background-color:var(--lg-key)!important;color:var(--m-fg)!important;border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass] body .pal .pn.done{background-color:var(--m-pri)!important;color:var(--m-pri-fg)!important}
+html[data-st-glass] body .pal .pn.flag{background-color:#f5a524!important;color:#2a1a00!important}
+/* Tối: nền nút đậm hơn một bậc để chữ trắng đạt tương phản 4,5 dù có vệt sáng của kính */
+html[data-st-glass][data-theme="dark"]:not([data-st-look]):not([data-st-accent]) body :is(button.primary,.btn-primary,.primary:is(button,a),.stpro-btn.primary,.v92-add,.stux-progress-link,.stux-primary,a.stux-btn,.st-mk-save,.st-seg button.on):not(:disabled):not(.ev-btn):not(#x):not(#x),html[data-st-glass][data-theme="dark"]:not([data-st-look]):not([data-st-accent]) body nav#homeTabs.home-tabs :is(button.on,button[aria-current="page"]),html[data-st-glass][data-theme="dark"]:not([data-st-look]):not([data-st-accent]) body #stpro-app.stn-app #stpro-tabs button[aria-selected="true"]{background-color:color-mix(in srgb,var(--m-pri) 74%,#001a6b)!important;color:#fff!important}
+html[data-st-glass] body :is(button.primary,.btn-primary,.stpro-btn.primary,.v92-add,.stux-progress-link):disabled{border-radius:999px!important;box-shadow:none!important}
+html[data-st-glass] body :is(button.secondary,button.ghost,.btn-ghost,.stpro-btn:not(.primary),.stux-panel-title > button,.ev-btn,.st-sharebtn,.stux-hero-copy button,.ghost2,.stn-hero .stpro-btn,.stpro-row > button:not(.primary),.stpro-item button:not(.primary)):not(.v92-ic):not(.stn-opt):not(.stpro-item):not(.st1-tool){
+  border:1px solid var(--lg-line)!important;border-radius:999px!important;background-color:var(--lg-key)!important;background-image:none!important;
+  box-shadow:inset 0 1px 0 var(--lg-line),inset 0 -6px 10px -9px rgb(255 255 255 / .6),0 6px 14px -10px rgb(var(--lg-ink) / .5)!important}
+html[data-st-glass] body :is(button.secondary,button.ghost,.btn-ghost,.stpro-btn:not(.primary),.stux-panel-title > button,.ev-btn,.st-sharebtn,.stux-hero-copy button,.ghost2,.stn-hero .stpro-btn,.stpro-row > button:not(.primary),.stpro-item button:not(.primary)):not(.v92-ic):not(.stn-opt):not(.stpro-item):not(.st1-tool):hover:not(:disabled){background-color:var(--lg-key-h)!important}
+html[data-st-glass] body :is(button[onclick="tkA.add()"],.st-swapbtn,button.enrollment-button){border-radius:999px!important}
+html[data-st-glass] body :is(button.primary,button.secondary,button.ghost,.btn-primary,.btn-ghost,.stpro-btn,.v92-add,.stux-progress-link,.v92-ic,.stux-tool-btn){transition:transform .4s var(--lg-spring),background-color .2s,box-shadow .2s,filter .2s,color .2s!important}
+html[data-st-glass] body :is(button.primary,button.secondary,button.ghost,.btn-primary,.btn-ghost,.stpro-btn,.v92-add,.stux-progress-link):hover:not(:disabled){transform:scale(1.025)!important}
+html[data-st-glass] body :is(button.primary,button.secondary,button.ghost,.btn-primary,.btn-ghost,.stpro-btn,.v92-add,.stux-progress-link,.v92-ic,.stux-tool-btn):active:not(:disabled){transform:scale(.95)!important;filter:brightness(1.12);transition-duration:.08s!important}
+html[data-st-glass] body .v92-ic:not(.tq-b){border-radius:999px!important}
+html[data-st-glass] body :is(.stpro-pill,.stn-chip,.stux-chip,.chip,.tag,.pill){border-radius:999px!important}
+
+html[data-st-glass][data-st-look="snow"] body :is(.stux-panel-title > button,.ghost2){color:var(--st-on)!important}
+
+/* ---------- 5. Ô nhập ---------- */
+html[data-st-glass] body :is(#landingView,#stpro-shell,.modal,#authView,.st1-dlg,.st1-room,.v92-menu) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(#stux-search-input),select,textarea){
+  background-color:var(--lg-key)!important;border:1px solid var(--m-input)!important;border-radius:14px!important;box-shadow:inset 0 1px 3px rgb(var(--lg-ink) / .1),0 1px 0 var(--lg-line)!important}
+html[data-st-glass] body :is(#landingView,#stpro-shell,.modal,#authView,.st1-dlg,.st1-room) :is(input,select,textarea):focus{border-color:var(--m-pri)!important}
+
+/* ---------- 6. Thanh bên trang chính: tấm kính nổi, không dính mép màn hình ---------- */
+@media (min-width:701px){
+  html[data-st-glass] body.authed nav#homeTabs.home-tabs{top:12px!important;bottom:12px!important;left:12px!important;height:auto!important;max-height:none!important;border:1px solid var(--lg-line)!important;border-radius:var(--lg-r-big)!important}
+  html[data-st-glass]{--lg-nav:270px}
+  html[data-st-glass] body.authed:not(.st-sidebar-collapsed) nav#homeTabs.home-tabs{width:var(--lg-nav)!important}
+  html[data-st-glass] body.authed #landingView{padding-left:calc(var(--lg-nav) + 30px)!important}
+  html[data-st-glass] body.authed.st-sidebar-collapsed #landingView{padding-left:98px!important}
+}
+html[data-st-glass] body.authed nav#homeTabs.home-tabs,html[data-st-glass] body #stpro-app.stn-app .stn-side{
+  background-color:var(--m-navy)!important;background-image:var(--lg-sheen)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important;
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) var(--lg-ref,) saturate(var(--lg-sat))!important}
+html[data-st-glass] body nav#homeTabs.home-tabs :is(button,.study-other-toggle),html[data-st-glass] body #stpro-app.stn-app #stpro-tabs button{border-radius:999px!important}
+html[data-st-glass] body nav#homeTabs.home-tabs .stux-sidefoot,html[data-st-glass] body #stpro-app.stn-app .stn-side :is(.stn-level,.stn-autobak){background:rgb(255 255 255 / .1)!important;border:1px solid var(--lg-line)!important;border-radius:18px!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass][data-theme="light"]:not([data-st-look]) body nav#homeTabs.home-tabs .stux-sidefoot,html[data-st-glass][data-theme="light"]:not([data-st-look]) body #stpro-app.stn-app .stn-side :is(.stn-level,.stn-autobak){background:var(--lg-key)!important}
+@media (min-width:701px) and (max-width:1100px){html[data-st-glass]{--lg-nav:216px}}
+/* Menu đỏ của Tết và Tuyết: vệt sáng dịu lại để chữ nhỏ trên cùng vẫn rõ */
+html[data-st-glass]:is([data-st-look="snow"],[data-st-look="tet"]) body :is(#homeTabs,#stpro-side,.stn-side){--lg-sheen:linear-gradient(158deg,rgb(255 255 255 / .2),rgb(255 255 255 / .04) 34%,transparent 62%,rgb(255 255 255 / .1))}
+html[data-st-glass]:is([data-st-look="snow"],[data-st-look="tet"]) body nav#homeTabs.home-tabs .room-dot{background:var(--st-on)!important;color:var(--st-on-fg,#2a1608)!important}
+/* Mục đang chọn: giọt kính màu, trượt giữa các mục */
+html[data-st-glass] body nav#homeTabs.home-tabs :is(button.on,button[aria-current="page"]),html[data-st-glass] body #stpro-app.stn-app #stpro-tabs button[aria-selected="true"]{
+  background-image:linear-gradient(180deg,rgb(255 255 255 / .22),rgb(255 255 255 / .02) 48%,rgb(255 255 255 / .12))!important;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),inset 0 0 0 1px rgb(255 255 255 / .14),0 8px 18px -10px color-mix(in srgb,var(--st-on,var(--m-pri)) 80%,#000)!important}
+html[data-st-glass] body .st-sidetab.st-sidetab{border:1px solid var(--lg-line)!important;border-left:0!important;border-radius:0 14px 14px 0!important;background-color:var(--m-navy)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important;-webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important}
+
+/* ---------- 7. Thanh trên: viên kính nổi, nội dung trôi bên dưới ---------- */
+html[data-st-glass] body #landingView #stux-topbar{position:sticky!important;top:12px;z-index:320!important;background:transparent!important;border:0!important;border-radius:999px!important;outline:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:9px 12px 9px 10px!important;min-height:0;transition:padding .4s var(--lg-spring)}
+html[data-st-glass] body :is(#landingView #stux-topbar,#stpro-shell #stpro-head)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;border:1px solid var(--lg-line);
+  background-color:var(--lg-over);background-image:var(--lg-sheen);box-shadow:var(--lg-rim),var(--lg-lift);
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));backdrop-filter:blur(var(--lg-blur)) var(--lg-ref,) saturate(var(--lg-sat))}
+html[data-st-glass][data-lg-down] body #landingView #stux-topbar{padding-block:4px!important}
+html[data-st-glass] body #landingView #stux-topbar :is(.stux-search-trigger,.stux-search,select){background-color:var(--lg-key)!important;border:1px solid var(--lg-line)!important;border-radius:999px!important;box-shadow:inset 0 1px 3px rgb(var(--lg-ink) / .12)!important}
+html[data-st-glass] body #landingView #stux-topbar :is(.stux-tool-btn,button:not(.stux-search-trigger):not(.stux-search-submit)){border-radius:999px!important}
+html[data-st-glass] body #landingView #stux-topbar :is(.stux-tool-btn,button:not(.stux-search-trigger)):hover{background:var(--lg-key-h)!important}
+html[data-st-glass] body #landingView #stux-topbar .stux-avatar{border-radius:50%!important}
+
+/* ---------- 8. Không gian học tập ---------- */
+html[data-st-glass] body #stpro-shell.stn-page,html[data-st-glass] body #stpro-shell #stpro-app.stn-app:not(.stn-zen){background:var(--lg-scene),var(--st-page)!important}
+html[data-st-glass][data-st-look="snow"] body #stpro-shell #stpro-app.stn-app:not(.stn-zen){background:var(--lg-scene),linear-gradient(#04130b,#0a2a1a 60%,#14432b)!important}
+html[data-st-glass] body #stpro-shell #stpro-app.stn-app:not(.stn-zen) #stpro-head{grid-row:1!important;grid-column:-2/-1!important;align-self:start!important;position:relative!important;z-index:20;margin:12px 20px 0!important;background:transparent!important;border:0!important;border-radius:999px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:9px 14px 9px 24px!important;outline:0!important}
+html[data-st-glass] body #stpro-shell #stpro-app.stn-app:not(.stn-zen) #stpro-body{grid-row:1/4!important;grid-column:-2/-1!important;padding-top:96px!important;padding-bottom:64px!important;scroll-padding-top:96px}
+html[data-st-glass] body #stpro-shell #stpro-head :is(.st-farmbtn,.stn-headchips > .stn-chip,.stn-home):not(.st-streak){background-color:var(--lg-key)!important;border:1px solid var(--lg-line)!important;border-radius:999px!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass] body #stpro-shell #stpro-head .st-streak{border-radius:999px!important}
+html[data-st-glass] body #stpro-shell #stpro-app.stn-app:not(.stn-zen) .stpro-status{grid-row:3!important;grid-column:-2/-1!important;justify-self:start!important;z-index:19;position:relative;width:auto!important;max-width:calc(100% - 40px);margin:0 20px 12px!important;padding:7px 16px!important;border:1px solid var(--lg-line)!important;border-radius:999px!important;color:var(--m-mfg)!important;background-color:var(--lg-over)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important;-webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important}
+html[data-st-glass] body #stpro-shell #stpro-app.stn-app:not(.stn-zen) .stpro-status:empty{display:none!important}
+@media (min-width:901px){
+  html[data-st-glass] body #stpro-shell #stpro-app.stn-app:not(.stn-zen){grid-template-columns:296px minmax(0,1fr)!important}
+  html[data-st-glass] body #stpro-shell #stpro-app.stn-app.stn-collapsed:not(.stn-zen){grid-template-columns:92px minmax(0,1fr)!important}
+  html[data-st-glass] body #stpro-app.stn-app:not(.stn-zen) .stn-side{margin:12px 0 12px 12px;border:1px solid var(--lg-line)!important;border-radius:var(--lg-r-big)!important;height:calc(100% - 24px)}
+}
+
+/* ---------- 9. Bảng nổi, hộp thoại ---------- */
+/* Trang đọc toàn màn hình và hộp nổi khác giữ nền đục, không để chữ phía sau hiện qua */
+html[data-st-glass] body :is(.st-full,.tq-view,.nvv,.qa-drawer,.stplus-modal,.nvp-dr,.nvp-tc,.gr-drawer,.st-badge,.sp-toast,.sp-tip,.aurora-language,#stnx-workspace,.st1-a4w,#examView,.nv-subs){
+  --m-card:var(--lg-solid)!important;--panel:var(--lg-solid)!important;--nv-surface:var(--lg-solid)!important}
+html[data-st-glass] body :is(.st-lookpop,.v92-menu,.st-cmd,.st-sheet,.st-tour-tip,.qa-ttip,.stux-user-menu,#stux-user-menu,.st1-dlg,.gw-mbox,.modalback > .modal,.gr-dlg-box,.nv-md,.sy-md,.qa-pop,.qa-modal > div,.pr-hlpop,.rd-ctl,.ev-gfxm,.pdf-pick,.st1-sel,.st-lupa,#stnx-notifications,#stux-news-panel,.stux-auth-dialog,#stv5-email-gate .stv5-card,.gc-menu,#qmPop,.st3d-life-box,.st-modal > div){
+  background-color:var(--lg-pop)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;border-radius:var(--lg-r-big)!important;box-shadow:var(--lg-rim),var(--lg-lift)!important;color:var(--m-fg);
+  -webkit-backdrop-filter:blur(26px) saturate(1.8)!important;backdrop-filter:blur(26px) saturate(1.8)!important}
+html[data-st-glass] body :is(.v92-menu,.st-lookpop){animation:lg-pop .42s var(--lg-spring)!important;transform-origin:top right}
+html[data-st-glass] body :is(.v92-menu,.stux-user-menu,#stux-user-menu,.gc-menu,#qmPop,.qa-pop,.pr-hlpop,.rd-ctl,.ev-gfxm){border-radius:20px!important}
+html[data-st-glass] body :is(.pdf-pick,.st1-sel){border-radius:999px!important}
+html[data-st-glass] body .gw-mhd{background:transparent!important}
+html[data-st-glass] body .gw-field{border-radius:20px!important;background:var(--lg-in)!important;border-color:var(--lg-in-line)!important}
+html[data-st-glass] body .gw-fcell{border-radius:16px!important}
+html[data-st-glass] body .st-farmdlg .st-swapbtn{border-radius:999px!important}
+html[data-st-glass] body .st-farmdlg .gw-mhd{background:var(--lg-pop)!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important}
+html[data-st-glass] body .v92-mi{border-radius:14px!important}
+html[data-st-glass] body .v92-toast{border-radius:999px!important}
+/* Lớp phủ ngoài chỉ tối màu, không làm mờ: nếu nó làm mờ thì hộp kính bên trong không lấy được hình trang phía sau */
+html[data-st-glass] body :is(.modalback,.gw-modal,.st1-back,.st-cmd-wrap,.nv-ov,.sy-ov,.qa-modal,.st-sheet-wrap,.gr-dlg,.st3d-life,.st-modal,.stux-auth-backdrop,#stv5-email-gate){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-st-glass] body :is(.modalback,.gw-modal,.st1-back,.st-cmd-wrap,.nv-ov,.sy-ov,.qa-modal,.st-sheet-wrap,.gr-dlg){background-color:rgb(var(--lg-ink) / .34)!important;opacity:1!important;animation:lg-veil .25s ease-out!important}
+html[data-st-glass] body :is(.st-cmd,.st1-dlg,.gw-mbox,.modalback > .modal,.nv-md,.sy-md,.qa-modal > div,.gr-dlg-box){animation:lg-rise .4s var(--lg-spring)!important}
+html[data-st-glass] body .st-cmd-list button{border-radius:14px!important}
+html[data-st-glass] body .st-cmd :is(input,.st-cmd-h,header){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html[data-st-glass] body #stnx-notifications :is(.stnx-notif-head,.stnx-notif-tabs,.stnx-notif-pane,.stnx-notif-footer,.stnx-notif-body,.news-list){background:transparent!important}
+html[data-st-glass] body #stnx-notifications .stnx-notif-tabs button{border-radius:999px!important}
+html[data-st-glass] body #stnx-notifications .stnx-notif-tabs button.selected{background:var(--lg-key-h)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass] body #stnx-notifications .stnx-notif-pane .empty{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-st-glass] body .st-lookpop .st-seg{border-radius:20px!important;background-color:var(--lg-key)!important;border:1px solid var(--lg-line)!important}
+html[data-st-glass] body .st-pop-grid button{border-radius:16px!important}
+html[data-st-glass] body .st-lookpop .st-sw{border-radius:11px!important}
+/* Công tắc và nút chọn nhóm */
+html[data-st-glass] body .st-tog{width:50px!important;height:28px!important;background-color:var(--m-sec);border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 4px rgb(var(--lg-ink) / .25)}
+html[data-st-glass] body .st-tog::after{width:28px!important;height:22px!important;border-radius:999px!important;background:linear-gradient(180deg,#fff,rgb(255 255 255 / .82))!important;box-shadow:0 2px 6px rgb(0 0 0 / .3),inset 0 1px 0 #fff;transition:transform .45s var(--lg-spring)!important}
+html[data-st-glass] body [aria-checked="true"] .st-tog{background-color:var(--m-pri)!important}
+html[data-st-glass] body [aria-checked="true"] .st-tog::after{transform:translateX(16px)!important}
+html[data-st-glass] body :is(.st-seg > span,.st-seg:not(:has(> span)),.stn-seg){border-radius:999px!important;background-color:var(--m-sec)!important;box-shadow:inset 0 1px 3px rgb(var(--lg-ink) / .16),0 1px 0 var(--lg-line)!important}
+html[data-st-glass] body .st-seg:not(:has(> span)) > button{border-radius:999px!important}
+html[data-st-glass] body :is(.st-seg > span,.stn-seg) > button{border-radius:999px!important}
+@keyframes lg-veil{from{background-color:transparent}}
+@keyframes lg-rise{from{transform:translateY(18px) scale(.94)}}
+@keyframes lg-pop{from{opacity:0;transform:scale(.86) translateY(-10px)}}
+
+/* ---------- 10. Điện thoại ---------- */
+@media (max-width:700px){
+  html[data-st-glass] body.authed .st-duoi{inset:auto 12px calc(10px + env(safe-area-inset-bottom))!important;padding:0 6px!important;border:1px solid var(--lg-line)!important;border-radius:999px!important;background-color:var(--lg-over)!important;background-image:var(--lg-sheen)!important;box-shadow:var(--lg-rim),var(--lg-lift)!important;-webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) var(--lg-ref,) saturate(var(--lg-sat))!important}
+  html[data-st-glass] body #stpro-shell #stpro-app.stn-app:not(.stn-zen) #stpro-head{margin:8px 10px 0!important;padding:6px 10px!important}
+  html[data-st-glass] body #stpro-shell #stpro-app.stn-app:not(.stn-zen) #stpro-body{padding-top:70px!important;scroll-padding-top:70px}
+  /* Nút menu và thanh trên nằm chung một hàng, cuộn trang không đè lên nhau */
+  html[data-st-glass] body.authed #landingView{padding-top:8px!important}
+  html[data-st-glass] body.authed #landingView #stux-topbar{top:8px;margin:0 0 14px 54px!important;width:auto!important;padding:6px 8px 6px 6px!important}
+  html[data-st-glass] body.authed #study-sidebar-toggle{top:12px!important}
+  html[data-st-glass] body #stux-search-form{min-width:0!important;padding-inline:12px!important}
+  html[data-st-glass] body #stux-search-form:not(:focus-within) .stux-search-submit{display:none!important}
+  html[data-st-glass] body #stux-topbar:has(#stux-search-form:focus-within) :is(.stux-top-actions,.st-morebtn){display:none!important}
+  html[data-st-glass] body #stux-search-input{text-overflow:ellipsis;min-width:0}
+}
+@media (max-width:480px){html[data-st-glass] body #stpro-head .st-zapbtn{display:none!important}} /* đã có trong bảng Giao diện, nhường chỗ cho tiêu đề */
+
+/* ---------- 10b. Trang giới thiệu và đăng nhập ---------- */
+html[data-st-glass] body #stux-guest :is(.stux-guest-nav,.stux-guest-copy,.stux-guest-features){border:1px solid var(--lg-line)!important;box-shadow:var(--lg-rim),var(--lg-lift)!important;-webkit-backdrop-filter:blur(16px) saturate(1.7)!important;backdrop-filter:blur(16px) saturate(1.7)!important}
+html[data-st-glass] body #stux-guest .stux-guest-nav{border-radius:999px!important;padding-inline:20px 12px!important}
+html[data-st-glass] body #stux-guest .stux-guest-copy{border-radius:34px!important;--lg-line:rgb(255 255 255 / .24);--lg-rim:inset 0 1px 0 rgb(255 255 255 / .5),inset 1px 0 0 rgb(255 255 255 / .18),inset -1px 0 0 rgb(255 255 255 / .1),inset 0 -1px 0 rgb(255 255 255 / .2),inset 0 -16px 28px -20px rgb(255 255 255 / .5);background-image:linear-gradient(158deg,rgb(255 255 255 / .2),rgb(255 255 255 / .03) 32%,transparent 60%,rgb(255 255 255 / .08))!important}
+html[data-st-glass] body #stux-guest :is(.stux-guest-primary,.stux-guest-secondary,.stux-guest-outline){border-radius:999px!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .7),0 10px 22px -12px rgb(0 0 0 / .5)!important;transition:transform .4s var(--lg-spring)!important}
+html[data-st-glass] body #stux-guest :is(.stux-guest-primary,.stux-guest-secondary,.stux-guest-outline):active{transform:scale(.95)!important}
+html[data-st-glass] body #stux-guest .stux-guest-feature{border-radius:var(--lg-r)!important}
+html[data-st-glass] body .stux-auth-dialog .box{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-st-glass] body :is(#tabLogin,#tabReg).ghost{background-color:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html[data-st-glass] body :is(#tabLogin,#tabReg).secondary{background-color:var(--m-pri)!important;color:var(--m-pri-fg)!important}
+
+html[data-st-glass] body .home-pane :is(.studyt-electronic,.ff-tournament,.ff-admin-wrap){--ff-panel:var(--lg-fill);--ff-edge:var(--lg-line)}
+html[data-st-glass] body .home-pane .studyt-electronic{background-color:var(--lg-fill)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;border-radius:var(--lg-r-big)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important;-webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important}
+html[data-st-glass] body #homeView .study-mail-heading,html[data-st-glass] body .home-pane .study-mail-heading{background-color:var(--lg-fill)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;border-radius:var(--lg-r)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important;padding:10px 12px 10px 18px!important;-webkit-backdrop-filter:blur(var(--lg-blur-card)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur-card)) saturate(var(--lg-sat))!important}
+html[data-st-glass] body .study-course-fees{border-radius:var(--lg-r)!important;background-color:var(--lg-fill)!important;border:1px solid var(--lg-line)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important}
+
+/* ---------- 11. Phòng học AI (khung riêng) và trang hội thoại chia sẻ ---------- */
+html[data-st-glass] body .stn-room{background-color:var(--lg-fill)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;border-radius:var(--lg-r-big)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important}
+html[data-st-glass] body .stn-room iframe{background:transparent!important}
+html[data-st-glass].in-workspace{background:transparent!important}
+html[data-st-glass].rm body,html[data-st-glass] body:has(#shared-items){background:transparent!important}
+html[data-st-glass].rm body > header{background:transparent!important;border-bottom:0!important}
+html[data-st-glass].rm #drawer,html[data-st-glass] body:has(#shared-items) main > section{background-color:var(--lg-over)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important;-webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;border-radius:var(--lg-r)!important}
+html[data-st-glass].rm #drawer{overflow-x:hidden!important}
+html[data-st-glass].rm:not(.in-workspace) #drawer{background-color:var(--m-navy)!important}
+html[data-st-glass].rm #study-chat .tutor-composer{background-color:var(--lg-over)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;border-radius:26px!important;box-shadow:var(--lg-rim),var(--lg-lift)!important;-webkit-backdrop-filter:blur(18px) saturate(var(--lg-sat))!important;backdrop-filter:blur(18px) saturate(var(--lg-sat))!important}
+html[data-st-glass].rm :is(.composer-popup,.conversation-actions,#uploaded-files,.study-popup,#preview){background-color:var(--lg-pop)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;border-radius:20px!important;box-shadow:var(--lg-rim),var(--lg-lift)!important;-webkit-backdrop-filter:blur(26px) saturate(1.8)!important;backdrop-filter:blur(26px) saturate(1.8)!important}
+html[data-st-glass].rm .chat-question{border-radius:22px 22px 6px 22px!important;background-image:linear-gradient(180deg,rgb(255 255 255 / .2),rgb(255 255 255 / .02) 50%,rgb(255 255 255 / .1))!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .5),0 10px 22px -14px rgb(var(--lg-ink) / .6)!important}
+html[data-st-glass].rm :is(.chat-turn > button,.chat-reply > button,.study-popup button,.chat-sources button,#new-chat,#chat-search,.conversation-row > button,.tutor-send,.tutor-mic,.tutor-actions summary,#menu-toggle,#dismiss,header summary,#panel select,.study-popup input){border-radius:999px!important}
+html[data-st-glass].rm :is(.chat-turn > button,.chat-reply > button,.chat-sources button){background-color:var(--lg-key)!important;border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass].rm #drawer .conversation-row > button[aria-current=true]{background:var(--lg-key-h)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass].rm .code-block{border-radius:16px!important;overflow:hidden}
+
+/* ---------- 12. Đăng ký học phần: màn đăng nhập, bảng đăng ký, trang xếp lịch ---------- */
+html[data-st-glass] body:has(> .course-portal):not(.portal-space){background:transparent!important}
+html[data-st-glass] body .course-portal :is(form,section,.registration-section),html[data-st-glass] body.portal-space :is(.sp-info,#portal-message:not(:empty)){border:1px solid var(--lg-line)!important;border-radius:var(--lg-r)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important}
+html[data-st-glass] body .course-portal :is(section,.registration-section) :is(section,form){border-radius:var(--lg-r-in)!important;box-shadow:none!important}
+html[data-st-glass] body.portal-space{--lg-ink:0 0 0;--lg-line:rgb(255 255 255 / .2);--lg-rim:inset 0 1px 0 rgb(255 255 255 / .38),inset 1px 0 0 rgb(255 255 255 / .12),inset -1px 0 0 rgb(255 255 255 / .08),inset 0 -1px 0 rgb(255 255 255 / .16),inset 0 -14px 24px -18px rgb(255 255 255 / .4)}
+html[data-st-glass] body.portal-space #portal-login{border-radius:var(--lg-r-big)!important;background:linear-gradient(158deg,rgb(255 255 255 / .16),rgb(255 255 255 / .03) 34%,transparent 60%,rgb(255 255 255 / .06)),rgb(12 16 34 / .46)!important;-webkit-backdrop-filter:blur(18px) saturate(1.7)!important;backdrop-filter:blur(18px) saturate(1.7)!important}
+html[data-st-glass] body .course-portal :is(input:not([type=checkbox]),select){border-radius:14px!important}
+html[data-st-glass] body .course-portal :is(.portal-primary,.registration-submit,button:not(td button)){border-radius:999px!important}
+html[data-st-glass] body .course-portal .portal-primary{background-image:linear-gradient(180deg,rgb(255 255 255 / .22),rgb(255 255 255 / .02) 48%,rgb(255 255 255 / .12))!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),0 10px 22px -12px rgb(20 60 200 / .8)!important}
+html[data-st-glass] body:has(.studyt-scheduler),html[data-st-glass] .studyt-scheduler .workspace{background:transparent!important}
+html[data-st-glass] .studyt-scheduler :is(.topbar,.catalog,.calendar-panel){background-color:var(--lg-over)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important;-webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important}
+html[data-st-glass] .studyt-scheduler .calendar-panel{border-radius:var(--lg-r)!important}
+html[data-st-glass] .studyt-scheduler :is(.calendar-export,.day-header){background-color:transparent!important}
+html[data-st-glass] .studyt-scheduler .subject-head{border-radius:18px!important;background-color:var(--lg-key)!important;border:1px solid var(--lg-in-line)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass] .studyt-scheduler :is(.btn,.main-nav button,.search-box,.period-toggle,.week-controls select){border-radius:999px!important}
+html[data-st-glass] .studyt-scheduler .btn:not(.primary):not(.magic){background-color:var(--lg-key)!important;border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-line),0 6px 14px -10px rgb(var(--lg-ink) / .5)!important}
+
+/* ---------- 13. Không gian tiếng Anh ---------- */
+html[data-st-glass] body .ev-app{--bg:var(--lg-in)!important;--bg2:var(--lg-over)!important;--sf:var(--lg-fill)!important;--sf2:color-mix(in srgb,var(--ink) 9%,transparent)!important;--ln:color-mix(in srgb,var(--ink) 15%,transparent)!important;background:var(--lg-scene),#000!important;grid-template-rows:auto minmax(0,1fr)!important}
+html[data-st-glass][data-theme="light"] body .ev-app{background:var(--lg-scene),#f3f5f9!important}
+html[data-st-glass] body .ev-app .ev-top{margin:10px 14px 4px!important;padding:8px 14px!important;min-height:58px;border:1px solid var(--lg-line)!important;border-radius:999px!important;background:var(--lg-sheen),var(--lg-over)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important;-webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur)) var(--lg-ref,) saturate(var(--lg-sat))!important}
+html[data-st-glass] body .ev-app .ev-side{background:var(--lg-sheen),var(--lg-over)!important;border-color:var(--lg-line)!important;-webkit-backdrop-filter:blur(var(--lg-blur))!important;backdrop-filter:blur(var(--lg-blur))!important}
+html[data-st-glass] body .ev-app .ev-card,html[data-st-glass] body .ev-app :is(.ev-col,.ev-region,.evt-hero,.evt-guide,.ev-tile,.ev-lcard){background-color:var(--lg-fill)!important;background-image:var(--lg-sheen)!important;border:1px solid var(--lg-line)!important;border-radius:var(--lg-r)!important;box-shadow:var(--lg-rim),var(--lg-drop)!important}
+html[data-st-glass]:not([data-ev-lite]):not([data-lg-lite]) body .ev-app .ev-card{-webkit-backdrop-filter:blur(var(--lg-blur-card)) saturate(var(--lg-sat))!important;backdrop-filter:blur(var(--lg-blur-card)) saturate(var(--lg-sat))!important}
+html[data-st-glass] body .ev-app .ev-card :is(.ev-tile,.ev-lcard,.ev-col,.ev-region,.ev-stat,.ev-opt,.ev-task,.ev-wi,.ev-letter,.ev-passage,.ev-day,.ev-tag,.ev-wchip){background-color:var(--lg-in)!important;background-image:none!important;border:1px solid var(--lg-in-line)!important;border-radius:var(--lg-r-in)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass] body .ev-app :is(.ev-tag,.ev-wchip,.ev-chip,.evt-chips button,.ev-hubbtn,.ev-citybtn){border-radius:999px!important}
+html[data-st-glass] body .ev-app :is(.ev-chip,.ev-hubbtn,.ev-citybtn,.evt-chips button){background-color:var(--lg-key)!important;color:var(--ink)!important;border:1px solid var(--lg-line)!important;box-shadow:inset 0 1px 0 var(--lg-line)!important}
+html[data-st-glass] body .ev-app :is(.ev-opt.sel,.ev-opt[aria-pressed=true],.ev-tag.on,.ev-tile.on,.ev-day.now):not(#x){background-color:color-mix(in srgb,var(--pri) 24%,transparent)!important;border-color:var(--pri)!important}
+html[data-st-glass] body .ev-app .ev-opt.right:not(#x){background-color:color-mix(in srgb,var(--ok) 24%,transparent)!important;border-color:var(--ok)!important}
+html[data-st-glass] body .ev-app .ev-opt.wrong:not(#x){background-color:color-mix(in srgb,var(--er) 22%,transparent)!important;border-color:var(--er)!important}
+html[data-st-glass] body .ev-app .ev-btn.primary:not(#x):not(#x){color:#fff!important;border-color:rgb(255 255 255 / .3)!important;background:linear-gradient(180deg,rgb(255 255 255 / .22),rgb(255 255 255 / .02) 48%,rgb(255 255 255 / .12)),#2f62e0!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .5),0 10px 22px -12px rgb(20 60 200 / .8)!important}
+html[data-st-glass] body .ev-app .ev-btn.danger:not(#x):not(#x){color:#fff!important;background-color:#c92f48!important}
+html[data-st-glass] body .ev-app :is(.evr,.evg,.ev-stage){border-radius:var(--lg-r-big)!important;border-color:var(--lg-line)!important;box-shadow:var(--lg-drop)!important}
+html[data-st-glass] body .ev-app :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea):not(#x){background-color:var(--lg-key)!important;color:var(--ink)!important;border:1px solid var(--ln)!important;border-radius:14px!important;box-shadow:inset 0 1px 3px rgb(var(--lg-ink) / .1)!important}
+html[data-st-glass] body .ev-app .evt-st{background-color:var(--lg-key)!important;border-color:var(--lg-line)!important}
+html[data-st-glass] body .ev-toast{border-radius:999px!important;color:var(--m-fg)!important;background:var(--lg-sheen),var(--lg-pop)!important;box-shadow:var(--lg-rim),var(--lg-lift)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7)!important;backdrop-filter:blur(20px) saturate(1.7)!important}
+
+@media print{html[data-st-glass]{background:#fff!important}}
+}
+
+/* Thẻ trạng thái học trên điện thoại: chữ dài xuống dòng, không đẩy trang rộng ra (có từ trước v105, sửa cho cả khi tắt kính) */
+.stst-main,.stst-actions{min-width:0}
+@container (max-width:620px){.stst-card{grid-template-columns:auto minmax(0,1fr)}.stst-stat{white-space:normal;text-align:left}.stst-actions{flex-wrap:wrap}}
+@media (max-width:760px){.stst-card{grid-template-columns:auto minmax(0,1fr)}.stst-stat{white-space:normal;text-align:left}.stst-actions{flex-wrap:wrap}}
+/* Mũi tên của mục có danh sách con: trên điện thoại bị giãn theo chữ thành đường chéo dài */
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs .st-chev.st-chev{flex:0 0 7px!important;width:7px!important}
+html[data-theme] body nav#homeTabs .room-entry .room-dot:not([hidden]){order:1;position:static;transform:none;margin-left:auto!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs .room-entry .room-dot:not([hidden]) ~ .st-chev.st-chev,html[data-theme] body nav#homeTabs#homeTabs#homeTabs .room-entry:has(.room-dot:not([hidden])) .st-chev.st-chev{order:2;margin-left:8px!important}
+@media (max-width:700px){html[data-theme] body nav#homeTabs#homeTabs#homeTabs :is(.st-grp,.room-entry) .st-chev{margin-left:auto!important}html[data-theme] body nav#homeTabs#homeTabs#homeTabs .room-dot:not([hidden]) + .st-chev{margin-left:8px!important}}

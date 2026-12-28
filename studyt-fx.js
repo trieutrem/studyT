@@ -254,6 +254,7 @@
       (custom() ? `<button type="button" data-look="custom" aria-pressed="${l === 'custom'}"><em class="st-sw" style="--a:${custom().bg};--b:${mix(custom().bg, '#000000', 0.3)};--c:${custom().ac}"></em>Của tôi</button>` : '') +
       '</div><p class="st-pop-h st-pop-h2">Màu nhấn</p>' +
       (l === 'light' || l === 'dark' ? '<div class="st-pop-ac" role="group" aria-label="Màu nhấn">' + ACCENTS.map(a => `<button type="button" data-ac="${a.id}" title="${a.name}" aria-label="${a.name}" aria-pressed="${accent() === a.id}" style="--c:${a[l]}"></button>`).join('') + '</div>' : '<p class="st-pop-note">Chọn được khi dùng giao diện Sáng hoặc Tối.</p>') +
+      (window.StudyTGlass ? '<div class="st-pop-sw st-pop-lg">' + seg('glass', 'Kính lỏng', 'Trong: thấy rõ nền phía sau. Mờ: chữ dễ đọc hơn. Tắt: khối phẳng như trước.', StudyTGlass.mode(), [['clear', 'Trong'], ['tint', 'Mờ'], ['off', 'Tắt']]) + '</div>' : '') +
       '<details class="st-pop-mk"' + (pop.dataset.mk ? ' open' : '') + '><summary>Tự ghép giao diện</summary>' + mkForm() + '</details>' +
       '<div class="st-pop-sw">' +
       `<button type="button" role="switch" data-sw="auto" aria-checked="${auto}"><em class="st-swt"><b>Tự đổi theo giờ và mùa</b><small>Tối đến dùng Tối, gần Noel dùng Tuyết, gần Tết dùng Tết.</small></em><em class="st-tog"></em></button>` +
@@ -305,6 +306,7 @@
       }
       const sg = e.target.closest('[data-seg]');
       if (sg) {
+        if (sg.dataset.seg === 'glass') { reveal(sg, () => { StudyTGlass.set(sg.dataset.v); paintTools(); }); return; }
         if (sg.dataset.seg === 'gfx') { if (window.EVPerf) EVPerf.set(sg.dataset.v); try { sessionStorage.removeItem('st_real_lv'); } catch (_) {} } else if (window.StudyTNet) StudyTNet.set(sg.dataset.v);
         sg.parentElement.querySelectorAll('[data-seg]').forEach(b => b.setAttribute('aria-checked', String(b === sg)));
         const box = sg.closest('.st-seg'); if (!box.querySelector('.st-seg-re')) { const r = document.createElement('button'); r.type = 'button'; r.className = 'st-seg-re'; r.textContent = 'Tải lại trang để áp dụng'; r.onclick = () => location.reload(); box.append(r); }
