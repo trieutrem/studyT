@@ -40,7 +40,7 @@
     document.addEventListener('click', e => {
       const b = e.target instanceof Element && e.target.closest('#stpro-close'); if (!b || !on() || calm()) return;
       e.preventDefault(); e.stopImmediatePropagation(); if (shell.classList.contains('st-leave')) return;
-      shell.classList.add('st-leave'); setTimeout(() => { P.close(); shell.classList.remove('st-leave'); }, 250);
+      root.classList.remove('stn-under'); shell.classList.add('st-leave'); setTimeout(() => { P.close(); shell.classList.remove('st-leave'); }, 250);
     }, true);
     return true;
   }

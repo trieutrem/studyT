@@ -17,6 +17,31 @@
   if (!save()) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.crossOrigin = ''; l.href = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'; document.head.append(l); }
   if (nav.connection && nav.connection.addEventListener) nav.connection.addEventListener('change', paint);
 
+  /* ---------- v106. Máy đồ họa yếu: bật kính nhẹ ngay từ lúc mở trang, theo mức đã đo ở lần trước ---------- */
+  const weak = () => { const g = get('st_ev_gfx'); if (g === 'high') return false; if (g === 'low') return true; try { const v = JSON.parse(get('st_real_lv2')); return !!v && v.lv >= 1 && Date.now() - v.t < 6048e5; } catch (_) { return false; } };
+  if (weak()) { root.setAttribute('data-st-weak', ''); root.setAttribute('data-lg-lite', ''); }
+
+  /* Hình động trang trí lặp mãi (chuông, bàn tay vẫy, chấm nhấp nháy, hình trang trống…) bắt cả thẻ kính vẽ lại 60 lần mỗi giây.
+     Cho chạy vài nhịp rồi nghỉ đúng lúc hết nhịp, rê chuột vào thẻ là chạy lại. Vòng chờ tải không đụng tới. */
+  const BUSY = /spin|load|skel|shimmer|progress|wait|boot|typing|rec|marquee|caret|blink-cur|dots?|bar/i, resting = new WeakMap(), seenAt = new WeakMap();
+  const calmDown = () => {
+    if (document.hidden || !document.getAnimations || !document.body) return;
+    const lazy = root.hasAttribute('data-st-weak'), now = performance.now();
+    for (const a of document.getAnimations()) {
+      if (!(a instanceof CSSAnimation) || a.playState !== 'running' || BUSY.test(a.animationName)) continue;
+      const f = a.effect, el = f && f.target; if (!el || f.getTiming().iterations !== Infinity || (el.closest && el.closest('.ev-app,[aria-busy=true],.st-veil'))) continue;
+      const since = seenAt.get(a); if (since == null) { seenAt.set(a, now); continue; } if (now - since < (lazy ? 5000 : 14000)) continue;
+      const d = f.getTiming().duration || 1000, two = f.getTiming().direction.startsWith('alternate') ? 2 : 1, n = Math.ceil(((a.currentTime || 0) + 30) / d / two) * two;
+      f.updateTiming({ iterations: Math.max(two, n) }); seenAt.delete(a); const list = resting.get(el) || []; if (!list.includes(a)) list.push(a); resting.set(el, list); if (el.classList) el.setAttribute('data-st-rest', '');
+    }
+  };
+  setInterval(() => (window.requestIdleCallback || setTimeout)(calmDown), 2500);
+  addEventListener('pointerover', e => {
+    if (!(e.target instanceof Element)) return; const box = e.target.closest('.stux-glass-card,.stst-card,.stux-progress-card,.stux-stat-card,.stux-hero,.stpro-card,.stn-card,button,a'); if (!box || (e.relatedTarget instanceof Node && box.contains(e.relatedTarget))) return;
+    const els = box.hasAttribute('data-st-rest') ? [box, ...box.querySelectorAll('[data-st-rest]')] : box.querySelectorAll('[data-st-rest]');
+    for (const el of els) for (const a of resting.get(el) || []) { if (a.playState !== 'finished' && a.playState !== 'idle') continue; try { const two = a.effect.getTiming().direction.startsWith('alternate') ? 2 : 1; a.effect.updateTiming({ iterations: 2 * two }); a.currentTime = 0; a.play(); } catch (_) {} }
+  }, { passive: true });
+
   /* ---------- 2. Gom lỗi: gửi về trang quản trị, mỗi lỗi một lần mỗi phiên, tối đa 8 lỗi ---------- */
   const seen = new Set(), wait = []; let off = false, timer = 0;
   const clean = s => String(s || '').replace(/https?:\/\/[^\s)]*\//g, '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/eyJ[\w.-]{20,}/g, '[mã]').slice(0, 700);

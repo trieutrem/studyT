@@ -38,14 +38,14 @@
   function chevrons() {
     const n = nav(); if (!n) return;
     for (const b of $$(':scope > button', n).filter(x => x.nextElementSibling && x.nextElementSibling.classList.contains('nv-subs') && !x.nextElementSibling.classList.contains('st-room-subs'))) {
-      b.classList.add('st-grp');
+      if (!b.classList.contains('st-grp')) b.classList.add('st-grp'); // ghi lại y như cũ vẫn bị tính là thay đổi, tick() sẽ tự gọi mình mãi
       if (!b.querySelector('.study-other-chevron')) { const c = document.createElement('span'); c.className = 'study-other-chevron st-chev'; c.setAttribute('aria-hidden', 'true'); b.append(c); }
       const open = visible(b.nextElementSibling);
-      b.classList.toggle('st-open', open); b.setAttribute('aria-expanded', String(open));
+      if (b.classList.contains('st-open') !== open) b.classList.toggle('st-open', open); if (b.getAttribute('aria-expanded') !== String(open)) b.setAttribute('aria-expanded', String(open));
     }
     for (const g of $$(':scope > .study-other', n)) {
       const t = g.querySelector('.study-other-toggle'), items = g.querySelector('.study-other-items');
-      if (t && items) t.classList.toggle('st-open', visible(items));
+      if (t && items && t.classList.contains('st-open') !== visible(items)) t.classList.toggle('st-open');
     }
   }
 
@@ -301,7 +301,7 @@
     for (const el of $$('.stux-empty, .stpro-empty, #landingView .empty')) {
       const t = el.textContent.trim();
       const loading = /^(đang tải|loading)/i.test(t);
-      el.classList.toggle('st-skel', loading);
+      if (el.classList.contains('st-skel') !== loading) el.classList.toggle('st-skel', loading);
       if (!loading && !el.querySelector('.st-empty-art') && el.offsetWidth > 140) el.insertAdjacentHTML('afterbegin', EMPTY_ART);
     }
   }

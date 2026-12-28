@@ -62,5 +62,5 @@ ctl.innerHTML='<button type="button" data-a="-" aria-label="Cỡ chữ nhỏ hơ
 ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='-')sc=Math.round((sc-.1)*10)/10;else if(a==='+')sc=Math.round((sc+.1)*10)/10;else bi=(bi+1)%BG.length;applyRd()});
 document.body.appendChild(ctl);
 const dv=()=>document.getElementById('docView');
-setInterval(()=>{const d=dv();ctl.classList.toggle('on',!!d&&getComputedStyle(d).display!=='none'&&!!d.querySelector('.sd-art'))},600);
+setInterval(()=>{const d=dv();ctl.classList.toggle('on',!!d&&!!d.querySelector('.sd-art')&&getComputedStyle(d).display!=='none')},600);
 })();

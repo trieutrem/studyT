@@ -101,7 +101,7 @@
   function buildGarden(T, scene, rand, opt) {
     const g = new T.Group(); scene.add(g);
     const R = 5.4, obstacles = [], lights = [];
-    const grassTex = canvasTex(T, 512, 512, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * .55); gr.addColorStop(0, '#6f9a48'); gr.addColorStop(1, '#4c7a33'); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = 100 + Math.random() * 90; c.fillStyle = `rgba(${60 + Math.random() * 70},${v + 10},${30 + Math.random() * 30},.3)`; c.fillRect(Math.random() * w, Math.random() * h, 2, 4); } });
+    const grassTex = canvasTex(T, 512, 512, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * .55); gr.addColorStop(0, '#6f9a48'); gr.addColorStop(1, '#4c7a33'); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let k = 0; k < 24; k++) { const v = 100 + Math.random() * 90; c.fillStyle = `rgba(${60 + Math.random() * 70},${v + 10},${30 + Math.random() * 30},.3)`; c.beginPath(); for (let i = 0; i < 375; i++) c.rect(Math.random() * w, Math.random() * h, 2, 4); c.fill(); } });
     const top = new T.Mesh(new T.CircleGeometry(R, 96), new T.MeshStandardMaterial({ map: grassTex, roughness: .95 })); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; g.add(top);
     const soilTex = canvasTex(T, 512, 128, (c, w, h) => { c.fillStyle = '#7a5236'; c.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(${60 + Math.random() * 60},${40 + Math.random() * 30},${25 + Math.random() * 20},.6)`; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 0, 7); c.fill(); } c.fillStyle = '#4f9a3a'; c.fillRect(0, 0, w, 12); });
     soilTex.wrapS = T.RepeatWrapping; soilTex.repeat.set(5, 1);
@@ -118,8 +118,8 @@
     // lối đá
     for (let i = 0; i < 9; i++) { const t = i / 8, x = lerp(.4, 2.2, t) + Math.sin(t * 5) * .35, z = lerp(4.6, -1.6, t); stones.push({ geo: RL.rockGeo(T, 9 + i, 3), m: M4(T, x, .0, z, 0, rand() * 3, 0, .32, .065, .26 + rand() * .08), c: new T.Color(0xc9c2b6).offsetHSL(0, 0, (rand() - .5) * .08) }); }
     const stoneMesh = new T.Mesh(merge(T, stones), RL.skin(T, { rough: .9, bump: .03, scale: 16, mott: .45 })); stoneMesh.receiveShadow = true; stoneMesh.castShadow = true; g.add(stoneMesh);
-    const padM = new T.MeshStandardMaterial({ color: 0x3f9a45, roughness: .5, side: T.DoubleSide });
-    [[.35, .2, .3], [-.45, -.35, .22], [.2, -.55, .18]].forEach(([dx, dz, r], i) => { const p = new T.Mesh(new T.CircleGeometry(r, 28, i, Math.PI * 2 - .4), padM); p.rotation.x = -Math.PI / 2; p.position.set(pond.x + dx, .04, pond.z + dz); p.renderOrder = 3; g.add(p); });
+    const padM = new T.MeshStandardMaterial({ color: 0x3f9a45, roughness: .5, side: T.DoubleSide }), padL = [];
+    [[.35, .2, .3], [-.45, -.35, .22], [.2, -.55, .18]].forEach(([dx, dz, r], i) => { padL.push({ geo: new T.CircleGeometry(r, 28, i, Math.PI * 2 - .4), m: M4(T, pond.x + dx, .04, pond.z + dz, -Math.PI / 2) }); }); { const p = new T.Mesh(merge(T, padL), padM); p.renderOrder = 3; g.add(p); }
     const lotusL = []; for (let i = 0; i < 10; i++) lotusL.push({ geo: new T.SphereGeometry(.09, 10, 8), m: M4(T, pond.x + .35 + Math.cos(i * .63) * .07, .1, pond.z + .2 + Math.sin(i * .63) * .07, i % 2 ? .6 : 1, i * .63, 0, .55, 1.4, .55), c: new T.Color().setHSL(.94, .75, i % 2 ? .82 : .72) });
     g.add(new T.Mesh(merge(T, lotusL), new T.MeshStandardMaterial({ vertexColors: true, roughness: .5 })));
     // chuồng gỗ đỏ + rơm
@@ -173,17 +173,20 @@
     const mush = new T.Mesh(merge(T, mushL), new T.MeshStandardMaterial({ vertexColors: true, roughness: .5 })); mush.castShadow = true; g.add(mush);
     // hàng rào trắng
     const fenceL = []; for (let i = 0; i <= 26; i++) { const a = Math.PI * .62 + i / 26 * Math.PI * .95, r = R - .18; fenceL.push({ geo: new T.BoxGeometry(.11, .62, .06), m: M4(T, Math.cos(a) * r, .31, Math.sin(a) * r, 0, -a, 0), c: 0xf7f3ea }); }
+    for (const y of [.18, .46]) { const rg = new T.TorusGeometry(R - .2, .025, 5, 80, Math.PI * .95); rg.rotateZ(Math.PI * .62); fenceL.push({ geo: rg, m: M4(T, 0, y, 0, Math.PI / 2), c: 0xf7f3ea }); }
     const fence = new T.Mesh(merge(T, fenceL), new T.MeshStandardMaterial({ vertexColors: true, roughness: .6 })); fence.castShadow = true; g.add(fence);
-    for (const y of [.18, .46]) { const rg = new T.TorusGeometry(R - .2, .025, 5, 80, Math.PI * .95); rg.rotateZ(Math.PI * .62); const rail = new T.Mesh(rg, new T.MeshStandardMaterial({ color: 0xf7f3ea, roughness: .6 })); rail.rotation.x = Math.PI / 2; rail.position.y = y; g.add(rail); }
     // đèn lồng + dây đèn (sáng ban đêm)
     const glowTex = canvasTex(T, 64, 64, c => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,236,180,1)'); gr.addColorStop(.3, 'rgba(255,200,110,.55)'); gr.addColorStop(1, 'rgba(255,180,80,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
     const halos = [];
     const bulbM = new T.MeshStandardMaterial({ color: 0xfff2cc, emissive: 0xffc86b, emissiveIntensity: 0 }); lights.push({ mat: bulbM, k: 2.4 });
     const postM = new T.MeshStandardMaterial({ color: 0x2f3440, roughness: .5, metalness: .4 });
-    const halo = (p, s) => { const h = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })); h.position.copy(p); h.scale.setScalar(s); g.add(h); halos.push(h); };
-    [[1.3, 3.6], [2.7, .4], [-.9, 1.9], [-3.4, -.4], [.3, -2.4]].forEach(([x, z]) => { const p = new T.Mesh(new T.CylinderGeometry(.035, .05, 1.1, 8), postM); p.position.set(x, .55, z); p.castShadow = true; g.add(p); const b = new T.Mesh(new T.SphereGeometry(.11, 14, 10), bulbM); b.position.set(x, 1.15, z); g.add(b); const cp = new T.Mesh(new T.ConeGeometry(.14, .1, 12), postM); cp.position.set(x, 1.28, z); g.add(cp); halo(b.position, 1.1); });
+    /* v106: cột đèn, bóng đèn, quầng sáng gộp thành bốn lệnh vẽ thay cho 42 */
+    const postL = [], bulbL = [], haloP = { 1.1: [], .45: [] }, lens = Math.tan((opt.world ? 42 : 32) * Math.PI / 360);
+    [[1.3, 3.6], [2.7, .4], [-.9, 1.9], [-3.4, -.4], [.3, -2.4]].forEach(([x, z]) => { postL.push({ geo: new T.CylinderGeometry(.035, .05, 1.1, 8), m: M4(T, x, .55, z), c: 0xffffff }, { geo: new T.ConeGeometry(.14, .1, 12), m: M4(T, x, 1.28, z), c: 0xffffff }); bulbL.push({ geo: new T.SphereGeometry(.11, 14, 10), m: M4(T, x, 1.15, z) }); haloP[1.1].push(x, 1.15, z); });
     const strA = new T.Vector3(-3.6, 1.9, -1.6), strB = new T.Vector3(-1.2, 2.2, -3.8);
-    for (let i = 1; i < 12; i++) { const t = i / 12; const p = strA.clone().lerp(strB, t); p.y -= Math.sin(t * Math.PI) * .45; const b = new T.Mesh(new T.SphereGeometry(.045, 8, 6), bulbM); b.position.copy(p); g.add(b); halo(p, .45); }
+    for (let i = 1; i < 12; i++) { const t = i / 12, p = strA.clone().lerp(strB, t); p.y -= Math.sin(t * Math.PI) * .45; bulbL.push({ geo: new T.SphereGeometry(.045, 8, 6), m: M4(T, p.x, p.y, p.z) }); haloP[.45].push(p.x, p.y, p.z); }
+    const posts = new T.Mesh(merge(T, postL), postM); posts.castShadow = true; g.add(posts, new T.Mesh(merge(T, bulbL), bulbM));
+    [1.1, .45].forEach(s => { const hg = new T.BufferGeometry(); hg.setAttribute('position', new T.Float32BufferAttribute(haloP[s], 3)); const h = new T.Points(hg, new T.PointsMaterial({ size: s / lens, map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })); h.raycast = () => {}; g.add(h); halos.push(h); });
     // v79: hướng dương + bướm bay (nông trại)
     const flutter = [];
     if (opt.crops) {
@@ -221,7 +224,7 @@
       R, obstacles, pond,
       setNight(night) {
         lights.forEach(l => { l.mat.emissiveIntensity = night ? l.k : 0; });
-        halos.forEach(h => { h.material.opacity = night ? .95 : 0; });
+        halos.forEach(h => { h.material.opacity = night ? .95 : 0; h.visible = night; });
         clouds.visible = !night; flyM.opacity = night ? 1 : .45; flyM.size = night ? .18 : .1;
       },
       update(t, dt) {
@@ -375,7 +378,7 @@
       let x = 22, z = 0; for (let k = 0; k < 40; k++) { [x, z] = ring(21, 31); if (Math.hypot(x + 14, z + 22) > 7) break; }
       m.root.position.set(x, 0, z); m.root.rotation.y = rand() * 6.28; W.add(m.root); roam.push({ m, home: [x, z], ph: rand() * 6, a: rand() * 6.28 });
     });
-    const fog = new T.Fog(0xcfe8ff, 60, 210); scene.fog = fog;
+    const fog = scene.fog || (scene.fog = new T.Fog(0xcfe8ff, 60, 210));
     let isNight = false;
     return {
       setNight(night) {
@@ -414,20 +417,22 @@
     canvas.setAttribute('aria-label', (opts.preset === 'mix' ? 'Nông trại 3D có heo, bò, cừu, gà và thỏ' : animal === 'sheep' ? 'Khu vườn 3D có đàn cừu' : 'Khu vườn 3D có đàn heo StudyT') + '. Kéo để xoay 360°, bấm vào con vật để nó nhảy và kêu.');
     host.append(canvas);
     let renderer;
-    try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    try { renderer = new T.WebGLRenderer({ canvas, antialias: RL.smooth(), alpha: true, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
+    renderer.debug.checkShaderErrors = false; // đọc nhật ký biên dịch bắt trang chờ card màn hình
     renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-    const scene = new T.Scene(), cam = new T.PerspectiveCamera(opts.world ? 42 : 32, 1, .1, opts.world ? 480 : 120);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(opts.world ? 42 : 32, 1, .1, opts.world ? 480 : 120), gov = RL.governor(renderer, scene, Math.min(devicePixelRatio || 1, 1.5));
+    let oW = host.clientWidth, oH = host.clientHeight; if (oW && oH) renderer.setSize(oW, oH, false); // đặt cỡ trước khi biên dịch, đổi cỡ lúc đang biên dịch là trang đứng
     const hemi = new T.HemisphereLight(0xe8f4ff, 0x5a7a3a, 1.1); scene.add(hemi);
     const sun = new T.DirectionalLight(0xfff0d8, 2.6); sun.position.set(6, 10, 7); sun.castShadow = true; sun.shadow.mapSize.set(opts.lite ? 1024 : 2048, opts.lite ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 35 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03; scene.add(sun);
     const rim = new T.DirectionalLight(0xbcd8ff, 1.1); rim.position.set(-7, 5, -6); scene.add(rim);
-    const envRT = RL.env(T, renderer, scene, {}), gov = RL.governor(renderer, scene, Math.min(devicePixelRatio || 1, 1.5));
+    const envRT = RL.env(T, renderer, scene, {});
     const glowL = new T.PointLight(0xffb45a, 0, 9, 1.6); glowL.position.set(0, 2.2, 0); scene.add(glowL);
     const rand = rng(opts.seed || 2078);
-    await RL.nap(); const garden = buildGarden(T, scene, rand, opts); await RL.nap();
-    const world = opts.world ? buildWorld(T, scene, rng((opts.seed || 2078) + 99), AN) : null; await RL.nap();
+    if (opts.world) scene.fog = new T.Fog(0xcfe8ff, 60, 210); // có sương từ đầu thì vật liệu của khu vườn chỉ biên dịch một lần
+    await RL.nap(); const garden = buildGarden(T, scene, rand, opts); await RL.nap(); await RL.prep(renderer, scene, cam);
+    const world = opts.world ? buildWorld(T, scene, rng((opts.seed || 2078) + 99), AN) : null; if (world) { await RL.nap(); await RL.prep(renderer, scene, cam); }
     function applyTheme() {
       const night = opts.night != null ? opts.night : isDark();
       garden.setNight(night); if (world) world.setNight(night);
@@ -481,10 +486,10 @@
       else { const [x, z] = spot(.5); a.mode = 'walk'; a.food = null; a.target = new T.Vector3(x, 0, z); a.walkStart = t; }
     }
     let prev = now(), raf = 0, visible = true, running = true, ready = false;
-    const loop = () => { if (ready && !raf && running && visible && !document.hidden) raf = requestAnimationFrame(frame); };
+    const loop = () => { if (ready && !raf && running && visible && !document.hidden) raf = RL.frame(canvas, frame); };
     const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; prev = now(); loop(); }, { threshold: .01 }); io.observe(canvas);
     let curTY = .9, curFW = 5.6;
-    const ro = new ResizeObserver(() => { const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return; renderer.setSize(W, H, false); cam.aspect = W / H; const sh = typeof opts.shift === 'function' ? opts.shift(W, H) : (opts.shift || 0); if (sh) cam.setViewOffset(W, H, -W * sh, 0, W, H); else cam.clearViewOffset(); curTY = typeof opts.targetY === 'function' ? opts.targetY(W, H) : (opts.targetY != null ? opts.targetY : .9); curFW = typeof opts.frameW === 'function' ? opts.frameW(W, H) : (opts.frameW || 5.6); cam.updateProjectionMatrix(); }); ro.observe(host);
+    const ro = RL.fit(host, canvas, (W, H) => { const re = W !== oW || H !== oH; if (re) { oW = W; oH = H; renderer.setSize(W, H, false); } cam.aspect = W / H; const sh = typeof opts.shift === 'function' ? opts.shift(W, H) : (opts.shift || 0); if (sh) cam.setViewOffset(W, H, -W * sh, 0, W, H); else cam.clearViewOffset(); curTY = typeof opts.targetY === 'function' ? opts.targetY(W, H) : (opts.targetY != null ? opts.targetY : .9); curFW = typeof opts.frameW === 'function' ? opts.frameW(W, H) : (opts.frameW || 5.6); cam.updateProjectionMatrix(); if (re && ready) { RL.wake(canvas); if (raf) { RL.drop(raf); frame(); } } });
     const tmp = new T.Vector3();
     function stepAnimal(a, t, dt) {
       const mdl = a.model; let tilt = 0, sway = 0, bob = 0, arm = 0, leg = 0, squash = 1, hopY = 0, walking = false;
@@ -539,13 +544,13 @@
       if (mdl.book) mdl.book.rotation.x = -.55 + Math.sin(t * 1.3) * .05;
     }
     function frame() {
-      raf = 0; if (!running || !visible || document.hidden) return; if (gov.skip()) return loop();
-      const t = now(), dt = Math.min(.05, t - prev); prev = t;
+      raf = 0; if (!running || !visible || document.hidden) return;
+      const t = now(), dt = Math.min(.09, t - prev), beat = dt * 60; prev = t;
       herd.forEach(a => stepAnimal(a, t, dt));
       foods.forEach(f => { if (f.back && t > f.back) { const [x, z] = spot(.4); f.g.position.set(x, 0, z); f.g.visible = true; f.back = 0; f.left = 1; f.g.scale.setScalar(.01); } if (!f.back && f.g.visible && !f.busy && f.g.scale.x < 1) f.g.scale.setScalar(Math.min(1, f.g.scale.x + dt * 2)); });
       garden.update(t, dt); if (world) world.update(t, dt);
       if (t - lastInput > 3 && !reduced()) yaw += dt * (opts.spin || .08);
-      if (ptr.id === null) { yaw += vy; vy *= .9; }
+      if (ptr.id === null) { yaw += vy * beat; vy *= .9 ** beat; }
       // khung hình: vườn phủ kín chiều ngang của ô
       const tanV = Math.tan(cam.fov * Math.PI / 360), tanH = tanV * cam.aspect;
       const fw = curFW, fh = opts.frameH || 3.2;
@@ -560,21 +565,22 @@
         cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
         cam.lookAt(0, ty, 0);
       }
-      renderer.render(scene, cam); gov.tick();
+      gov.tick(); renderer.render(scene, cam);
       loop();
     }
     const onVis = () => { prev = now(); loop(); }; document.addEventListener('visibilitychange', onVis);
     /* biên dịch vật liệu ở luồng nền rồi mới vẽ, trang không bị khựng */
     canvas.style.opacity = '0'; canvas.style.transition = 'opacity .5s';
-    (renderer.compileAsync ? Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 6000))]) : Promise.resolve()).catch(() => {}).then(() => { ready = true; prev = now(); loop(); canvas.style.opacity = '1'; });
+    gov.tick();
+    await RL.warm(T, renderer, scene, cam, () => canvas.isConnected); ready = true; prev = now(); loop(); canvas.style.opacity = '1';
     return {
       animal, _x: { T, renderer, scene, cam, gov, world },
-      pause() { running = false; cancelAnimationFrame(raf); raf = 0; },
+      pause() { running = false; RL.drop(raf); raf = 0; },
       resume() { if (!running) { running = true; prev = now(); loop(); } },
       cheer: (i = 0) => cheer(herd[i] || herd[0]),
       jump: () => cheer(herd[0]),
       face() { yaw = herd[0].yaw; lastInput = now(); },
-      dispose() { running = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); if (themeObs) themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); if (envRT) envRT.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
+      dispose() { running = false; RL.drop(raf); io.disconnect(); ro.disconnect(); if (themeObs) themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); if (envRT) envRT.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
     };
   }
 
@@ -587,7 +593,8 @@
     { sel: '#stux-dashboard .stux-banner', when: authed, opts: () => ({ animal: isDark() ? 'pig' : 'sheep', pitch: .44, frameW: w => w < 380 ? 5.4 : 6.6, shift: w => w < 380 ? 0 : -.22, lite: true, targetY: w => w < 380 ? -.2 : .9, seed: 4402 }), cls: 'stfarm-on', hostCls: 'stfarm-host', retheme: true }
   ];
   const live = new Map();
-  const shown = el => el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const shown = el => el && el.isConnected && (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+  const near = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight + 120 && r.bottom > -120; }; // cảnh nằm dưới màn hình thì cuộn tới mới dựng
   async function attach(slot, el) {
     const rec = { ctrl: null, busy: true, animal: null, host: null }; live.set(el, rec);
     const host = document.createElement('div'); host.className = slot.hostCls + ' stfarm-any'; host.setAttribute('aria-hidden', 'false'); el.prepend(host); rec.host = host;
@@ -604,7 +611,7 @@
       document.querySelectorAll(slot.sel).forEach(el => {
         if (booting()) { if (authed() && slot.when()) el.classList.add(slot.cls); return; } /* đang mở lại trang: giữ sẵn bố cục, chưa dựng 3D */
         const rec = live.get(el), show = slot.when() && shown(el);
-        if (!rec) { if (show) attach(slot, el); return; }
+        if (!rec) { if (show && near(el)) attach(slot, el); return; }
         if (rec.busy || rec.failed || !rec.ctrl) return;
         if (slot.retheme && rec.animal !== (isDark() ? 'pig' : 'sheep')) { rec.ctrl.dispose(); rec.host.remove(); live.delete(el); el.classList.remove(slot.cls); if (show) attach(slot, el); return; }
         if (show) rec.ctrl.resume(); else rec.ctrl.pause();

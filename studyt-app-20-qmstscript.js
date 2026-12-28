@@ -40,9 +40,9 @@ function applyAccent(){
 /* ---------- áp dụng giao diện ---------- */
 const FM={sm:.9,md:1,lg:1.15};
 function applyFont(){
- root.style.removeProperty('--fz');
+ if(root.style.getPropertyValue('--fz'))root.style.removeProperty('--fz');
+ if(S.font==='md'){if(root.hasAttribute('data-qm-fs'))root.removeAttribute('data-qm-fs');if(root.style.getPropertyValue('--qm-fm'))root.style.removeProperty('--qm-fm');return}
  const base=parseFloat(getComputedStyle(root).getPropertyValue('--fz'))||1,m=FM[S.font]||1;
- if(S.font==='md'){root.removeAttribute('data-qm-fs');root.style.removeProperty('--qm-fm');return}
  root.setAttribute('data-qm-fs',S.font);root.style.setProperty('--qm-fm',m);root.style.setProperty('--fz',(base*m).toFixed(3));
 }
 function applyTheme(pick){

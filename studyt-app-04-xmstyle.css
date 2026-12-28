@@ -140,7 +140,7 @@ html body .xb:disabled{opacity:.4;cursor:not-allowed}
 
 /* ===== Phòng thi: đen thuần, vừa đúng 1 màn hình, không cuộn ===== */
 html body.qm-taking,html[data-theme] body.qm-taking{background:#000!important;animation:none!important;overflow:hidden!important}
-html:has(body.qm-taking){overflow:hidden!important}
+html.qm-taking.qm-taking{overflow:hidden!important}
 #examView.xm-on:not([style*="none"]){--panel:#0a0a0a;--ink:#f2f4f7;--muted:#8b93a1;--line:#1f232b;color:#f2f4f7;position:fixed!important;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none!important;margin:0!important;border-radius:0!important;padding:10px clamp(10px,1.6vw,22px)!important;background:#000!important;box-shadow:none!important;display:flex!important;flex-direction:column;overflow:hidden;z-index:50}
 #examView.xm-on #exRun[style*="block"]{display:flex!important;flex-direction:column;flex:1;min-height:0}
 #examView.xm-on .xm-crumb{display:flex;flex:0 0 auto;margin:0 0 10px;padding:2px 4px 10px;font-size:clamp(13px,2.2vh,17px);border-bottom:1px solid #1f232b;background:#000;color:#8b93a1;position:static}

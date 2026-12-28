@@ -172,7 +172,9 @@
 
  document.addEventListener('click',event=>{if(!topbar.contains(event.target)){const m=$('#stux-user-menu');if(m)m.hidden=true;const a=$('.stux-avatar');if(a)a.setAttribute('aria-expanded','false')}});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'){const m=$('#stux-user-menu');if(m&&!m.hidden){m.hidden=true;const a=$('.stux-avatar');if(a){a.setAttribute('aria-expanded','false');a.focus()}}}});
- function setText(id,val){const e=document.getElementById(id);if(e)e.textContent=val}
+ function setText(id,val){const e=document.getElementById(id);if(e&&e.textContent!==String(val))e.textContent=val}
+ // Chỉ thay nội dung khi dữ liệu đổi, để trang không phải tính lại bố cục
+ function fill(box,build){const h=document.createElement('div');build(h);const s=h.innerHTML;if(box.stSrc===s&&box.childElementCount)return;box.stSrc=s;box.replaceChildren(...h.childNodes)}
  const safeArray=(fn)=>{try{const a=fn();return Array.isArray(a)?a:null}catch(e){return null}};
  function refresh(){
   const snap=typeof window.__stuxReadStats==='function'?window.__stuxReadStats():null;
@@ -196,14 +198,13 @@
   setText('stux-progress-count-a',String(primary));setText('stux-progress-count-b',String(secondary));
   if(!IS_ADMIN){
    const en=document.documentElement.lang==='en',fmt=d=>new Date(d).toLocaleString(en?'en-GB':'vi-VN',{dateStyle:'short',timeStyle:'short'});
-   const renderRows=(id,items,empty,action)=>{const box=document.getElementById(id);if(!box)return;box.replaceChildren();if(!items.length){const el=document.createElement('div');el.className='stux-empty';el.textContent=empty;box.append(el);return}for(const item of items.slice(0,4)){const b=document.createElement('button');b.type='button';b.className='stux-task';b.dataset.stuxAction=action;const a=document.createElement('span');a.className='stux-task-ico';a.textContent=action==='exam'?'🏆':action==='calendar'?'📅':'📌';const c=document.createElement('span'),t=document.createElement('strong'),d=document.createElement('small');t.textContent=item.title;d.textContent=action==='calendar'?new Date(item.date).toLocaleDateString(en?'en-GB':'vi-VN'):fmt(item.date);c.append(t,d);b.append(a,c);box.append(b)}};
+   const renderRows=(id,items,empty,action)=>{const at=document.getElementById(id);if(!at)return;fill(at,box=>{if(!items.length){const el=document.createElement('div');el.className='stux-empty';el.textContent=empty;box.append(el);return}for(const item of items.slice(0,4)){const b=document.createElement('button');b.type='button';b.className='stux-task';b.dataset.stuxAction=action;const a=document.createElement('span');a.className='stux-task-ico';a.textContent=action==='exam'?'🏆':action==='calendar'?'📅':'📌';const c=document.createElement('span'),t=document.createElement('strong'),d=document.createElement('small');t.textContent=item.title;d.textContent=action==='calendar'?new Date(item.date).toLocaleDateString(en?'en-GB':'vi-VN'):fmt(item.date);c.append(t,d);b.append(a,c);box.append(b)}})};
    const now=Date.now(),today=new Date();today.setHours(23,59,59,999);
    renderRows('aurora-tasks',(snap?.tasks||[]).filter(t=>+new Date(t.date)<=+today).sort((a,b)=>new Date(a.date)-new Date(b.date)),en?'No tasks due today.':'Không có đầu việc đến hạn hôm nay.','assignments');
    renderRows('aurora-exams',(snap?.upcoming||[]).filter(t=>+new Date(t.date)>=now).sort((a,b)=>new Date(a.date)-new Date(b.date)),en?'No upcoming exams.':'Chưa có kỳ thi sắp tới.','exam');
-   const schedule=snap?.schedule||[];const box=$('.stux-today-panel .stux-task-list');if(box){box.id='aurora-schedule';renderRows('aurora-schedule',schedule.sort((a,b)=>new Date(a.date)-new Date(b.date)),en?'No study sessions planned.':'Chưa có lịch ôn tập.','calendar');const sub=$('.stux-today-sub');if(sub)sub.textContent=en?'Upcoming study plan':'Kế hoạch ôn tập sắp tới';}
+   const schedule=snap?.schedule||[];const box=$('.stux-today-panel .stux-task-list');if(box){box.id='aurora-schedule';renderRows('aurora-schedule',schedule.sort((a,b)=>new Date(a.date)-new Date(b.date)),en?'No study sessions planned.':'Chưa có lịch ôn tập.','calendar');const sub=$('.stux-today-sub');const st=en?'Upcoming study plan':'Kế hoạch ôn tập sắp tới';if(sub&&sub.textContent!==st)sub.textContent=st;}
   }
-  const activity=$('#stux-activity-list');if(!activity)return;
-  activity.replaceChildren();
+  const list=$('#stux-activity-list');if(!list)return;fill(list,activity=>{
   const makeItem=(ico,title,subtitle,cls)=>{const row=document.createElement('div');row.className='stux-activity-row';const symbol=document.createElement('span');symbol.className='stux-activity-symbol '+cls;if(ico==='check'){
     symbol.classList.add('stux-activity-check');
     const check=document.createElement('img');
@@ -214,6 +215,7 @@
   if(IS_ADMIN){makeItem('shield','Khu vực quản trị StudyT','Các chức năng quản trị được giữ nguyên','mint');makeItem('file',`${examinations?.length||0} kỳ thi được tải trong giao diện`,'Theo dữ liệu có trên trang','lavender');makeItem('bell',`${notices.length} mục hiển thị trên bảng tin`,'Chỉ tính thông báo đang hiển thị','peach');}
   else if(attempts?.length){attempts.slice().sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,3).forEach(a=>{const date=new Date(a.at);const day=isNaN(date)?'':date.toLocaleDateString('vi-VN');makeItem('check',String(a.subj||'Bài thi'),`Điểm ${Number(a.score||0).toFixed(1)}/10 · ${day}`,'mint')});}
   else{makeItem('book','Bạn chưa có lượt thi để thống kê','Bắt đầu ôn tập hoặc làm bài thi đầu tiên','lavender');makeItem('star','Sổ tay kiến thức luôn sẵn sàng','Chọn biểu tượng heo để mở không gian ST PRO','peach');}
+  });
  }
  try{refresh();}catch(e){console.warn('StudyT Aurora: metrics display unavailable',e)}
  ['subjectGrid','newsBox'].forEach(id=>{const e=document.getElementById(id);if(e){let delay;new MutationObserver(()=>{clearTimeout(delay);delay=setTimeout(refresh,180)}).observe(e,{childList:true,subtree:false})}});

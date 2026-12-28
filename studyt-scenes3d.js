@@ -379,8 +379,8 @@
     const canvas = document.createElement('canvas'); canvas.className = 'st3d-canvas'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', (opts.label || 'Cảnh 3D') + '. Kéo để xoay 360°, bấm vào người để họ phản ứng.');
     host.append(canvas);
-    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
-    const dpr = Math.min(devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: RL ? RL.smooth() : true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
+    const dpr = Math.min(devicePixelRatio || 1, 1.5); renderer.debug.checkShaderErrors = false; let oW = host.clientWidth, oH = host.clientHeight; if (RL) RL.governor(renderer, new T.Scene(), dpr); else renderer.setPixelRatio(dpr); if (oW && oH) renderer.setSize(oW, oH, false); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 100), root = new T.Group(); scene.add(root);
     const hemi = new T.HemisphereLight(0xe8f0ff, 0x6a5a48, 1.1); scene.add(hemi);
     const sun = new T.DirectionalLight(0xfff0dc, 2.4); sun.position.set(5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; scene.add(sun);
@@ -400,29 +400,32 @@
     canvas.addEventListener('pointercancel', () => { ptr.id = null; canvas.classList.remove('grab'); });
     canvas.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { yaw -= .2; lastInput = now(); } else if (e.key === 'ArrowRight') { yaw += .2; lastInput = now(); } else if ((e.key === 'Enter' || e.key === ' ') && S.pickables && S.pickables.length) { e.preventDefault(); pick(S.pickables).on(); } });
     let curShift = 0, curFW = 5, curLift = 0;
-    const ro = new ResizeObserver(() => { const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return; renderer.setSize(W, H, false); cam.aspect = W / H; curShift = typeof opts.shift === 'function' ? opts.shift(W, H) : (opts.shift || 0); curFW = typeof opts.frameW === 'function' ? opts.frameW(W, H) : (opts.frameW || 5); curLift = opts.lift ? opts.lift(W, H) : 0; if (curShift) cam.setViewOffset(W, H, -W * curShift, 0, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }); ro.observe(host);
-    let raf = 0, visible = true, running = true, prev = now(), shownYet = false; canvas.style.cssText += ';opacity:0;transition:opacity .45s';
+    const fitted = (W, H) => { if (!W || !H) return; const re = W !== oW || H !== oH; if (re) { oW = W; oH = H; renderer.setSize(W, H, false); } cam.aspect = W / H; curShift = typeof opts.shift === 'function' ? opts.shift(W, H) : (opts.shift || 0); curFW = typeof opts.frameW === 'function' ? opts.frameW(W, H) : (opts.frameW || 5); curLift = opts.lift ? opts.lift(W, H) : 0; if (curShift) cam.setViewOffset(W, H, -W * curShift, 0, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); if (re && RL && raf) { RL.drop(raf); frame(); } };
+    const ro = RL ? RL.fit(host, canvas, fitted) : new ResizeObserver(() => fitted(host.clientWidth, host.clientHeight)); if (!RL) ro.observe(host);
+    let raf = 0, visible = true, running = true, prev = now(), shownYet = false, ready = false; canvas.style.cssText += ';opacity:0;transition:opacity .45s';
     const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; prev = now(); loop(); }, { threshold: .01 }); io.observe(canvas);
     function frame() {
       raf = 0; if (!running || !visible || document.hidden) return;
-      const t = now(), dt = Math.min(.05, t - prev); prev = t;
+      const t = now(), dt = Math.min(.09, t - prev), beat = dt * 60; prev = t;
       if (opts.spin !== false && t - lastInput > 3 && !reduced()) yaw += dt * .07;
-      if (ptr.id === null) { yaw += vy; vy *= .9; }
+      if (ptr.id === null) { yaw += vy * beat; vy *= .9 ** beat; }
       const tanV = Math.tan(cam.fov * Math.PI / 360), tanH = tanV * cam.aspect, ty = (S.targetY || 1) + curLift;
       const dist = clamp(Math.min(curFW / tanH, 2.6 / tanV * 1.5), 4, 20);
       cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0); if (S.cam) S.cam(cam, t, dt, yaw, pitch);
       S.update(t, dt, cam);
-      if (gov) { gov.tick(); if (gov.skip()) { loop(); return; } }
+      if (gov) gov.tick();
       renderer.render(scene, cam); if (!shownYet) { shownYet = true; canvas.style.opacity = '1'; } loop();
     }
-    const loop = () => { if (!raf && running && visible && !document.hidden) raf = requestAnimationFrame(frame); };
+    const ask = RL ? RL.frame : (c, f) => requestAnimationFrame(f), drop = RL ? RL.drop : cancelAnimationFrame; if (opts.scene === 'focus') canvas.dataset.keep = '1'; // đồng hồ đếm ngược phải chạy cả khi không ai động vào máy
+    const loop = () => { if (ready && !raf && running && visible && !document.hidden) raf = ask(canvas, frame); };
     const onVis = () => { prev = now(); loop(); }; document.addEventListener('visibilitychange', onVis);
-    loop();
+    if (gov) { gov.tick(); await RL.warm(T, renderer, scene, cam, () => canvas.isConnected); }
+    ready = true; prev = now(); loop();
     return {
       _x: { T, renderer, scene, cam, gov: gov || { level: 0 }, S },
-      pause() { running = false; cancelAnimationFrame(raf); raf = 0; },
+      pause() { running = false; drop(raf); raf = 0; },
       resume() { if (!running) { running = true; prev = now(); loop(); } },
-      dispose() { running = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); if (envRT) envRT.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
+      dispose() { running = false; drop(raf); io.disconnect(); ro.disconnect(); themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); if (envRT) envRT.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
     };
   }
 
@@ -477,7 +480,7 @@
     { key: 'mistakes', sel: '.stn-hero.mk-hero', text: ':scope > .stn-hero-l, :scope > .stn-ring', label: 'Bạn học đang sửa từng câu sai trên bài kiểm tra', scene: 'mistakes', shift: w => w < 640 ? 0 : .14, frameW: w => w < 640 ? 2.8 : 3.4 }
   ];
   const live = {};
-  const shown = el => el && el.isConnected && el.getClientRects().length > 0;
+  const shown = el => el && el.isConnected && (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0);
   /* v98: bỏ nút Ẩn/Hiện. Chữ thu thành thẻ nhỏ ở góc, rê chuột vào là mở đủ. */
   function fold(slot, el) {
     const peek = window.StudyTPeek; if (!peek) return;

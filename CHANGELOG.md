@@ -1,3 +1,13 @@
+# StudyT v106 — Chạy mượt, nhẹ máy
+
+- Cảnh 3D dùng chung một bộ điều phối: vẽ theo sức máy, dựng nền trong lúc trang vẫn bấm được, nghỉ khi đang cuộn hoặc khi cảnh không hiện trên màn hình. Máy yếu tự hạ độ nét, khi rảnh thì nâng lại.
+- Cuộn trang, thu và mở thanh bên, đổi giao diện, mở Không gian học tập đều nhanh hơn. Khi Không gian che kín trang chủ thì trang chủ phía sau không vẽ nữa.
+- Máy yếu: thẻ kính dùng nền đặc nhẹ thay cho nhòe nền. Thanh bên và thanh trên vẫn là kính.
+- Hiệu ứng trang trí lặp mãi thì dừng sau vài giây, di chuột vào thì chạy lại.
+- Bỏ vòng lặp chạy ngầm làm tốn máy cả khi không làm gì. Danh sách ở trang chủ chỉ vẽ lại khi dữ liệu đổi.
+- Phông chữ không còn chặn lúc mở trang.
+- Sửa: trang hội thoại chia sẻ bị chữ trắng trên nền trắng khi dùng giao diện sáng; khung chào ở giao diện sáng khó đọc khi cảnh 3D nằm phía sau; dòng mô tả Phòng 3D đè lên thẻ.
+
 # StudyT v105 — Giao diện kính lỏng
 
 - Toàn web chuyển sang kiểu kính lỏng: thanh bên, thanh trên, thẻ, nút, ô nhập, hộp thoại trong mờ, viền bắt sáng, nền phía sau nhòe theo. Có ở trang chủ, Bài ôn, Kỳ thi, Không gian học tập, Phòng học AI, tiếng Anh, Trực quan, Đăng ký học phần, Quản trị, trang đăng nhập và trang học không cần mạng.

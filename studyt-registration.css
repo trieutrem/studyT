@@ -3,7 +3,7 @@ html body {
   font-family: Inter, "Segoe UI", Arial, sans-serif !important;
   font-size: calc(14px * var(--fz, 1));
 }
-html body nav#homeTabs :is(button[data-p], button[data-m]) {
+html body nav#homeTabs button[data-p],html body nav#homeTabs button[data-m]{
   font-family: inherit;
   font-size: calc(14px * var(--fz, 1));
 }
@@ -25,15 +25,13 @@ html[data-theme="dark"] body nav#homeTabs.home-tabs {
   background: #000 !important;
   box-shadow: none !important;
 }
-html[data-theme="dark"] body :is(.panel, .modal, .subj, .news-item, .mode-card, .stux-sidefoot, .stux-sidefoot-card, #stux-topbar, #stux-user-menu),
-html[data-theme="dark"] body #stux-dashboard :is(.stux-stat-card, .stux-progress-card, .stux-glass-card, .stux-feature-card, .stux-task, .stux-activity-card, .stux-hero, .stux-banner),
-html[data-theme="dark"] body #stux-topbar :is(.stux-search-trigger, .stux-tool-btn) {
+html[data-theme="dark"] body :where(.panel):not(#_),html[data-theme="dark"] body :where(.modal):not(#_),html[data-theme="dark"] body :where(.subj):not(#_),html[data-theme="dark"] body :where(.news-item):not(#_),html[data-theme="dark"] body :where(.mode-card):not(#_),html[data-theme="dark"] body :where(.stux-sidefoot):not(#_),html[data-theme="dark"] body :where(.stux-sidefoot-card):not(#_),html[data-theme="dark"] body #stux-topbar,html[data-theme="dark"] body #stux-user-menu,html[data-theme="dark"] body #stux-dashboard .stux-stat-card,html[data-theme="dark"] body #stux-dashboard .stux-progress-card,html[data-theme="dark"] body #stux-dashboard .stux-glass-card,html[data-theme="dark"] body #stux-dashboard .stux-feature-card,html[data-theme="dark"] body #stux-dashboard .stux-task,html[data-theme="dark"] body #stux-dashboard .stux-activity-card,html[data-theme="dark"] body #stux-dashboard .stux-hero,html[data-theme="dark"] body #stux-dashboard .stux-banner,html[data-theme="dark"] body #stux-topbar .stux-search-trigger,html[data-theme="dark"] body #stux-topbar .stux-tool-btn{
   background: #191919 !important;
   border-color: #343434 !important;
   border-radius: 16px !important;
   box-shadow: none !important;
 }
-html[data-theme="dark"] body :is(.stux-sidefoot, .stux-hero, #stux-topbar)::before {
+html[data-theme="dark"] body :where(.stux-sidefoot):not(#_)::before,html[data-theme="dark"] body :where(.stux-hero):not(#_)::before,html[data-theme="dark"] body #stux-topbar::before{
   background-image: none !important;
 }
 
@@ -43,7 +41,7 @@ html body #stux-topbar {
   gap: 8px;
   border-radius: 14px !important;
 }
-html body #stux-topbar :is(.stux-tool-btn, .stux-avatar, .stux-search-submit) {
+html body #stux-topbar .stux-tool-btn,html body #stux-topbar .stux-avatar,html body #stux-topbar .stux-search-submit{
   box-sizing: border-box;
   display: grid;
   place-items: center;
@@ -96,9 +94,7 @@ html[data-qm-motion="reduce"] #stnx-notifications .stnx-notif-emoji { animation:
   padding: 0 !important;
   box-sizing: border-box;
 }
-html[data-theme="dark"] body #stnx-notifications,
-html[data-theme="dark"] body #stnx-notifications :is(.stnx-notif-emoji, .stnx-row button),
-html[data-theme="dark"] body #stux-topbar :is(.aurora-language, .stux-avatar, .stux-search-submit) {
+html[data-theme="dark"] body #stnx-notifications,html[data-theme="dark"] body #stnx-notifications .stnx-notif-emoji:not(_),html[data-theme="dark"] body #stnx-notifications :is(.stnx-row button),html[data-theme="dark"] body #stux-topbar .aurora-language,html[data-theme="dark"] body #stux-topbar .stux-avatar,html[data-theme="dark"] body #stux-topbar .stux-search-submit{
   background: #191919 !important;
   color: #e1e9f4 !important;
   border-color: #343434 !important;
@@ -165,8 +161,7 @@ html[data-theme="dark"] body #stux-dashboard .stux-hero-pig {
   mask-image: none !important;
   animation: none !important;
 }
-html body #stux-dashboard :is(.stux-feature-img, .stux-stat-icon),
-html[data-theme="dark"] body #stux-dashboard :is(.stux-feature-img, .stux-stat-icon),
+html body #stux-dashboard .stux-feature-img,html body #stux-dashboard .stux-stat-icon,html[data-theme="dark"] body #stux-dashboard .stux-feature-img,html[data-theme="dark"] body #stux-dashboard .stux-stat-icon,
 html body #stux-dashboard :is(.blue, .mint, .pink, .peach) .stux-stat-icon {
   width: 54px !important;
   height: 54px !important;
@@ -236,7 +231,7 @@ html[data-theme="dark"] body #stux-auth-overlay .stux-auth-dialog > .panel {
 html[data-theme="dark"] body #stux-auth-overlay .brand h1 {
   color: #f5f5f5 !important;
 }
-html[data-theme="dark"] body #stux-auth-overlay :is(.brand p, .field > span, #fGmail small) {
+html[data-theme="dark"] body #stux-auth-overlay :where(.brand p):not(_#_),html[data-theme="dark"] body #stux-auth-overlay :where(.field > span):not(_#_),html[data-theme="dark"] body #stux-auth-overlay :is(#fGmail small){
   color: #c2c2c2 !important;
 }
 html[data-theme="dark"] body #stux-auth-overlay .stux-auth-close,
@@ -301,14 +296,13 @@ html body #stux-auth-overlay .stux-auth-dialog .logo.i3.stlogo {
 dialog.enrollment-payment { position: fixed; inset: 0; margin: auto; width: min(470px, calc(100% - 32px)); color: inherit; }
 .enrollment-payment::backdrop { background: #000a; }
 .enrollment-payment button { margin: 5px 5px 0 0; }
-html[data-theme="dark"] :is(.enrollment-panel, .enrollment-course) { background: #191919; border-color: #343434; color: #f2f2f2; }
-html[data-theme="dark"] body #stnx-notifications,
-html[data-theme="dark"] body #stnx-notifications :is(.stnx-notif-head, .stnx-notif-tabs, .stnx-notif-body, .stnx-notif-footer, #newsBox) {
+html[data-theme="dark"] .enrollment-panel,html[data-theme="dark"] .enrollment-course{ background: #191919; border-color: #343434; color: #f2f2f2; }
+html[data-theme="dark"] body #stnx-notifications,html[data-theme="dark"] body #stnx-notifications :where(.stnx-notif-head):not(#_),html[data-theme="dark"] body #stnx-notifications :where(.stnx-notif-tabs):not(#_),html[data-theme="dark"] body #stnx-notifications :where(.stnx-notif-body):not(#_),html[data-theme="dark"] body #stnx-notifications :where(.stnx-notif-footer):not(#_),html[data-theme="dark"] body #stnx-notifications #newsBox{
   background: #000 !important;
   border-color: #333 !important;
   color: #ddd !important;
 }
-html[data-theme="dark"] body #stnx-notifications :is(.stnx-notif-tabs button.selected, #newsBox .news-item) {
+html[data-theme="dark"] body #stnx-notifications :where(.stnx-notif-tabs button.selected):not(#_._),html[data-theme="dark"] body #stnx-notifications :is(#newsBox .news-item){
   background: #191919 !important;
   border-color: #383838 !important;
   box-shadow: none !important;
@@ -316,19 +310,18 @@ html[data-theme="dark"] body #stnx-notifications :is(.stnx-notif-tabs button.sel
 }
 html[data-theme="dark"] body #stnx-notifications #newsBox .news-item::before,
 html[data-theme="dark"] body #stnx-notifications::before { display: none !important; }
-html[data-theme="dark"] body #stnx-notifications #newsBox :is(.nt,.news-d,.news-b,.news-body,.news-item p,.news-item h3),
-html[data-theme="dark"] body #stnx-notifications :is(.stnx-notif-headline small,.stnx-notif-tabs button,#stnx-mark-read) {
+html[data-theme="dark"] body #stnx-notifications #newsBox .nt:not(_),html[data-theme="dark"] body #stnx-notifications #newsBox .news-d:not(_),html[data-theme="dark"] body #stnx-notifications #newsBox .news-b:not(_),html[data-theme="dark"] body #stnx-notifications #newsBox .news-body:not(_),html[data-theme="dark"] body #stnx-notifications #newsBox :is(.news-item p),html[data-theme="dark"] body #stnx-notifications #newsBox :is(.news-item h3),html[data-theme="dark"] body #stnx-notifications :where(.stnx-notif-headline small):not(#_),html[data-theme="dark"] body #stnx-notifications :where(.stnx-notif-tabs button):not(#_),html[data-theme="dark"] body #stnx-notifications #stnx-mark-read{
   color: #dedede !important;
   -webkit-text-fill-color: #dedede !important;
 }
 html[data-theme="dark"] body #stnx-notifications #newsBox .news-item.pin h3::after { background: #303030 !important; }
 
-html[data-theme="dark"] body #stnx-notifications :is(.stnx-personal-note, .stnx-empty) {
+html[data-theme="dark"] body #stnx-notifications .stnx-personal-note,html[data-theme="dark"] body #stnx-notifications .stnx-empty{
   background: #191919 !important;
   border-color: #383838 !important;
   color: #e3e3e3 !important;
 }
-html[data-theme="dark"] body #stnx-notifications .stnx-personal-note :is(strong,small) {
+html[data-theme="dark"] body #stnx-notifications .stnx-personal-note strong,html[data-theme="dark"] body #stnx-notifications .stnx-personal-note small{
   color: #e3e3e3 !important;
 }
 
@@ -384,7 +377,7 @@ html[data-theme="dark"] body #stPane #dtBox .st-card .st-row {
   background: #232323 !important;
   border-color: #353535 !important;
 }
-html[data-theme="dark"] body #stPane :is(.st-seg, .st-sw:not(.on)) {
+html[data-theme="dark"] body #stPane .st-seg:not(._),html[data-theme="dark"] body #stPane .st-sw:not(.on){
   background: #303030 !important;
   border-color: #404040 !important;
 }
@@ -450,7 +443,7 @@ html[data-theme="dark"] .enrollment-toast { background: #191919; color: #eee; }
 html body #homeTabs .study-admin-learning { display: grid; gap: 4px; }
 html body #homeTabs .study-admin-learning-items { display: grid; gap: 3px; padding-inline-start: 10px; }
 html body #homeTabs .study-admin-learning-items[hidden] { display: none; }
-html body #homeTabs :is(.study-admin-learning-toggle, .study-admin-learning-items button) {
+html body #homeTabs .study-admin-learning-toggle:not(_),html body #homeTabs :is(.study-admin-learning-items button){
   display: flex !important;
   flex-direction: row !important;
   align-items: center;
@@ -473,18 +466,17 @@ html[data-theme="dark"] body #homeTabs .study-admin-learning-items button.on {
 html[data-theme="dark"] body #homeTabs .study-admin-learning-toggle:hover {
   background: #191919 !important;
 }
-html[data-theme="dark"] body #examView,
-html[data-theme="dark"] body #examView #exResult :is(.adm-bar,.tbl-wrap,.tbl,th,td) {
+html[data-theme="dark"] body #examView,html[data-theme="dark"] body #examView #exResult .adm-bar,html[data-theme="dark"] body #examView #exResult .tbl-wrap,html[data-theme="dark"] body #examView #exResult .tbl,html[data-theme="dark"] body #examView #exResult :where(th):not(._),html[data-theme="dark"] body #examView #exResult :where(td):not(._){
   background: #000 !important;
   border-color: #353535 !important;
 }
-html[data-theme="dark"] body #examView :is(.topbar,.panel,.ghost,.secondary,.adm-sort) {
+html[data-theme="dark"] body #examView .topbar,html[data-theme="dark"] body #examView .panel,html[data-theme="dark"] body #examView .ghost,html[data-theme="dark"] body #examView .secondary,html[data-theme="dark"] body #examView .adm-sort{
   background: #191919 !important;
   color: #f1f1f1 !important;
   border-color: #363636 !important;
   box-shadow: none !important;
 }
-html[data-theme="dark"] body #examView #exResult :is(th,td) {
+html[data-theme="dark"] body #examView #exResult th,html[data-theme="dark"] body #examView #exResult td{
   background: #191919 !important;
   color: #f1f1f1 !important;
 }
@@ -522,7 +514,7 @@ html body #exResult .adm-bar { padding: 9px; border-radius: 11px; }
 .enrollment-window-form input { width: 100%; min-width: 0; }
 .enrollment-window-form p { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
 .enrollment-window-form button { justify-self: start; }
-html[data-theme="dark"] .enrollment-admin :is(.enrollment-admin-clock,.enrollment-milestone,.enrollment-window-form input) {
+html[data-theme="dark"] .enrollment-admin .enrollment-admin-clock:not(_),html[data-theme="dark"] .enrollment-admin .enrollment-milestone:not(_),html[data-theme="dark"] .enrollment-admin :is(.enrollment-window-form input){
   background: #000 !important;
   color: #f0f0f0 !important;
 }
@@ -544,7 +536,7 @@ html[data-theme="dark"] .enrollment-admin :is(.enrollment-admin-clock,.enrollmen
 html body #homeTabs .study-other { display: grid; gap: 4px; }
 html body #homeTabs .study-other-items { display: grid; gap: 3px; padding-inline-start: 10px; }
 html body #homeTabs .study-other-items[hidden] { display: none !important; }
-html body #homeTabs :is(.study-other-toggle, .study-other-items button) {
+html body #homeTabs .study-other-toggle:not(_),html body #homeTabs :is(.study-other-items button){
   display: flex !important;
   flex-direction: row !important;
   align-items: center;
@@ -587,7 +579,7 @@ html[data-theme="dark"] body #homeTabs .study-other-items button.on { background
 }
 .study-mail-dialog::backdrop { background: #0009; }
 .study-mail-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-html[data-theme="dark"] :is(.study-mail-card,.study-mail-dialog), html[data-theme="dark"] #syFeedbackBox .st-card {
+html[data-theme="dark"] .study-mail-card,html[data-theme="dark"] .study-mail-dialog, html[data-theme="dark"] #syFeedbackBox .st-card {
   background: #191919 !important;
   border-color: #383838 !important;
   color: #f4f4f4 !important;
@@ -672,7 +664,7 @@ html[data-theme="dark"] body #homeTabs .study-other-items button.on { box-shadow
   min-width: 0;
   font-weight: 600;
 }
-.study-mail-dialog .study-mail-form :is(input, textarea) {
+.study-mail-dialog .study-mail-form input,.study-mail-dialog .study-mail-form textarea{
   border-radius: 12px !important;
   box-sizing: border-box;
   padding: 8px 10px !important;
@@ -688,12 +680,12 @@ html[data-theme="dark"] body #homeTabs .study-other-items button.on { box-shadow
   color: var(--ink);
   cursor: pointer;
 }
-html[data-theme="dark"] body .study-mail-dialog .study-mail-form :is(input,textarea) {
+html[data-theme="dark"] body .study-mail-dialog .study-mail-form input,html[data-theme="dark"] body .study-mail-dialog .study-mail-form textarea{
   background: #000 !important;
   border: 1px solid #3e3e3e !important;
   color: #ededed !important;
 }
-html[data-theme="dark"] body .study-mail-dialog .study-mail-form :is(input,textarea):focus-visible {
+html[data-theme="dark"] body .study-mail-dialog .study-mail-form input:focus-visible,html[data-theme="dark"] body .study-mail-dialog .study-mail-form textarea:focus-visible{
   outline: 2px solid #8baccb;
   outline-offset: 1px;
 }
@@ -745,8 +737,7 @@ html body #stPane .st-note:not(.show) { margin: 0; }
   .study-settings-heading strong { font-size: 12px; }
 }
 
-html body #stPane .st,
-html body #stPane :is(#pvBox, #nfBox, #syBox, #dtBox) {
+html body #stPane .st,html body #stPane #pvBox,html body #stPane #nfBox,html body #stPane #syBox,html body #stPane #dtBox{
   display: grid;
   gap: clamp(14px, 1.5vw, 22px);
   min-width: 0;
@@ -758,8 +749,7 @@ html body #stPane :is(#pvBox, #nfBox, #syBox, #dtBox) > .st-card {
 }
 html body #stPane .st-note:empty { display: none; }
 
-html body #homeTabs :is(.study-other-toggle, .study-other-items button, .study-settings-back),
-html[data-theme="dark"] body #homeTabs :is(.study-other-toggle, .study-other-items button, .study-settings-back) {
+html body #homeTabs .study-other-toggle:not(_),html body #homeTabs :is(.study-other-items button),html body #homeTabs .study-settings-back:not(_),html[data-theme="dark"] body #homeTabs .study-other-toggle:not(_),html[data-theme="dark"] body #homeTabs :is(.study-other-items button),html[data-theme="dark"] body #homeTabs .study-settings-back:not(_){
   border: 0 !important;
   box-shadow: none !important;
 }
@@ -771,7 +761,7 @@ html body #homeTabs .study-other-icon {
 }
 html body #homeTabs .study-other-items button.on { background: #e7eefb !important; }
 html[data-theme="dark"] body #homeTabs .study-other-items button.on { background: #122134 !important; }
-html body #homeTabs :is(.study-other-toggle, .study-other-items button, .study-settings-back):focus-visible {
+html body #homeTabs .study-other-toggle:not(_):focus-visible,html body #homeTabs :is(.study-other-items button):focus-visible,html body #homeTabs .study-settings-back:not(_):focus-visible{
   outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
@@ -788,8 +778,7 @@ html body #homeTabs :is(.study-other-toggle, .study-other-items button, .study-s
 }
 html[data-theme="dark"] #syFeedbackBox textarea { background: #000 !important; }
 
-html body #homeTabs :is(.study-admin-learning-toggle, .study-admin-learning-items button),
-html[data-theme="dark"] body #homeTabs :is(.study-admin-learning-toggle, .study-admin-learning-items button),
+html body #homeTabs .study-admin-learning-toggle:not(_),html body #homeTabs :is(.study-admin-learning-items button),html[data-theme="dark"] body #homeTabs .study-admin-learning-toggle:not(_),html[data-theme="dark"] body #homeTabs :is(.study-admin-learning-items button),
 .studyt-scheduler header.topbar > .enrollment-back {
   border: 0 !important;
   box-shadow: none !important;
@@ -812,7 +801,7 @@ html[data-theme="dark"] body #homeTabs :is(.study-admin-learning-toggle, .study-
   background: var(--bg);
   min-width: 0;
 }
-.study-course-tool :is(input,select) { width: 100%; min-width: 0; }
+.study-course-tool input,.study-course-tool select{ width: 100%; min-width: 0; }
 .study-course-tool input[type="file"] { padding: 7px; }
 .study-course-tool ul { padding-inline-start: 18px; }
 .study-course-tool ul:empty, .study-course-tool p:empty { display: none; }
@@ -832,7 +821,7 @@ html[data-theme="dark"] .study-course-tool { background: #000; border-color: #30
   margin: 12px 0 9px;
 }
 .enrollment-schedule-tools .enrollment-week-picker { margin: 0 auto 0 0; gap: 4px; }
-.enrollment-schedule-tools :is(select,button) {
+.enrollment-schedule-tools select,.enrollment-schedule-tools button{
   min-height: 35px;
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -844,7 +833,7 @@ html[data-theme="dark"] .study-course-tool { background: #000; border-color: #30
 }
 .enrollment-schedule-tools .enrollment-week-picker button { min-width: 30px; font-size: 18px; }
 .enrollment-schedule-tools .enrollment-expand-button { width: 35px; font-size: 18px; }
-html[data-theme="dark"] .enrollment-schedule-tools :is(select,button) { background: #222 !important; border-color: #414141 !important; }
+html[data-theme="dark"] .enrollment-schedule-tools select,html[data-theme="dark"] .enrollment-schedule-tools button{ background: #222 !important; border-color: #414141 !important; }
 .enrollment-timetable .enrollment-time-heading { padding: 4px; min-height: 37px; }
 .enrollment-time-heading small { font-weight: 400; color: var(--muted); }
 .enrollment-time-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; padding: 9px 0 2px; font-size: 12px; color: var(--muted); }
@@ -881,9 +870,9 @@ body.enrollment-expanded-body { overflow:hidden; }
 }
 .enrollment-admin { width: min(1320px,100%); padding:clamp(16px,2.6vw,28px); }
 html[data-theme="dark"] body .enrollment-admin { background:#171717; border-color:#303030; border-radius:20px; }
-html[data-theme="dark"] .enrollment-admin :is(.study-course-tool,.enrollment-milestone) { background:#222; border-color:#353535; border-radius:14px; }
-html[data-theme="dark"] .enrollment-admin :is(input,select) { background:#0b0b0b !important; border:1px solid #3a3a3a !important; border-radius:10px !important; color:#f0f0f0 !important; }
-.enrollment-admin :is(input,select) { min-height:36px; padding:6px 9px; }
+html[data-theme="dark"] .enrollment-admin .study-course-tool,html[data-theme="dark"] .enrollment-admin .enrollment-milestone{ background:#222; border-color:#353535; border-radius:14px; }
+html[data-theme="dark"] .enrollment-admin input,html[data-theme="dark"] .enrollment-admin select{ background:#0b0b0b !important; border:1px solid #3a3a3a !important; border-radius:10px !important; color:#f0f0f0 !important; }
+.enrollment-admin input,.enrollment-admin select{ min-height:36px; padding:6px 9px; }
 
 html body #landingView:not(:has(> .home-pane[data-pane="home"].on)) #stux-topbar {
   display: none !important;
@@ -921,7 +910,7 @@ html body #homeTabs .study-settings-tabs .st-ico {
   min-height: 44px !important;
   padding: 6px !important;
 }
-html body :is(.sy-fb [data-sysseg="fbk"] button, .enrollment-print) {
+html body :is(.sy-fb [data-sysseg="fbk"] button),html body .enrollment-print:not(_._){
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1019,7 +1008,7 @@ html body nav#homeTabs.home-tabs :is(.nv-subs, .study-admin-learning-items, .stu
     box-sizing: border-box;
     overflow: visible !important;
   }
-  html body nav#homeTabs.home-tabs :is(.nv-subs, .study-other-items, .study-admin-learning-items) {
+  html body nav#homeTabs.home-tabs .nv-subs,html body nav#homeTabs.home-tabs .study-other-items,html body nav#homeTabs.home-tabs .study-admin-learning-items{
     position: absolute !important;
     inset: auto 0 calc(100% + 8px) !important;
     width: min(330px, 100%) !important;
@@ -1039,7 +1028,7 @@ html body nav#homeTabs.home-tabs :is(.nv-subs, .study-admin-learning-items, .stu
   html body nav#homeTabs.home-tabs :is(.study-other-toggle, .study-admin-learning-toggle) > span:not(.ic) {
     display: none;
   }
-  html body nav#homeTabs.home-tabs :is(.study-other-toggle, .study-admin-learning-toggle) {
+  html body nav#homeTabs.home-tabs .study-other-toggle,html body nav#homeTabs.home-tabs .study-admin-learning-toggle{
     justify-content: center !important;
     width: 44px !important;
     height: 100%;
@@ -1076,29 +1065,22 @@ html[data-theme="dark"] {
   --study-inset: #262626;
   --study-edge: #3c3c3c;
 }
-html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) :is(
-  .subj, .dsh-nav, .dsh-card, .tk-c, .tk-hint, .pf-id, .pf-empty, .pf-c,
-  .sp-card, .sp-empty, .km-empty, .km-c,
-  .enrollment-panel, .enrollment-schedule-tools, .study-mail-heading
-),
-html[data-theme="dark"] body #quizView :is(.topbar,.hero-main,.hero-stat,.panel,.drop,.practicebar,.review-summary,.result,.qcard,#questionTools) {
+html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .subj,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .dsh-nav,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .dsh-card,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .tk-c,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .tk-hint,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .pf-id,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .pf-empty,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .pf-c,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .sp-card,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .sp-empty,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .km-empty,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .km-c,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .enrollment-panel,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .enrollment-schedule-tools,html[data-theme="dark"] body :is(#landingView, #dashView, #stPane) .study-mail-heading,html[data-theme="dark"] body #quizView :where(.topbar):not(#_),html[data-theme="dark"] body #quizView :where(.hero-main):not(#_),html[data-theme="dark"] body #quizView :where(.hero-stat):not(#_),html[data-theme="dark"] body #quizView :where(.panel):not(#_),html[data-theme="dark"] body #quizView :where(.drop):not(#_),html[data-theme="dark"] body #quizView :where(.practicebar):not(#_),html[data-theme="dark"] body #quizView :where(.review-summary):not(#_),html[data-theme="dark"] body #quizView :where(.result):not(#_),html[data-theme="dark"] body #quizView :where(.qcard):not(#_),html[data-theme="dark"] body #quizView #questionTools{
   background: var(--study-charcoal) !important;
   border: 1px solid var(--study-edge) !important;
   border-radius: 12px !important;
   box-shadow: none !important;
 }
 html[data-theme="dark"] body #landingView .subj::after { opacity: .2; }
-html[data-theme="dark"] body :is(#landingView, #quizView) :is(
-  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.ghost,.secondary
-) {
+html[data-theme="dark"] body :is(#landingView, #quizView) input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme="dark"] body :is(#landingView, #quizView) select:not(._._._),html[data-theme="dark"] body :is(#landingView, #quizView) textarea:not(._._._),html[data-theme="dark"] body :is(#landingView, #quizView) .ghost:not(_._._),html[data-theme="dark"] body :is(#landingView, #quizView) .secondary:not(_._._){
   background-color: var(--study-inset) !important;
   border-color: var(--study-edge) !important;
   border-radius: 8px !important;
 }
-html[data-theme="dark"] body #landingView :is(.study-mail-heading,.enrollment-schedule-tools),
+html[data-theme="dark"] body #landingView .study-mail-heading,html[data-theme="dark"] body #landingView .enrollment-schedule-tools,
 html[data-theme="dark"] body #quizView #questionTools { padding: 8px 10px; }
 html[data-theme="dark"] body #quizView .review-summary { padding: 8px; }
-html[data-theme="dark"] body #quizView :is(.hero-main,.hero-stat,.topbar) :is(h1,h2,#totalBig) { color: var(--ink) !important; }
+html[data-theme="dark"] body #quizView :is(.hero-main,.hero-stat,.topbar) :where(h1):not(#_),html[data-theme="dark"] body #quizView :is(.hero-main,.hero-stat,.topbar) :where(h2):not(#_),html[data-theme="dark"] body #quizView :is(.hero-main,.hero-stat,.topbar) #totalBig{ color: var(--ink) !important; }
 html[data-theme="dark"] body #quizView :is(.hero-main,.hero-stat,.topbar) p { color: var(--muted) !important; }
 html[data-theme="dark"] body #homeTabs.settings-mode > .study-settings-nav {
   background: var(--study-charcoal) !important;
@@ -1133,7 +1115,7 @@ html[data-theme="dark"] body #homeTabs .study-settings-tabs button[aria-selected
     border-inline-start: 1px solid var(--study-edge) !important;
   }
 }
-html[data-theme="dark"] body .studyt-scheduler :is(header.topbar, .page-heading) {
+html[data-theme="dark"] body .studyt-scheduler header.topbar,html[data-theme="dark"] body .studyt-scheduler .page-heading:not(_){
   border-color: var(--study-edge) !important;
 }
 
@@ -1157,7 +1139,7 @@ html[data-theme="dark"] body .studyt-scheduler :is(header.topbar, .page-heading)
   justify-content: space-between;
   gap: 10px;
 }
-.study-full-schedule :is(h2,h3,h4) { margin: 0; }
+.study-full-schedule h2,.study-full-schedule h3,.study-full-schedule h4{ margin: 0; }
 .study-full-schedule p:empty { display: none; }
 .study-full-schedule-trigger { white-space: nowrap; }
 .study-term-card { margin-top: 14px; padding: 14px; border: 1px solid var(--line, #dce3ec); border-radius: 10px; }
@@ -1215,7 +1197,7 @@ html[data-theme="dark"] .study-full-schedule .study-term-card {
 
 
 /* Open statistics and spaced grade-calculation sections. */
-html body #landingView :is(.gc-sum, .gc-kpis) {
+html body #landingView .gc-sum,html body #landingView .gc-kpis{
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   grid-auto-flow: row;
   gap: clamp(14px, 2vw, 26px);
@@ -1238,8 +1220,8 @@ html[data-theme="dark"] body #landingView .gc-kpi .v {
   gap: var(--gc-section-gap);
   min-width: 0;
 }
-#gcPane .gc > :is(.gc-h, .gc-bar) { margin-block: 0; }
-#gcPane :is(#gcBody, .gc-grid, .gc-col) {
+#gcPane .gc > .gc-h,#gcPane .gc > .gc-bar{ margin-block: 0; }
+#gcPane #gcBody,#gcPane :where(.gc-grid):not(#_),#gcPane :where(.gc-col):not(#_){
   display: grid;
   gap: var(--gc-section-gap);
   min-width: 0;
@@ -1252,7 +1234,7 @@ html[data-theme="dark"] body #landingView .gc-kpi .v {
   min-height: auto;
   padding: clamp(20px, 3.5vw, 44px) 12px;
 }
-html[data-theme="dark"] body #gcPane :is(.gc-card, .gc-srch, .gc-nav) {
+html[data-theme="dark"] body #gcPane .gc-card,html[data-theme="dark"] body #gcPane .gc-srch,html[data-theme="dark"] body #gcPane .gc-nav{
   background: var(--study-charcoal) !important;
   border: 1px solid var(--study-edge) !important;
   border-radius: 11px !important;
@@ -1268,7 +1250,7 @@ html[data-theme="dark"] body #gcPane .gc-tab.on {
   border-color: #505050 !important;
 }
 @media (max-width: 640px) {
-  html body #landingView :is(.gc-sum, .gc-kpis) {
+  html body #landingView .gc-sum,html body #landingView .gc-kpis{
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
@@ -1316,11 +1298,11 @@ html body #nvBox {
 html[data-theme="dark"] body #nvBox {
   background: transparent !important;
 }
-html[data-theme="dark"] body #nvBox :is(.nv-group-heading, .nv-card, .nv-cell) {
+html[data-theme="dark"] body #nvBox .nv-group-heading,html[data-theme="dark"] body #nvBox .nv-card,html[data-theme="dark"] body #nvBox .nv-cell{
   background: var(--study-charcoal);
   border-color: var(--study-edge);
 }
-html[data-theme="dark"] body #nvBox :is(.nv-file, .gc-empty) {
+html[data-theme="dark"] body #nvBox .nv-file,html[data-theme="dark"] body #nvBox .gc-empty{
   background: #191919;
   border-color: var(--study-edge);
 }
@@ -1371,7 +1353,7 @@ html[data-theme="dark"] body #nvBox .nv-delete { color: #ffb4b4 !important; }
   --academic-bg: var(--panel,#fff);
   --academic-border: var(--line,#dce3ec);
 }
-html[data-theme="dark"] :is(.academic-page,.academic-gate,.enrollment-admin) {
+html[data-theme="dark"] .academic-page,html[data-theme="dark"] .academic-gate,html[data-theme="dark"] .enrollment-admin{
   --academic-bg: var(--study-charcoal,#202020);
   --academic-border: var(--study-edge,#3c3c3c);
 }
@@ -1384,7 +1366,7 @@ html[data-theme="dark"] :is(.academic-page,.academic-gate,.enrollment-admin) {
   border-radius: 10px;
   padding: clamp(14px, 2vw, 24px);
 }
-.academic-card > h3, .academic-gate > :is(h2,h3) { margin: 0 0 10px; }
+.academic-card > h3,.academic-gate > h2,.academic-gate > h3{ margin: 0 0 10px; }
 .academic-form {
   display: grid;
   grid-template-columns: repeat(2,minmax(0, 1fr));
@@ -1393,7 +1375,7 @@ html[data-theme="dark"] :is(.academic-page,.academic-gate,.enrollment-admin) {
   margin-top: 12px;
 }
 .academic-form label { display: grid; gap: 5px; font-weight: 600; min-width: 0; }
-.academic-form :is(input:not([type=radio]),select,textarea) {
+.academic-form input:not([type=radio]),.academic-form select:not(._),.academic-form textarea:not(._){
   width: 100%;
   min-width: 0;
   min-height: 40px;
@@ -1467,7 +1449,7 @@ html body.ff-restricted #homeTabs .academic-nav { display: none; }
 html body.exam-mgr #homeTabs [data-p="academic-admin"] { display: none !important; }
 
 /* Academic menus share an idle surface and highlight the selected page only. */
-html body #landingView #homeTabs .academic-nav :is(.study-other-toggle,.study-other-items button):not(.on) {
+html body #landingView #homeTabs .academic-nav .study-other-toggle:not(_):not(.on),html body #landingView #homeTabs .academic-nav :is(.study-other-items button):not(.on){
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -1537,7 +1519,7 @@ html body #nvBox .st-class-tabs button[aria-current="page"] {
   color:var(--ink);
   min-width:0;
 }
-html[data-theme="dark"] :is(.st-class-card,.st-class-dialog) {
+html[data-theme="dark"] .st-class-card,html[data-theme="dark"] .st-class-dialog{
   background:var(--study-charcoal,#202020);
   border-color:var(--study-edge,#3c3c3c);
 }
@@ -1570,7 +1552,7 @@ html body #nvBox button.st-class-post {
 .st-class-feedback { border-inline-start:3px solid var(--primary); padding-inline-start:9px; }
 .st-class-form { display:grid; gap:11px; margin-top:10px; }
 .st-class-form label, .st-class-row label { display:grid; gap:4px; min-width:0; }
-.st-class-form :is(input,select,textarea), .st-class-row select {
+.st-class-form input,.st-class-form select,.st-class-form textarea, .st-class-row select {
   max-width:100%; min-width:0; padding:7px 9px; border:1px solid var(--line); border-radius:7px;
   font:inherit; color:var(--ink); background:var(--bg);
 }
@@ -1579,7 +1561,7 @@ html body #nvBox button.st-class-post {
 .st-class-submission summary { cursor:pointer; font-weight:650; }
 .st-class-table-scroll { overflow:auto; }
 .st-class-table-scroll table { border-collapse:collapse; min-width:520px; width:100%; }
-.st-class-table-scroll :is(th,td) { padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); }
+.st-class-table-scroll th,.st-class-table-scroll td{ padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); }
 .st-class-roster { margin:0; border:1px solid var(--line); border-radius:7px; max-height:180px; overflow:auto; }
 .st-class-roster label { display:flex; align-items:center; justify-content:space-between; padding:4px 0; }
 
@@ -1643,13 +1625,13 @@ html body #nvBox button.st-class-post {
 #nvBox .nv-class-card footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 16px; border-top: 1px solid var(--line); }
 html[data-theme="dark"] #nvBox .nv-class-card { background: #202225; border-color: #393e45; }
 .nv-code-note { margin: 0; color: var(--muted); font-size: .875rem; }
-.study-full-schedule :is(h2,h3) { display: flex; align-items: center; gap: 8px; }
+.study-full-schedule h2,.study-full-schedule h3{ display: flex; align-items: center; gap: 8px; }
 .study-full-schedule > header > button { display: inline-flex; align-items: center; gap: 6px; }
 .st-class-icon-button { display: inline-flex; align-items: center; gap: 7px; }
 
 .nv-create-class { display: grid; gap: 15px; }
 .nv-create-class textarea { min-height: 78px; }
-.nv-create-class :is(h3,button,.nv-code-note), #nvBox .nv-hh h2, #nvBox .nv-back-assignments, .tk-open-tasks {
+.nv-create-class :where(h3):not(._),.nv-create-class :where(button):not(._),.nv-create-class .nv-code-note, #nvBox .nv-hh h2, #nvBox .nv-back-assignments, .tk-open-tasks {
   display: inline-flex; align-items: center; gap: 8px;
 }
 #nvBox .nv-back-assignments { margin-bottom: 13px; }
@@ -1722,7 +1704,7 @@ html body #nvBox .st-class-topic button.st-class-post { border-radius: 0 !import
 .st-class-person { padding-block: 10px; border-top: 1px solid var(--line,#cdd6e1); }
 .st-class-person small, .st-class-grade-matrix small { display: block; color: var(--muted,#53647a); margin-top: 4px; }
 .st-class-grade-matrix th { text-align: left; }
-.st-class-grade-matrix :is(th,td) { min-width: 135px; vertical-align: top; }
+.st-class-grade-matrix th,.st-class-grade-matrix td{ min-width: 135px; vertical-align: top; }
 .st-class-grade-matrix tr > :first-child { position: sticky; left: 0; background: var(--panel,#fff); min-width: 144px; z-index: 1; }
 .st-class-average { background: #447abb16; }
 .st-class-editor { width: min(1030px, calc(100% - 24px)); }
@@ -1798,8 +1780,7 @@ html body.authed #landingView #study-sidebar-toggle .study-line-icon { width: 34
   html body.st-sidebar-drawer-open .study-sidebar-backdrop:not([hidden]) {
     display: block; position: fixed; inset: 0; z-index: 255; background: #0008;
   }
-  html body.authed #homeTabs > button,
-  html body.authed #homeTabs :is(.study-other-toggle, .study-admin-learning-toggle) {
+  html body.authed #homeTabs > button,html body.authed #homeTabs .study-other-toggle,html body.authed #homeTabs .study-admin-learning-toggle{
     width: 100% !important; min-height: 44px !important; flex-direction: row !important;
     justify-content: flex-start !important; gap: 10px !important; padding-inline: 10px !important;
     font-size: .9rem !important;
@@ -1808,7 +1789,7 @@ html body.authed #landingView #study-sidebar-toggle .study-line-icon { width: 34
   html body.authed #homeTabs :is(.study-other-toggle,.study-admin-learning-toggle) > span:not(.ic) {
     display: inline !important; font-size: inherit !important; text-align: left !important;
   }
-  html body.authed nav#homeTabs.home-tabs :is(.nv-subs,.study-other-items,.study-admin-learning-items) {
+  html body.authed nav#homeTabs.home-tabs .nv-subs,html body.authed nav#homeTabs.home-tabs .study-other-items,html body.authed nav#homeTabs.home-tabs .study-admin-learning-items{
     position: static !important; inset: auto !important; width: 100% !important; max-height: none !important;
     padding: 4px 0 4px 12px !important; overflow: visible !important;
     background: transparent !important; box-shadow: none !important;
@@ -1829,8 +1810,7 @@ html body.authed #landingView #study-sidebar-toggle .study-line-icon { width: 34
   html body.authed #landingView > #study-sidebar-toggle { z-index: 343; }
   html body.authed.st-sidebar-drawer-open nav#homeTabs.home-tabs { z-index: 342 !important; }
   html body.st-sidebar-drawer-open #landingView > .study-sidebar-backdrop:not([hidden]) { z-index: 341; }
-  html body.authed nav#homeTabs.home-tabs > button,
-  html body.authed nav#homeTabs.home-tabs :is(.study-other-toggle,.study-admin-learning-toggle) {
+  html body.authed nav#homeTabs.home-tabs > button,html body.authed nav#homeTabs.home-tabs .study-other-toggle,html body.authed nav#homeTabs.home-tabs .study-admin-learning-toggle{
     display: flex !important; flex: 0 0 auto !important; align-items: center !important;
     justify-content: flex-start !important; flex-direction: row !important;
     width: 100% !important; height: auto !important; min-height: 46px !important;
@@ -1841,7 +1821,7 @@ html body.authed #landingView #study-sidebar-toggle .study-line-icon { width: 34
     display: inline !important; min-width: 0; flex: 1 1 auto; white-space: normal;
     font-size: .9rem !important; text-align: left !important;
   }
-  html body.authed nav#homeTabs.home-tabs :is(.study-other,.study-admin-learning,.study-settings-nav) {
+  html body.authed nav#homeTabs.home-tabs .study-other,html body.authed nav#homeTabs.home-tabs .study-admin-learning,html body.authed nav#homeTabs.home-tabs .study-settings-nav{
     width: 100% !important; flex: 0 0 auto !important; min-width: 0;
   }
   html body.authed nav#homeTabs.home-tabs :is(.study-other-toggle,.study-admin-learning-toggle) > .ic {
@@ -1850,7 +1830,7 @@ html body.authed #landingView #study-sidebar-toggle .study-line-icon { width: 34
 }
 
 /* Use the same inset and active state in all sidebar submenus. */
-html body #landingView nav#homeTabs.home-tabs :is(.nv-subs,.study-other-items,.study-admin-learning-items) {
+html body #landingView nav#homeTabs.home-tabs .nv-subs,html body #landingView nav#homeTabs.home-tabs .study-other-items,html body #landingView nav#homeTabs.home-tabs .study-admin-learning-items{
   box-sizing: border-box;
   flex: 0 0 auto !important;
   width: calc(100% - 10px) !important;
@@ -1884,8 +1864,8 @@ html[data-theme="dark"] {
   --bg:#000 !important; --panel:#191919 !important; --line:#383838 !important; --ink:#f1f1f1 !important; --muted:#b8b8b8 !important;
 }
 html[data-theme="dark"] body,html[data-theme="dark"] body[style]{background:#000 !important}
-html[data-theme="dark"] :is(.academic-card,.academic-row,.study-course-tool,.study-course-fees,.study-settings-nav,.subj,.modal){background-color:#191919 !important;border-color:#383838 !important}
-html[data-theme="dark"] :is(.academic-form,.study-course-tool,#dnModal) :is(input,select,textarea){background:#222 !important;color:#f1f1f1 !important;border-color:#414141 !important}
+html[data-theme="dark"] .academic-card,html[data-theme="dark"] .academic-row,html[data-theme="dark"] .study-course-tool,html[data-theme="dark"] .study-course-fees,html[data-theme="dark"] .study-settings-nav,html[data-theme="dark"] .subj,html[data-theme="dark"] .modal{background-color:#191919 !important;border-color:#383838 !important}
+html[data-theme="dark"] :is(.academic-form,.study-course-tool,#dnModal) input,html[data-theme="dark"] :is(.academic-form,.study-course-tool,#dnModal) select,html[data-theme="dark"] :is(.academic-form,.study-course-tool,#dnModal) textarea{background:#222 !important;color:#f1f1f1 !important;border-color:#414141 !important}
 .academic-round-catalog{margin:12px 0}
 .academic-round-catalog summary{cursor:pointer;width:fit-content}
 .academic-with-icon{column-gap:10px}

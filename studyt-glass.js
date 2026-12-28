@@ -18,10 +18,11 @@
   /** Bản đồ dịch điểm ảnh: ở giữa đứng yên, càng sát mép càng lấy hình từ phía trong ra, như mép thấu kính lồi */
   function lensMap(w, h, r, bezel) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data; r = Math.min(r, w / 2, h / 2);
-    for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p += 4) {
-      d[p] = d[p + 1] = 128; d[p + 2] = 128; d[p + 3] = 255;
-      if (x > bezel && x < w - bezel && y > bezel && y < h - bezel) continue;
+    const g = c.getContext('2d', { willReadFrequently: true }), im = g.createImageData(w, h), d = im.data; r = Math.min(r, w / 2, h / 2);
+    new Uint32Array(d.buffer).fill(0xff808080); const lo = Math.ceil(bezel), hi = Math.floor(w - bezel); // giữa kính đứng yên: tô một lần, chỉ tính vành mép
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (x === lo && y > bezel && y < h - bezel && hi > lo) x = hi;
+      const p = (y * w + x) * 4;
       const px = x + .5 - w / 2, py = y + .5 - h / 2, qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
       let nx, ny, inside;
       if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = qx / l; ny = qy / l; inside = r - l; }
@@ -72,6 +73,7 @@
   });
   async function measure() {
     let saved = null; try { saved = sessionStorage.getItem(LITE); } catch (_) {}
+    if (root.hasAttribute('data-st-weak')) return; // máy đồ họa yếu đã bật kính nhẹ sẵn (studyt-boost.js)
     if (saved === '1') { root.dataset.lgLite = ''; return; }
     if (saved === '0' || !root.dataset.stGlass || low()) return;
     const full = await pace(110); let keep = false;

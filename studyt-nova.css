@@ -22,13 +22,13 @@ html[data-theme="dark"]{
 
 /* ---------- 1. Nền & chữ toàn trang ---------- */
 html body{font-family:var(--nv-font)!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-html body :is(button,input,select,textarea){font-family:inherit}
+html body button,html body input,html body select,html body textarea{font-family:inherit}
 html[data-theme="dark"] body.authed,html[data-theme="dark"] body.authed #landingView{background:#000!important}
 html body.authed,html body.authed #landingView{background:
   radial-gradient(900px 520px at 100% -10%,color-mix(in srgb,var(--nv-teal) 10%,transparent),transparent 60%),
   radial-gradient(800px 500px at -10% 10%,color-mix(in srgb,var(--nv-blue) 9%,transparent),transparent 60%),
   var(--nv-bg)!important}
-::selection{background:color-mix(in srgb,var(--nv-blue) 22%,transparent)}
+::selection{background:var(--st-selb,color-mix(in srgb,var(--nv-blue) 22%,transparent));color:var(--st-selc,#1b2b3a)}
 html body :focus-visible{outline:2.5px solid var(--nv-blue)!important;outline-offset:2px!important}
 html{scrollbar-color:color-mix(in srgb,var(--nv-muted) 45%,transparent) transparent}
 
@@ -42,8 +42,8 @@ html body #homeTabs button[data-stplus="pro"]::after{content:"Mới";position:ab
 html body.st-sidebar-collapsed #homeTabs button[data-stplus="pro"]::after{display:none}
 
 /* ---------- 3. Thẻ / bảng điều khiển ---------- */
-html body :is(.stux-glass-card,.stux-stat-card,.stux-progress-card,.dsh-card,.mode-card,.enrollment-panel){border-radius:var(--nv-r-lg)!important;border:1px solid var(--nv-line)!important;box-shadow:var(--nv-sh-1)!important;background:var(--nv-surface)!important;transition:transform .22s var(--nv-ease),box-shadow .22s var(--nv-ease),border-color .22s}
-html body :is(.stux-stat-card,.stux-feature-card,.mode-card,.subj):hover{transform:translateY(-2px);box-shadow:var(--nv-sh-2)!important;border-color:color-mix(in srgb,var(--nv-blue) 30%,var(--nv-line))!important}
+html body .stux-glass-card,html body .stux-stat-card,html body .stux-progress-card,html body .dsh-card,html body .mode-card,html body .enrollment-panel{border-radius:var(--nv-r-lg)!important;border:1px solid var(--nv-line)!important;box-shadow:var(--nv-sh-1)!important;background:var(--nv-surface)!important;transition:transform .22s var(--nv-ease),box-shadow .22s var(--nv-ease),border-color .22s}
+html body .stux-stat-card:hover,html body .stux-feature-card:hover,html body .mode-card:hover,html body .subj:hover{transform:translateY(-2px);box-shadow:var(--nv-sh-2)!important;border-color:color-mix(in srgb,var(--nv-blue) 30%,var(--nv-line))!important}
 html body .stux-feature-card{border-radius:var(--nv-r)!important;transition:transform .22s var(--nv-ease),box-shadow .22s,background .22s!important}
 html body .stux-feature-card:hover{background:var(--nv-soft)!important}
 html body .stux-feature-card img,html body .stux-stat-icon img{transition:transform .35s var(--nv-ease)}
@@ -58,16 +58,16 @@ html body .stux-panel-title button{border-radius:99px!important;padding:6px 12px
 html body .stux-panel-title button:hover{background:var(--nv-soft)!important;color:var(--nv-blue)!important}
 
 /* Nút chung: bậc khi rê, lún khi nhấn */
-html body :is(button,.btn,[role="button"]){-webkit-tap-highlight-color:transparent}
+html body :where(button):not(._),html body .btn,html body [role="button"]{-webkit-tap-highlight-color:transparent}
 html body button.primary,html body .primary.full{background:linear-gradient(135deg,var(--nv-blue),var(--nv-blue-2))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 6px 16px color-mix(in srgb,var(--nv-blue) 28%,transparent)!important;transition:transform .16s var(--nv-ease),box-shadow .16s,filter .16s!important}
 html body button.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px color-mix(in srgb,var(--nv-blue) 34%,transparent)!important;filter:saturate(1.1)}
-html body :is(button,.stpro-btn):active:not(:disabled){transform:translateY(0) scale(.97)!important;transition-duration:.06s!important}
+html body :where(button):not(._):active:not(:disabled),html body .stpro-btn:active:not(:disabled){transform:translateY(0) scale(.97)!important;transition-duration:.06s!important}
 .nv-ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.18;transform:scale(0);animation:nv-ripple .5s var(--nv-ease) forwards}
 @keyframes nv-ripple{to{transform:scale(2.6);opacity:0}}
 
 /* Ô nhập */
-html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){transition:border-color .16s,box-shadow .16s}
-html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{border-color:var(--nv-blue)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--nv-blue) 14%,transparent)!important;outline:none!important}
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]),html body select:not(._._._),html body textarea:not(._._._){transition:border-color .16s,box-shadow .16s}
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,html body select:not(._._._):focus,html body textarea:not(._._._):focus{border-color:var(--nv-blue)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--nv-blue) 14%,transparent)!important;outline:none!important}
 
 /* ---------- 4. Trang giới thiệu (khách) ---------- */
 html body:not(.authed) .stux-guest-hero,html body:not(.authed) [class*="guest-hero"]{background:
@@ -75,8 +75,8 @@ html body:not(.authed) .stux-guest-hero,html body:not(.authed) [class*="guest-he
   radial-gradient(640px 420px at 10% 100%,rgba(249,115,98,.28),transparent 60%),
   linear-gradient(135deg,#1d3fd6 0%,#2563eb 45%,#0f7f9a 100%)!important;box-shadow:0 40px 90px -30px rgba(29,63,214,.55)!important}
 html body:not(.authed) [class*="guest"] h1{letter-spacing:-.025em}
-html body:not(.authed) [class*="guest"] :is(button,a){transition:transform .18s var(--nv-ease),box-shadow .18s,background .18s}
-html body:not(.authed) [class*="guest"] :is(button,a):hover{transform:translateY(-2px)}
+html body:not(.authed) [class*="guest"] button,html body:not(.authed) [class*="guest"] a{transition:transform .18s var(--nv-ease),box-shadow .18s,background .18s}
+html body:not(.authed) [class*="guest"] button:hover,html body:not(.authed) [class*="guest"] a:hover{transform:translateY(-2px)}
 html body:not(.authed) [class*="guest"] article{transition:transform .25s var(--nv-ease),box-shadow .25s}
 html body:not(.authed) [class*="guest"] article:hover{transform:translateY(-4px);box-shadow:var(--nv-sh-2)}
 html body:not(.authed) [class*="guest"] article img{transition:transform .4s var(--nv-ease)}
@@ -156,7 +156,7 @@ html body #stpro-app.stn-app .stpro-btn.primary{background:linear-gradient(135de
 html body #stpro-app.stn-app .stpro-btn.big{padding:13px 22px!important;font-size:15px!important;margin-top:8px}
 html body #stpro-app.stn-app .stpro-btn.on{background:var(--nv-ink)!important;color:var(--nv-surface)!important;border-color:var(--nv-ink)!important}
 html body #stpro-app.stn-app .stpro-field label{font-size:12.5px!important;font-weight:700!important;color:var(--nv-ink-2)!important}
-html body #stpro-app.stn-app .stpro-field :is(input,textarea,select){border-radius:11px!important;padding:11px 12px!important;background:var(--nv-surface-2)!important;border:1px solid var(--nv-line)!important;color:var(--nv-ink)!important;font:inherit!important}
+html body #stpro-app.stn-app .stpro-field input,html body #stpro-app.stn-app .stpro-field textarea,html body #stpro-app.stn-app .stpro-field select{border-radius:11px!important;padding:11px 12px!important;background:var(--nv-surface-2)!important;border:1px solid var(--nv-line)!important;color:var(--nv-ink)!important;font:inherit!important}
 html body #stpro-app.stn-app .stpro-item{border-radius:var(--nv-r)!important;border:1px solid var(--nv-line)!important;padding:14px 16px!important;background:var(--nv-surface);transition:transform .2s var(--nv-ease),box-shadow .2s}
 html body #stpro-app.stn-app .stpro-item:hover{box-shadow:var(--nv-sh-1)}
 html body #stpro-app.stn-app .stpro-empty{border-radius:var(--nv-r)!important;padding:22px!important;background:var(--nv-surface-2);border:1.5px dashed var(--nv-line)!important}
@@ -346,7 +346,7 @@ html body #stpro-app.stn-app .stplus-clock{font-size:64px!important;letter-spaci
 
 /* Chế độ Zen */
 html body #stpro-shell #stpro-app.stn-app.stn-zen{grid-template-columns:1fr!important;grid-template-rows:1fr!important;background:radial-gradient(800px 500px at 50% 30%,rgba(37,99,235,.35),transparent 70%),radial-gradient(600px 400px at 70% 90%,rgba(20,184,166,.25),transparent 70%),#070b16!important}
-html body #stpro-shell #stpro-app.stn-app.stn-zen :is(.stn-side,#stpro-head,.stpro-status,.stn-toasts){display:none!important}
+html body #stpro-shell #stpro-app.stn-app.stn-zen :where(.stn-side):not(#_),html body #stpro-shell #stpro-app.stn-app.stn-zen #stpro-head,html body #stpro-shell #stpro-app.stn-app.stn-zen :where(.stpro-status):not(#_),html body #stpro-shell #stpro-app.stn-app.stn-zen :where(.stn-toasts):not(#_){display:none!important}
 html body #stpro-shell #stpro-app.stn-app.stn-zen #stpro-body{grid-column:1!important;grid-row:1!important;display:grid!important;place-items:center;padding:24px!important}
 html body #stpro-shell #stpro-app.stn-app.stn-zen .stpro-pane.active{width:100%;max-width:900px}
 html body #stpro-shell #stpro-app.stn-app.stn-zen .stpro-pane.active>*:not(.stn-focuscard){display:none!important}
@@ -396,7 +396,7 @@ html body #stpro-app.stn-app :is(.stplus-bulk,.stn-cloze)[open]>summary::before{
   .stn-side-open .stn-side{transform:none}
   .stn-side-open::after{content:"";position:absolute;inset:0;background:rgba(8,13,28,.45);z-index:14}
   .stn-menu{display:grid}
-  html body #stpro-app.stn-app :is(#stpro-head,#stpro-body,.stpro-status){grid-column:1}
+  html body #stpro-app.stn-app #stpro-head,html body #stpro-app.stn-app #stpro-body,html body #stpro-app.stn-app :where(.stpro-status):not(#_){grid-column:1}
   html body #stpro-app.stn-app #stpro-head{padding:12px 16px!important;gap:10px!important}
   html body #stpro-app.stn-app #stpro-body{padding:18px 16px 32px!important}
   .stn-headtitle h2{font-size:18px}.stn-headtitle small{display:none}
@@ -439,7 +439,7 @@ html body #stpro-app.stn-app .stplus-heat>i,html body #stpro-app.stn-app .stplus
    v67 · ĐỒNG BỘ TOÀN WEB
    ===================================================================== */
 /* Đổi giao diện mượt */
-html body,html body :is(#homeTabs,#stux-topbar,.panel,.stux-hero,.stux-glass-card,.stux-stat-card,.stux-progress-card,.stux-feature-card,.mode-card,.subj){transition:background-color .25s var(--nv-ease),border-color .25s,color .25s}
+html body,html body #homeTabs,html body #stux-topbar,html body :where(.panel):not(#_),html body :where(.stux-hero):not(#_),html body :where(.stux-glass-card):not(#_),html body :where(.stux-stat-card):not(#_),html body :where(.stux-progress-card):not(#_),html body :where(.stux-feature-card):not(#_),html body :where(.mode-card):not(#_),html body :where(.subj):not(#_){transition:background-color .25s var(--nv-ease),border-color .25s,color .25s}
 
 /* --- Thanh bên: mọi mục cấp 1 (Trang chủ, Thông tin chung, Học tập, Đăng ký học phần, Khác, Cài đặt) cùng cỡ chữ, khoảng cách, bo góc --- */
 @media (min-width:701px){
@@ -455,7 +455,7 @@ html[data-theme] body nav#homeTabs#homeTabs.home-tabs > button, html[data-theme]
 html[data-theme] body nav#homeTabs#homeTabs.home-tabs > button:hover:not(.on):not(:disabled):not([aria-current="page"]), html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other > .study-other-toggle:hover:not(.on):not(:disabled):not([aria-current="page"]), html[data-theme] body nav#homeTabs#homeTabs.home-tabs .nv-subs > button:hover:not(.on):not(:disabled):not([aria-current="page"]), html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other-items > button:hover:not(.on):not(:disabled):not([aria-current="page"]){
   background:var(--nv-hover)!important;color:var(--nv-hover-ink)!important;border-color:color-mix(in srgb,var(--nv-blue) 22%,transparent)!important;
   transform:translateX(3px)!important;box-shadow:none!important}
-html[data-theme] body nav#homeTabs#homeTabs.home-tabs > button:hover:not(.on) :is(.ic,.study-other-icon), html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other > .study-other-toggle:hover:not(.on) :is(.ic,.study-other-icon), html[data-theme] body nav#homeTabs#homeTabs.home-tabs .nv-subs > button:hover:not(.on) :is(.ic,.study-other-icon), html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other-items > button:hover:not(.on) :is(.ic,.study-other-icon){transform:scale(1.08);transition:transform .2s var(--nv-ease)}
+html[data-theme] body nav#homeTabs#homeTabs.home-tabs > button:hover:not(.on) .ic,html[data-theme] body nav#homeTabs#homeTabs.home-tabs > button:hover:not(.on) .study-other-icon,html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other > .study-other-toggle:hover:not(.on) .ic,html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other > .study-other-toggle:hover:not(.on) .study-other-icon,html[data-theme] body nav#homeTabs#homeTabs.home-tabs .nv-subs > button:hover:not(.on) .ic,html[data-theme] body nav#homeTabs#homeTabs.home-tabs .nv-subs > button:hover:not(.on) .study-other-icon,html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other-items > button:hover:not(.on) .ic,html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other-items > button:hover:not(.on) .study-other-icon{transform:scale(1.08);transition:transform .2s var(--nv-ease)}
 html[data-theme] body nav#homeTabs#homeTabs.home-tabs > button:hover:not(.on) span:not(.ic), html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other > .study-other-toggle:hover:not(.on) span:not(.ic), html[data-theme] body nav#homeTabs#homeTabs.home-tabs .nv-subs > button:hover:not(.on) span:not(.ic), html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other-items > button:hover:not(.on) span:not(.ic){color:inherit!important}
 /* Mục đang mở nhóm (Thông tin chung / Học tập / Khác đang xổ ra) */
 html[data-theme] body nav#homeTabs#homeTabs.home-tabs .study-other.is-expanded > .study-other-toggle:not(:hover), html[data-theme] body nav#homeTabs#homeTabs.home-tabs > button[data-p="tk"][aria-expanded="true"]:not(:hover){background:color-mix(in srgb,var(--nv-hover) 70%,transparent)!important}
@@ -472,9 +472,9 @@ html[data-theme] body nav#homeTabs#homeTabs.home-tabs .room-entry{position:relat
 @media (prefers-reduced-motion:reduce){html[data-theme] body nav#homeTabs#homeTabs.home-tabs button:hover{transform:none!important}}
 
 /* --- Tối: các khối của lớp cũ về đen than --- */
-html[data-theme="dark"] body :is(.panel,.modal,#stux-topbar,.stux-hero,.stux-glass-card,.stux-stat-card,.stux-progress-card,.stux-feature-card,.mode-card,.subj,.news-item,.dsh-card,.enrollment-panel){background:var(--nv-surface)!important;border-color:var(--nv-line)!important}
+html[data-theme="dark"] body :where(.panel):not(#_),html[data-theme="dark"] body :where(.modal):not(#_),html[data-theme="dark"] body #stux-topbar,html[data-theme="dark"] body :where(.stux-hero):not(#_),html[data-theme="dark"] body :where(.stux-glass-card):not(#_),html[data-theme="dark"] body :where(.stux-stat-card):not(#_),html[data-theme="dark"] body :where(.stux-progress-card):not(#_),html[data-theme="dark"] body :where(.stux-feature-card):not(#_),html[data-theme="dark"] body :where(.mode-card):not(#_),html[data-theme="dark"] body :where(.subj):not(#_),html[data-theme="dark"] body :where(.news-item):not(#_),html[data-theme="dark"] body :where(.dsh-card):not(#_),html[data-theme="dark"] body :where(.enrollment-panel):not(#_){background:var(--nv-surface)!important;border-color:var(--nv-line)!important}
 html[data-theme="dark"] body .stux-hero{background:radial-gradient(520px 300px at 85% 40%,rgba(91,140,255,.12),transparent 65%),#191919!important}
-html[data-theme="dark"] body #stux-topbar :is(.stux-search-trigger,.stux-tool-btn,select){background:#111!important;border-color:#2e2e2e!important}
+html[data-theme="dark"] body #stux-topbar .stux-search-trigger,html[data-theme="dark"] body #stux-topbar .stux-tool-btn,html[data-theme="dark"] body #stux-topbar :where(select):not(._){background:#111!important;border-color:#2e2e2e!important}
 
 /* --- Không gian tự học: Phòng học AI --- */
 html body #stpro-app.stn-app .stpro-pane.stn-room-pane{padding:0!important;max-width:none!important;height:100%}
@@ -503,10 +503,11 @@ html body #stpro-app.stn-app .stpro-pane.stn-room-pane{padding:0!important;max-w
 .stst-actions .ghost2{background:var(--nv-surface-2)!important;border:1px solid var(--nv-line)!important;color:var(--nv-ink)!important}
 .stst-actions .ghost2:hover{background:var(--nv-hover)!important;color:var(--nv-hover-ink)!important}
 .stst-live{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--nv-muted);margin-left:8px;font-weight:600}
-.stst-live i{width:7px;height:7px;border-radius:50%;background:var(--nv-green);box-shadow:0 0 0 0 color-mix(in srgb,var(--nv-green) 60%,transparent);animation:stst-pulse 2s infinite}
-@keyframes stst-pulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.stst-live i{width:7px;height:7px;border-radius:50%;background:var(--nv-green);position:relative}
+.stst-live i::after{content:'';position:absolute;inset:0;border-radius:50%;background:inherit;animation:stst-pulse 2s infinite}
+@keyframes stst-pulse{0%{transform:none;opacity:.6}70%,100%{transform:scale(3);opacity:0}}
 @media (max-width:760px){.stst-card{grid-template-columns:auto 1fr}.stst-actions{grid-column:1/-1;flex-direction:row}.stst-actions button{flex:1}}
-@media (prefers-reduced-motion:reduce){.stst-live i{animation:none}}
+@media (prefers-reduced-motion:reduce){.stst-live i::after{animation:none}}
 
 /* =====================================================================
    v68 · LỘ TRÌNH ÔN THI
@@ -606,7 +607,7 @@ html body #stpro-app.stn-app .stn-grid2.rm-g2{grid-template-columns:minmax(0,1fr
    ===================================================================== */
 .mk-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .mk-tools .stn-seg{margin:0;flex:1 1 auto}
-html body #stpro-app.stn-app .mk-tools :is(.mk-sub,.mk-search){width:auto;min-height:38px;padding:6px 12px!important;border-radius:10px!important}
+html body #stpro-app.stn-app .mk-tools .mk-sub,html body #stpro-app.stn-app .mk-tools .mk-search{width:auto;min-height:38px;padding:6px 12px!important;border-radius:10px!important}
 html body #stpro-app.stn-app .mk-tools .mk-search{flex:0 1 220px}
 .mk-list{display:flex;flex-direction:column;gap:10px}
 .mk-row{border:1px solid var(--nv-line);border-radius:var(--nv-r);background:var(--nv-surface);padding:12px 14px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;transition:border-color .18s,box-shadow .18s,transform .18s var(--nv-ease)}
@@ -733,7 +734,7 @@ html body #stpro-app.stn-app .mk-note{min-height:36px;padding:6px 10px!important
 .st-away{opacity:.72}
 .gr-mmin{font-weight:800;font-size:13px;color:var(--nv-ink-2);font-variant-numeric:tabular-nums}
 .gr-alone{margin:12px 0 0;font-size:13px}
-:is(.gr-subject,.gr-gadd,.gr-chatform){display:flex;gap:8px;margin-top:12px}
+.gr-subject,.gr-gadd,.gr-chatform{display:flex;gap:8px;margin-top:12px}
 :is(.gr-subject,.gr-gadd,.gr-chatform) input{flex:1;min-width:0;border-radius:11px;padding:10px 12px;background:var(--nv-surface-2);border:1px solid var(--nv-line);color:var(--nv-ink);font:inherit}
 :is(.gr-subject,.gr-gadd,.gr-chatform) input:focus{outline:2px solid color-mix(in srgb,var(--nv-blue) 45%,transparent);outline-offset:1px}
 
@@ -822,7 +823,7 @@ html body #stpro-app.stn-app .stpro-status{display:flex;align-items:center;gap:1
 .stn-side .stn-autobak{display:flex;flex-direction:column;gap:4px;margin-top:auto;padding:12px 8px 2px;border-top:1px solid var(--nv-line);font-size:12px;color:var(--nv-muted)}
 .stn-side .stn-autobak .stn-linkbtn{align-self:flex-start}
 /* v71: mọi icon trong Không gian tự học chỉ còn icon, không khung vuông/tròn bao quanh */
-html body #stpro-app.stn-app :is(.stn-sug-ic,.stn-logo){background:none!important;border:0!important;box-shadow:none!important;width:auto;height:auto;min-width:28px}
+html body #stpro-app.stn-app .stn-sug-ic,html body #stpro-app.stn-app .stn-logo{background:none!important;border:0!important;box-shadow:none!important;width:auto;height:auto;min-width:28px}
 html body #stpro-app.stn-app .stn-sug-ic{font-size:24px}
 html body #stpro-app.stn-app .stn-logo{color:var(--nv-blue)}
 html body #stpro-app.stn-app .stn-logo svg{width:26px;height:26px}

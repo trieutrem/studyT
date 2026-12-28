@@ -3,7 +3,7 @@
 /* ---------- Icon màu ---------- */
 .st-ciw{width:1.5em;height:1.5em;display:inline-grid;place-items:center;line-height:0;flex:none}
 svg.st-ci{display:block;width:100%;height:100%;overflow:visible;stroke-width:initial}
-.st-ci :is(g,path,rect,circle,ellipse){transform-box:fill-box;transform-origin:center}
+.st-ci g,.st-ci path,.st-ci rect,.st-ci circle,.st-ci ellipse{transform-box:fill-box;transform-origin:center}
 h1 > .st-ciw,h3 > .st-ciw{width:1.15em;height:1.15em;vertical-align:-.2em;margin-left:.12em}
 /* con vật và tay vẫy tự động đậy; icon khác chỉ động khi rê chuột vào hàng của nó */
 .st-ci.live .a-wave{transform-origin:62% 88%;animation:ci-wave 3.2s ease-in-out infinite}
@@ -152,7 +152,7 @@ html body .st-quests .st-q.done{border-color:color-mix(in srgb,#2fb457 60%,trans
 html[data-theme] .st-quests .st-q.done .st-q-bar i{background:#2fb457}
 .st-qbonus span:first-child{font-size:14.5px;color:var(--m-fg)}
 .st-qbonus{margin-top:14px!important}
-@media (max-width:560px){html body .st-quests .st-q{flex-basis:100%;display:grid;grid-template-columns:42px minmax(0,1fr);gap:6px 14px;padding:14px}.st-q-top{display:contents}.st-q-ic{grid-row:1/span 2;align-self:center}.st-q-xp{position:absolute;right:12px;top:12px}html body .st-quests .st-q{position:relative}html body .st-quests .st-q b{min-height:0;padding-right:74px;grid-column:2;grid-row:1}.st-q-prog{grid-column:2;grid-row:2}html[data-theme] body .st-quests .st-q :is(.stpro-btn,.st-q-got){grid-column:1/-1;margin-top:6px}}
+@media (max-width:560px){html body .st-quests .st-q{flex-basis:100%;display:grid;grid-template-columns:42px minmax(0,1fr);gap:6px 14px;padding:14px}.st-q-top{display:contents}.st-q-ic{grid-row:1/span 2;align-self:center}.st-q-xp{position:absolute;right:12px;top:12px}html body .st-quests .st-q{position:relative}html body .st-quests .st-q b{min-height:0;padding-right:74px;grid-column:2;grid-row:1}.st-q-prog{grid-column:2;grid-row:2}html[data-theme] body .st-quests .st-q .stpro-btn,html[data-theme] body .st-quests .st-q .st-q-got{grid-column:1/-1;margin-top:6px}}
 
 /* ---------- Các cột mốc ---------- */
 .gw-mhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:26px}
@@ -177,7 +177,7 @@ html[data-theme] body .stn-kpi .stn-kpi-ic.st-ciw:not(#x){width:26px!important;h
 .gw-stage{container:gwstage/inline-size}
 @container gwstage (min-width:470px) and (max-width:880px){html body #stpro-app .gw-stage .gw-over.st-peek{top:78px!important}}
 /* chữ trong vòng tiến độ nằm trên nền tối ở mọi giao diện */
-html body #stpro-app .st3d-card.st3d-on>.stn-ring .stn-ring-t :is(b,small){color:#fff!important}
+html body #stpro-app .st3d-card.st3d-on > .stn-ring .stn-ring-t b,html body #stpro-app .st3d-card.st3d-on > .stn-ring .stn-ring-t small{color:#fff!important}
 /* menu thu gọn: nhóm Quản lý học tập chỉ còn biểu tượng, mục con hiện khi rê chuột mở menu */
 @media (min-width:701px){
   html[data-theme] body.authed.st-sidebar-collapsed nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs:not(.st-peek) .study-admin-learning-items{display:none!important}

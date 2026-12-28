@@ -923,9 +923,9 @@
     canvas.setAttribute('role', 'img');
     container.append(canvas);
     let renderer;
-    try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+    try { renderer = new T.WebGLRenderer({ canvas, antialias: window.StudyTReal ? StudyTReal.smooth() : true, alpha: true, powerPreference: 'high-performance' }); }
     catch (e) { canvas.remove(); throw e; }
-    const dpr = Math.min(devicePixelRatio || 1, 1.5), RL = window.StudyTReal; renderer.setPixelRatio(dpr);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5), RL = window.StudyTReal; renderer.debug.checkShaderErrors = false; renderer.setPixelRatio(dpr);
     renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, .05, 80);
@@ -999,12 +999,12 @@
     const ro = new ResizeObserver(() => { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }); ro.observe(container);
     function frame() {
       raf = 0; if (!running || !visible || document.hidden) return;
-      const t = now(), dt = Math.min(.05, t - prev); prev = t;
+      const t = now(), dt = Math.min(.09, t - prev), beat = dt * 60; prev = t;
       uniforms.uTime.value = t;
       if (Math.abs(gTarget - gShown) > .0005) { gShown += (gTarget - gShown) * Math.min(1, dt * .9) + Math.sign(gTarget - gShown) * dt * .01; if (opts.onGrowth) opts.onGrowth(gShown); }
       sub.update(gShown, t, extrasN);
       if (t - lastInput > 3 && autoSpin) yaw += dt * .12;
-      if (!ptrs.size) { yaw += vy * .9; vy *= .9; pitch = clamp(pitch + vp * .9, -.05, 1.25); vp *= .85; }
+      if (!ptrs.size) { yaw += vy * .9 * beat; vy *= .9 ** beat; pitch = clamp(pitch + vp * .9 * beat, -.05, 1.25); vp *= .85 ** beat; }
       const f = sub.focus(gShown), asp = cam.aspect < 1 ? 1 + (1 - cam.aspect) * .75 : 1; camT.y = lerp(camT.y, f.y, Math.min(1, dt * 3)); if (t - lastInput > 2.5) dist = lerp(dist, f.dist * asp, Math.min(1, dt * 2));
       target.set(0, camT.y, 0);
       cam.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
@@ -1012,10 +1012,11 @@
       const fp = fgeo.attributes.position; for (let i = 0; i < fireN; i++) { fp.setY(i, fp.getY(i) + Math.sin(t * .8 + i) * .0015); fp.setX(i, fp.getX(i) + Math.cos(t * .5 + i * 2) * .0012); }
       fp.needsUpdate = true;
       world.rotation.y = 0;
-      if (gov) gov.tick(); if (!gov || !gov.skip()) renderer.render(scene, cam);
+      if (gov) gov.tick(); renderer.render(scene, cam);
       loop();
     }
-    const loop = () => { if (!raf && running && visible && !document.hidden) raf = requestAnimationFrame(frame); };
+    const ask = RL ? RL.frame : (c, f) => requestAnimationFrame(f), drop = RL ? RL.drop : cancelAnimationFrame;
+    const loop = () => { if (!raf && running && visible && !document.hidden) raf = ask(canvas, frame); };
     const onVis = () => { prev = now(); loop(); }; document.addEventListener('visibilitychange', onVis);
     loop();
     const api = {
@@ -1024,9 +1025,9 @@
       setExtras(n) { extrasN = n; },
       setAutoSpin(on) { autoSpin = on; },
       get growth() { return gShown; },
-      pause() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+      pause() { running = false; if (raf) drop(raf); raf = 0; },
       resume() { if (!running) { running = true; prev = now(); loop(); } },
-      dispose() { running = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); renderer.dispose(); canvas.remove(); if (window.StudyTGrow.active === api) window.StudyTGrow.active = null; }
+      dispose() { running = false; drop(raf); io.disconnect(); ro.disconnect(); themeObs.disconnect(); document.removeEventListener('visibilitychange', onVis); renderer.dispose(); canvas.remove(); if (window.StudyTGrow.active === api) window.StudyTGrow.active = null; }
     };
     window.StudyTGrow.active = api; // để kiểm thử/gỡ lỗi từ console
     return api;

@@ -54,7 +54,7 @@ html body .ev-app .ev-gfxm button[aria-checked=true]{border-color:var(--g-acc)!i
 html[data-ev-lite].ev-open{--g-bg:rgba(255,255,255,.94);--g-bg2:rgba(255,255,255,.98);--g-sh:0 2px 8px rgba(15,23,42,.16)}
 html[data-ev-lite][data-theme="dark"].ev-open{--g-bg:rgba(14,18,26,.94);--g-bg2:rgba(20,25,35,.98);--g-sh:0 2px 8px rgba(0,0,0,.4)}
 html[data-ev-lite] body .ev-app,html[data-ev-lite] body .ev-app :is(*,*::before,*::after){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-ev-lite] body .ev-app :is(.evh-sc,.evg-rip,.evg-svg *,.evh-p,.evh-p *){animation:none!important}
+html[data-ev-lite] body .ev-app .evh-sc,html[data-ev-lite] body .ev-app .evg-rip,html[data-ev-lite] body .ev-app .evh-p,html[data-ev-lite] body .ev-app :is(.evg-svg *, .evh-p *){animation:none!important}
 html[data-ev-lite] body .ev-app .evh.v87 .evh-ic{filter:none!important}
 html[data-ev-lite] body .ev-app .evh.v87 .evh-p{box-shadow:none!important;transition:border-color .2s,scale .4s}
 html[data-ev-lite] body .ev-app .ev-card{contain:layout style}
@@ -66,8 +66,8 @@ html body .ev-app .ev-top .ev-ibtn.ev-x svg{width:20px;height:20px;flex:none}
 /* ---------- 4. Điện thoại: thanh đầu vừa một hàng, nút đóng luôn trong màn hình ---------- */
 @media (max-width:640px){
   html body .ev-app .ev-top{gap:6px;padding-inline:10px;overflow:hidden}
-  html body .ev-app .ev-top :is(.ev-chips,.ev-title){display:none!important}
+  html body .ev-app .ev-top .ev-chips,html body .ev-app .ev-top .ev-title{display:none!important}
   html body .ev-app .ev-top .ev-hubbtn{flex:none;width:auto;white-space:nowrap;padding-inline:10px!important}
   html body .ev-app .ev-top .ev-citybtn{flex:none;margin-right:auto;white-space:nowrap}
-  html body .ev-app .ev-top :is(.ev-gfx,.ev-themebtn,.ev-x){width:38px!important;min-width:38px!important;flex:none;margin:0!important}
+  html body .ev-app .ev-top .ev-gfx,html body .ev-app .ev-top .ev-themebtn,html body .ev-app .ev-top .ev-x{width:38px!important;min-width:38px!important;flex:none;margin:0!important}
 }

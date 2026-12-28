@@ -385,7 +385,7 @@
       if (kind === 'snow' && !layered) front.getContext('2d').clearRect(0, 0, W, H);
     };
     // Khoảng 30 hình mỗi giây là đủ mượt mà máy yếu vẫn chạy nhẹ
-    const loop = t => { raf = requestAnimationFrame(loop); if (t - last < 31) return; const dt = Math.min(0.05, (t - last) / 1000); last = t; draw(dt, false); };
+    const loop = t => { raf = requestAnimationFrame(loop); if (t - last < 31 || (!layered && root.classList.contains('stn-under')) || (window.StudyTReal && StudyTReal.idle())) return; const dt = Math.min(0.05, (t - last) / 1000); last = t; draw(dt, false); };
     const play = () => { cancelAnimationFrame(raf); if (!calm() && !document.hidden) raf = requestAnimationFrame(loop); };
     const move = e => { mouse.x = e.clientX; mouse.y = e.clientY; };
     const shed = e => { // rê chuột vào nút đang đọng tuyết thì tuyết trên nút rơi xuống
@@ -442,8 +442,8 @@
     if (get(FX_KEY) === 'low') root.dataset.stFx = 'low';
     paintAccent();
     const l = startLook();
-    if (special(l) || l !== look()) apply(l); else { delete root.dataset.stLook; }
-    attachTools(); decorate(); restart(); startGlow();
+    const turn = special(l) || l !== look(); if (turn) apply(l); else { delete root.dataset.stLook; }
+    attachTools(); decorate(); if (!turn) restart(); startGlow();
     let pend = 0;
     new MutationObserver(() => { if (!pend) pend = setTimeout(() => { pend = 0; attachTools(); decorate(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     // Tự đổi theo mùa khi người dùng chưa chọn; theo lựa chọn ở thẻ khác

@@ -70,4 +70,4 @@ html.ev-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.ev-app *{animation:none!important;transition:none!important}.ev-main{scroll-behavior:auto}}
 html body :is(#ev-choose,.ev-app) .ev-ibtn.ev-x{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;width:34px;height:34px;padding:0;color:#bdbdbd!important;display:grid;place-items:center}
 html body :is(#ev-choose,.ev-app) .ev-ibtn.ev-x:hover{color:#fff!important}
-html body .ev-app :is(.ev-btn,.ev-opt,.ev-tile,.ev-lcard,.ev-nav,.ev-play,.ev-tag,.ev-letter,.ev-wchip,.ev-region,.ev-ibtn){text-transform:none;letter-spacing:normal}
+html body .ev-app .ev-btn,html body .ev-app .ev-opt,html body .ev-app .ev-tile,html body .ev-app .ev-lcard,html body .ev-app .ev-nav,html body .ev-app .ev-play,html body .ev-app .ev-tag,html body .ev-app .ev-letter,html body .ev-app .ev-wchip,html body .ev-app .ev-region,html body .ev-app .ev-ibtn{text-transform:none;letter-spacing:normal}

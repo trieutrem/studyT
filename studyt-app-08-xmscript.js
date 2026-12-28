@@ -96,7 +96,7 @@ submitExam=async function(auto){const r=examRun;if(!r||r.submitted||r.busy)retur
  if(!auto&&r.attId){const un=r.ids.filter(i=>!(r.ans[i]||[]).length).length;if(!(await xmAsk(un?`Còn ${un} câu chưa làm. Nộp bài luôn?`:'Bạn đã làm hết các câu. Nộp bài?')))return;await _se(true);if(examRun&&examRun.result){examRun.result.auto=false;if($('examView').style.display!=='none'&&examRun.submitted)showResult()}return}
  return _se(auto)};
 const _gh=goHome;goHome=function(){if(active())return;return _gh.apply(this,arguments)};
-const _sx=setEx;setEx=function(id){_sx(id);const t=id==='exRun';$('examView').classList.toggle('xm-on',t);document.body.classList.toggle('qm-taking',t)};
+const _sx=setEx;setEx=function(id){_sx(id);const t=id==='exRun';$('examView').classList.toggle('xm-on',t);document.body.classList.toggle('qm-taking',t);document.documentElement.classList.toggle('qm-taking',t)};
 $('exRun').insertAdjacentHTML('afterbegin','<div class="xm-crumb" id="xmCrumb"></div>');
 function syncTime(){const c=$('examClock');if(!c)return;const t=c.textContent.replace(/^Còn\s*/,''),low=c.classList.contains('low');const a=$('xqTime'),b=$('xmTimeTop'),p=$('xpTime');if(a)a.textContent=t;if(b){b.textContent=t;b.parentElement.classList.toggle('low',low)}if(p)p.classList.toggle('low',low)}
 let vioTry=0;

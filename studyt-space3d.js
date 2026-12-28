@@ -44,11 +44,12 @@
   async function start(host) {
     if (state) { state.resume(); return; }
     if (window.StudyTNet && StudyTNet.save()) return; let T; try { T = await import(THREE_URL); } catch (_) { return; }
+    const RL = window.StudyTReal, ask = RL ? RL.frame : (c, f) => requestAnimationFrame(f), drop = RL ? RL.drop : cancelAnimationFrame;
     const canvas = document.createElement('canvas'); canvas.className = 'sp-canvas'; canvas.tabIndex = -1; canvas.setAttribute('aria-hidden', 'true');
     host.prepend(canvas);
-    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (_) { canvas.remove(); return; }
+    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: RL ? RL.smooth() : true, powerPreference: 'high-performance' }); } catch (_) { canvas.remove(); return; }
     const small = Math.min(innerWidth, innerHeight) < 700;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75)); if (window.EVPerf) EVPerf.tune(renderer); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+    renderer.debug.checkShaderErrors = false; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75)); if (!RL && window.EVPerf) EVPerf.tune(renderer); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
     const scene = new T.Scene(); const cam = new T.PerspectiveCamera(62, innerWidth / innerHeight, .1, 3000); cam.rotation.order = 'YXZ';
     const r = rng(2026);
     const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h, c); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -242,12 +243,13 @@
     const onResize = () => { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); };
     addEventListener('resize', onResize); onResize();
 
+    const gov = RL ? RL.governor(renderer, scene, renderer.getPixelRatio()) : null;
     let raf = 0, running = true, prev = now(), nextMet = 3;
     function frame() {
       raf = 0; if (!running || document.hidden) return;
-      const t = now(), dt = Math.min(.05, t - prev); prev = t;
+      const t = now(), dt = Math.min(.09, t - prev), beat = dt * 60; prev = t;
       const idle = t - lastInput > 5 && !reduced();
-      if (!ptrs.size) { V.yaw += vYaw; V.pitch = clamp(V.pitch + vPitch, -1.5, 1.5); vYaw *= .92; vPitch *= .92; }
+      if (!ptrs.size) { V.yaw += vYaw; V.pitch = clamp(V.pitch + vPitch, -1.5, 1.5); vYaw *= .92 ** beat; vPitch *= .92 ** beat; }
       if (idle && !focus) { V.yaw += dt * .012; V.pitch = lerp(V.pitch, -.12 + Math.sin(t * .05) * .12, dt * .1); }
       if (focus) { let dy = focus.yaw - V.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); V.yaw += dy * Math.min(1, dt * 2.4); V.pitch += (clamp(focus.pitch, -1.5, 1.5) - V.pitch) * Math.min(1, dt * 2.4); if (Math.abs(dy) < .002) focus = null; }
       const f = Math.min(1, dt * 9); cur.yaw = lerp(cur.yaw, V.yaw, f); cur.pitch = lerp(cur.pitch, V.pitch, f); cur.fov = lerp(cur.fov, V.fov, Math.min(1, dt * 6));
@@ -263,15 +265,15 @@
       named.forEach((s, i) => { s.material.opacity = .85 + Math.sin(t * 2.3 + i * 1.7) * .15; });
       if (!reduced() && t > nextMet) { spawnMeteor(); nextMet = t + 2.5 + r() * 6; }
       for (let i = meteors.length - 1; i >= 0; i--) { const m = meteors[i]; m.userData.life += dt; m.position.addScaledVector(m.userData.v, dt * 60); m.material.opacity = Math.sin(Math.min(1, m.userData.life / 1.2) * Math.PI); if (m.userData.life > 1.2) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); meteors.splice(i, 1); } }
-      renderer.render(scene, cam); raf = requestAnimationFrame(frame);
+      if (gov) gov.tick(); renderer.render(scene, cam); raf = ask(canvas, frame);
     }
-    const onVis = () => { if (!document.hidden && running && !raf) { prev = now(); raf = requestAnimationFrame(frame); } };
+    const onVis = () => { if (!document.hidden && running && !raf) { prev = now(); raf = ask(canvas, frame); } };
     document.addEventListener('visibilitychange', onVis);
     host.classList.add('sp-ready');
-    raf = requestAnimationFrame(frame);
+    raf = ask(canvas, frame);
     state = {
-      pause() { running = false; cancelAnimationFrame(raf); raf = 0; card.hidden = true; tip.hidden = true; },
-      resume() { if (!running) { running = true; prev = now(); raf = requestAnimationFrame(frame); } }
+      pause() { running = false; drop(raf); raf = 0; card.hidden = true; tip.hidden = true; },
+      resume() { if (!running) { running = true; prev = now(); raf = ask(canvas, frame); } }
     };
   }
 

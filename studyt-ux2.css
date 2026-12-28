@@ -150,7 +150,7 @@ html body #stux-guest .stux-guest-feature-icon.st3d-icon{width:clamp(88px,10vw,1
 /* v77: heo 3D trong khu vườn (trang đăng nhập) */
 #stux-guest .stux-guest-visual .stpig-host{position:absolute;inset:0;z-index:3;opacity:0;transition:opacity .8s ease}
 #stux-guest .stux-guest-visual.stpig-on .stpig-host{opacity:1}
-#stux-guest .stux-guest-visual.stpig-on :is(.stux-guest-pig,.stux-pig-energy,.stux-guest-orb){opacity:0!important;visibility:hidden!important;animation:none!important;pointer-events:none}
+#stux-guest .stux-guest-visual.stpig-on .stux-guest-pig,#stux-guest .stux-guest-visual.stpig-on .stux-pig-energy,#stux-guest .stux-guest-visual.stpig-on .stux-guest-orb{opacity:0!important;visibility:hidden!important;animation:none!important;pointer-events:none}
 #stux-guest .stux-guest-visual .stfarm-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}
 #stux-guest .stux-guest-visual .stfarm-canvas.grab{cursor:grabbing}
 #stux-guest .stux-guest-visual .stfarm-canvas:focus-visible{box-shadow:inset 0 0 0 3px #ffffffaa;border-radius:20px}
@@ -181,12 +181,12 @@ html body #stux-dashboard .stux-hero.stfarm-on{min-height:300px!important;paddin
 html body #stux-dashboard .stux-hero.stfarm-on>.stux-hero-copy{position:relative!important;z-index:3!important;width:auto!important;max-width:min(480px,56%)!important;padding:20px 22px!important;border-radius:22px!important;pointer-events:auto}
 html body #stux-dashboard .stux-banner.stfarm-on{min-height:220px!important;padding:16px!important;justify-content:flex-end!important}
 html body #stux-dashboard .stux-banner.stfarm-on>div:not(.stfarm-host){position:relative!important;z-index:3!important;max-width:min(250px,48%)!important;padding:16px 14px!important;border-radius:20px!important}
-html body #stux-dashboard :is(.stux-hero.stfarm-on>.stux-hero-copy,.stux-banner.stfarm-on>div:not(.stfarm-host)){-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
-html[data-theme="dark"] body #stux-dashboard :is(.stux-hero.stfarm-on>.stux-hero-copy,.stux-banner.stfarm-on>div:not(.stfarm-host)){background:rgba(10,12,22,.48)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-html:not([data-theme="dark"]) body #stux-dashboard :is(.stux-hero.stfarm-on>.stux-hero-copy,.stux-banner.stfarm-on>div:not(.stfarm-host)){background:rgba(255,255,255,.58)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 10px 30px rgba(40,70,120,.14)}
-html[data-theme="dark"] body #stux-dashboard .stux-hero.stfarm-on :is(h1,p){color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.35)!important}
+html body #stux-dashboard :is(.stux-hero.stfarm-on>.stux-hero-copy):not(_),html body #stux-dashboard :is(.stux-banner.stfarm-on>div:not(.stfarm-host)){-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+html[data-theme="dark"] body #stux-dashboard :is(.stux-hero.stfarm-on>.stux-hero-copy):not(_),html[data-theme="dark"] body #stux-dashboard :is(.stux-banner.stfarm-on>div:not(.stfarm-host)){background:rgba(10,12,22,.48)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+html:not([data-theme="dark"]) body #stux-dashboard :is(.stux-hero.stfarm-on>.stux-hero-copy):not(_),html:not([data-theme="dark"]) body #stux-dashboard :is(.stux-banner.stfarm-on>div:not(.stfarm-host)){background:rgba(255,255,255,.58)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 10px 30px rgba(40,70,120,.14)}
+html[data-theme="dark"] body #stux-dashboard .stux-hero.stfarm-on h1,html[data-theme="dark"] body #stux-dashboard .stux-hero.stfarm-on p{color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.35)!important}
 html[data-theme="dark"] body #stux-dashboard .stux-hero.stfarm-on .stux-quote{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.16)!important;color:#eef0ff!important}
-html:not([data-theme="dark"]) body #stux-dashboard .stux-banner.stfarm-on :is(strong,p){color:#1d2d55!important}
+html:not([data-theme="dark"]) body #stux-dashboard .stux-banner.stfarm-on strong,html:not([data-theme="dark"]) body #stux-dashboard .stux-banner.stfarm-on p{color:#1d2d55!important}
 html:not([data-theme="dark"]) body #stux-dashboard .stux-banner.stfarm-on strong>span{color:#e08a00!important}
 html body #stux-dashboard .stux-banner.stfarm-on>div:not(.stfarm-host) *{pointer-events:auto}
 html body #stux-dashboard :is(.stux-hero,.stux-banner).stfarm-on{container-type:inline-size}
@@ -208,7 +208,7 @@ html[data-theme="dark"] #stux-guest>.stworld-host{background:linear-gradient(#05
 #stux-guest.stworld-on>.stworld-host{opacity:1}
 #stux-guest.stworld-on::before{display:none}
 #stux-guest.stworld-on>:not(.stworld-host){position:relative;z-index:1;pointer-events:none}
-#stux-guest.stworld-on>:not(.stworld-host) :is(a,button,input,nav,.stux-guest-copy,.stux-guest-feature,.stux-guest-feature-intro,.stux-guest-logo){pointer-events:auto}
+#stux-guest.stworld-on > :not(.stworld-host) :where(a):not(._),#stux-guest.stworld-on > :not(.stworld-host) :where(button):not(._),#stux-guest.stworld-on > :not(.stworld-host) :where(input):not(._),#stux-guest.stworld-on > :not(.stworld-host) :where(nav):not(._),#stux-guest.stworld-on > :not(.stworld-host) .stux-guest-copy,#stux-guest.stworld-on > :not(.stworld-host) .stux-guest-feature,#stux-guest.stworld-on > :not(.stworld-host) .stux-guest-feature-intro,#stux-guest.stworld-on > :not(.stworld-host) .stux-guest-logo{pointer-events:auto}
 #stux-guest.stworld-on .stux-guest-hero{background:none!important;border:0!important;box-shadow:none!important;overflow:visible;min-height:calc(100svh - 132px)}
 #stux-guest.stworld-on .stux-guest-hero::before,#stux-guest.stworld-on .stux-guest-hero::after{display:none!important}
 #stux-guest.stworld-on .stux-guest-visual{visibility:hidden}

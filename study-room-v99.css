@@ -16,7 +16,7 @@ html.rm #drawer#drawer .conversation-row summary{color:var(--rm-side)!important}
 html.rm #drawer#drawer #chat-search{border-radius:10px!important;min-height:40px;padding:8px 12px}
 html.rm #drawer#drawer #chat-search::placeholder{color:var(--rm-side-m)!important;opacity:1}
 html.rm #drawer#drawer .conversation-actions{background:var(--rm-card)!important}
-html.rm #drawer#drawer .conversation-actions :is(button,button span){color:var(--rm-fg)!important}
+html.rm #drawer#drawer .conversation-actions button:not(_),html.rm #drawer#drawer .conversation-actions :is(button span){color:var(--rm-fg)!important}
 
 /* Vùng đọc: một cột vừa mắt, chữ lớn, dòng thoáng */
 html.rm main{max-width:none!important;padding:10px clamp(14px,3vw,32px) 18px!important}
@@ -24,12 +24,12 @@ html.rm #panel{width:min(100%,840px);margin-inline:auto}
 html.rm .chat-turn{margin:0 0 30px}
 html.rm .chat-question{font-size:15.5px;line-height:1.6;padding:11px 16px;max-width:min(86%,620px)}
 html.rm .chat-reply{font-size:16px;line-height:1.75;color:var(--rm-fg)!important;padding:0!important}
-html.rm .chat-reply :is(h2,h3,h4){color:var(--rm-fg)!important;line-height:1.4;margin:20px 0 8px}
+html.rm .chat-reply h2,html.rm .chat-reply h3,html.rm .chat-reply h4{color:var(--rm-fg)!important;line-height:1.4;margin:20px 0 8px}
 html.rm .chat-reply h3{font-size:18px}
-html.rm .chat-reply :is(ul,ol){padding-left:24px;margin:8px 0}.rm .chat-reply li{margin:4px 0}
+html.rm .chat-reply ul,html.rm .chat-reply ol{padding-left:24px;margin:8px 0}.rm .chat-reply li{margin:4px 0}
 html.rm .chat-reply code:not(.code-block code){background:var(--rm-sec);border-radius:5px;padding:1px 6px;font-size:.92em}
 html.rm .chat-table table{width:100%;font-size:15px}
-html.rm .chat-table th{background:var(--rm-sec)!important}html.rm .chat-table :is(th,td){padding:9px 12px}
+html.rm .chat-table th{background:var(--rm-sec)!important}html.rm .chat-table th,html.rm .chat-table td{padding:9px 12px}
 html.rm .code-block{border-radius:12px}html.rm .code-block pre{color:var(--rm-fg);font-size:14px;line-height:1.6;padding:14px}
 html.rm .chat-turn > button,html.rm .chat-reply > button,html.rm .chat-sources button{color:var(--rm-fg)!important;border-radius:9px!important}
 html.rm .web-references a{color:var(--rm-fg)!important}
@@ -40,7 +40,7 @@ html.rm h1,html.rm h2,html.rm h3{font-family:"Be Vietnam Pro",system-ui,sans-ser
 html.rm #study-chat .tutor-composer{padding:8px 10px!important;border:1.5px solid var(--rm-input)!important;border-radius:18px!important;transition:border-color .15s}
 html.rm #study-chat .tutor-composer:focus-within{border-color:var(--rm-pri)!important}
 html.rm .tutor-composer textarea{font-size:16px;line-height:24px;min-height:44px;padding:10px 6px}
-html.rm :is(.tutor-mic,.tutor-send,.tutor-actions summary){width:42px;height:42px}
+html.rm .tutor-mic:not(_),html.rm .tutor-send:not(_),html.rm :is(.tutor-actions summary){width:42px;height:42px}
 html.rm .tutor-send{border-radius:12px!important}
 html.rm .composer-popup{padding:6px;width:min(290px,80vw)}
 html.rm .composer-popup button{font-size:14.5px!important;min-height:42px;gap:11px}

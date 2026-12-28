@@ -539,8 +539,8 @@
     const T = await loadThree(); if (RL) await RL.load(T, 'al'); const k = kit(T);
     const canvas = document.createElement('canvas'); canvas.className = 'stl-canvas'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Mô hình 3D vòng đời, kéo để xoay, cuộn để phóng to');
     container.append(canvas);
-    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
-    const dpr = Math.min(devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: RL ? RL.smooth() : true, powerPreference: 'high-performance' }); } catch (e) { canvas.remove(); throw e; }
+    const dpr = Math.min(devicePixelRatio || 1, 1.5); renderer.debug.checkShaderErrors = false; renderer.setPixelRatio(dpr); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene();
     scene.background = k.tex(512, 512, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h * .35, 10, w / 2, h * .5, w * .75); gr.addColorStop(0, '#2b2b2d'); gr.addColorStop(.6, '#141415'); gr.addColorStop(1, '#070707'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
     scene.fog = new T.Fog(0x0b0b0c, 10, 24);
@@ -568,25 +568,25 @@
     canvas.addEventListener('dblclick', () => { D.yaw = .55; D.pitch = S.pitch || .32; D.zoom = 1; });
     canvas.addEventListener('keydown', e => { const m = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[e.key]; if (m) { e.preventDefault(); D.yaw += m[0]; D.pitch = clamp(D.pitch + m[1], -.12, 1.4); lastInput = now(); } else if (e.key === '+' || e.key === '=') D.zoom = clamp(D.zoom * .9, .45, 2.2); else if (e.key === '-') D.zoom = clamp(D.zoom * 1.1, .45, 2.2); });
     const ro = new ResizeObserver(() => { const W = container.clientWidth, H = container.clientHeight; if (!W || !H) return; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }); ro.observe(container);
-    let raf = 0, running = true, prev = now();
+    let raf = 0, running = true, prev = now(); const ask = RL ? RL.frame : (c, f) => requestAnimationFrame(f), drop = RL ? RL.drop : cancelAnimationFrame;
     function frame() {
       raf = 0; if (!running) return;
-      const t = now(), dt = Math.min(.05, t - prev); prev = t;
+      const t = now(), dt = Math.min(.09, t - prev); prev = t;
       if (t - lastInput > 4 && !reduced()) D.yaw += dt * .09;
       const v = S.view(g); const f = 1 - Math.pow(.001, dt);
       cur.yaw = lerp(cur.yaw, D.yaw, f * 1.6 > 1 ? 1 : f * 1.6); cur.pitch = lerp(cur.pitch, D.pitch, Math.min(1, f * 1.6)); cur.zoom = lerp(cur.zoom, D.zoom, Math.min(1, f)); cur.y = lerp(cur.y, v.y, Math.min(1, f * 1.2)); cur.d = lerp(cur.d, v.d, Math.min(1, f * 1.2));
       const portrait = cam.aspect < 1 ? 1 / cam.aspect * .75 : 1, dist = cur.d * cur.zoom * Math.max(1, portrait);
       cam.position.set(Math.sin(cur.yaw) * Math.cos(cur.pitch) * dist, cur.y + Math.sin(cur.pitch) * dist, Math.cos(cur.yaw) * Math.cos(cur.pitch) * dist); cam.lookAt(0, cur.y, 0);
       S.update(g, t, dt);
-      if (gov) gov.tick(); if (!gov || !gov.skip()) renderer.render(scene, cam); if (!document.hidden) raf = requestAnimationFrame(frame);
+      if (gov) gov.tick(); renderer.render(scene, cam); if (!document.hidden) raf = ask(canvas, frame);
     }
-    const onVis = () => { if (!document.hidden && running && !raf) { prev = now(); raf = requestAnimationFrame(frame); } }; document.addEventListener('visibilitychange', onVis);
-    raf = requestAnimationFrame(frame);
+    const onVis = () => { if (!document.hidden && running && !raf) { prev = now(); raf = ask(canvas, frame); } }; document.addEventListener('visibilitychange', onVis);
+    raf = ask(canvas, frame);
     return {
-      _x: { T, renderer, scene, cam, get gov() { return gov || { level: 0 }; } }, pause() { running = false; cancelAnimationFrame(raf); raf = 0; },
+      _x: { T, renderer, scene, cam, get gov() { return gov || { level: 0 }; } }, pause() { running = false; drop(raf); raf = 0; },
       setKind(kd) { setKind(kd); D.zoom = 1; },
       setGrowth(x) { g = clamp(x); },
-      dispose() { running = false; cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); clear(); if (envRT) envRT.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
+      dispose() { running = false; drop(raf); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); clear(); if (envRT) envRT.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); canvas.remove(); }
     };
   }
 

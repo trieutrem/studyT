@@ -292,7 +292,7 @@
     const lazy = (id, meta, group, file) => { const p = L().addPane(id, meta, group, async () => { if (defs[id]) { defs[id](p); return; } p.replaceChildren(h('p', 'st1-wait', h('i'), 'Đang mở…')); try { await need(file); defs[id](p); } catch (e) { p.replaceChildren(h('p', 'st1-err', e.message)); } }); return p; };
     lazy('map', ['Bản đồ kiến thức', 'layers', 'Màu theo tỷ lệ đúng và lần ôn gần nhất'], 'Theo dõi', 'learn');
     lazy('time', ['Thời gian', 'clock', 'Ngày thi, giờ trống, tổng kết tuần, nhắc ôn'], 'Tổ chức', 'learn');
-    lazy('space', ['Phòng 3D', 'home', 'Phòng thi, thư viện, quán cà phê, cung điện ký ức, dòng thời gian, phòng thuyết trình'], 'Học', 'rooms');
+    lazy('space', ['Phòng 3D', 'home', 'Phòng thi, thư viện, quán cà phê và ba phòng khác'], 'Học', 'rooms');
     /* nút Ôn nhanh ở trang Hôm nay + thẻ tổng kết tuần vào Chủ nhật */
     const today = E().body.querySelector('.stpro-pane[data-pane="today"]'); const deco = () => { const q = today.querySelector('.stn-quick'); if (q && !q.querySelector('.st1-q5')) { const b = btn('Ôn nhanh 5 phút', () => open('quick')); b.classList.add('st1-q5'); q.children[0] ? q.children[0].after(b) : q.append(b); } if (new Date().getDay() === 0 && !today.querySelector('.st1-sun')) { const b = h('button', 'st1-sun', h('b', '', 'Hôm nay là Chủ nhật'), h('span', '', 'Xem tuần vừa rồi học được gì và môn nào nên ôn trước.')); b.type = 'button'; b.onclick = () => P().open('time'); const hero = today.querySelector('.stn-hero'); hero && hero.after(b); } };
     new MutationObserver(deco).observe(today, { childList: true, subtree: true }); deco();

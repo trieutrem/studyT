@@ -34,7 +34,7 @@ html[data-theme] body #stpro-shell #stpro-app.stn-app.stn-zen .stn-focuscard>.st
 html[data-theme="light"] body #stpro-shell #stpro-app.stn-app.stn-zen:not(:has(.st3d-on)){background:radial-gradient(900px 600px at 20% 10%,#dbeafe,transparent 60%),radial-gradient(800px 600px at 90% 90%,#ccfbf1,transparent 60%),#f5f7fb!important}
 html[data-theme="light"] body #stpro-shell #stpro-app.stn-app.stn-zen .stn-focuscard:not(.st3d-on){color:#0f172a!important}
 html[data-theme="light"] body #stpro-shell #stpro-app.stn-app.stn-zen .stn-focuscard:not(.st3d-on) .stplus-clock{background:linear-gradient(135deg,#0f172a,#2563eb)!important;-webkit-background-clip:text!important;background-clip:text!important}
-html[data-theme="light"] body #stpro-shell #stpro-app.stn-app.stn-zen .stn-focuscard:not(.st3d-on) :is(.stpro-pill,.stpro-btn){background:rgba(15,23,42,.06)!important;color:#0f172a!important;border-color:rgba(15,23,42,.12)!important}
+html[data-theme="light"] body #stpro-shell #stpro-app.stn-app.stn-zen .stn-focuscard:not(.st3d-on) .stpro-pill,html[data-theme="light"] body #stpro-shell #stpro-app.stn-app.stn-zen .stn-focuscard:not(.st3d-on) .stpro-btn{background:rgba(15,23,42,.06)!important;color:#0f172a!important;border-color:rgba(15,23,42,.12)!important}
 html[data-theme="light"] body #stpro-shell #stpro-app.stn-app.stn-zen .stn-focuscard:not(.st3d-on) .stpro-btn.primary{background:#0f172a!important;color:#fff!important}
 html[data-theme="light"] body #stpro-shell #stpro-app.stn-app.stn-zen .stn-focuscard:not(.st3d-on) .stpro-muted{color:#526077!important}
 @media(max-width:640px){html[data-theme] body #stpro-shell #stpro-app.stn-app.stn-zen .stn-zbar{left:72px;right:12px;top:12px}.stn-zbar-l{max-width:46vw}}

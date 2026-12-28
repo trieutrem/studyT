@@ -375,20 +375,155 @@ leafMat(T, m.material); return m;
   async function drain() {
     if (working) return; const i = jobs.findIndex(j => onPage(j.host));
     if (i < 0) { if (jobs.length && !poll) poll = setTimeout(() => { poll = 0; drain(); }, 300); return; }
-    working = true; const j = jobs.splice(i, 1)[0]; try { j.ok(await j.fn()); } catch (e) { j.bad(e); } working = false; drain();
+    working = true; const j = jobs.splice(i, 1)[0]; await quiet(); try { j.ok(await j.fn()); } catch (e) { j.bad(e); } working = false; drain();
   }
+  /* Chờ trang vẽ xong đã: card màn hình còn bận thì riêng lệnh tạo khung WebGL cũng chặn trang hơn một giây */
+  const quiet = (max = 1500) => new Promise(done => {
+    const t0 = performance.now(); let last = 0, ok = 0; const end = setTimeout(done, max + 400);
+    const step = t => { ok = last && t - last < 40 ? ok + 1 : 0; last = t; if (ok >= 6 || performance.now() - t0 > max) { clearTimeout(end); done(); } else requestAnimationFrame(step); }; requestAnimationFrame(step);
+  });
   const queue = (host, fn) => new Promise((ok, bad) => { jobs.push({ host, fn, ok, bad }); drain(); });
   const nap = () => new Promise(r => setTimeout(r, 0)); // nhường luồng chính cho trang giữa các bước dựng
 
-  /* ---------- 7. TỰ GIẢM CHI TIẾT ---------- */
-  const gfx = () => window.EVPerf ? EVPerf.mode() : 'auto'; const startLevel = () => { try { return lowFx() || gfx() === 'low' ? 3 : gfx() === 'high' ? 0 : Math.min(3, +sessionStorage.getItem('st_real_lv') || 0); } catch (_) { return 0; } };
+  /* ---------- 7. NHỊP VẼ CHUNG (v106) ----------
+     Mọi cảnh 3D xin khung hình qua frame() thay cho requestAnimationFrame:
+       - mỗi nhịp chỉ vẽ một cảnh, tối đa 30 hình mỗi giây; cảnh đang kéo thì 60
+       - đang cuộn, vừa bấm nút hay vừa đổi giao diện thì nhường máy cho trang
+       - hai cảnh cùng hiện: cảnh to nhất hoặc đang rê chuột chạy trước, cảnh kia chạy chậm hoặc đứng yên
+       - 60 giây không ai động vào trang thì nghỉ, rê chuột là chạy tiếp
+     Mức chi tiết 0 đến 4 dùng chung cho cả trang, tự tăng khi trang không giữ được độ mượt. */
+  const gfx = () => window.EVPerf ? EVPerf.mode() : 'auto';
+  const LVK = 'st_real_lv2', WEAK = /vega|radeon\(tm\) graphics|radeon graphics|intel|iris|uhd|mali|adreno|powervr|apple gpu/i, NONE = /swiftshader|llvmpipe|basic render|software/i;
+  let LV = -1, forced = '';
+  const saved = () => { try { const v = JSON.parse(localStorage.getItem(LVK)); return v && Date.now() - v.t < 6048e5 ? clamp(v.lv, 0, 4) : -1; } catch (_) { return -1; } };
+  const keep = () => { try { localStorage.setItem(LVK, JSON.stringify({ lv: LV, t: Date.now() })); } catch (_) {} };
+  const startLevel = () => { const m = lowFx() || gfx() === 'low' ? 'low' : gfx() === 'high' ? 'high' : 'auto'; if (m !== forced) { forced = m; LV = m === 'low' ? 3 : m === 'high' ? 0 : saved(); } return Math.max(0, LV); };
+  /* Lần đầu chạy: nhìn tên card màn hình để chọn mức, khỏi phải giật rồi mới hạ */
+  const base = n => NONE.test(n) ? 4 : WEAK.test(n) || (navigator.hardwareConcurrency || 4) <= 4 ? 1 : 0; let floor = 9;
+  function guess(renderer) {
+    const known = startLevel() > 0 || LV === 0; if (known && floor < 9) return;
+    let n = ''; try { const g = renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); n = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''); } catch (_) {}
+    floor = base(n); if (known) return; LV = floor; keep(); tell();
+  }
+  /* data-st-weak: máy đồ họa yếu, thẻ kính thôi làm mờ nền (studyt-glass.css), hình động nghỉ sớm (studyt-boost.js) */
+  const tell = () => { const r = document.documentElement, w = LV >= 1 && forced !== 'high'; if (r.hasAttribute('data-st-weak') !== w) { r.toggleAttribute('data-st-weak', w); r.toggleAttribute('data-lg-lite', w); } };
+  const PR = [1, .9, .82, .74, .74], SH = [1, 2, 2, 3, 4], FPS = [30, 30, 30, 24, 24];
+
+  const wait = new Map(), info = new WeakMap(); let fid = 0, tick = 0, timer = 0, prevT = 0, drew = 0, hot = null;
+  let act = performance.now(), hold = 0, touched = -9e9, sum = 0, cnt = 0, bad = 0, calm = performance.now() + 9000, good = 0, tryAt = -1e9, locked = false;
+  const st = c => { let x = info.get(c); if (!x) { x = { last: -9e9, due: true, seen: performance.now(), area: 1, at: -9e9, w: 0, h: 0 }; info.set(c, x); c.addEventListener('pointerenter', () => { hot = c; pump(); }); c.addEventListener('pointerleave', () => { if (hot === c) hot = null; }); } return x; };
+  const area = (c, x, now) => { if (now - x.at > 700) { x.at = now; const r = c.getBoundingClientRect(); x.area = Math.max(0, Math.min(innerWidth, r.right) - Math.max(0, r.left)) * Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)); } return x.area; };
+  const grabbed = c => c.classList.contains('grab');
+  function pump() { if (tick || !wait.size) return; clearTimeout(timer); timer = 0; tick = requestAnimationFrame(step); }
+  function later(ms) { prevT = 0; if (!timer && !tick) timer = setTimeout(() => { timer = 0; pump(); }, ms); }
+  function step(t) {
+    tick = 0; if (!wait.size) { prevT = 0; return; }
+    const now = performance.now(), lv = startLevel();
+    if (prevT && now > calm) judge(t - prevT); prevT = t;
+    let best = null, all = 0, awake = false; const idle = now - act > 6e4;
+    for (const [id, j] of wait) { const x = st(j.c); j.x = x; j.a = area(j.c, x, now) * (j.c === hot ? 9 : 1) * (grabbed(j.c) ? 99 : 1); if (j.c.width !== x.w || j.c.height !== x.h) x.due = true; if (!best || j.a > best.a) best = j; j.id = id; all++; }
+    let run = null, over = -1e9;
+    for (const j of wait.values()) {
+      const g = grabbed(j.c), main = j === best, x = j.x; let gap;
+      if (x.due) gap = 0; else if (now < hold && !g) continue;
+      else if (g) gap = 1000 / 62;
+      else if (idle) { if (!j.c.dataset.keep) continue; gap = 100; }
+      else if (now - x.seen < 1500) gap = 1000 / 30;
+      else if (main) { if (lv >= 4 && hot !== j.c) continue; gap = 1000 / FPS[lv]; }
+      else { if (lv >= 2) continue; gap = 1000 / 14; }
+      awake = true; const o = now - x.last - gap + 3; if (o >= 0 && (x.due || o + (main ? 1 : 0) > over)) { over = x.due ? 9e9 : o; run = j; }
+    }
+    if (run) { wait.delete(run.id); const x = run.x; x.due = false; x.last = now; drew++; try { run.fn(t); } finally { x.w = run.c.width; x.h = run.c.height; } }
+    if (awake) { if (!tick) tick = requestAnimationFrame(step); } else if (wait.size) later(now < hold ? hold - now + 4 : 400);
+  }
+  /* Trang chạy đủ mượt không: tính khoảng cách trung bình giữa hai khung hình khi có cảnh 3D đang chạy */
+  function judge(ms) {
+    if (window.__nojudge) return; if (working) { sum = cnt = drew = 0; calm = performance.now() + 9000; return; } // đang dựng cảnh khác, card màn hình còn bận biên dịch thì đo chưa đúng
+    if (ms > 160 || ms < 2) return; sum += ms; if (++cnt < 50) return; const avg = sum / cnt, n = drew; sum = cnt = drew = 0;
+    /* Đang mượt mà mức lại thấp hơn mức hợp với máy: thử nâng lại một bậc. Nâng xong mà giật thì hạ xuống và thôi không thử nữa */
+    if (avg < 18.4) { bad = 0; if (forced === 'auto' && !locked && LV > floor && ++good >= 6) { good = 0; tryAt = performance.now(); shift(-1); } return; }
+    good = 0; if (n < 8 || gfx() === 'high') return; // không vẽ gì thì chậm là do việc khác
+    if (avg < 21.5) { bad = 0; return; } if (++bad < 3 && avg < 32) return; bad = 0;
+    if (performance.now() - tryAt < 25e3) locked = true; if (LV < 4) shift(1);
+  }
+  function shift(by) { LV += by; if (forced === 'auto') keep(); tell(); calm = performance.now() + 900; for (const j of wait.values()) st(j.c).due = true; }
+  const frame = (c, fn) => { const id = ++fid; st(c); wait.set(id, { c, fn }); pump(); return id; };
+  const drop = id => { wait.delete(id); };
+  /* Ô chứa đổi cỡ: chờ nó đứng yên rồi mới cấp lại khung vẽ, vẽ luôn trong cùng lượt nên không có lúc nào trống hình */
+  function fit(host, canvas, apply) {
+    let w = 0, h = 0, t = 0; canvas.style.objectFit = 'cover';
+    const go = () => { t = 0; const W = host.clientWidth, H = host.clientHeight; if (!W || !H || (W === w && H === h)) return; w = W; h = H; apply(W, H); };
+    const ro = new ResizeObserver(() => { if (!w) return go(); clearTimeout(t); t = setTimeout(go, 130); }); ro.observe(host); return ro;
+  }
+  const wake = c => { if (c) st(c).due = true; else for (const j of wait.values()) st(j.c).due = true; pump(); };
+  const rest = ms => { hold = Math.max(hold, performance.now() + ms); };
+  const near = e => e.target instanceof Element && !!e.target.closest('canvas');
+  for (const ev of ['pointermove', 'pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(ev, e => {
+    const n = performance.now(), slept = n - act > 6e4; act = n; if (ev !== 'pointermove') touched = n;
+    if (ev === 'pointerdown' && !near(e)) rest(260); if (slept) pump();
+  }, { passive: true, capture: true });
+  document.addEventListener('scroll', () => { const n = performance.now(); if (n - touched < 2500) rest(150); }, { passive: true, capture: true });
+  addEventListener('click', e => { if (!near(e)) rest(360); }, { passive: true, capture: true });
+  /* Đổi giao diện: vẽ lại đúng một khung với ánh sáng mới rồi nhường máy cho hiệu ứng chuyển */
+  new MutationObserver(() => { wake(); rest(520); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-st-look'] });
+  document.addEventListener('visibilitychange', () => { prevT = 0; act = performance.now(); if (!document.hidden) pump(); });
+
+  /* Kính, lá hai mặt vẽ một lượt. Vẽ hai lượt thì three.js dựng lại vật liệu ở từng khung hình */
+  const single = scene => {
+    const own = new Map();
+    scene.traverse(o => {
+      for (const m of [].concat(o.material || [])) if (m.transparent && m.side === 2) m.forceSinglePass = true;
+      /* Một vật liệu mà vừa lưới có xương vừa lưới thường cùng dùng thì three.js tra lại chương trình ở mỗi lần vẽ, nên tách làm hai */
+      const m = o.material; if (!m || Array.isArray(m) || !o.isMesh) return; const k = [!!o.isSkinnedMesh, !!o.isInstancedMesh, !!o.instanceColor].join();
+      if (!own.has(m)) { own.set(m, { [k]: m }); return; } const v = own.get(m); if (v[k]) { o.material = v[k]; return; }
+      const u = m.userData; let c; m.userData = {}; try { c = m.clone(); } finally { m.userData = u; }
+      c.userData = u; c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; o.material = v[k] = c;
+    });
+  };
+  /* Gọi gov.tick() ngay trước khi vẽ: đổi độ nét, số lớp lông, nhịp vẽ lại bóng theo mức chung */
+  /* Mức chung đặt độ nét, số lớp lông, nhịp bóng cho từng cảnh */
   function governor(renderer, scene, dpr) {
-    let lv = startLevel(), sum = 0, n = 0, skip = 12, last = 0; const K = [1, 1, .82, .7];
-    const apply = () => { scene.traverse(o => { if (o.userData.fur) setLayers(o, lv); }); renderer.setPixelRatio(dpr * K[lv]); renderer.shadowMap.needsUpdate = true; };
-    if (lv) apply();
-    let odd = 0, sh = 0;
-    return { get level() { return lv; }, skip() { return lv >= 2 && (odd ^= 1); }, tick() { if (lv) { renderer.shadowMap.autoUpdate = false; if (sh ^= 1) renderer.shadowMap.needsUpdate = true; } const t = performance.now(), ms = t - last; last = t; if (ms > 400) { sum = n = 0; skip = Math.max(skip, 6); return; } if (skip > 0) { skip--; return; } sum += ms; if (++n < 45) return; const avg = sum / n; sum = n = 0; if (avg > 36 && lv < 3 && gfx() !== 'high') { lv++; try { sessionStorage.setItem('st_real_lv', lv); } catch (_) {} apply(); skip = 20; } } };
+    guess(renderer); let lv = -1, sh = 0; renderer.setPixelRatio(dpr * PR[startLevel()]); // đặt ngay từ đầu, khỏi cấp lại bộ nhớ khung hình
+    const g = {
+      get level() { return startLevel(); }, skip: () => false,
+      tick() {
+        const n = startLevel(); renderer.shadowMap.autoUpdate = false;
+        if (n !== lv) { if (lv < 0) single(scene); lv = n; sh = 0; scene.traverse(o => { if (o.userData.fur) setLayers(o, lv); }); const p = dpr * PR[lv]; if (Math.abs(renderer.getPixelRatio() - p) > .001) renderer.setPixelRatio(p); }
+        if (sh-- <= 0) { sh = SH[lv] - 1; renderer.shadowMap.needsUpdate = true; }
+      }
+    };
+    return g;
+  }
+  const smooth = () => startLevel() < 3; // khử răng cưa chỉ bật khi máy đủ sức
+
+  /* Nạp cảnh từng phần trước khi hiện: biên dịch ở luồng nền, rồi vẽ thử từng nhóm nhỏ vào một điểm ảnh.
+     Trước đây khung hình đầu tiên làm hết việc này một lần nên trang đứng hình cả giây. */
+  const sent = new WeakMap();
+  /* Gửi vật liệu của những gì đã dựng cho card màn hình biên dịch dần, trong lúc trang dựng tiếp phần còn lại */
+  async function prep(renderer, scene, cam, alive = () => true) {
+    single(scene); let seen = sent.get(renderer); if (!seen) sent.set(renderer, seen = new Set()); const todo = [];
+    scene.traverseVisible(o => { if (!o.isMesh && !o.isPoints && !o.isSprite && !o.isLine) return; const k = [].concat(o.material).map(m => m.uuid).join() + !!o.isInstancedMesh + !!o.isSkinnedMesh; if (!seen.has(k)) { seen.add(k); todo.push(o); } });
+    let t = performance.now();
+    for (const o of todo) { const kids = o.children; o.children = []; try { renderer.compile(o, cam, scene); } finally { o.children = kids; } if (performance.now() - t > 7) { await nap(); t = performance.now(); } if (!alive()) return; }
+  }
+  async function warm(T, renderer, scene, cam, alive = () => true) {
+    single(scene); const things = []; scene.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) things.push(o); });
+    try {
+      await prep(renderer, scene, cam, alive); if (!alive()) return;
+      if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 6000))]);
+    } catch (_) {}
+    if (!alive()) return;
+    const mask = things.map(o => o.layers.mask), cull = things.map(o => o.frustumCulled), auto = renderer.shadowMap.autoUpdate; things.forEach(o => { o.layers.mask = 1 << 30; o.frustumCulled = false; });
+    renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1);
+    try {
+      for (let i = 0, n = 1; i < things.length && alive();) {
+        const a = performance.now(); for (let k = i; k < i + n && k < things.length; k++) things[k].layers.mask = mask[k];
+        renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam);
+        for (let k = i; k < i + n && k < things.length; k++) things[k].layers.mask = 1 << 30;
+        i += n; const d = performance.now() - a; n = d < 6 ? Math.min(16, n * 2) : d > 14 ? Math.max(1, n >> 1) : n; await nap();
+      }
+    } catch (_) {} finally { things.forEach((o, i) => { o.layers.mask = mask[i]; o.frustumCulled = cull[i]; }); renderer.setScissorTest(false); renderer.shadowMap.autoUpdate = auto; renderer.shadowMap.needsUpdate = true; }
   }
 
-  window.StudyTReal = { sdf, skin, fur, creature, hang, ear, feathers, featherMat, quill, load, pack, fetchModels, queue, nap, leafMat, foliage, cards, rockGeo, trunk, cloud, cloudMat, eyeball, env, governor, tex, vnoise, lowFx, rng };
+  window.StudyTReal = { sdf, skin, fur, creature, hang, ear, feathers, featherMat, quill, load, pack, fetchModels, queue, nap, leafMat, foliage, cards, rockGeo, trunk, cloud, cloudMat, eyeball, env, governor, frame, drop, wake, rest, idle: () => performance.now() - act > 6e4, smooth, warm, prep, fit, busy: () => working || jobs.length > 0, tex, vnoise, lowFx, rng };
 })();

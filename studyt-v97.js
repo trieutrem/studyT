@@ -152,41 +152,52 @@ vec3 c=mix(vec3(.70,.05,.01),vec3(1.,.30,.02),smoothstep(-.02,.22,k));
 c=mix(c,vec3(1.,.64,.10),smoothstep(.20,.50,k));c=mix(c,vec3(1.,.95,.66),smoothstep(.50,.88,k));
 c=mix(c,vec3(.35,.40,1.),smoothstep(.10,.0,y)*.30*(1.-k*.6));
 gl_FragColor=vec4(c*a,a);}`;
-  let gl = null, glc = null, U = null, dead = false;
+  let gl = null, glc = null, U = null, dead = false, cooking = false;
+  /* Biên dịch ở nền: hỏi kết quả quá sớm là trang phải đứng chờ card màn hình, nên đợi tới lúc nó báo xong */
   function engine() {
-    if (gl || dead) return gl;
+    if (gl || dead || cooking) return gl; cooking = true;
     try {
       glc = document.createElement('canvas'); glc.width = 72; glc.height = 104;
       const g = glc.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }); if (!g) throw 0;
-      const p = g.createProgram(), sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(s)); g.attachShader(p, s); };
+      const p = g.createProgram(), sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); g.attachShader(p, s); };
       sh(g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0,1);}'); sh(g.FRAGMENT_SHADER, FRAG);
-      g.linkProgram(p); g.useProgram(p);
+      const par = g.getExtension('KHR_parallel_shader_compile'); g.linkProgram(p); let tries = 0;
+      const ready = () => {
+       try {
+      if (g.isContextLost()) { cooking = false; return; } if (par ? !g.getProgramParameter(p, par.COMPLETION_STATUS_KHR) && ++tries < 100 : ++tries < 4) { setTimeout(ready, 120); return; }
+      if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(p)); g.useProgram(p);
       g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
       const a = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
       U = { t: g.getUniformLocation(p, 't'), h: g.getUniformLocation(p, 'h') };
-      glc.addEventListener('webglcontextlost', () => { gl = null; }); gl = g;
+      glc.addEventListener('webglcontextlost', () => { gl = null; }); gl = g; cooking = false; findFires();
+       } catch (e) { dead = true; console.warn('[StudyT lửa]', e); }
+      };
+      setTimeout(ready, 120);
     } catch (e) { dead = true; console.warn('[StudyT lửa]', e); }
     return gl;
   }
   const STILL = '<svg viewBox="0 0 24 32" width="100%" height="100%" aria-hidden="true"><path d="M12 1c1 7 9 10 9 19a9 9 0 0 1-18 0c0-5 3-7 4-11 2 2 2 4 2 5 3-3 4-7 3-13z" fill="#ff6a13"/><path d="M12 13c1 4 5 5 5 9.500a5 5 0 0 1-10 0c0-3 2-4 2.500-6 1 .800 1 1.500 1 2.500 1-1 1.500-3 1.500-6z" fill="#ffd05a"/></svg>';
   let fires = [], fireRaf = 0, fireLast = 0;
+  let lit = false; // lúc mới mở trang vẽ ngọn lửa tĩnh trước, trang rảnh mới bật lửa cháy thật
   function findFires() {
     fires = [...document.querySelectorAll('.st-fire')];
     fires.forEach(f => {
-      if (f.firstChild) return;
+      if (f.firstChild && (!lit || dead || f.querySelector('canvas'))) return;
       f.setAttribute('aria-hidden', 'true');
-      if (!engine()) { f.innerHTML = STILL; return; }
-      const c = document.createElement('canvas'); c.width = 72; c.height = 104; f.append(c); f.stSparks = []; f.dataset.drawn = '';
+      if (!lit) { f.innerHTML = STILL; return; }
+      if (!engine()) { if (!f.firstChild) f.innerHTML = STILL; return; }
+      const c = document.createElement('canvas'); c.width = 72; c.height = 104; f.replaceChildren(c); f.stSparks = []; f.dataset.drawn = '';
     });
-    if (fires.length && !fireRaf) fireRaf = requestAnimationFrame(burn);
+    if (lit && fires.length && !fireRaf) fireRaf = requestAnimationFrame(burn);
   }
   function burn(now) {
     fireRaf = 0;
     if (document.hidden || !gl) return;
-    if (now - fireLast < 32) { fireRaf = requestAnimationFrame(burn); return; }
-    const dt = Math.min(.06, (now - fireLast) / 1000), still = calm(); fireLast = now; let alive = 0;
+    if (window.StudyTReal && StudyTReal.idle()) { later(1500); return; } // không ai dùng máy thì lửa cũng nghỉ
+    if (now - fireLast < (root.hasAttribute('data-st-weak') ? 62 : 32)) { fireRaf = requestAnimationFrame(burn); return; }
+    const dt = Math.min(.09, (now - fireLast) / 1000), still = calm(); fireLast = now; let alive = 0;
     for (const lv of ['0', '1', '2']) {
-      const mine = fires.filter(f => (f.dataset.lv || '1') === lv && f.isConnected && f.offsetWidth && !(still && f.dataset.drawn === lv)); if (!mine.length) continue;
+      const mine = fires.filter(f => (f.dataset.lv || '1') === lv && f.isConnected && f.offsetWidth && seen(f) && !(still && f.dataset.drawn === lv)); if (!mine.length) continue;
       alive += mine.length;
       gl.uniform1f(U.t, still ? 3.4 : (now / 1000) % 600); gl.uniform1f(U.h, lv === '2' ? .96 : lv === '1' ? .8 : .42);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -200,8 +211,10 @@ gl_FragColor=vec4(c*a,a);}`;
         x.globalCompositeOperation = 'source-over'; f.stSparks = sp.filter(s => s.l > 0 && s.y > 0);
       });
     }
-    if (alive && !still) fireRaf = requestAnimationFrame(burn);
+    if (alive && !still) fireRaf = requestAnimationFrame(burn); else if (!still && fires.some(f => f.isConnected)) later(700);
   }
+  let fireT = 0; const seen = f => { const r = f.getBoundingClientRect(); return r.bottom > -20 && r.top < innerHeight + 20; };
+  const later = ms => { if (!fireT) fireT = setTimeout(() => { fireT = 0; if (!fireRaf) fireRaf = requestAnimationFrame(burn); }, ms); };
 
   /* ---------- 4. Cục tuyết: kéo trái phải để lăn to dần ---------- */
   const HOSTS = '.stux-glass-card,.stst-card,.stux-progress-card,.stux-stat-card,.stux-hero,.stpro-card,.stn-hero,.panel,.subj,.mode-card,.dsh-card,.academic-card,.stux-feature-card,.gw-kpi,#stux-topbar';
@@ -294,6 +307,9 @@ gl_FragColor=vec4(c*a,a);}`;
     sprite();
     const all = () => { swapPng(); logo(); findFires(); balls(); };
     all();
+    const light = () => { if (window.StudyTReal && StudyTReal.busy && StudyTReal.busy()) { setTimeout(light, 1500); return; } lit = true; findFires(); }, // đợi cảnh 3D dựng xong, hai bên cùng gọi card màn hình là trang khựng
+      idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 4000 }) : f => setTimeout(f, 500);
+    const soon = () => setTimeout(() => idle(light), 5000); if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
     let q = 0; new MutationObserver(() => { if (!q) q = setTimeout(() => { q = 0; all(); }, 140); }).observe(document.body, { childList: true, subtree: true });
     new MutationObserver(() => { logo(); balls(); fires.forEach(f => { f.dataset.drawn = ''; }); findFires(); }).observe(root, { attributes: true, attributeFilter: ['data-st-look', 'data-theme', 'data-st-fx', 'style'] });
     document.addEventListener('visibilitychange', findFires);

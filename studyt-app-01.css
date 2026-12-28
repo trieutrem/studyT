@@ -16,7 +16,7 @@
 }
 html{scroll-behavior:smooth;scroll-padding-top:24px}
 body{background:var(--bg)!important;color:var(--ink);font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.65;letter-spacing:.005em}
-::selection{background:#d9e1e5;color:#1b2b3a}
+
 button{border-radius:7px!important;padding:10px 14px!important;font-weight:650;letter-spacing:.01em;box-shadow:none!important;transition:background .16s,border-color .16s,color .16s!important}
 button:hover{transform:none!important;filter:none!important}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8bac8;outline-offset:2px}

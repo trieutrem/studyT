@@ -27,7 +27,7 @@ html[data-qm-view="list"] body .mode-cards{grid-template-columns:1fr!important}
 
 /* --- cỡ chữ (bổ sung cho biến --fz sẵn có) --- */
 html[data-qm-fs] body{font-size:calc(15px*var(--qm-fm,1))}
-html[data-qm-fs] body :is(.qtext,.ex-q,.optiontext,.sub,.small,.panel p,.news-item,.tbl td,.tbl th,.mode-card p,.subj span,.field span,.answerhint,.gc-card p){font-size:calc(1em*var(--qm-fm,1))}
+html[data-qm-fs] body .qtext:not(_),html[data-qm-fs] body .ex-q:not(_),html[data-qm-fs] body .optiontext:not(_),html[data-qm-fs] body .sub:not(_),html[data-qm-fs] body .small:not(_),html[data-qm-fs] body :is(.panel p),html[data-qm-fs] body .news-item:not(_),html[data-qm-fs] body :is(.tbl td),html[data-qm-fs] body :is(.tbl th),html[data-qm-fs] body :is(.mode-card p),html[data-qm-fs] body :is(.subj span),html[data-qm-fs] body :is(.field span),html[data-qm-fs] body .answerhint:not(_),html[data-qm-fs] body :is(.gc-card p){font-size:calc(1em*var(--qm-fm,1))}
 
 /* --- giảm chuyển động --- */
 html[data-qm-motion="reduce"] *,html[data-qm-motion="reduce"] *::before,html[data-qm-motion="reduce"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

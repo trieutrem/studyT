@@ -3,11 +3,11 @@
 /* ---------- 1. Trang năm học, môn, chương, tài liệu, làm bài: nền theo giao diện ---------- */
 html[data-theme] body .app.app.app{background:transparent!important;background-image:none!important}
 html[data-theme] body .app.app.app > .topbar{background:var(--m-card)!important;background-image:none!important;border:1px solid var(--m-border)!important;box-shadow:none!important;color:var(--m-fg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-theme] body .app.app.app > .topbar :is(h1,h2){color:var(--m-fg)!important}
+html[data-theme] body .app.app.app > .topbar h1,html[data-theme] body .app.app.app > .topbar h2{color:var(--m-fg)!important}
 html[data-theme] body .app.app.app > .topbar p{color:var(--m-mfg)!important}
 html[data-theme] body .app.app.app > .topbar .logo{color:var(--m-pri)!important;background:transparent!important;box-shadow:none!important}
 html[data-theme] body #docView.app.app > .topbar{position:sticky}
-html[data-theme] body .app.app.app :is(button.nav-home,.homebar button){background:var(--m-card)!important;color:var(--m-fg)!important}
+html[data-theme] body .app.app.app button.nav-home,html[data-theme] body .app.app.app :is(.homebar button){background:var(--m-card)!important;color:var(--m-fg)!important}
 
 /* ---------- 2. Mấu thu gọn: một phần của thanh bên, cùng nền, không viền phía giáp thanh ---------- */
 html body .st-sidetab.st-sidetab.st-sidetab{width:20px!important;height:52px!important;margin-top:-26px!important;border:1px solid var(--m-side-line,#e4e7ec)!important;border-left:0!important;border-radius:0 12px 12px 0!important;background:var(--m-navy,#fff)!important;color:var(--m-side,#374151)!important;box-shadow:none!important;transition:color .18s!important;translate:none!important;scale:none!important;rotate:none!important;outline-offset:-3px}
@@ -18,15 +18,15 @@ html[data-st-look="chalk"] body .st-sidetab.st-sidetab.st-sidetab{background:#2e
 @media (min-width:701px){html[data-theme] body.authed.st-sidebar-collapsed nav#homeTabs#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs.st-peek{width:270px!important}}
 
 /* Mở Cài đặt thì danh sách Học tập không còn hiện chung */
-html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs.settings-mode > :is(.nv-subs,.study-other,.academic-nav,.study-admin-learning,.study-admin-learning-items){display:none!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs.settings-mode > .nv-subs,html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs.settings-mode > .study-other,html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs.settings-mode > .academic-nav,html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs.settings-mode > .study-admin-learning,html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs.settings-mode > .study-admin-learning-items{display:none!important}
 
 /* Thanh cuộn của hai thanh bên: mảnh, theo màu thanh, chỉ hiện khi rê chuột */
-html[data-theme] body :is(nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs,#stpro-app.stn-app .stn-side){scrollbar-width:thin!important;scrollbar-color:transparent transparent!important}
-html[data-theme] body :is(nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs,#stpro-app.stn-app .stn-side):is(:hover,:focus-within){scrollbar-color:color-mix(in srgb,var(--m-side) 45%,transparent) transparent!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs,html[data-theme] body :where(#stpro-app.stn-app .stn-side):not(_#_#_#_#_._){scrollbar-width:thin!important;scrollbar-color:transparent transparent!important}
+html[data-theme] body nav#homeTabs#homeTabs#homeTabs#homeTabs.home-tabs:is(:hover,:focus-within),html[data-theme] body :where(#stpro-app.stn-app .stn-side):not(_#_#_#_#_._):is(:hover,:focus-within){scrollbar-color:color-mix(in srgb,var(--m-side) 45%,transparent) transparent!important}
 
 /* ---------- 3. Thanh bên trong Không gian học tập ---------- */
-html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side :is(.stn-brand strong,.stn-lvtext b){color:var(--m-side-hi)!important}
-html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side :is(.stn-lvtext span,.stn-brand small,.stn-autobak,.stn-autobak span){color:var(--m-side-m)!important}
+html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side :is(.stn-brand strong),html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side :is(.stn-lvtext b){color:var(--m-side-hi)!important}
+html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side :is(.stn-lvtext span),html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side :is(.stn-brand small),html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side .stn-autobak:not(_),html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side :is(.stn-autobak span){color:var(--m-side-m)!important}
 html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side .stn-linkbtn{color:var(--m-side)!important}
 html[data-st-look] body #stpro-app#stpro-app.stn-app .stn-side .stn-lvbar{background:rgb(255 255 255 / .2)!important}
 html[data-st-look] body #stpro-app#stpro-app.stn-app .stn-side .stn-lvbar i{background:var(--st-on)!important}
@@ -42,9 +42,9 @@ html[data-theme] body #stpro-app#stpro-app.stn-app .stn-side #stpro-tabs button:
   html body #stpro-shell #stpro-app#stpro-app.stn-app.stn-collapsed{grid-template-columns:68px minmax(0,1fr)!important}
   html body #stpro-app#stpro-app.stn-app.stn-collapsed .stn-side{visibility:visible!important;padding:18px 12px!important;border-right:1px solid var(--m-side-line)!important;overflow-y:auto!important;width:68px}
   html body #stpro-app#stpro-app.stn-app.stn-collapsed .stn-side.st-peek-side{width:272px;padding:18px 14px!important;box-shadow:18px 0 40px -14px rgb(0 0 0 / .4)!important}
-  .stn-side :is(.stn-brand,.stn-level,.stn-autobak,.stn-group,.stn-lb){white-space:nowrap}
+  .stn-side .stn-brand,.stn-side .stn-level,.stn-side .stn-autobak,.stn-side .stn-group,.stn-side .stn-lb{white-space:nowrap}
   .stn-side .stn-autobak{white-space:normal}
-  .stn-collapsed .stn-side:not(.st-peek-side) :is(.stn-brand > div,.stn-lb,.stn-autobak){display:none!important}
+  .stn-collapsed .stn-side:not(.st-peek-side) :is(.stn-brand > div),.stn-collapsed .stn-side:not(.st-peek-side) .stn-lb:not(_),.stn-collapsed .stn-side:not(.st-peek-side) .stn-autobak:not(_){display:none!important}
   .stn-collapsed .stn-side:not(.st-peek-side) .stn-brand{padding:0!important;justify-content:center}
   html[data-theme] body #stpro-app#stpro-app.stn-collapsed .stn-side:not(.st-peek-side) .stn-level{padding:7px 4px!important;gap:5px;align-items:center;width:44px;overflow:hidden}
   .stn-collapsed .stn-side:not(.st-peek-side) .stn-lvtext span{display:none!important}
@@ -136,8 +136,8 @@ html[data-theme="light"] body .app.app .subj > span:not(.i3d){color:#4b5874!impo
 html[data-theme] body .modal label.field > span{color:var(--m-mfg)!important}
 
 /* ---------- 13. Tuyết, Bản vẽ, Bảng phấn: các khung còn xám trung tính đổi sang màu thẻ của giao diện ---------- */
-html[data-st-look] body :is(.st-row,.pf-id,.gc-nav,.gc-card,.st-card,.study-mail-heading):not(#x):not(#x){background:var(--m-card)!important;border-color:var(--m-border)!important}
-html[data-st-look] body .st-card :is(.st-row,.st-card):not(#x):not(#x){background:var(--m-muted)!important}
+html[data-st-look] body .st-row:not(#x):not(#x),html[data-st-look] body .pf-id:not(#x):not(#x),html[data-st-look] body .gc-nav:not(#x):not(#x),html[data-st-look] body .gc-card:not(#x):not(#x),html[data-st-look] body .st-card:not(#x):not(#x),html[data-st-look] body .study-mail-heading:not(#x):not(#x){background:var(--m-card)!important;border-color:var(--m-border)!important}
+html[data-st-look] body .st-card .st-row:not(#x):not(#x),html[data-st-look] body .st-card .st-card:not(#x):not(#x){background:var(--m-muted)!important}
 html[data-st-look] body .gc-empty:not(#x):not(#x){background:var(--m-muted)!important;border-color:var(--m-border)!important;color:var(--m-mfg)!important}
 html[data-theme] body .st-seg button.on:not(#x):not(#x),html[data-theme] body .qa-ttip .qa-tbtn.pri:not(#x):not(#x){background:var(--m-pri)!important;color:var(--m-pri-fg)!important}
 html[data-theme] body .qa-ttip .qa-tbtn:not(.pri):not(#x):not(#x){color:var(--m-fg)!important;border-color:var(--m-border)!important}
@@ -148,14 +148,14 @@ html[data-theme] body #landingView#landingView .tk-header-actions > button:not(.
 html[data-theme] body #landingView#landingView .tk-header-actions > button:not(.ghost):hover{background:var(--m-pri-h)!important}
 
 /* ---------- 14. Trang quản trị: menu, khung chào, thẻ Admin theo giao diện ---------- */
-html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs :is(.study-admin-learning-toggle,.study-admin-learning-items > button:not(.on)),html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs :is(.study-admin-learning-toggle,.study-admin-learning-items > button:not(.on)) *{color:var(--m-side)!important}
+html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs .study-admin-learning-toggle:not(_._),html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs :is(.study-admin-learning-items > button:not(.on)),html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs :is(.study-admin-learning-toggle,.study-admin-learning-items > button:not(.on)) *{color:var(--m-side)!important}
 html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs .study-admin-learning-items > button.on{background:var(--st-on)!important}
 html[data-st-look] body nav#homeTabs#homeTabs#homeTabs#homeTabs .study-admin-learning-items > button.on *{color:var(--st-on-fg)!important}
 html body nav#homeTabs#homeTabs.home-tabs > svg{order:5}
 html[data-st-look] body #stux-dashboard#stux-dashboard .stux-hero:not(.stfarm-on){background:radial-gradient(ellipse at 80% 60%,color-mix(in srgb,var(--m-pri) 20%,var(--m-card)),transparent 62%),var(--m-card)!important;border:1px solid var(--m-border)!important}
 html[data-st-look] body #stux-dashboard#stux-dashboard .stux-hero:not(.stfarm-on) :is(h1,h1 *){color:var(--m-fg)!important}
 html[data-st-look] body #stux-dashboard#stux-dashboard .stux-hero:not(.stfarm-on) .stux-hero-copy > p{color:var(--m-mfg)!important}
-html[data-theme] body #stux-dashboard#stux-dashboard .stux-banner:not(.stfarm-on) :is(strong,p){color:var(--m-fg)!important}
+html[data-theme] body #stux-dashboard#stux-dashboard .stux-banner:not(.stfarm-on) strong,html[data-theme] body #stux-dashboard#stux-dashboard .stux-banner:not(.stfarm-on) p{color:var(--m-fg)!important}
 html[data-theme] body #stux-dashboard#stux-dashboard .stux-banner:not(.stfarm-on) strong > span{color:var(--m-link,var(--m-pri))!important}
-html[data-st-look="snow"] body #stux-dashboard#stux-dashboard :is(.stux-banner:not(.stfarm-on) strong > span,.stux-quote > span){color:color-mix(in srgb,var(--m-pri) 45%,var(--m-fg))!important}
+html[data-st-look="snow"] body #stux-dashboard#stux-dashboard :is(.stux-banner:not(.stfarm-on) strong > span),html[data-st-look="snow"] body #stux-dashboard#stux-dashboard :is(.stux-quote > span):not(_._){color:color-mix(in srgb,var(--m-pri) 45%,var(--m-fg))!important}
 @media (max-width:640px){html body .gw-pick.gw-pick:is(:hover,:focus-within) button{padding:7px 10px!important;gap:0!important}html body .gw-pick.gw-pick:is(:hover,:focus-within) button:not(.on) .gw-plb{max-width:0;opacity:0}html body .gw-pick.gw-pick:is(:hover,:focus-within) button.on{gap:6px!important}}

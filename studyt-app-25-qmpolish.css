@@ -31,10 +31,10 @@ button.nv-open[data-u]{min-height:34px;padding:4px 14px!important;border:1px sol
 #docView .qa-bar,#docView .qa-pop,.qa-ttip,#docView .topbar,#docView button,#docView input,#docView select{font-family:"Be Vietnam Pro","Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
 #docView .sd-art:not(:has(figure.sd-pg)){font-family:"Noto Serif","Be Vietnam Pro",Georgia,"Times New Roman",serif;font-size:calc(17px*var(--rd-scale,1));line-height:1.85;font-kerning:normal;text-rendering:optimizeLegibility;letter-spacing:0;word-spacing:0;padding:clamp(18px,4vw,44px) clamp(16px,5vw,56px);-webkit-font-smoothing:antialiased}
 html:not([data-theme="dark"]) #docView .sd-art:not(:has(figure.sd-pg)){background:var(--rd-bg,#fbf8f0);color:var(--rd-ink,#27303a);border-color:#e0dacb}
-#docView .sd-art:not(:has(figure.sd-pg)) :is(p,li,blockquote){font-size:1em;line-height:1.85;margin-top:.7em;margin-bottom:.7em}
-#docView .sd-art:not(:has(figure.sd-pg)) > :is(p,h1,h2,h3,h4,ul,ol,blockquote){max-width:74ch;margin-left:auto;margin-right:auto}
-#docView .sd-art :is(h1,h2,h3,h4){font-family:"Noto Serif","Be Vietnam Pro",Georgia,serif;line-height:1.35;font-weight:700;color:var(--primary);margin-top:1.6em;margin-bottom:.5em}
-html[data-theme="dark"] #docView .sd-art :is(h1,h2,h3,h4){color:var(--ink)}
+#docView .sd-art:not(:has(figure.sd-pg)) p,#docView .sd-art:not(:has(figure.sd-pg)) li,#docView .sd-art:not(:has(figure.sd-pg)) blockquote{font-size:1em;line-height:1.85;margin-top:.7em;margin-bottom:.7em}
+#docView .sd-art:not(:has(figure.sd-pg)) > p,#docView .sd-art:not(:has(figure.sd-pg)) > h1,#docView .sd-art:not(:has(figure.sd-pg)) > h2,#docView .sd-art:not(:has(figure.sd-pg)) > h3,#docView .sd-art:not(:has(figure.sd-pg)) > h4,#docView .sd-art:not(:has(figure.sd-pg)) > ul,#docView .sd-art:not(:has(figure.sd-pg)) > ol,#docView .sd-art:not(:has(figure.sd-pg)) > blockquote{max-width:74ch;margin-left:auto;margin-right:auto}
+#docView .sd-art h1,#docView .sd-art h2,#docView .sd-art h3,#docView .sd-art h4{font-family:"Noto Serif","Be Vietnam Pro",Georgia,serif;line-height:1.35;font-weight:700;color:var(--primary);margin-top:1.6em;margin-bottom:.5em}
+html[data-theme="dark"] #docView .sd-art h1,html[data-theme="dark"] #docView .sd-art h2,html[data-theme="dark"] #docView .sd-art h3,html[data-theme="dark"] #docView .sd-art h4{color:var(--ink)}
 #docView .sd-art img{max-width:100%;height:auto}
 #docView .sd-art table{display:block;max-width:100%;overflow-x:auto}
 .rd-ctl{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:60;display:none;gap:2px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px -12px rgba(20,30,60,.4)}

@@ -1511,15 +1511,17 @@
     const isOpen = () => shell.classList.contains('stpro-open');
     const hashTab = () => { const m = location.hash.match(/^#tu-hoc(?:\/([a-z]+))?/); return m ? (m[1] || 'today') : null; };
     let pageY = 0;
-    function enterPage() { if (!document.documentElement.classList.contains('stn-paged')) { pageY = scrollY; document.documentElement.classList.add('stn-paged'); } }
-    function leavePage() { document.documentElement.classList.remove('stn-paged'); requestAnimationFrame(() => scrollTo(0, pageY)); }
+    /* stn-under: Không gian đã phủ kín thì trang bên dưới thôi không vẽ nữa (studyt-v101.css), máy chỉ lo một trang */
+    let underT = 0; const cover = () => { clearTimeout(underT); underT = setTimeout(() => { if (isOpen() && !shell.classList.contains('st-leave')) document.documentElement.classList.add('stn-under'); }, 1100); };
+    function enterPage() { cover(); if (!document.documentElement.classList.contains('stn-paged')) { pageY = scrollY; document.documentElement.classList.add('stn-paged'); } }
+    function leavePage() { clearTimeout(underT); document.documentElement.classList.remove('stn-paged', 'stn-under'); requestAnimationFrame(() => scrollTo(0, pageY)); }
     P.open = (tab) => {
       const id = typeof tab === 'string' ? tab : (hashTab() || 'today');
       const was = isOpen();
-      origOpen(id); enterPage(); syncHead(); if (onShow[E.active()]) onShow[E.active()]();
+      enterPage(); origOpen(id); syncHead(); if (onShow[E.active()]) onShow[E.active()]();
       const url = HASH + '/' + E.active();
       if (!was && !hashTab()) history.pushState({ stn: 1 }, '', url); else if (location.hash !== url) history.replaceState(history.state, '', url);
-      E.body.focus?.({ preventScroll: true });
+      requestAnimationFrame(() => { if (isOpen()) E.body.focus?.({ preventScroll: true }); }); // gộp vào lượt tính bố cục của khung hình kế
     };
     // Đổi mục → cập nhật địa chỉ (không tạo thêm bước Back cho mỗi mục)
     new MutationObserver(() => { if (isOpen() && hashTab() && hashTab() !== E.active()) history.replaceState(history.state, '', HASH + '/' + E.active()); })

@@ -14,8 +14,8 @@ html body #stpro-app .st3d-card.st3d-on>:not(.st3d-host):not(.st3d-tog):not(.st3
 html body #stpro-app .st3d-card.st3d-on .gr-hero-art{display:none!important}
 html body #stpro-app .st3d-card.st3d-hide>:not(.st3d-host):not(.st3d-tog):not(.st3d-lifebtn){opacity:0!important;pointer-events:none!important;transform:translateY(8px)}
 /* kính mờ */
-html body #stpro-app .st3d-card.st3d-on :is(.stn-hero-l,.gr-hero-l){background:rgba(10,14,30,.5)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:22px;padding:18px 20px;-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);box-shadow:0 12px 32px rgba(0,0,0,.25);flex:0 1 auto!important;max-width:min(640px,100%)}
-html body #stpro-app .st3d-card.st3d-on :is(.stn-hero-l,.gr-hero-l) :is(h3,p,small,b,.stn-eyebrow){color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+html body #stpro-app .st3d-card.st3d-on .stn-hero-l,html body #stpro-app .st3d-card.st3d-on .gr-hero-l{background:rgba(10,14,30,.5)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:22px;padding:18px 20px;-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);box-shadow:0 12px 32px rgba(0,0,0,.25);flex:0 1 auto!important;max-width:min(640px,100%)}
+html body #stpro-app .st3d-card.st3d-on :is(.stn-hero-l,.gr-hero-l) :where(h3):not(._),html body #stpro-app .st3d-card.st3d-on :is(.stn-hero-l,.gr-hero-l) :where(p):not(._),html body #stpro-app .st3d-card.st3d-on :is(.stn-hero-l,.gr-hero-l) :where(small):not(._),html body #stpro-app .st3d-card.st3d-on :is(.stn-hero-l,.gr-hero-l) :where(b):not(._),html body #stpro-app .st3d-card.st3d-on :is(.stn-hero-l,.gr-hero-l) .stn-eyebrow{color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 html body #stpro-app .st3d-card.st3d-on .stn-kpi{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.18)!important}
 html body #stpro-app .st3d-card.st3d-on .gr-pitch{background:rgba(255,255,255,.12)!important}
 html body #stpro-app .st3d-card.st3d-on>.stn-ring{margin-left:auto;border-radius:50%;background:rgba(10,14,30,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.25)}
@@ -25,9 +25,9 @@ html body #stpro-app .st3d-card.st3d-on.st3d-group{min-height:320px;align-items:
 html body #stpro-app .st3d-card.st3d-focus.st3d-on{min-height:430px}
 html body #stpro-app .st3d-card.st3d-focus.st3d-on>h3{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(10,14,30,.5);color:#fff!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 html body #stpro-app .st3d-card.st3d-focus.st3d-on .stn-fc-wrap{align-items:start}
-html body #stpro-app .st3d-card.st3d-focus.st3d-on :is(.stn-fc-timer,.stn-fc-set){border:1px solid rgba(255,255,255,.16)!important;border-radius:22px!important;padding:16px 18px!important;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 12px 30px rgba(0,0,0,.22)}
-html[data-theme="dark"] body #stpro-app .st3d-card.st3d-focus.st3d-on :is(.stn-fc-timer,.stn-fc-set){background:rgba(10,14,30,.55)!important}
-html[data-theme="light"] body #stpro-app .st3d-card.st3d-focus.st3d-on :is(.stn-fc-timer,.stn-fc-set){background:rgba(255,255,255,.66)!important;border-color:rgba(255,255,255,.85)!important}
+html body #stpro-app .st3d-card.st3d-focus.st3d-on .stn-fc-timer,html body #stpro-app .st3d-card.st3d-focus.st3d-on .stn-fc-set{border:1px solid rgba(255,255,255,.16)!important;border-radius:22px!important;padding:16px 18px!important;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 12px 30px rgba(0,0,0,.22)}
+html[data-theme="dark"] body #stpro-app .st3d-card.st3d-focus.st3d-on .stn-fc-timer,html[data-theme="dark"] body #stpro-app .st3d-card.st3d-focus.st3d-on .stn-fc-set{background:rgba(10,14,30,.55)!important}
+html[data-theme="light"] body #stpro-app .st3d-card.st3d-focus.st3d-on .stn-fc-timer,html[data-theme="light"] body #stpro-app .st3d-card.st3d-focus.st3d-on .stn-fc-set{background:rgba(255,255,255,.66)!important;border-color:rgba(255,255,255,.85)!important}
 html[data-theme="light"] body #stpro-app .st3d-card.st3d-focus.st3d-on>h3{background:rgba(255,255,255,.7);color:#13203d!important}
 html body #stpro-app .st3d-card.st3d-focus.st3d-on .stn-fc-set{max-width:420px;justify-self:end}
 /* nút ẩn/hiện chữ + nút vòng đời */
@@ -36,7 +36,7 @@ html body #stpro-app .st3d-card.st3d-focus.st3d-on .stn-fc-set{max-width:420px;j
 .st3d-tog:hover,.st3d-lifebtn:hover{transform:translateY(-1px);background:rgba(10,14,30,.68)}
 .st3d-tog:active,.st3d-lifebtn:active{transform:translateY(1px) scale(.98)}
 .st3d-tog:focus-visible,.st3d-lifebtn:focus-visible{outline:3px solid #8fb4ff;outline-offset:2px}
-.st3d-card:not(.st3d-on)>:is(.st3d-tog,.st3d-lifebtn){display:none}
+.st3d-card:not(.st3d-on) > .st3d-tog,.st3d-card:not(.st3d-on) > .st3d-lifebtn{display:none}
 @media(max-width:700px){
  html body #stpro-app .st3d-card.st3d-on{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}
  html body #stpro-app .st3d-card.st3d-on.st3d-today,html body #stpro-app .st3d-card.st3d-on.st3d-mistakes,html body #stpro-app .st3d-card.st3d-on.st3d-group{min-height:640px}
